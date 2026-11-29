@@ -14,7 +14,7 @@
 #include <iostream>
 #include <algorithm>
 
-#define T_QUEUE_INIT_SIZE 40
+#define QUEUE_INIT_SIZE 40
 
 template<class T>
 class TQueue
@@ -27,7 +27,7 @@ public:
 
   //init_size : キューが最初に用意しておくメモリサイズ (要素数)
   //上限に達したときは現在のサイズの2倍を再確保する
-  TQueue(const int init_size = T_QUEUE_INIT_SIZE)
+  TQueue(const int init_size = QUEUE_INIT_SIZE)
   {
     m_size = std::max(10, init_size);
     m_data = new T[m_size];
