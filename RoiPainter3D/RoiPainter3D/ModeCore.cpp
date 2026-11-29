@@ -1,7 +1,7 @@
 #pragma unmanaged
 #include "ModeCore.h"
-#include "Mode/ModeVizNormal.h"
-#include "Mode/ModeVizMask.h"
+#include "Mode/ModeVisNormal.h"
+#include "Mode/ModeVisMask.h"
 #include "Mode/ModeSegRGrow.h"
 #include "Mode/ModeSegGCut.h"
 #include "Mode/ModeSegVoxelPaint.h"
@@ -9,7 +9,7 @@
 #include "Mode/ModeRefSplitByPlane.h"
 #include "Mode/ModeSegLocalRGrow.h"
 #include "Mode/ModeSegParallelWires.h"
-#include "Mode/ModeMdlPlaceLMKs.h"
+#include "Mode/ModeMdlPlaceLandmarks.h"
 #include <iostream>
 
 #pragma managed
@@ -32,7 +32,7 @@ using namespace RoiPainter3D;
 ModeCore::ModeCore()
 {
   std::cout << "ModeCore Constructor\n";
-  m_mode    = ModeVizNormal::getInst();
+  m_mode    = ModeVisNormal::getInst();
   m_mode_id = MODE_VIS_NORMAL;
   std::cout << "ModeCore Constructor Done \n";
 }
@@ -48,7 +48,7 @@ void ModeCore::ModeSwitch(MODE_ID m)
 
   if (!m_mode->CanLeaveMode()) return;
 
-  if      (m == MODE_VIS_MASK      ) { m_mode = ModeVizMask         ::getInst(); m_mode_id = m; }
+  if      (m == MODE_VIS_MASK      ) { m_mode = ModeVisMask         ::getInst(); m_mode_id = m; }
   else if (m == MODE_SEG_REGGROW   ) { m_mode = ModeSegRGrow        ::GetInst(); m_mode_id = m; }
   else if (m == MODE_SEG_GCUT      ) { m_mode = ModeSegGCut         ::getInst(); m_mode_id = m; }
   else if (m == MODE_SEG_VOXPAINT  ) { m_mode = ModeSegVoxelPaint   ::GetInst(); m_mode_id = m; }
@@ -57,8 +57,8 @@ void ModeCore::ModeSwitch(MODE_ID m)
   else if (m == MODE_REF_VOXPAINT  ) { m_mode = ModeSegVoxelPaint   ::GetInst(); m_mode_id = m; }
   else if (m == MODE_SEG_LCLRGROW  ) { m_mode = ModeSegLocalRGrow   ::GetInst(); m_mode_id = m; }
   else if (m == MODE_REF_SPLITPLANE) { m_mode = ModeRefSplitByPlane ::GetInst(); m_mode_id = m; }
-  else if (m == MODE_MDL_PLACELMK  ) { m_mode = ModeMdlPlaceLMKs    ::GetInst(); m_mode_id = m; }
-  else	                             { m_mode = ModeVizNormal::getInst(); m_mode_id = MODE_VIS_NORMAL; }
+  else if (m == MODE_MDL_PLACELMK  ) { m_mode = ModeMdlPlaceLandmarks    ::GetInst(); m_mode_id = m; }
+  else	                             { m_mode = ModeVisNormal::getInst(); m_mode_id = MODE_VIS_NORMAL; }
 
   //// Hide all Forms
   formVisNorm_Hide();

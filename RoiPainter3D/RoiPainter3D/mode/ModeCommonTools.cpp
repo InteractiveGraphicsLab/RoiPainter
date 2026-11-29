@@ -3,7 +3,7 @@
 #include "ModeInterface.h"
 
 #include "ImageCore.h"
-#include "CrsSecCore.h" 
+#include "CrssecCore.h" 
 #include "tmesh.h" 
 
 #pragma managed

@@ -25,19 +25,19 @@
 #include "OglImage.h"
 #include "ModeCore.h"
 #include "ImageCore.h"
-#include "CrsSecCore.h"
+#include "CrssecCore.h"
 #include "ViewIndiCore.h"
-#include "Mode/ModeVizNormal.h"
-#include "Mode/ModeVizMask.h"
+#include "Mode/ModeVisNormal.h"
+#include "Mode/ModeVisMask.h"
 #include "Mode/ModeSegRGrow.h"
 #include "Mode/ModeSegPixPaint.h"
-#include "Mode/ModeSegRigidICP.h"
+#include "Mode/ModeSegRigidIcp.h"
 #include "Mode/ModeSegLocalRGrow.h"
 #include "Mode/ModeSegSwallowOrgans.h"
 #include "Mode/ModeSegJointTracker.h"
 #include "Mode/ModeRefStrokeTrim.h"
 #include "Mode/ModeSegStrokeFfd.h"
-#include "Mode/ModePlaceCPs.h"
+#include "Mode/ModePlaceCps.h"
 #include "Mode/ModeRefCurveDeform.h"
 #include <string>
 #include <vector>
@@ -71,11 +71,11 @@ int main()
   ImageCore::GetInst();
   CrssecCore::GetInst();
   ModeCore::GetInst();
-  ModeVizMask::GetInst();
-  ModeVizNormal::GetInst();
+  ModeVisMask::GetInst();
+  ModeVisNormal::GetInst();
   ModeSegRGrow::GetInst();
   ModeSegPixPaint::GetInst();
-  ModeSegRigidICP::GetInst();
+  ModeSegRigidIcp::GetInst();
   ModeSegLocalRGrow::GetInst();
   ModeSegSwallowOrgans::GetInst();
   ModeRefStrokeTrim::GetInst();

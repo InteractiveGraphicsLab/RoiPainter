@@ -1,5 +1,5 @@
 #pragma unmanaged
-#include "ModeMdlPlaceLMKs.h"
+#include "ModeMdlPlaceLandmarks.h"
 #include "OglForCLI.h"
 #include "ModeCommonTools.h"
 #include "ImageCore.h"
@@ -18,7 +18,7 @@
 using namespace RoiPainter3D;
 using namespace marchingcubes;
 
-ModeMdlPlaceLMKs::ModeMdlPlaceLMKs()
+ModeMdlPlaceLandmarks::ModeMdlPlaceLandmarks()
 {
   m_bL = m_bR = m_bM = false;
 }
@@ -56,7 +56,7 @@ static void PickToEraseLandmark(
 }
 
 
-void ModeMdlPlaceLMKs::LBtnUp(const EVec2i& p, OglForCLI* ogl)
+void ModeMdlPlaceLandmarks::LBtnUp(const EVec2i& p, OglForCLI* ogl)
 {
   m_bL = false;
   ogl->BtnUp();
@@ -65,21 +65,21 @@ void ModeMdlPlaceLMKs::LBtnUp(const EVec2i& p, OglForCLI* ogl)
 }
 
 
-void ModeMdlPlaceLMKs::RBtnUp(const EVec2i& p, OglForCLI* ogl) 
+void ModeMdlPlaceLandmarks::RBtnUp(const EVec2i& p, OglForCLI* ogl) 
 {
   m_bR = false;
   ogl->BtnUp();
 }
 
 
-void ModeMdlPlaceLMKs::MBtnUp(const EVec2i& p, OglForCLI* ogl) 
+void ModeMdlPlaceLandmarks::MBtnUp(const EVec2i& p, OglForCLI* ogl) 
 {
   m_bM = false;
   ogl->BtnUp();
 }
 
 
-void ModeMdlPlaceLMKs::LBtnDown(const EVec2i& p, OglForCLI* ogl) 
+void ModeMdlPlaceLandmarks::LBtnDown(const EVec2i& p, OglForCLI* ogl) 
 {
   m_bL = true;
   
@@ -105,7 +105,7 @@ void ModeMdlPlaceLMKs::LBtnDown(const EVec2i& p, OglForCLI* ogl)
 }
 
 
-void ModeMdlPlaceLMKs::RBtnDown(const EVec2i& p, OglForCLI* ogl) 
+void ModeMdlPlaceLandmarks::RBtnDown(const EVec2i& p, OglForCLI* ogl) 
 {
   m_bR = true;
   if (IsShiftKeyOn()) 
@@ -122,19 +122,19 @@ void ModeMdlPlaceLMKs::RBtnDown(const EVec2i& p, OglForCLI* ogl)
 }
 
 
-void ModeMdlPlaceLMKs::MBtnDown(const EVec2i& p, OglForCLI* ogl) 
+void ModeMdlPlaceLandmarks::MBtnDown(const EVec2i& p, OglForCLI* ogl) 
 {
   m_bM = true;
   ogl->BtnDown_Zoom(p);
 }
 
 
-void ModeMdlPlaceLMKs::LBtnDclk(const EVec2i& p, OglForCLI* ogl) {}
-void ModeMdlPlaceLMKs::RBtnDclk(const EVec2i& p, OglForCLI* ogl) {}
-void ModeMdlPlaceLMKs::MBtnDclk(const EVec2i& p, OglForCLI* ogl) {}
+void ModeMdlPlaceLandmarks::LBtnDclk(const EVec2i& p, OglForCLI* ogl) {}
+void ModeMdlPlaceLandmarks::RBtnDclk(const EVec2i& p, OglForCLI* ogl) {}
+void ModeMdlPlaceLandmarks::MBtnDclk(const EVec2i& p, OglForCLI* ogl) {}
 
 
-void ModeMdlPlaceLMKs::MouseMove(const EVec2i& p, OglForCLI* ogl) 
+void ModeMdlPlaceLandmarks::MouseMove(const EVec2i& p, OglForCLI* ogl) 
 {
   if (!m_bL && !m_bR && !m_bM) return;
   EVec3f ray_pos, ray_dir, pos;
@@ -151,19 +151,19 @@ void ModeMdlPlaceLMKs::MouseMove(const EVec2i& p, OglForCLI* ogl)
 }
 
 
-void ModeMdlPlaceLMKs::MouseWheel(const EVec2i& p, short z_delta, OglForCLI* ogl) {}
+void ModeMdlPlaceLandmarks::MouseWheel(const EVec2i& p, short z_delta, OglForCLI* ogl) {}
 
-void ModeMdlPlaceLMKs::KeyDown(int nChar) {}
-void ModeMdlPlaceLMKs::KeyUp(int nChar) {}
+void ModeMdlPlaceLandmarks::KeyDown(int nChar) {}
+void ModeMdlPlaceLandmarks::KeyUp(int nChar) {}
 
 
-bool ModeMdlPlaceLMKs::CanLeaveMode()
+bool ModeMdlPlaceLandmarks::CanLeaveMode()
 {
   return true;
 }
 
 
-void ModeMdlPlaceLMKs::StartMode()
+void ModeMdlPlaceLandmarks::StartMode()
 {
   ImageCore::GetInst()->InitializeVolFlgByLockedMask();
 
@@ -178,7 +178,7 @@ void ModeMdlPlaceLMKs::StartMode()
 }
 
 
-void ModeMdlPlaceLMKs::FinishSegmentation() 
+void ModeMdlPlaceLandmarks::FinishSegmentation() 
 {
   ImageCore::GetInst()->StoreForegroundAsNewMask();
   ModeCore::GetInst()->ModeSwitch(MODE_VIS_MASK);
@@ -210,7 +210,7 @@ static void DrawColoredLandmark(const TMesh& lmk_mesh, const std::vector<EVec3f>
 static float COLOR_HY[4] = { 0.3f, 0.4f, 0.1f, 0.3f };
 
 
-void ModeMdlPlaceLMKs::DrawScene(const EVec3f& cam_pos, const EVec3f& cam_center)
+void ModeMdlPlaceLandmarks::DrawScene(const EVec3f& cam_pos, const EVec3f& cam_center)
 {
   BindAllVolumes();
 
@@ -248,7 +248,7 @@ static void GenIsoSurfaceHalf(const EVec3i reso, const EVec3f pitch, const short
 }
 
 
-void ModeMdlPlaceLMKs::GenIsoSurface(const int isovalue) 
+void ModeMdlPlaceLandmarks::GenIsoSurface(const int isovalue) 
 {
   m_isovalue = isovalue;
 
@@ -265,7 +265,7 @@ void ModeMdlPlaceLMKs::GenIsoSurface(const int isovalue)
 }
 
 
-bool ModeMdlPlaceLMKs::PickIsoSurface(const EVec3f& ray_pos, const EVec3f& ray_dir, EVec3f& pos) 
+bool ModeMdlPlaceLandmarks::PickIsoSurface(const EVec3f& ray_pos, const EVec3f& ray_dir, EVec3f& pos) 
 {
   EVec3f p;
   bool pick = m_isosurface.PickByRay(ray_pos, ray_dir, p);
@@ -275,7 +275,7 @@ bool ModeMdlPlaceLMKs::PickIsoSurface(const EVec3f& ray_pos, const EVec3f& ray_d
 }
 
 
-void ModeMdlPlaceLMKs::ExportLandmarks(std::string fname) 
+void ModeMdlPlaceLandmarks::ExportLandmarks(std::string fname) 
 {
   std::ofstream ofs(fname.c_str());
   if (!ofs.is_open()) 
@@ -291,7 +291,7 @@ void ModeMdlPlaceLMKs::ExportLandmarks(std::string fname)
 }
 
 
-void ModeMdlPlaceLMKs::ImportLandmarks(std::string fname) 
+void ModeMdlPlaceLandmarks::ImportLandmarks(std::string fname) 
 {
   std::ifstream ifs(fname);
   if (ifs.fail()) 

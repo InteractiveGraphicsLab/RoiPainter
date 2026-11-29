@@ -10,7 +10,7 @@
 #pragma managed
 #include "FormStackOrder.h"
 #include "FormIntegerSelection.h"
-#include "climessagebox.h"
+#include "CliMessageBox.h"
 
 #pragma unmanaged
 

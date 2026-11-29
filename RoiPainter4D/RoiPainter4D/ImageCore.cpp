@@ -8,7 +8,7 @@
 #pragma unmanaged
 
 
-#include "../COMMON/tvolumelader.h"
+#include "../COMMON/tvolumeloader.h"
 #include "tmarchingcubes.h"
 #include <deque>
 #include <iostream>

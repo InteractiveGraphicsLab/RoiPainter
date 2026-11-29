@@ -30,19 +30,19 @@
     <ClCompile Include="ModeCore.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
-    <ClCompile Include="Mode\ModeVizNormal.cpp">
+    <ClCompile Include="Mode\ModeVisNormal.cpp">
       <Filter>Mode</Filter>
     </ClCompile>
     <ClCompile Include="Mode\GlslShader.cpp">
       <Filter>Mode</Filter>
     </ClCompile>
-    <ClCompile Include="Mode\ModeVizMask.cpp">
+    <ClCompile Include="Mode\ModeVisMask.cpp">
       <Filter>Mode</Filter>
     </ClCompile>
     <ClCompile Include="ImageCore.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
-    <ClCompile Include="CrsSecCore.cpp">
+    <ClCompile Include="CrssecCore.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
     <ClCompile Include="FormVisParam.cpp">
@@ -66,7 +66,7 @@
     <ClCompile Include="FormVisMask.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
-    <ClCompile Include="Mode\ModeSegRigidICP.cpp">
+    <ClCompile Include="Mode\ModeSegRigidIcp.cpp">
       <Filter>Mode</Filter>
     </ClCompile>
     <ClCompile Include="FormSegRigidICP.cpp">
@@ -105,7 +105,7 @@
     <ClCompile Include="FormSegBolus.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
-    <ClCompile Include="SplineCurve_3D.cpp">
+    <ClCompile Include="SplineCurve3D.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
     <ClCompile Include="GeneralizedCylinder.cpp">
@@ -162,13 +162,13 @@
     <ClCompile Include="FormSegStrokeFfd.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
-    <ClCompile Include="Mode\ModePlaceCPs.cpp">
+    <ClCompile Include="Mode\ModePlaceCps.cpp">
       <Filter>Mode</Filter>
     </ClCompile>
     <ClCompile Include="FormPlaceCPs.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\COMMON\tvolumelader.cpp">
+    <ClCompile Include="..\..\COMMON\tvolumeloader.cpp">
       <Filter>COMMON</Filter>
     </ClCompile>
     <ClCompile Include="..\..\COMMON\DeformationStrokes.cpp">
@@ -191,7 +191,7 @@
     <ClInclude Include="ModeCore.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="Mode\ModeVizNormal.h">
+    <ClInclude Include="Mode\ModeVisNormal.h">
       <Filter>Mode</Filter>
     </ClInclude>
     <ClInclude Include="Mode\ModeInterface.h">
@@ -200,13 +200,13 @@
     <ClInclude Include="Mode\GlslShader.h">
       <Filter>Mode</Filter>
     </ClInclude>
-    <ClInclude Include="Mode\ModeVizMask.h">
+    <ClInclude Include="Mode\ModeVisMask.h">
       <Filter>Mode</Filter>
     </ClInclude>
     <ClInclude Include="ImageCore.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="CrsSecCore.h">
+    <ClInclude Include="CrssecCore.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
     <ClInclude Include="FormVisParam.h">
@@ -230,7 +230,7 @@
     <ClInclude Include="FormVisMask.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="Mode\ModeSegRigidICP.h">
+    <ClInclude Include="Mode\ModeSegRigidIcp.h">
       <Filter>Mode</Filter>
     </ClInclude>
     <ClInclude Include="FormSegRigidICP.h">
@@ -269,7 +269,7 @@
     <ClInclude Include="FormSegBolus.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="SplineCurve_3D.h">
+    <ClInclude Include="SplineCurve3D.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
     <ClInclude Include="GeneralizedCylinder.h">
@@ -308,7 +308,7 @@
     <ClInclude Include="..\..\COMMON\HarmCoord3D.h">
       <Filter>COMMON</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\COMMON\kcurves.h">
+    <ClInclude Include="..\..\COMMON\KCurves.h">
       <Filter>COMMON</Filter>
     </ClInclude>
     <ClInclude Include="..\..\COMMON\OglForCLI.h">
@@ -344,19 +344,19 @@
     <ClInclude Include="FormSegStrokeFfd.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="Mode\ModePlaceCPs.h">
+    <ClInclude Include="Mode\ModePlaceCps.h">
       <Filter>Mode</Filter>
     </ClInclude>
     <ClInclude Include="FormPlaceCPs.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\COMMON\tvolumelader.h">
+    <ClInclude Include="..\..\COMMON\tvolumeloader.h">
       <Filter>COMMON</Filter>
     </ClInclude>
     <ClInclude Include="..\..\COMMON\DeformationStrokes.h">
       <Filter>COMMON</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\COMMON\deform_by_stroke.h">
+    <ClInclude Include="..\..\COMMON\DeformByStroke.h">
       <Filter>COMMON</Filter>
     </ClInclude>
     <ClInclude Include="FormRefCurveDeform.h">

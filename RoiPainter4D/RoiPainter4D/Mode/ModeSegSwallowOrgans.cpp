@@ -3,7 +3,7 @@
 #include "ModeCommonTools.h"
 #include "ImageCore.h"
 #include "ModeCore.h"
-#include "CrsSecCore.h"
+#include "CrssecCore.h"
 
 #pragma managed
 #include "CliMessageBox.h"

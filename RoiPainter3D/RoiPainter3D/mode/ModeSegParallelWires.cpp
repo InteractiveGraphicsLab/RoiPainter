@@ -2,8 +2,8 @@
 #include "ModeSegParallelWires.h"
 #include "ModeCommonTools.h"
 #include "ImageCore.h"
-#include "CrsSecCore.h"
-#include "kcurves.h"
+#include "CrssecCore.h"
+#include "KCurves.h"
 #include "tcolor.h"
 #include <fstream>
 #include "../ModeCore.h"
@@ -12,7 +12,7 @@
 #include "FormSegParallelWires.h"
 #include "FormMain.h"
 #include "FormVisParam.h"
-#include "climessagebox.h"
+#include "CliMessageBox.h"
 
 #pragma unmanaged
 

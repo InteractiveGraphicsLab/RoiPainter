@@ -1,5 +1,5 @@
 #pragma unmanaged 
-#include "ModeVizMask.h"
+#include "ModeVisMask.h"
 #include "ImageCore.h"
 #include "ModeCommonTools.h"
 
@@ -13,26 +13,26 @@
 using namespace RoiPainter4D;
 
 
-ModeVizMask::ModeVizMask()
+ModeVisMask::ModeVisMask()
 {
-  std::cout << "ModeVizMask const...----------------------\n";
+  std::cout << "ModeVisMask const...----------------------\n";
   m_bL = m_bR = m_bM = false;
-  std::cout << "ModeVizMask DONE -------------------------\n";
+  std::cout << "ModeVisMask DONE -------------------------\n";
 }
 
 
-ModeVizMask::~ModeVizMask()
+ModeVisMask::~ModeVisMask()
 {
 }
 
 
-bool ModeVizMask::CanEndMode()
+bool ModeVisMask::CanEndMode()
 {
   return true;
 }
 
 
-void ModeVizMask::StartMode()
+void ModeVisMask::StartMode()
 {
   m_bL = m_bR = m_bM = false;
   
@@ -44,13 +44,13 @@ void ModeVizMask::StartMode()
 
 ////////////////////////////////////////////////////////////////////////////
 //MouseListener/////////////////////////////////////////////////////////////
-void ModeVizMask::LBtnDown(const EVec2i &p, OglForCLI *ogl)
+void ModeVisMask::LBtnDown(const EVec2i &p, OglForCLI *ogl)
 {
   m_bL = true;
   ogl->BtnDown_Trans(p);
 }
 
-void ModeVizMask::LBtnUp(const EVec2i &p, OglForCLI *ogl)
+void ModeVisMask::LBtnUp(const EVec2i &p, OglForCLI *ogl)
 {
   m_bL = false;
   ogl->BtnUp();
@@ -58,13 +58,13 @@ void ModeVizMask::LBtnUp(const EVec2i &p, OglForCLI *ogl)
 }
 
 
-void ModeVizMask::RBtnDown(const EVec2i &p, OglForCLI *ogl)
+void ModeVisMask::RBtnDown(const EVec2i &p, OglForCLI *ogl)
 {
   m_bR = true;
   ogl->BtnDown_Rot(p);
 }
 
-void ModeVizMask::RBtnUp(const EVec2i &p, OglForCLI *ogl)
+void ModeVisMask::RBtnUp(const EVec2i &p, OglForCLI *ogl)
 {
   m_bR = false;
   ogl->BtnUp();
@@ -72,13 +72,13 @@ void ModeVizMask::RBtnUp(const EVec2i &p, OglForCLI *ogl)
 }
 
 
-void ModeVizMask::MBtnDown(const EVec2i &p, OglForCLI *ogl)
+void ModeVisMask::MBtnDown(const EVec2i &p, OglForCLI *ogl)
 {
   m_bM = true;
   ogl->BtnDown_Zoom(p);
 }
 
-void ModeVizMask::MBtnUp(const EVec2i &p, OglForCLI *ogl)
+void ModeVisMask::MBtnUp(const EVec2i &p, OglForCLI *ogl)
 {
   m_bM = false;
   ogl->BtnUp();
@@ -86,14 +86,14 @@ void ModeVizMask::MBtnUp(const EVec2i &p, OglForCLI *ogl)
 }
 
 
-void ModeVizMask::LBtnDclk(const EVec2i &p, OglForCLI *ogl) {}
-void ModeVizMask::RBtnDclk(const EVec2i &p, OglForCLI *ogl) {}
-void ModeVizMask::MBtnDclk(const EVec2i &p, OglForCLI *ogl) {}
-void ModeVizMask::KeyDown(int nChar) {}
-void ModeVizMask::KeyUp(int nChar) {}
+void ModeVisMask::LBtnDclk(const EVec2i &p, OglForCLI *ogl) {}
+void ModeVisMask::RBtnDclk(const EVec2i &p, OglForCLI *ogl) {}
+void ModeVisMask::MBtnDclk(const EVec2i &p, OglForCLI *ogl) {}
+void ModeVisMask::KeyDown(int nChar) {}
+void ModeVisMask::KeyUp(int nChar) {}
 
 
-void ModeVizMask::MouseMove(const EVec2i &p, OglForCLI *ogl)
+void ModeVisMask::MouseMove(const EVec2i &p, OglForCLI *ogl)
 {
   if (!m_bL && !m_bR && !m_bM) return;
 
@@ -102,7 +102,7 @@ void ModeVizMask::MouseMove(const EVec2i &p, OglForCLI *ogl)
 }
 
 
-void ModeVizMask::MouseWheel(const EVec2i &p, short z_delta, OglForCLI *ogl)
+void ModeVisMask::MouseWheel(const EVec2i &p, short z_delta, OglForCLI *ogl)
 {
   if(!WheelingCrssec(p, z_delta, ogl) ) 
   {
@@ -112,7 +112,7 @@ void ModeVizMask::MouseWheel(const EVec2i &p, short z_delta, OglForCLI *ogl)
 }
 
 
-void ModeVizMask::DrawScene(const EVec3f &cam_pos, const EVec3f &cam_cnt)
+void ModeVisMask::DrawScene(const EVec3f &cam_pos, const EVec3f &cam_cnt)
 {
   ImageCore::GetInst()->UpdateImgMaskColor();
 

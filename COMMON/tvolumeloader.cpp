@@ -1,6 +1,6 @@
 #pragma unmanaged
 
-#include "tvolumelader.h"
+#include "tvolumeloader.h"
 #include "../tdcmtk.h"
 #include "MhaReader.h"
 

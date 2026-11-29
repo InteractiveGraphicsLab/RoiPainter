@@ -6,7 +6,7 @@
 #include "CliMessageBox.h"
 
 #pragma unmanaged
-#include "Mode\ModeSegRigidICP.h"
+#include "Mode\ModeSegRigidIcp.h"
 #include "ImageCore.h"
 #pragma managed
 
@@ -55,7 +55,7 @@ System::Void FormSegRigidICP::BtnGenIsoSurfClick(System::Object^  sender, System
     button_runicp_allPara_->Enabled = true;
   }
 
-	ModeSegRigidICP::GetInst()->GenIsoSurface(trackbar_setisoValue_->Value, true);
+	ModeSegRigidIcp::GetInst()->GenIsoSurface(trackbar_setisoValue_->Value, true);
 	formMain_RedrawMainPanel();
 }
 
@@ -86,7 +86,7 @@ System::Void FormSegRigidICP::BtnLoadSurfaceClick(System::Object^  sender, Syste
 
 	IntPtr mptr = Marshal::StringToHGlobalAnsi(dlg->FileName);
 	std::string fname = static_cast<const char*>(mptr.ToPointer());
-	ModeSegRigidICP::GetInst()->LoadSrcSurface(fname);
+	ModeSegRigidIcp::GetInst()->LoadSrcSurface(fname);
 
 	formMain_RedrawMainPanel();
 }
@@ -107,7 +107,7 @@ System::Void FormSegRigidICP::BtnRunICPClick(System::Object^  sender, System::Ev
 
   int   numLv    = 6;		// m_spin_ICPnumLv.GetPos32();
   float rejScale = 2.5;	// (float)m_spin_ICPrejectScale.GetPos32();
-  ModeSegRigidICP::GetInst()->PerformTracking(rejScale, numLv, startI, endI, false);
+  ModeSegRigidIcp::GetInst()->PerformTracking(rejScale, numLv, startI, endI, false);
   formMain_RedrawMainPanel();
 }
 
@@ -121,7 +121,7 @@ System::Void FormSegRigidICP::BtnRunICPAllParaClick(System::Object^  sender, Sys
 
   int   numLv    = 6;		// m_spin_ICPnumLv.GetPos32();
   float rejScale = 2.5;	// (float)m_spin_ICPrejectScale.GetPos32();
-  ModeSegRigidICP::GetInst()->PerformTracking(rejScale, numLv, startI, endI, true);
+  ModeSegRigidIcp::GetInst()->PerformTracking(rejScale, numLv, startI, endI, true);
 
   formMain_RedrawMainPanel();
 }
@@ -134,7 +134,7 @@ System::Void FormSegRigidICP::BtnRunICPCurrentClick(System::Object^  sender, Sys
   
   int   numLv    = 6;		// m_spin_ICPnumLv.GetPos32();
   float rejScale = 2.5;	// (float)m_spin_ICPrejectScale.GetPos32();
-  ModeSegRigidICP::GetInst()->PerformTracking(rejScale, numLv, cur_frames, cur_frames, false);
+  ModeSegRigidIcp::GetInst()->PerformTracking(rejScale, numLv, cur_frames, cur_frames, false);
 
   formMain_RedrawMainPanel();
 }
@@ -149,7 +149,7 @@ System::Void FormSegRigidICP::BtnFinishandStoreCurrentFrameClick(
 {
   button_finish_->Enabled = false;
   button_finish_currentframe->Enabled = false;
-  ModeSegRigidICP::GetInst()->FinishSegmentation(false);
+  ModeSegRigidIcp::GetInst()->FinishSegmentation(false);
 }
 
 
@@ -167,7 +167,7 @@ static void ExportICPMatrixSequence()
   {
 	  IntPtr mptr = System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(dlg->FileName);
     std::string fname = static_cast<const char*>(mptr.ToPointer());
-	  ModeSegRigidICP::GetInst()->ExportMatrixSequence(fname);
+	  ModeSegRigidIcp::GetInst()->ExportMatrixSequence(fname);
   }
 }
 
@@ -193,7 +193,7 @@ System::Void FormSegRigidICP::button_import_mats__Click(
 
   IntPtr mptr = Marshal::StringToHGlobalAnsi(dlg->FileName);
   std::string fname = static_cast<const char*>(mptr.ToPointer());
-  ModeSegRigidICP::GetInst()->ImportMatrixSequence(fname);
+  ModeSegRigidIcp::GetInst()->ImportMatrixSequence(fname);
 }
 
 
@@ -208,13 +208,13 @@ System::Void FormSegRigidICP::BtnFinishandStoreAllFrameClick(
   {
     ExportICPMatrixSequence();
   }
-  ModeSegRigidICP::GetInst()->FinishSegmentation(true);
+  ModeSegRigidIcp::GetInst()->FinishSegmentation(true);
 }
 
 
 System::Void FormSegRigidICP::BtnCancelClick(System::Object^  sender, System::EventArgs^  e)
 {
-  ModeSegRigidICP::GetInst()->CancelSegmentation();
+  ModeSegRigidIcp::GetInst()->CancelSegmentation();
 }
 
 
@@ -255,7 +255,7 @@ System::Void FormSegRigidICP::btnGenTest_Click(System::Object^  sender, System::
   button_runicp_current_->Enabled = false;
   button_runicp_allPara_->Enabled = false;
 
-  ModeSegRigidICP::GetInst()->GenIsoSurface(trackbar_setisoValue_->Value, false, formVisParam_getframeI());
+  ModeSegRigidIcp::GetInst()->GenIsoSurface(trackbar_setisoValue_->Value, false, formVisParam_getframeI());
   formMain_RedrawMainPanel();
 }
 

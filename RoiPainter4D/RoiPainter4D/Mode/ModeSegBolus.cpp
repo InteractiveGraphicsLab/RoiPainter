@@ -1,7 +1,7 @@
 #pragma unmanaged
 #include "ModeSegBolus.h"
 #include "ModeCommonTools.h"
-#include "CrsSecCore.h"
+#include "CrssecCore.h"
 #include "ImageCore.h"
 #include "ModeCore.h"
 

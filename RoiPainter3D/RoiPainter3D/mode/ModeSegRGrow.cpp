@@ -3,7 +3,7 @@
 #include "ModeCommonTools.h"
 #include "ImageCore.h"
 #include "ModeCore.h"
-#include "CrsSecCore.h"
+#include "CrssecCore.h"
 #include "tqueue.h"
 #include "tcolor.h"
 
@@ -11,7 +11,7 @@
 #include "FormMain.h"
 #include "FormVisParam.h"
 #include "FormSegRGrow.h"
-#include "climessagebox.h"
+#include "CliMessageBox.h"
 
 #pragma unmanaged
 

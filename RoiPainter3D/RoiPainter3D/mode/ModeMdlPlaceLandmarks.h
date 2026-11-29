@@ -9,7 +9,7 @@
 #pragma unmanaged
 
 
-class ModeMdlPlaceLMKs : public ModeInterface
+class ModeMdlPlaceLandmarks : public ModeInterface
 {
 private:
 	// 等値面
@@ -22,11 +22,11 @@ private:
 	float m_lmk_radius;
 	TMesh m_lmk_mesh;
 
-	ModeMdlPlaceLMKs();
+	ModeMdlPlaceLandmarks();
 public:
-	static ModeMdlPlaceLMKs* GetInst() 
+	static ModeMdlPlaceLandmarks* GetInst() 
 	{
-		static ModeMdlPlaceLMKs p;
+		static ModeMdlPlaceLandmarks p;
 		return &p;
 	}
 

@@ -165,7 +165,7 @@
     <ClInclude Include="..\..\3rdParty\riken\TWatershedEx.h" />
     <ClInclude Include="..\..\3rdParty\vvv\ddsbase.h" />
     <ClInclude Include="..\..\COMMON\HarmCoord3D.h" />
-    <ClInclude Include="..\..\COMMON\kcurves.h" />
+    <ClInclude Include="..\..\COMMON\KCurves.h" />
     <ClInclude Include="..\..\COMMON\OglForCLI.h" />
     <ClInclude Include="..\..\COMMON\OglImage.h" />
     <ClInclude Include="..\..\COMMON\tcolor.h" />
@@ -176,8 +176,8 @@
     <ClInclude Include="..\..\COMMON\tmesh.h" />
     <ClInclude Include="..\..\COMMON\tqueue.h" />
     <ClInclude Include="..\..\COMMON\ttrianglesoup.h" />
-    <ClInclude Include="climessagebox.h" />
-    <ClInclude Include="CrsSecCore.h" />
+    <ClInclude Include="CliMessageBox.h" />
+    <ClInclude Include="CrssecCore.h" />
     <ClInclude Include="FormIntegerSelection.h">
       <FileType>CppForm</FileType>
     </ClInclude>
@@ -233,7 +233,7 @@
     <ClInclude Include="mode\GlslShader.h" />
     <ClInclude Include="mode\ModeCommonTools.h" />
     <ClInclude Include="mode\ModeInterface.h" />
-    <ClInclude Include="mode\ModeMdlPlaceLMKs.h" />
+    <ClInclude Include="mode\ModeMdlPlaceLandmarks.h" />
     <ClInclude Include="mode\ModeRefSplitByPlane.h" />
     <ClInclude Include="mode\ModeRefStrokeTrim.h" />
     <ClInclude Include="mode\ModeSegGCut.h" />
@@ -241,8 +241,8 @@
     <ClInclude Include="mode\ModeSegParallelWires.h" />
     <ClInclude Include="mode\ModeSegRGrow.h" />
     <ClInclude Include="mode\ModeSegVoxelPaint.h" />
-    <ClInclude Include="mode\ModeVizMask.h" />
-    <ClInclude Include="mode\ModeVizNormal.h" />
+    <ClInclude Include="mode\ModeVisMask.h" />
+    <ClInclude Include="mode\ModeVisNormal.h" />
     <ClInclude Include="resource.h" />
     <ClInclude Include="ViewAngleCore.h" />
   </ItemGroup>
@@ -258,7 +258,7 @@
     <ClCompile Include="..\..\COMMON\tmesh.cpp" />
     <ClCompile Include="..\..\COMMON\ttrianglesoup.cpp" />
     <ClCompile Include="AssemblyInfo.cpp" />
-    <ClCompile Include="CrsSecCore.cpp" />
+    <ClCompile Include="CrssecCore.cpp" />
     <ClCompile Include="FormIntegerSelection.cpp" />
     <ClCompile Include="FormMain.cpp" />
     <ClCompile Include="FormMaskIDselection.cpp" />
@@ -281,7 +281,7 @@
     <ClCompile Include="mode\GlslShader.cpp" />
     <ClCompile Include="mode\ModeCommonTools.cpp" />
     <ClCompile Include="mode\ModeInterface.cpp" />
-    <ClCompile Include="mode\ModeMdlPlaceLMKs.cpp" />
+    <ClCompile Include="mode\ModeMdlPlaceLandmarks.cpp" />
     <ClCompile Include="mode\ModeRefSplitByPlane.cpp" />
     <ClCompile Include="mode\ModeRefStrokeTrim.cpp" />
     <ClCompile Include="mode\ModeSegGCut.cpp" />
@@ -289,8 +289,8 @@
     <ClCompile Include="mode\ModeSegParallelWires.cpp" />
     <ClCompile Include="mode\ModeSegRGrow.cpp" />
     <ClCompile Include="mode\ModeSegVoxelPaint.cpp" />
-    <ClCompile Include="mode\ModeVizMask.cpp" />
-    <ClCompile Include="mode\ModeVizNormal.cpp" />
+    <ClCompile Include="mode\ModeVisMask.cpp" />
+    <ClCompile Include="mode\ModeVisNormal.cpp" />
     <ClCompile Include="RoiPainter3D.cpp" />
     <ClCompile Include="ViewAngleCore.cpp" />
   </ItemGroup>

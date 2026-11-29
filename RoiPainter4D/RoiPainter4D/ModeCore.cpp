@@ -1,11 +1,11 @@
 #pragma unmanaged
 #include "ModeCore.h"
 
-#include "Mode/ModeVizNormal.h"
-#include "Mode/ModeVizMask.h"
+#include "Mode/ModeVisNormal.h"
+#include "Mode/ModeVisMask.h"
 #include "Mode/ModeSegRGrow.h"
 #include "Mode/ModeSegPixPaint.h"
-#include "Mode/ModeSegRigidICP.h"
+#include "Mode/ModeSegRigidIcp.h"
 #include "Mode/ModeSegLocalRGrow.h"
 #include "Mode/ModeSegBolus.h"
 #include "Mode/ModeSegSwallowOrgans.h"
@@ -13,7 +13,7 @@
 #include "Mode/ModeSegJointTracker.h"
 #include "Mode/ModeSegBronchi.h"
 #include "Mode/ModeSegStrokeFfd.h"
-#include "Mode/ModePlaceCPs.h"
+#include "Mode/ModePlaceCps.h"
 #include "Mode/ModeRefCurveDeform.h"
 
 #pragma managed
@@ -41,7 +41,7 @@ ModeCore::ModeCore()
 {
   std::cout << "ModeCore Constructor\n";
 
-  m_mode = ModeVizNormal::GetInst();
+  m_mode = ModeVisNormal::GetInst();
   //m_mode->startMode();
 
   std::cout << "ModeCore Constructor Done \n";
@@ -60,10 +60,10 @@ void ModeCore::ModeSwitch(MODE_ID m)
 
   if (!m_mode->CanEndMode()) return;
 
-  if      (m == MODE_VIS_MASK   )   m_mode = ModeVizMask::GetInst();
+  if      (m == MODE_VIS_MASK   )   m_mode = ModeVisMask::GetInst();
   else if (m == MODE_SEG_REGGROW)   m_mode = ModeSegRGrow::GetInst();
   else if (m == MODE_SEG_PIXPAINT)  m_mode = ModeSegPixPaint::GetInst();
-  else if (m == MODE_SEG_RIGIDICP)  m_mode = ModeSegRigidICP::GetInst();
+  else if (m == MODE_SEG_RIGIDICP)  m_mode = ModeSegRigidIcp::GetInst();
   //else if (m == MODE_SEG_PARACONT) 
   //  m_mode = ModeSegParaConts::getInst();
   else if (m == MODE_SEG_LCLRGROW)   m_mode = ModeSegLocalRGrow::GetInst();
@@ -73,10 +73,10 @@ void ModeCore::ModeSwitch(MODE_ID m)
   else if (m == MODE_SEG_JTRACKER)   m_mode = ModeSegJointTracker::GetInst();
   else if (m == MODE_SEG_STROKEFFD)  m_mode = ModeSegStrokeFfd::GetInst();
   else if (m == MODE_SEG_BRONCHI )   m_mode = ModeSegBronchi::GetInst();
-  else if (m == MODE_PLC_CPS)        m_mode = ModePlaceCPs  ::GetInst();
+  else if (m == MODE_PLC_CPS)        m_mode = ModePlaceCps  ::GetInst();
   else if (m == MODE_REF_CURVEDEFORM)m_mode = ModeRefCurveDeform::GetInst();
   else
-    m_mode = ModeVizNormal ::GetInst();
+    m_mode = ModeVisNormal ::GetInst();
 
   // Hide all Forms
   formVisMask_Hide();

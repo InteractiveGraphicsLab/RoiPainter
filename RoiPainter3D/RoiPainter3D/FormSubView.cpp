@@ -5,7 +5,7 @@
 
 #pragma unmanaged
 #include "ImageCore.h"
-#include "CrsSecCore.h"
+#include "CrssecCore.h"
 #include "ModeCore.h"
 #include "ViewAngleCore.h"
 

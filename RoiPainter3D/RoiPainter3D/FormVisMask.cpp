@@ -3,7 +3,7 @@
 #include "FormMain.h"
 #include "FormMaskIDselection.h"
 #include "FormIntegerSelection.h"
-#include "climessagebox.h"
+#include "CliMessageBox.h"
 
 #pragma unmanaged
 #include "ImageCore.h"

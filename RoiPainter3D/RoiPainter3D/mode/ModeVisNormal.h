@@ -5,17 +5,17 @@
 #include "ModeInterface.h"
 #include <vector>
 
-class ModeVizNormal : public ModeInterface
+class ModeVisNormal : public ModeInterface
 {
   bool m_bDrawStr;
   std::vector<EVec3f> m_stroke;
 
-  ModeVizNormal();
+  ModeVisNormal();
 public:
-  ~ModeVizNormal();
+  ~ModeVisNormal();
 
-  static ModeVizNormal* getInst() { 
-    static ModeVizNormal p; 
+  static ModeVisNormal* getInst() { 
+    static ModeVisNormal p; 
     return &p; 
   }
 

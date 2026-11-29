@@ -23,8 +23,8 @@ class OglForCLI;
 
 enum MODE_ID
 {
-	MODE_VIS_NORMAL    , // ModeVizNormal       
-	MODE_VIS_MASK      , // ModeVizMask    
+	MODE_VIS_NORMAL    , // ModeVisNormal       
+	MODE_VIS_MASK      , // ModeVisMask    
 	MODE_SEG_REGGROW   , // ModeSegRegGrow     
 	MODE_SEG_GCUT      , // ModeSegGGut           
 	MODE_SEG_VOXPAINT  , // ModeSegVoxelPaint
@@ -34,7 +34,7 @@ enum MODE_ID
 	MODE_REF_STRKTRIM  , // ModeRefStrokeTrim
 	MODE_REF_VOXPAINT  , // ModeSegVoxelPaint
 	MODE_REF_SPLITPLANE, // ModeRefSplitByPlane
-	MODE_MDL_PLACELMK    // ModeMdlPlaceLMKs    
+	MODE_MDL_PLACELMK    // ModeMdlPlaceLandmarks    
 };
 
 

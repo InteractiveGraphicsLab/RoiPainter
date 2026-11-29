@@ -1,9 +1,9 @@
 #pragma unmanaged
-#include "ModeSegRigidICP.h"
+#include "ModeSegRigidIcp.h"
 #include "ModeCommonTools.h"
 #include "ModeCore.h"
 #include "ImageCore.h"
-#include "CrsSecCore.h"
+#include "CrssecCore.h"
 
 #pragma managed
 #include "FormMain.h"
@@ -32,26 +32,26 @@ using namespace RoiPainter4D;
 using namespace marchingcubes;
 
 
-ModeSegRigidICP::~ModeSegRigidICP()
+ModeSegRigidIcp::~ModeSegRigidIcp()
 {
 }
 
 
 
-ModeSegRigidICP::ModeSegRigidICP() 
+ModeSegRigidIcp::ModeSegRigidIcp() 
 {
-  std::cout << "ModeSegRigidICP...\n";
+  std::cout << "ModeSegRigidIcp...\n";
 
   m_bL = m_bR = m_bM = false;
   m_b_modified = false;
   m_b_draw_stroke = false;
 
-  std::cout << "ModeSegRigidICP done\n";
+  std::cout << "ModeSegRigidIcp done\n";
 }
 
 
 
-bool ModeSegRigidICP::CanEndMode()
+bool ModeSegRigidIcp::CanEndMode()
 {
   if (!m_b_modified) return true;
   return ShowMsgDlgYesNo(MESSAGE_TRUSH_LEAVE, "Leaving?");
@@ -59,7 +59,7 @@ bool ModeSegRigidICP::CanEndMode()
 
 
 
-void ModeSegRigidICP::FinishSegmentation(const bool b_storeallframes)
+void ModeSegRigidIcp::FinishSegmentation(const bool b_storeallframes)
 {
   const int num_frame = ImageCore::GetInst()->GetNumFrames();
   const int num_voxel = ImageCore::GetInst()->GetNumVoxels();
@@ -102,7 +102,7 @@ void ModeSegRigidICP::FinishSegmentation(const bool b_storeallframes)
 
 
 
-void ModeSegRigidICP::CancelSegmentation()
+void ModeSegRigidIcp::CancelSegmentation()
 {
   if (!m_b_modified || ShowMsgDlgYesNo(MESSAGE_TRUSH_LEAVE, "cancel?"))
   {
@@ -125,7 +125,7 @@ void ModeSegRigidICP::CancelSegmentation()
 // flg4d[f][i] : 0  : 背景（never change）, 
 //               1  : 背景 (変化可能)，
 //               255: 前景 
-void ModeSegRigidICP::StartMode()
+void ModeSegRigidIcp::StartMode()
 {
   //init ui flags
   m_bL = m_bR = m_bM = false;
@@ -177,7 +177,7 @@ void ModeSegRigidICP::StartMode()
 
 
 
-void ModeSegRigidICP::LBtnDown(const EVec2i &p, OglForCLI *ogl)
+void ModeSegRigidIcp::LBtnDown(const EVec2i &p, OglForCLI *ogl)
 {
   m_bL = true;
 
@@ -202,7 +202,7 @@ void ModeSegRigidICP::LBtnDown(const EVec2i &p, OglForCLI *ogl)
 
 
 
-void ModeSegRigidICP::LBtnUp(const EVec2i &p, OglForCLI *ogl)
+void ModeSegRigidIcp::LBtnUp(const EVec2i &p, OglForCLI *ogl)
 {
   if (m_b_draw_stroke)
   {
@@ -222,13 +222,13 @@ void ModeSegRigidICP::LBtnUp(const EVec2i &p, OglForCLI *ogl)
 
 
 
-void ModeSegRigidICP::RBtnDown(const EVec2i &p, OglForCLI *ogl)
+void ModeSegRigidIcp::RBtnDown(const EVec2i &p, OglForCLI *ogl)
 {
   m_bR = true;
   ogl->BtnDown_Rot(p);
 }
 
-void ModeSegRigidICP::RBtnUp(const EVec2i &p, OglForCLI *ogl)
+void ModeSegRigidIcp::RBtnUp(const EVec2i &p, OglForCLI *ogl)
 {
   m_bR = false;
   ogl->BtnUp();
@@ -237,22 +237,22 @@ void ModeSegRigidICP::RBtnUp(const EVec2i &p, OglForCLI *ogl)
 
 
 
-void ModeSegRigidICP::MBtnDown(const EVec2i &p, OglForCLI *ogl)
+void ModeSegRigidIcp::MBtnDown(const EVec2i &p, OglForCLI *ogl)
 {
   m_bM = true;
   ogl->BtnDown_Zoom(p);
 }
 
-void ModeSegRigidICP::MBtnUp(const EVec2i &p, OglForCLI *ogl)
+void ModeSegRigidIcp::MBtnUp(const EVec2i &p, OglForCLI *ogl)
 {
   m_bM = false;
   ogl->BtnUp();
   formMain_RedrawMainPanel();
 }
 
-void ModeSegRigidICP::LBtnDclk(const EVec2i &p, OglForCLI *ogl) {}
-void ModeSegRigidICP::RBtnDclk(const EVec2i &p, OglForCLI *ogl) {}
-void ModeSegRigidICP::MBtnDclk(const EVec2i &p, OglForCLI *ogl) {}
+void ModeSegRigidIcp::LBtnDclk(const EVec2i &p, OglForCLI *ogl) {}
+void ModeSegRigidIcp::RBtnDclk(const EVec2i &p, OglForCLI *ogl) {}
+void ModeSegRigidIcp::MBtnDclk(const EVec2i &p, OglForCLI *ogl) {}
 
 
 static void SetMat(const EMat3d &rot, const EVec3d &trans, EMat4d &mat)
@@ -263,7 +263,7 @@ static void SetMat(const EMat3d &rot, const EVec3d &trans, EMat4d &mat)
 }
 
 
-void ModeSegRigidICP::MouseMove(const EVec2i &p, OglForCLI *ogl)
+void ModeSegRigidIcp::MouseMove(const EVec2i &p, OglForCLI *ogl)
 {
   if (!m_bL && !m_bR && !m_bM) return;
 
@@ -318,7 +318,7 @@ void ModeSegRigidICP::MouseMove(const EVec2i &p, OglForCLI *ogl)
 }
 
 
-void ModeSegRigidICP::MouseWheel(const EVec2i &p, short z_delta, OglForCLI *ogl)
+void ModeSegRigidIcp::MouseWheel(const EVec2i &p, short z_delta, OglForCLI *ogl)
 {
   if(!WheelingCrssec(p, z_delta, ogl) ) 
     ogl->ZoomCamera(z_delta * 0.1f);
@@ -327,9 +327,9 @@ void ModeSegRigidICP::MouseWheel(const EVec2i &p, short z_delta, OglForCLI *ogl)
 }
 
 
-void ModeSegRigidICP::KeyUp(int nChar) {}
+void ModeSegRigidIcp::KeyUp(int nChar) {}
 
-void ModeSegRigidICP::KeyDown(int nChar)
+void ModeSegRigidIcp::KeyDown(int nChar)
 {
   if (nChar == VK_TAB)
     m_b_show_source_and_iso_surface = !m_b_show_source_and_iso_surface;
@@ -342,7 +342,7 @@ void ModeSegRigidICP::KeyDown(int nChar)
 static float COLOR_LG[4] = { 0.2f,0.8f,0.2f,0.3f };
 static float COLOR_PB[4] = { 0.4f,0.1f,0.8f,1.0f };
 
-void ModeSegRigidICP::DrawScene(const EVec3f &cam_pos, const EVec3f &cam_cnt)
+void ModeSegRigidIcp::DrawScene(const EVec3f &cam_pos, const EVec3f &cam_cnt)
 {
   const int    frame_idx = formVisParam_getframeI();
   const EVec3f pitch     = ImageCore::GetPitch();
@@ -398,7 +398,7 @@ void ModeSegRigidICP::DrawScene(const EVec3f &cam_pos, const EVec3f &cam_cnt)
 
 
 
-void ModeSegRigidICP::GenIsoSurface(
+void ModeSegRigidIcp::GenIsoSurface(
     const int isovalue,
     const bool do_all_frame, 
     const int frame_idx)
@@ -501,7 +501,7 @@ static void SetOpenCvMatrix(
 
 
 // rigid registrtation for bones in first frame to other frames
-void ModeSegRigidICP::PerformTracking(
+void ModeSegRigidIcp::PerformTracking(
     const float icp_reject_scale,
     const int		icp_number_level,
     const int		start_index,
@@ -586,7 +586,7 @@ void ModeSegRigidICP::PerformTracking(
 
 
 
-void ModeSegRigidICP::LoadSrcSurface(const std::string file_name)
+void ModeSegRigidIcp::LoadSrcSurface(const std::string file_name)
 {
   //obj or stl
   m_source_surface.Clear();
@@ -601,7 +601,7 @@ void ModeSegRigidICP::LoadSrcSurface(const std::string file_name)
 
 
 
-void ModeSegRigidICP::FillInMesh(
+void ModeSegRigidIcp::FillInMesh(
     int start_idx,
     int	end_idx
 )
@@ -657,7 +657,7 @@ void ModeSegRigidICP::FillInMesh(
 
 
 
-void ModeSegRigidICP::ExportMatrixSequence(std::string fname)
+void ModeSegRigidIcp::ExportMatrixSequence(std::string fname)
 {
   
   std::string ext = ".txt";
@@ -694,7 +694,7 @@ void ModeSegRigidICP::ExportMatrixSequence(std::string fname)
 
 
 
-void ModeSegRigidICP::ImportMatrixSequence(std::string fname)
+void ModeSegRigidIcp::ImportMatrixSequence(std::string fname)
 {
   const int &num_frames = ImageCore::GetInst()->GetNumFrames();
   m_icpmats.resize(num_frames);

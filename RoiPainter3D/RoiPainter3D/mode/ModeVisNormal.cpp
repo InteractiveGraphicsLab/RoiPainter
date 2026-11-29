@@ -1,9 +1,9 @@
 #pragma unmanaged
-#include "ModeVizNormal.h"
+#include "ModeVisNormal.h"
 #include "ModeCommonTools.h"
 #include "ImageCore.h"
 #include "ModeCore.h"
-#include "CrsSecCore.h"
+#include "CrssecCore.h"
 #include <iostream>
 
 #pragma managed
@@ -17,30 +17,30 @@ using namespace RoiPainter3D;
 
 
 
-ModeVizNormal::~ModeVizNormal(){}
+ModeVisNormal::~ModeVisNormal(){}
 
-ModeVizNormal::ModeVizNormal() 
+ModeVisNormal::ModeVisNormal() 
 {
-  std::cout << "ModeVizNormal...\n";
+  std::cout << "ModeVisNormal...\n";
 
   m_bL = m_bR = m_bM = false;
   m_bDrawStr = false;
 
-  std::cout << "ModeVizNormal done\n";
+  std::cout << "ModeVisNormal done\n";
 }
 
 
 
-bool ModeVizNormal::CanLeaveMode()
+bool ModeVisNormal::CanLeaveMode()
 {
   return true;
 }
 
 
 
-void ModeVizNormal::StartMode()
+void ModeVisNormal::StartMode()
 {
-  std::cout << "ModeVizNormal...startMode----------\n";
+  std::cout << "ModeVisNormal...startMode----------\n";
 
   m_bL = m_bR = m_bM = false;
   formVisNorm_Show();
@@ -48,12 +48,12 @@ void ModeVizNormal::StartMode()
   //Lock/Unlock pitch box 
   formVisParam_UnlockPitchBox();
 
-  std::cout << "ModeVizNormal...startMode DONE-----\n";
+  std::cout << "ModeVisNormal...startMode DONE-----\n";
 }
 
 
 
-void ModeVizNormal::LBtnDown(const EVec2i &p, OglForCLI *ogl)
+void ModeVisNormal::LBtnDown(const EVec2i &p, OglForCLI *ogl)
 {
   m_bL = true;
 
@@ -66,7 +66,7 @@ void ModeVizNormal::LBtnDown(const EVec2i &p, OglForCLI *ogl)
 }
 
 
-void ModeVizNormal::LBtnUp(const EVec2i &p, OglForCLI *ogl)
+void ModeVisNormal::LBtnUp(const EVec2i &p, OglForCLI *ogl)
 {
   if (m_bDrawStr)
   {
@@ -81,26 +81,26 @@ void ModeVizNormal::LBtnUp(const EVec2i &p, OglForCLI *ogl)
   RedrawScene();
 }
 
-void ModeVizNormal::RBtnDown(const EVec2i &p, OglForCLI *ogl)
+void ModeVisNormal::RBtnDown(const EVec2i &p, OglForCLI *ogl)
 {
   m_bR = true;
   ogl->BtnDown_Rot(p);
 }
 
-void ModeVizNormal::RBtnUp(const EVec2i &p, OglForCLI *ogl)
+void ModeVisNormal::RBtnUp(const EVec2i &p, OglForCLI *ogl)
 {
   m_bR = false;
   ogl->BtnUp();
   RedrawScene(false);
 }
 
-void ModeVizNormal::MBtnDown(const EVec2i &p, OglForCLI *ogl)
+void ModeVisNormal::MBtnDown(const EVec2i &p, OglForCLI *ogl)
 {
   m_bM = true;
   ogl->BtnDown_Zoom(p);
 }
 
-void ModeVizNormal::MBtnUp(const EVec2i &p, OglForCLI *ogl)
+void ModeVisNormal::MBtnUp(const EVec2i &p, OglForCLI *ogl)
 {
   m_bM = false;
   ogl->BtnUp();
@@ -108,12 +108,12 @@ void ModeVizNormal::MBtnUp(const EVec2i &p, OglForCLI *ogl)
 }
 
 
-void ModeVizNormal::LBtnDclk(const EVec2i &p, OglForCLI *ogl) {}
-void ModeVizNormal::RBtnDclk(const EVec2i &p, OglForCLI *ogl) {}
-void ModeVizNormal::MBtnDclk(const EVec2i &p, OglForCLI *ogl) {}
+void ModeVisNormal::LBtnDclk(const EVec2i &p, OglForCLI *ogl) {}
+void ModeVisNormal::RBtnDclk(const EVec2i &p, OglForCLI *ogl) {}
+void ModeVisNormal::MBtnDclk(const EVec2i &p, OglForCLI *ogl) {}
 
 
-void ModeVizNormal::MouseMove(const EVec2i &p, OglForCLI *ogl)
+void ModeVisNormal::MouseMove(const EVec2i &p, OglForCLI *ogl)
 {
   EVec3f rayP, rayD, pos;
   ogl->GetCursorRay(p, rayP, rayD);
@@ -137,7 +137,7 @@ void ModeVizNormal::MouseMove(const EVec2i &p, OglForCLI *ogl)
 }
 
 
-void ModeVizNormal::MouseWheel(const EVec2i &p, short zDelta, OglForCLI *ogl)
+void ModeVisNormal::MouseWheel(const EVec2i &p, short zDelta, OglForCLI *ogl)
 {
   if( !PickToMoveCrossSecByWheeling(p, ogl, zDelta ) )
   {
@@ -147,10 +147,10 @@ void ModeVizNormal::MouseWheel(const EVec2i &p, short zDelta, OglForCLI *ogl)
 }
 
 
-void ModeVizNormal::KeyDown(int nChar) {}
-void ModeVizNormal::KeyUp(int nChar) {}
+void ModeVisNormal::KeyDown(int nChar) {}
+void ModeVisNormal::KeyUp(int nChar) {}
 
-void ModeVizNormal::DrawScene(const EVec3f &camP, const EVec3f &camF)
+void ModeVisNormal::DrawScene(const EVec3f &camP, const EVec3f &camF)
 {
   BindAllVolumes();
 

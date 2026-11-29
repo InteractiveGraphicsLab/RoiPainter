@@ -4,9 +4,9 @@
 #include "ModeCommonTools.h"
 
 #include "ImageCore.h"        
-#include "CrsSecCore.h"       
+#include "CrssecCore.h"       
 #include "ModeCore.h"       
-#include "deform_by_stroke.h" 
+#include "DeformByStroke.h" 
 #include <fstream>
 
 #pragma managed

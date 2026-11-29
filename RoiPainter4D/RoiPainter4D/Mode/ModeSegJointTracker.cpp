@@ -13,7 +13,7 @@
 #include <iostream>
 #include <fstream>
 #include "ImageCore.h"
-#include "ModeSegRigidICP.h"
+#include "ModeSegRigidIcp.h"
 
 //openCV
 #include "thandle3d.h"

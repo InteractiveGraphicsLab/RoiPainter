@@ -1,6 +1,6 @@
 #pragma unmanaged
 
-#include "CrsSecCore.h"
+#include "CrssecCore.h"
 
 #include <map>
 #include <vector>

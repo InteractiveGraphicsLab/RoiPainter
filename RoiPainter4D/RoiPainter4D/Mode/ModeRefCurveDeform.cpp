@@ -5,7 +5,7 @@
 
 #include "OglForCLI.h"   
 #include "ImageCore.h"   
-#include "CrsSecCore.h"  
+#include "CrssecCore.h"  
 #include "LaplacianSurfaceEditing.h"
 #include <fstream>
 #include <queue>
@@ -21,7 +21,7 @@
 #pragma unmanaged
 
 #include "tmarchingcubes.h"
-#include "tvolumelader.h"
+#include "tvolumeloader.h"
 #include "RefCurveDeformData.h"
 #include <algorithm>
 #include <exception>

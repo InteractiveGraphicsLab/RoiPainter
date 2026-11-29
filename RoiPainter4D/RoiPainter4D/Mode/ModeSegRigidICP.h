@@ -20,7 +20,7 @@
 //-----------------------------------------------
 
 
-class ModeSegRigidICP : public ModeInterface
+class ModeSegRigidIcp : public ModeInterface
 {
   //iso surfaces 等値面
   int m_isovalue;
@@ -44,11 +44,11 @@ class ModeSegRigidICP : public ModeInterface
   bool   m_b_show_source_and_iso_surface;
   bool   m_b_modified;
 
-  ModeSegRigidICP();
+  ModeSegRigidIcp();
 public:
-  ~ModeSegRigidICP();
+  ~ModeSegRigidIcp();
 
-  static ModeSegRigidICP* GetInst() { static ModeSegRigidICP p; return &p; }
+  static ModeSegRigidIcp* GetInst() { static ModeSegRigidIcp p; return &p; }
 
   // overload functions ---------------------------------------------
   MODE_ID GetModeID() { return MODE_SEG_RIGIDICP; }

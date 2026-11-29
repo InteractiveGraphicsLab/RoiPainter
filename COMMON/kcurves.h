@@ -460,7 +460,7 @@ namespace KCurves
 
 
 /*
-* OLD : kcurves.h
+* OLD : KCurves.h
 * 
 typedef Eigen::Vector2f EVec2f;
 typedef Eigen::VectorXf EVecXf;

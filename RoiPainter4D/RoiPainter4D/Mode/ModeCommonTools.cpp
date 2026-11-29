@@ -8,7 +8,7 @@
 
 #include "ModeInterface.h"
 #include "OglForCLI.h"
-#include "CrsSecCore.h"
+#include "CrssecCore.h"
 #include "ImageCore.h"
 
 using namespace RoiPainter4D;

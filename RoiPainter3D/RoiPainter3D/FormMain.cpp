@@ -13,14 +13,14 @@
 #include "FormRefSplitByPlane.h"
 #include "formMaskIdSelection.h"
 #include "FormIntegerSelection.h"
-#include "climessagebox.h"
+#include "CliMessageBox.h"
 #include "FormMdlPlaceLMKs.h"
 
 
 #pragma unmanaged
 #include "ImageCore.h"
 #include "ModeCore.h"
-#include "CrsSecCore.h"
+#include "CrssecCore.h"
 #include "ViewAngleCore.h"
 #include <iostream>
 

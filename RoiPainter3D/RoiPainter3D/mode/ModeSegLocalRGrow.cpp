@@ -5,7 +5,7 @@
 #include "ModeCore.h"
 #include "tmesh.h"
 #include "tcolor.h"
-#include "CrsSecCore.h"
+#include "CrssecCore.h"
 #include "LogCore.h"
 #include "thandle3d.h"
 #include <fstream>
@@ -18,7 +18,7 @@
 #include "FormMain.h"
 #include "FormVisParam.h"
 #include "FormSegLocalRGrow.h"
-#include "climessagebox.h"
+#include "CliMessageBox.h"
 
 #pragma unmanaged
 
