@@ -1,4 +1,5 @@
 //理研在籍中、井尻がCG Gems JP用にOpenSourceとして公開したコード
+//modified by Takashi Ijiri (Shibaura Institute of Technology) 2026/11/29
 
 /*------------------------------------------------------------------------------------
 本ソフトウエアは NYSLライセンス (Version 0.9982) にて公開します
@@ -234,8 +235,8 @@ public:
 		m_time = 0;
 
 		double maxFlow = 0;
-		TQueue< BK4_Node* > orphanNodes_S(80,40), orphanNodes_T(80,40);
-		TQueue< BK4_Edge* > aug_pathS    (80,40), aug_pathT    (80,40);
+		TQueue< BK4_Node* > orphanNodes_S(80), orphanNodes_T(80);
+		TQueue< BK4_Edge* > aug_pathS    (80), aug_pathT    (80);
 
 
 		//0...探索木は初期化済み 
@@ -282,14 +283,14 @@ public:
 			eT->capa        -=  pathMaxFlow; 
 			if( eT->capa == 0 ){ orphanNodes_T.push_back( eT->n_from ); eT->n_from->e_parent = 0; } 
 
-			while( aug_pathS.hasElement() )
+			while( !aug_pathS.empty() )
 			{
 				eS = aug_pathS.front(); aug_pathS.pop_front();
 				eS->capa         -=  pathMaxFlow;
 				eS->e_rev->capa  +=  pathMaxFlow;
 				if( eS->capa == 0 ){ orphanNodes_S.push_front( eS->n_to   ); eS->n_to  ->e_parent = 0; }
 			}
-			while( aug_pathT.hasElement() )
+			while( !aug_pathT.empty() )
 			{
 				eT = aug_pathT.front(); aug_pathT.pop_front();
 				eT->capa         -=  pathMaxFlow;
@@ -376,7 +377,7 @@ private:
 		BK4_Node *v, *orphN ;
 		BK4_Edge *e, *parent_candidate;
 
-		while( orphanNodes.hasElement() )
+		while( !orphanNodes.empty() )
 		{
 			orphN = orphanNodes.front(); orphanNodes.pop_front();
 
@@ -419,7 +420,7 @@ private:
 		BK4_Node *v, *orphN;
 		BK4_Edge *e, *parent_candidate;
 
-		while( orphanNodes.hasElement() )
+		while( !orphanNodes.empty() )
 		{
 			orphN = orphanNodes.front(); orphanNodes.pop_front();
 

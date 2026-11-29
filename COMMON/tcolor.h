@@ -22,6 +22,6 @@ static const float C_WHITE[4]     = { 1.0f, 1.0f, 1.0f, 0.5f };
 static const float C_GRAY[4]      = { 0.5f, 0.5f, 0.5f, 0.5f };
 static const float C_BLACK[4]     = { 0.0f, 0.0f, 0.0f, 0.5f };
 
-static const float C_SHIN64[1]       = { 64 };
+static const float C_SHIN64[1]    = { 64 };
 
 #endif

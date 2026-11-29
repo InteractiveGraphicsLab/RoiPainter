@@ -635,7 +635,7 @@ void t_MarchingCubesParallel(
   const int cWH = cW * cH, cWHD = cW*cH*cD;
 
   CellEdgeVtx *cell_edges = new CellEdgeVtx[cWHD];
-  vector<TQueue<EVec3f>> verts_thread( thread_num, TQueue<EVec3f>(W*H*6, W*H*6 ) );
+  vector<TQueue<EVec3f>> verts_thread( thread_num, TQueue<EVec3f>(W*H*6) );
   
   t_MarchingCubesParallel_CalcVertex(pitch, W,H,D,thresh, volume, v_flg, cell_edges, verts_thread);
 
@@ -659,7 +659,7 @@ void t_MarchingCubesParallel(
 
   //4. generate polygon 
 
-  vector<TQueue<TPoly>> polys_thread( thread_num, TQueue<TPoly>(W*H*2, W*H*2 ) );
+  vector<TQueue<TPoly>> polys_thread( thread_num, TQueue<TPoly>(W*H*2) );
 
 #pragma omp parallel for schedule(dynamic)
   for (int cz = 0; cz < cD; ++cz)
@@ -1006,7 +1006,7 @@ void marchingcubes::MarchingCubesPolygonSoup(
   }
 
   const int thread_num = omp_get_max_threads();
-  std::vector<TQueue<EVec3f>> verts_thread( thread_num, TQueue<EVec3f>(W*H*3*6, W*H*3*6 ) );
+  std::vector<TQueue<EVec3f>> verts_thread( thread_num, TQueue<EVec3f>(W*H*3*6) );
   
 #pragma omp parallel for schedule(dynamic)
   for (int cz = cellZs; cz < cellZe; ++cz)
