@@ -165,7 +165,6 @@ void PlanarCurve::DrawCPs(const float color[4], float radius, int select_cp_idx)
   if (m_cps.size() == 0) return;
 
   static float COLOR_W[4] = { 1.0f, 1.0f, 1.0f, 1.0f };
-  static float COLOR_SHIN64[1] = { 64.0f };
   static float COLOR_R[4] = { 1.0f, 0.0f, 0.0f, 1.0f };
 
   glEnable(GL_LIGHTING);
@@ -173,7 +172,7 @@ void PlanarCurve::DrawCPs(const float color[4], float radius, int select_cp_idx)
   for (int i = 0; i < size; ++i)
   {
     const float* c = (i == select_cp_idx) ? COLOR_R : color;
-    TMesh::DrawSphere(m_cps[i], radius, c, c, COLOR_W, COLOR_SHIN64);
+    TMesh::DrawSphere(m_cps[i], radius, c, c, COLOR_W, C_SHIN64);
   }
   glDisable(GL_LIGHTING);
 }
@@ -194,7 +193,7 @@ void PlanarCurve::UpdateCurve()
   }
 
   std::vector<EVec2f> out_cps, out_points;
-  KCurves::compute_kCurves_open(cps_2f, 50, out_cps, out_points);
+  KCurves::ComputeKCurvesOpen(cps_2f, 50, out_cps, out_points);
 
   //failed
   if (out_points.size() == 0) return;
@@ -1150,7 +1149,7 @@ void DeformationStrokes::Stroke::UpdateStroke()
   }
 
   std::vector<EVec2f> out_cps, out_points;
-  KCurves::compute_kCurves_open(cps_2f, 50, out_cps, out_points);
+  KCurves::ComputeKCurvesOpen(cps_2f, 50, out_cps, out_points);
 
   //failed
   if (out_points.size() == 0) return;
@@ -1231,21 +1230,15 @@ void DeformationStrokes::Stroke::DrawControlPoints(const float& _cp_radius, cons
   if (m_cps.size() == 0) return;
 
   // color
-  const float COLOR_W[4] = { 1.0f, 1.0f, 1.0f, 0.5f };
-  const float COLOR_SHIN64[1] = { 64 };
-  const float COLOR_R[4] = { 1.0f, 0.0f, 0.0f, 0.5f };
-  const float COLOR_Y[4] = { 1.0f, 1.0f, 0.0f, 0.5f };
-  const float COLOR_G[4] = { 0.0f, 1.0f, 0.0f, 0.5f };
-  const float COLOR_A[4] = { 0.0f, 1.0f, 1.0f, 0.5f };
 
   const int size = static_cast<int>(m_cps.size());
   for (int i = 0; i < size; ++i)
   {
     const bool flag = (_is_selected && (m_selected_cpid == i));
-    glMaterialfv(GL_FRONT_AND_BACK, GL_SPECULAR, COLOR_W);
-    glMaterialfv(GL_FRONT_AND_BACK, GL_SHININESS, COLOR_SHIN64);
-    glMaterialfv(GL_FRONT_AND_BACK, GL_DIFFUSE, flag ? COLOR_R : (m_shared_idx == -1 ? COLOR_Y : (m_is_locked ? COLOR_G : COLOR_A)));
-    glMaterialfv(GL_FRONT_AND_BACK, GL_AMBIENT, flag ? COLOR_R : (m_shared_idx == -1 ? COLOR_Y : (m_is_locked ? COLOR_G : COLOR_A)));
+    glMaterialfv(GL_FRONT_AND_BACK, GL_SPECULAR, C_WHITE);
+    glMaterialfv(GL_FRONT_AND_BACK, GL_SHININESS, C_SHIN64);
+    glMaterialfv(GL_FRONT_AND_BACK, GL_DIFFUSE, flag ? C_RED : (m_shared_idx == -1 ? C_YELLOW : (m_is_locked ? C_GREEN : C_CYAN)));
+    glMaterialfv(GL_FRONT_AND_BACK, GL_AMBIENT, flag ? C_RED : (m_shared_idx == -1 ? C_YELLOW : (m_is_locked ? C_GREEN : C_CYAN)));
 
     glEnable(GL_LIGHTING);
     TMesh::DrawSphere(m_cps[i], _cp_radius);

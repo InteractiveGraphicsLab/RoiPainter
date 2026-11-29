@@ -1141,8 +1141,8 @@ void LRGSeed::Draw() const
 {
 	//draw seed 
 	glEnable(GL_LIGHTING);
-  const float* c = m_flg_fore ? COLOR_R : COLOR_B;
-  TMesh::DrawSpheres(m_cps, m_cp_radius, c, c, COLOR_W, COLOR_SHIN64);
+  const float* c = m_flg_fore ? C_RED : C_BLUE;
+  TMesh::DrawSpheres(m_cps, m_cp_radius, c, c, C_WHITE, C_SHIN64);
 	glDisable(GL_LIGHTING);
 }
 
@@ -1154,10 +1154,10 @@ void LRGSeed::DrawAsActive() const
 	float diff[4] = { r,0,b,0.3f };
 	float ambi[4] = { 2.0f*r,0,2.0f*b,1.0f };
 
-	glMaterialfv(GL_FRONT_AND_BACK, GL_SPECULAR , COLOR_W);
+	glMaterialfv(GL_FRONT_AND_BACK, GL_SPECULAR , C_WHITE);
 	glMaterialfv(GL_FRONT_AND_BACK, GL_DIFFUSE  , diff);
 	glMaterialfv(GL_FRONT_AND_BACK, GL_AMBIENT  , ambi);
-	glMaterialfv(GL_FRONT_AND_BACK, GL_SHININESS, COLOR_SHIN64);
+	glMaterialfv(GL_FRONT_AND_BACK, GL_SHININESS, C_SHIN64);
 
   glEnable(GL_CULL_FACE );
   glCullFace(GL_BACK);

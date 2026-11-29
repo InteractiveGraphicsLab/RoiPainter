@@ -365,9 +365,9 @@ void ModeSegRigidIcp::DrawScene(const EVec3f &cam_pos, const EVec3f &cam_cnt)
     TMesh::DrawSphere( pivot, pitch[0] * 3);
     float len = cuboid.norm();
     if (FormSegRigidICPBTrans()) 
-      DrawHandleOrthoArrows( pivot, len*0.2, len*0.01, COLOR_R, COLOR_G, COLOR_B);
+      DrawHandleOrthoArrows( pivot, len*0.2, len*0.01, C_RED, C_GREEN, C_BLUE);
     if (FormSegRigidICPBTransPiv()) 
-      DrawHandleOrthoArrows( pivot, len*0.2, len*0.005,COLOR_R, COLOR_R, COLOR_R);
+      DrawHandleOrthoArrows( pivot, len*0.2, len*0.005,C_RED, C_RED, C_RED);
     if (FormSegRigidICPBRot()  )
       DrawHandleOrthoCircles(pivot, len*0.15);
   }
@@ -378,13 +378,13 @@ void ModeSegRigidIcp::DrawScene(const EVec3f &cam_pos, const EVec3f &cam_cnt)
   glPushMatrix();
   glMultMatrixd(m_icpmats[frame_idx].data());
   if (m_b_show_source_and_iso_surface)
-    m_source_surface.Draw(COLOR_PB, COLOR_PB, COLOR_W, COLOR_SHIN64);
+    m_source_surface.Draw(COLOR_PB, COLOR_PB, C_WHITE, C_SHIN64);
   glPopMatrix();
 
   glDepthMask( false );
   glEnable( GL_BLEND );
   if (m_b_show_source_and_iso_surface) 
-    m_isosurfaces[frame_idx].Draw(COLOR_LG, COLOR_LG, COLOR_W, COLOR_SHIN64);
+    m_isosurfaces[frame_idx].Draw(COLOR_LG, COLOR_LG, C_WHITE, C_SHIN64);
   glDisable( GL_BLEND );
   glDisable(GL_LIGHTING);
   glDepthMask( true );

@@ -457,14 +457,11 @@ void ModeFixMask::DrawScene(
 
     for (int i = 0; i < m_matched_pos.size(); ++i)
     {
-      static const float COLOR_W[4] = { 1.0f, 1.0f, 1.0f, 0.5f };
-      static const float COLOR_SHIN64[1] = { 64 };
-      static const float COLOR_G[4] = { 0.0f, 1.0f, 0.0f, 0.5f };
 
-      glMaterialfv(GL_FRONT_AND_BACK, GL_SPECULAR, COLOR_W);
-      glMaterialfv(GL_FRONT_AND_BACK, GL_SHININESS, COLOR_SHIN64);
-      glMaterialfv(GL_FRONT_AND_BACK, GL_DIFFUSE, COLOR_G);
-      glMaterialfv(GL_FRONT_AND_BACK, GL_AMBIENT, COLOR_G);
+      glMaterialfv(GL_FRONT_AND_BACK, GL_SPECULAR, C_WHITE);
+      glMaterialfv(GL_FRONT_AND_BACK, GL_SHININESS, C_SHIN64);
+      glMaterialfv(GL_FRONT_AND_BACK, GL_DIFFUSE, C_GREEN);
+      glMaterialfv(GL_FRONT_AND_BACK, GL_AMBIENT, C_GREEN);
 
       glEnable(GL_LIGHTING);
       TMesh::DrawSphere(m_matched_pos[i], 0.3f);

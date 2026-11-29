@@ -368,7 +368,7 @@ static void DrawColoredCPs(
     float* c = COLOR[i % NUM_COL];
     glPushMatrix();
     glTranslated(cps[i][0], cps[i][1], cps[i][2]);
-    cp_mesh.Draw(c, c, COLOR_W, COLOR_SHIN64);
+    cp_mesh.Draw(c, c, C_WHITE, C_SHIN64);
     glPopMatrix();
   }
 }
@@ -406,16 +406,16 @@ void ModePlaceCps::DrawScene(const EVec3f& cam_pos, const EVec3f& cam_cnt)
     //draw isosurface
     if (FormPlaceCPs_VisIsoSurface())
     {
-      m_isosurfaces[frame_idx].Draw(COLOR_HY, COLOR_HY, COLOR_W, COLOR_SHIN64);
+      m_isosurfaces[frame_idx].Draw(COLOR_HY, COLOR_HY, C_WHITE, C_SHIN64);
     }
 
-    m_template.Draw(COLOR_RB, COLOR_RB, COLOR_W, COLOR_SHIN64);
+    m_template.Draw(COLOR_RB, COLOR_RB, C_WHITE, C_SHIN64);
 
     if (FormPlaceCPs_VisFitTemplate())
     {
       glPushMatrix();
       glMultMatrixf(m_template_rottrans[frame_idx].data());
-      m_template.Draw(COLOR_RB, COLOR_RB, COLOR_W, COLOR_SHIN64);
+      m_template.Draw(COLOR_RB, COLOR_RB, C_WHITE, C_SHIN64);
       DrawColoredCPs(m_cp_mesh, m_template_cps);
       glPopMatrix();
     }

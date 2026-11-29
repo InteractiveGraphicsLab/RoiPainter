@@ -216,7 +216,7 @@ void ModeSegRGrow::DrawScene(
 
   //draw control points
   glEnable(GL_LIGHTING);
-	TMesh::DrawSpheres(m_cps, m_cp_radius, COLOR_R, COLOR_R, COLOR_W, COLOR_SHIN64);
+	TMesh::DrawSpheres(m_cps, m_cp_radius, C_RED, C_RED, C_WHITE, C_SHIN64);
   glDisable(GL_LIGHTING);
 }
 

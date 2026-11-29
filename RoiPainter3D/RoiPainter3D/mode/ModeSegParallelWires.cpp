@@ -720,7 +720,7 @@ void SplineWire::UpdateCurveFromCPs()
 
   //compute curve
   std::vector<EVec2f> curve_2d, new_cps;
-  KCurves::compute_kCurves(cps_2d, 30, new_cps, curve_2d);
+  KCurves::ComputeKCurves(cps_2d, 30, new_cps, curve_2d);
 
   //convert curve 3D --> 2D 
   m_curve.resize( curve_2d.size() );
@@ -750,8 +750,8 @@ void SplineWire::DrawCPs( ) const
   glEnable( GL_LIGHTING );
   for ( int i=0; i < (int)m_cps.size(); ++i)
   { 
-    float *c = (i == 0 || i == m_cps.size() - 1) ? COLOR_G : COLOR_R;
-    TMesh::DrawSphere(m_cps[i], m_cp_radius, c, c, COLOR_W, COLOR_SHIN64);
+    const float *c = (i == 0 || i == m_cps.size() - 1) ? C_GREEN : C_RED;
+    TMesh::DrawSphere(m_cps[i], m_cp_radius, c, c, C_WHITE, C_SHIN64);
   }
   glDisable( GL_LIGHTING );
 

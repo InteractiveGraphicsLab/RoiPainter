@@ -201,7 +201,7 @@ static void DrawColoredLandmark(const TMesh& lmk_mesh, const std::vector<EVec3f>
     glPushMatrix();
     glTranslated(lmk[i][0], lmk[i][1], lmk[i][2]);
 
-    lmk_mesh.Draw(c, c, COLOR_W, COLOR_SHIN64);
+    lmk_mesh.Draw(c, c, C_WHITE, C_SHIN64);
     glPopMatrix();
   }
 }
@@ -219,7 +219,7 @@ void ModeMdlPlaceLandmarks::DrawScene(const EVec3f& cam_pos, const EVec3f& cam_c
   glEnable(GL_LIGHTING);
   DrawColoredLandmark(m_lmk_mesh, m_lmk);
 
-  m_isosurface.Draw(COLOR_HY, COLOR_HY, COLOR_W, COLOR_SHIN64);
+  m_isosurface.Draw(COLOR_HY, COLOR_HY, C_WHITE, C_SHIN64);
 
   if (formVisParam_bRendVol())
   {

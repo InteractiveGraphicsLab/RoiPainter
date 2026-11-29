@@ -352,8 +352,8 @@ void ModeSegGCut::DrawScene (
 	}
 
 	glEnable(GL_LIGHTING);
-	TMesh::DrawSpheres(m_cps_fore, m_cp_radius, COLOR_R, COLOR_R, COLOR_W, COLOR_SHIN64);
-	TMesh::DrawSpheres(m_cps_back, m_cp_radius, COLOR_B, COLOR_B, COLOR_W, COLOR_SHIN64);
+	TMesh::DrawSpheres(m_cps_fore, m_cp_radius, C_RED, C_RED, C_WHITE, C_SHIN64);
+	TMesh::DrawSpheres(m_cps_back, m_cp_radius, C_BLUE, C_BLUE, C_WHITE, C_SHIN64);
 	glDisable(GL_LIGHTING);
 
 }

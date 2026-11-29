@@ -469,9 +469,9 @@ void ModeSegJointTracker::DrawScene(
   if ( FormJTrack_bModeRotBone2() )
     DrawHandleOrthoCircles( CalcCentroid( m_cps_bone2 ), HNDL_R);    
   if ( FormJTrack_bModeTransBone1() ) 
-    DrawHandleOrthoArrows(  CalcCentroid( m_cps_bone1 ), HNDL_R, HNDL_W, COLOR_R, COLOR_G, COLOR_B);
+    DrawHandleOrthoArrows(  CalcCentroid( m_cps_bone1 ), HNDL_R, HNDL_W, C_RED, C_GREEN, C_BLUE);
   if ( FormJTrack_bModeTransBone2() ) 
-    DrawHandleOrthoArrows(  CalcCentroid( m_cps_bone2 ), HNDL_R, HNDL_W, COLOR_R, COLOR_G, COLOR_B);
+    DrawHandleOrthoArrows(  CalcCentroid( m_cps_bone2 ), HNDL_R, HNDL_W, C_RED, C_GREEN, C_BLUE);
   if ( FormJTrack_bModeRotObj()   ) {
     EVec3f gc( (float)m_mats_evalobj[0](0,3), 
                (float)m_mats_evalobj[0](1,3), 
@@ -482,7 +482,7 @@ void ModeSegJointTracker::DrawScene(
     EVec3f gc( (float)m_mats_evalobj[0](0,3), 
                (float)m_mats_evalobj[0](1,3), 
                (float)m_mats_evalobj[0](2,3) );
-    DrawHandleOrthoArrows( gc, HNDL_R, HNDL_W, COLOR_R, COLOR_G, COLOR_B);
+    DrawHandleOrthoArrows( gc, HNDL_R, HNDL_W, C_RED, C_GREEN, C_BLUE);
   }
 
   if (formVisParam_bRendVol())

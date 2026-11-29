@@ -231,11 +231,11 @@ inline void DrawPlanerCurvesAndSharedCurves
     if (VIS_ONLY_SEL && !is_selected) continue;
 
     const PlanarCurve& c = curves[i];
-    float* color = is_selected ? COLOR_R : COLOR_Y;
+    const float* color = is_selected ? C_RED : C_YELLOW;
     float  thick = is_selected ? SEL_THICK : STD_THICK;
     int   cp_idx = is_selected ? select_info.cp_idx : -1;
     c.Draw(color, thick);
-    if (VIS_CP) c.DrawCPs(COLOR_Y, CP_RAD, cp_idx);
+    if (VIS_CP) c.DrawCPs(C_YELLOW, CP_RAD, cp_idx);
   }
 
   for (int i = 0; i < shared_curves.size(); ++i)
@@ -244,7 +244,7 @@ inline void DrawPlanerCurvesAndSharedCurves
     if (VIS_ONLY_SEL && !is_selected) continue;
 
     const SharedCurves& sc = shared_curves[i];
-    float* color  = sc.IsManipulated(frame_idx) ? COLOR_G : COLOR_C;
+    const float* color  = sc.IsManipulated(frame_idx) ? C_GREEN : C_CYAN;
     float  thick  = is_selected ? SEL_THICK : STD_THICK;
     int    cp_idx = is_selected ? select_info.cp_idx : -1;
 

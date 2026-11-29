@@ -484,9 +484,9 @@ void GeneralizedCylinder::Draw(bool b_active, bool b_drawobb, float cp_radius, f
   for (int i = 0; i < (int)m_cps.size(); ++i)
   {
     if (i == m_cps.size() - 1)
-      TMesh::DrawSphere(m_cps[i], cp_radius, COLOR_M, COLOR_MH, COLOR_W, COLOR_SHIN64);
+      TMesh::DrawSphere(m_cps[i], cp_radius, C_MAGENTA, C_DARK_MAGENTA, C_WHITE, C_SHIN64);
     else
-      TMesh::DrawSphere(m_cps[i], cp_radius, COLOR_R, COLOR_RH, COLOR_W, COLOR_SHIN64);
+      TMesh::DrawSphere(m_cps[i], cp_radius, C_RED, C_DARK_RED, C_WHITE, C_SHIN64);
   }
   
   //3 Draw Radius Dir
