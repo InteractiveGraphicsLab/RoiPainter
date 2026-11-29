@@ -117,7 +117,7 @@
     <ClCompile Include="Mode\ModeSegSwallowOrgans.cpp">
       <Filter>Mode</Filter>
     </ClCompile>
-    <ClCompile Include="CagedMeshSequence.cpp">
+    <ClCompile Include="Mode\CagedMeshSequence.cpp">
       <Filter>Mode</Filter>
     </ClCompile>
     <ClCompile Include="FormSegSwallowOrganTimeline.cpp">
@@ -281,7 +281,7 @@
     <ClInclude Include="Mode\ModeSegSwallowOrgans.h">
       <Filter>Mode</Filter>
     </ClInclude>
-    <ClInclude Include="CagedMeshSequence.h">
+    <ClInclude Include="Mode\CagedMeshSequence.h">
       <Filter>Mode</Filter>
     </ClInclude>
     <ClInclude Include="FormSegSwallowOrganTimeline.h">
@@ -356,8 +356,8 @@
     <ClInclude Include="..\..\COMMON\DeformationStrokes.h">
       <Filter>COMMON</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\COMMON\DeformByStroke.h">
-      <Filter>COMMON</Filter>
+    <ClInclude Include="Mode\DeformByStroke.h">
+      <Filter>Mode</Filter>
     </ClInclude>
     <ClInclude Include="FormRefCurveDeform.h">
       <Filter>ヘッダー ファイル</Filter>

@@ -164,7 +164,7 @@
     <ClCompile Include="..\..\COMMON\tmesh.cpp" />
     <ClCompile Include="..\..\COMMON\ttrianglesoup.cpp" />
     <ClCompile Include="..\..\COMMON\tvolumeloader.cpp" />
-    <ClCompile Include="CagedMeshSequence.cpp" />
+    <ClCompile Include="Mode\CagedMeshSequence.cpp" />
     <ClCompile Include="CrssecCore.cpp" />
     <ClCompile Include="FormRefCurveDeform.cpp" />
     <ClCompile Include="FormLoadFrameIdx.cpp" />
@@ -213,7 +213,7 @@
     <ClInclude Include="..\..\3rdParty\dcmtk\tdcmtk.h" />
     <ClInclude Include="..\..\COMMON\DeformationStrokes.h" />
     <ClInclude Include="..\..\COMMON\MhaReader.h" />
-    <ClInclude Include="..\..\COMMON\DeformByStroke.h" />
+    <ClInclude Include="Mode\DeformByStroke.h" />
     <ClInclude Include="..\..\COMMON\HarmCoord3D.h" />
     <ClInclude Include="..\..\COMMON\KCurves.h" />
     <ClInclude Include="..\..\COMMON\LaplacianSurfaceEditing.h" />
@@ -227,7 +227,7 @@
     <ClInclude Include="..\..\COMMON\tqueue.h" />
     <ClInclude Include="..\..\COMMON\ttrianglesoup.h" />
     <ClInclude Include="..\..\COMMON\tvolumeloader.h" />
-    <ClInclude Include="CagedMeshSequence.h" />
+    <ClInclude Include="Mode\CagedMeshSequence.h" />
     <ClInclude Include="CliMessageBox.h" />
     <ClInclude Include="CrssecCore.h" />
     <ClInclude Include="FormRefCurveDeform.h">

@@ -1,8 +1,8 @@
 #pragma unmanaged
 #include "CagedMeshSequence.h"
 #include "HarmCoord3D.h"
-#include "./Mode/GlslShader.h"
-#include "Mode/ModeInterface.h"
+#include "GlslShader.h"
+#include "ModeInterface.h"
 #include "OglForCLI.h"
 
 #pragma managed
