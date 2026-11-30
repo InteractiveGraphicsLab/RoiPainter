@@ -102,7 +102,7 @@ public:
   bool ExportDeformationConfig(const std::wstring& config_path,
       const std::string& input_dir, const std::string& output_dir, std::string& error) const;
   // One mask per frame, sorted by numeric file name; meshes are replaced only on success.
-  bool ImportMeshSequenceFromMha(std::vector<std::wstring> file_paths, std::string& error);
+  bool ImportMeshSequenceFromMha(std::vector<std::string> file_paths, std::string& error);
 
   void FlipSelectedCurveNormals();
   void ToggleSelectedCurveNormals();

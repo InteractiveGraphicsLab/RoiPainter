@@ -91,14 +91,6 @@ public:
   void DrawEdges() const;
   void DrawEdges(int width, double r, double g, double b) const;
 
-  static void DrawSphere(const EVec3f& position, const float radius);
-  static void DrawSphere(const EVec3f& position, const float radius,
-                        const float* diff, const float* ambi,
-                        const float* spec, const float* shin);
-  static void DrawSpheres(const std::vector<EVec3f>& positions, const float radius, 
-                          const float* diff, const float* ambi,
-                          const float* spec, const float* shin);
-
 
   //draw edge [i,j] if vert_flg[i] || vert_flg[j] 
   void DrawEdges(int width, double r, double g, double b,
@@ -134,9 +126,6 @@ public:
                         const EVec3f& pitch, 
                                 byte* bin_vol) const; 
   
-
-
-
   static void DrawIcosaHedron(
     const float r,
     const float* diff,
@@ -151,6 +140,16 @@ public:
     const float* ambi,
     const float* spec,
     const float* shin);
+
+  static void DrawSphere(const EVec3f& position, const float radius);
+  static void DrawSphere(const EVec3f& position, const float radius,
+    const float* diff, const float* ambi,
+    const float* spec, const float* shin);
+  static void DrawSpheres(const std::vector<EVec3f>& positions, const float radius,
+    const float* diff, const float* ambi,
+    const float* spec, const float* shin);
+
+
 };
 
 

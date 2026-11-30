@@ -110,11 +110,11 @@ void ImageCore::load4DCT(
   m_pitch << 1, 1, 1;
   m_reso  << 0, 0, 0;
 
-  if (     type == FT_DCM2D  ) Open4DImgDcm2Ds (filesInDirs, m_reso, m_pitch, m_img4d);
-  else if (type == FT_DCM3D  ) Open4DImgDcm3Ds (files, m_reso, m_pitch, m_img4d);
-  else if (type == FT_TRAW3D ) Open4DImgTraw3D (files, m_reso, m_pitch, m_img4d);
-  else if (type == FT_RAW8BIT) Open4DImgRaw8bit(files, m_reso, m_pitch, m_img4d);
-  else if (type == FT_MHA    ) Open4DImgMha    (files, m_reso, m_pitch, m_img4d);
+  if (     type == FT_DCM2D  ) Load4DImgDcmSlices(filesInDirs, m_reso, m_pitch, m_img4d);
+  else if (type == FT_DCM3D  ) Load4DImgDcm      (files, m_reso, m_pitch, m_img4d);
+  else if (type == FT_TRAW3D ) Load4DImgTraw3D   (files, m_reso, m_pitch, m_img4d);
+  else if (type == FT_RAW8BIT) Load4DImgRaw8bit  (files, m_reso, m_pitch, m_img4d);
+  else if (type == FT_MHA    ) Load4DImgMha      (files, m_reso, m_pitch, m_img4d);
 
   std::cout <<  " m_img4d.size() " << m_img4d.size() << "\n";
 
@@ -882,7 +882,7 @@ void ImageCore::SaveMask_Trawub(std::string fname)
 
   for (int i = 0; i < F; ++i)
   {
-    WriteTraw3d<byte>(fnames[i], m_reso, m_pitch, m_mask4d[i]);
+    SaveTraw3d<byte>(fnames[i], m_reso, m_pitch, m_mask4d[i]);
   }
 }
 
@@ -894,7 +894,7 @@ void ImageCore::SaveMask_Mha(std::string fname)
 
   for(int i = 0; i < F; ++i)
   {
-    WriteMha3d(fnames[i], m_reso, m_pitch, m_mask4d[i], 0);
+    SaveMha3d(fnames[i], m_reso, m_pitch, m_mask4d[i], 0);
   }
 }
 
@@ -906,7 +906,7 @@ void ImageCore::SaveImg4D_traw3dss(std::string fname)
 
   for (int i = 0; i < F; ++i)
   {
-    WriteTraw3d<short>(fnames[i], m_reso, m_pitch, m_img4d[i]);
+    SaveTraw3d<short>(fnames[i], m_reso, m_pitch, m_img4d[i]);
   }
 }
 
@@ -916,7 +916,7 @@ void ImageCore::SaveImg4D_mha(std::string fname)
   auto fnames = GenFileNames(F, fname, ".mha");
   for (int i = 0; i < F; ++i)
   {
-    WriteMha3d(fnames[i], m_reso, m_pitch, 0, m_img4d[i]);
+    SaveMha3d(fnames[i], m_reso, m_pitch, 0, m_img4d[i]);
   }
 }
 
@@ -1012,7 +1012,7 @@ void ImageCore::LoadMask_Mha(std::vector<std::string> fnames, int timeI)
     EVec3i reso ;
     std::unique_ptr<byte[]> data_b;
     std::unique_ptr<short[]> data_s;
-    if (!ReadMha3d(f, reso, pitch, data_b, data_s)|| data_b == nullptr)
+    if (!LoadMha3d(f, reso, pitch, data_b, data_s)|| data_b == nullptr)
     {
       std::cout << "Fail to read mha files\n";
       return;
@@ -1063,7 +1063,7 @@ void ImageCore::LoadMask_Trawub(
     EVec3i reso;
     EVec3f pitch;
     byte *img;
-    if (!ReadTraw3d<byte>(fnames[fi], reso, pitch, img))
+    if (!LoadTraw3d<byte>(fnames[fi], reso, pitch, img))
     {
       std::cout << "failed reading " << fi << " files\n";
       continue;

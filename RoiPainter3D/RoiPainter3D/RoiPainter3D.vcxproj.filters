@@ -189,6 +189,9 @@
     <ClInclude Include="mode\ModeMdlPlaceLandmarks.h">
       <Filter>MODE</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\COMMON\tvolumeloader.h">
+      <Filter>COMMON</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="app.rc">
@@ -324,6 +327,9 @@
     </ClCompile>
     <ClCompile Include="mode\ModeMdlPlaceLandmarks.cpp">
       <Filter>MODE</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\COMMON\tvolumeloader.cpp">
+      <Filter>COMMON</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>

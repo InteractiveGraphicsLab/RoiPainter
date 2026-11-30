@@ -1049,7 +1049,7 @@ bool ModeRefCurveDeform::ExportDeformationConfig(
 
 
 bool ModeRefCurveDeform::ImportMeshSequenceFromMha(
-    std::vector<std::wstring> file_paths, std::string& error)
+    std::vector<std::string> file_paths, std::string& error)
 {
   error.clear();
   const int num_frames = ImageCore::GetInst()->GetNumFrames();
@@ -1074,7 +1074,7 @@ bool ModeRefCurveDeform::ImportMeshSequenceFromMha(
       std::unique_ptr<byte[]> bytes;
       std::unique_ptr<short[]> shorts;
       const std::string frame = "Frame " + std::to_string(fi) + ": ";
-      if (!ReadMha3d(file_paths[fi], reso, pitch, bytes, shorts))
+      if (!LoadMha3d(file_paths[fi], reso, pitch, bytes, shorts))
       {
         error = frame + "Cannot read the MHA mask. Use a complete, local, little-endian MET_UCHAR or MET_SHORT volume.";
         return false;

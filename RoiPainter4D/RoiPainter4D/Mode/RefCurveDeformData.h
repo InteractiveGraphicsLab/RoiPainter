@@ -131,18 +131,18 @@ namespace RefCurveDeformData
   }
 
   // Compare numeric runs by value, so frame2 precedes frame10.
-  inline bool FrameFileNameLess(const std::wstring& left, const std::wstring& right)
+  inline bool FrameFileNameLess(const std::string& left, const std::string& right)
   {
     size_t a = 0, b = 0;
     while (a < left.size() && b < right.size())
     {
-      if (left[a] >= L'0' && left[a] <= L'9' && right[b] >= L'0' && right[b] <= L'9')
+      if (left[a] >= '0' && left[a] <= '9' && right[b] >= '0' && right[b] <= '9')
       {
         size_t ae = a, be = b;
-        while (ae < left.size() && left[ae] >= L'0' && left[ae] <= L'9') ++ae;
-        while (be < right.size() && right[be] >= L'0' && right[be] <= L'9') ++be;
-        while (a < ae && left[a] == L'0') ++a;
-        while (b < be && right[b] == L'0') ++b;
+        while (ae < left.size() && left[ae] >= '0' && left[ae] <= '9') ++ae;
+        while (be < right.size() && right[be] >= '0' && right[be] <= '9') ++be;
+        while (a < ae && left[a] == '0') ++a;
+        while (b < be && right[b] == '0') ++b;
         if (ae - a != be - b) return ae - a < be - b;
         const int comparison = left.compare(a, ae - a, right, b, be - b);
         if (comparison != 0) return comparison < 0;

@@ -3,6 +3,7 @@
 #include "tmath.h"
 #include "tmarchingcubes.h"
 #include "tdcmtk.h"
+#include "tvolumeloader.h"
 #include "ddsbase.h"
 #include "./Mode/ModeSegGCut.h"
 #include <iostream>
@@ -35,39 +36,6 @@ ImageCore::ImageCore()
 //////////////////////////////////////////////////////////////////////////////////////////////////////////
 //////////////////////////////////////////////////////////////////////////////////////////////////////////
 //VOLUME LOADER///////////////////////////////////////////////////////////////////////////////////////////
-
-static bool t_LoadDefoultVolume(
-	EVec3i &reso,
-	EVec3f &pitch,
-	short* &vol
-	)
-{
-	const int N = 64, R = N/5;
-	reso  << N, N+3, N -3;
-	pitch << 1, 1, 1;
-	vol = new short[reso[0] * reso[1] * reso[2]];
-
-	EVec3f c1(2*R, 2*R, 2*R), c2(3*R, 3 * R, 3 * R);
-
-	for (int z = 0; z < reso[2]; ++z)
-	{
-		for (int y = 0; y < reso[1]; ++y)
-		{
-			for (int x = 0; x < reso[0]; ++x)
-			{
-				EVec3f p((float)x, (float)y, (float)z);
-				float d1 = (p - c1).norm();
-				float d2 = (p - c2).norm();
-				float v = 3000 * exp(-(d1-R)*(d1-R) / 10 ) + 3000 * exp(-(d2-R)*(d2-R) / 10);
-				vol[x + y * reso[0] + z * reso[1] * reso[0]] = (short)( v - 1500 );
-			}
-		}
-	}
-	return true;
-}
-
-
-
 
 static bool t_LoadTRawSS(
 	const char* fname,
@@ -456,7 +424,7 @@ bool ImageCore::LoadVolume(vector<string> fnames, string fext)
 	else 
 	{
 		m_filepath = "";
-		t_LoadDefoultVolume(m_reso, m_pitch, m_vol_orig);
+		GenDefaultVolume(0, 0, m_reso, m_pitch, m_vol_orig);
 	}
 
 	// post loading 

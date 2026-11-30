@@ -103,12 +103,12 @@
       <Optimization>Disabled</Optimization>
       <PreprocessorDefinitions>_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
-      <AdditionalIncludeDirectories>./;../../3rdparty/glew/include;../../3rdparty/Eigen;../../3rdparty/dcmtk/include;../../COMMON/</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>./;../../3rdparty/glew/include;../../3rdparty/Eigen;../../3rdparty/dcmtk/include;../../COMMON/;../../3rdParty/zlib/include</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
-      <AdditionalDependencies>glew32.lib</AdditionalDependencies>
+      <AdditionalDependencies>glew32.lib;zlib.lib</AdditionalDependencies>
       <SubSystem>Console</SubSystem>
-      <AdditionalLibraryDirectories>./3rdparty/dcmtk/staticlibMD;./3rdparty/glew/lib/Release/x64;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalLibraryDirectories>./3rdparty/dcmtk/staticlibMD;./3rdparty/glew/lib/Release/x64;%(AdditionalLibraryDirectories);../../3rdParty/zlib/lib</AdditionalLibraryDirectories>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
@@ -127,7 +127,7 @@
       <WarningLevel>Level3</WarningLevel>
       <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
-      <AdditionalIncludeDirectories>./;../../3rdparty/glew/include;../../3rdparty/Eigen;../../3rdparty/dcmtk/include;../../COMMON;../../3rdparty/dcmtk;../../3rdparty/vvv</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>./;../../3rdparty/glew/include;../../3rdparty/Eigen;../../3rdparty/dcmtk/include;../../COMMON;../../3rdparty/dcmtk;../../3rdparty/vvv;../../3rdParty/zlib/include</AdditionalIncludeDirectories>
       <OpenMPSupport>true</OpenMPSupport>
       <InlineFunctionExpansion>AnySuitable</InlineFunctionExpansion>
       <IntrinsicFunctions>true</IntrinsicFunctions>
@@ -140,9 +140,9 @@
       <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
     </ClCompile>
     <Link>
-      <AdditionalDependencies>glew32.lib</AdditionalDependencies>
+      <AdditionalDependencies>glew32.lib;zlib.lib</AdditionalDependencies>
       <SubSystem>Console</SubSystem>
-      <AdditionalLibraryDirectories>../../3rdParty/dcmtk/staticlibMD;../../3rdParty/glew/lib/Release/x64;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalLibraryDirectories>../../3rdParty/dcmtk/staticlibMD;../../3rdParty/glew/lib/Release/x64;%(AdditionalLibraryDirectories);../../3rdParty/zlib/lib</AdditionalLibraryDirectories>
       <IgnoreSpecificDefaultLibraries>
       </IgnoreSpecificDefaultLibraries>
       <GenerateDebugInformation>false</GenerateDebugInformation>
@@ -176,6 +176,7 @@
     <ClInclude Include="..\..\COMMON\tmesh.h" />
     <ClInclude Include="..\..\COMMON\tqueue.h" />
     <ClInclude Include="..\..\COMMON\ttrianglesoup.h" />
+    <ClInclude Include="..\..\COMMON\tvolumeloader.h" />
     <ClInclude Include="CliMessageBox.h" />
     <ClInclude Include="CrssecCore.h" />
     <ClInclude Include="FormIntegerSelection.h">
@@ -257,6 +258,7 @@
     <ClCompile Include="..\..\COMMON\tmarchingcubes.cpp" />
     <ClCompile Include="..\..\COMMON\tmesh.cpp" />
     <ClCompile Include="..\..\COMMON\ttrianglesoup.cpp" />
+    <ClCompile Include="..\..\COMMON\tvolumeloader.cpp" />
     <ClCompile Include="AssemblyInfo.cpp" />
     <ClCompile Include="CrssecCore.cpp" />
     <ClCompile Include="FormIntegerSelection.cpp" />
