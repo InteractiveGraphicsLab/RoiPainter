@@ -28,11 +28,11 @@ void CrssecCore::DrawCrssec
   glDisable(GL_CULL_FACE);
 
   //draw curved cross section
-  for (int i = 0; i < m_curve_crssec.m_vSize; ++i)
+  for (int i = 0; i < m_curve_crssec.GetNumVerts(); ++i)
   {
-    m_curve_crssec.m_vTexCd[i][0] = m_curve_crssec.m_vVerts[i][0] / cuboid[0];
-    m_curve_crssec.m_vTexCd[i][1] = m_curve_crssec.m_vVerts[i][1] / cuboid[1];
-    m_curve_crssec.m_vTexCd[i][2] = m_curve_crssec.m_vVerts[i][2] / cuboid[2];
+    m_curve_crssec.m_vert_texcd[i][0] = m_curve_crssec.m_verts[i][0] / cuboid[0];
+    m_curve_crssec.m_vert_texcd[i][1] = m_curve_crssec.m_verts[i][1] / cuboid[1];
+    m_curve_crssec.m_vert_texcd[i][2] = m_curve_crssec.m_verts[i][2] / cuboid[2];
   }
   m_curve_crssec.Draw();
 
@@ -90,8 +90,8 @@ void CrssecCore::DrawCrssec
     glVertexPointer(3, GL_FLOAT, 0, vertex_zx);
     glDrawElements(GL_LINES, 4 * 2, GL_UNSIGNED_INT, idxF);
   }
-  if (m_curve_crssec.m_vSize != 0) {
-    glVertexPointer(3, GL_FLOAT, 0, m_curve_crssec.m_vVerts);
+  if (m_curve_crssec.IsInitialized()) {
+    glVertexPointer(3, GL_FLOAT, 0, m_curve_crssec.m_verts.data());
     glDrawElements(GL_LINES, (int)m_curve_crssec_edge.size() * 2, GL_UNSIGNED_INT, m_curve_crssec_edge.data());
   }
 
@@ -574,7 +574,7 @@ void CrssecCore::GenerateCurvedCrssec(
 
 
   m_curve_crssec_norm << 0, 0, 0;
-  for (int i = 0; i < m_curve_crssec.m_vSize; ++i) m_curve_crssec_norm += m_curve_crssec.m_vNorms[i];
+  for (int i = 0; i < m_curve_crssec.GetNumVerts(); ++i) m_curve_crssec_norm += m_curve_crssec.m_vert_norms[i];
   m_curve_crssec_norm.normalize();
 
 }

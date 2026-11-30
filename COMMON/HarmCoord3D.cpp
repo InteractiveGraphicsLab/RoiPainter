@@ -31,7 +31,7 @@ void GenBinaryVolume
   const int BIN_SIZE = 20;
   std::vector< std::vector<int> > polyID_Bins(BIN_SIZE * BIN_SIZE, std::vector<int>());
 
-  for (int p = 0; p < m.m_pSize; ++p)
+  for (int p = 0; p < m.GetNumPolys(); ++p)
   {
     BoundingBox bb_poly = m.GetBoundingBox_OnePoly(p);
     int xS = Crop(0, BIN_SIZE - 1, (int)(bb_poly.minx / cuboid[0] * BIN_SIZE));
@@ -43,7 +43,7 @@ void GenBinaryVolume
         polyID_Bins[z * BIN_SIZE + x].push_back(p);
   }
 
-  BoundingBox bb(m.m_vSize, m.m_vVerts);
+  BoundingBox bb(m.GetNumVerts(), m.m_verts.data());
 
   // ray casting along x axis to fill inside the mesh 
 #pragma omp parallel for
@@ -63,14 +63,14 @@ void GenBinaryVolume
 
       std::multimap<float, float> blist;// (yPos, norm in ydir);
 
-      for (const auto pi : trgtBin) if (m.m_pNorms[pi][1] != 0)
+      for (const auto pi : trgtBin) if (m.m_poly_norms[pi][1] != 0)
       {
-        const EVec3f& v0 = m.m_vVerts[m.m_pPolys[pi].idx[0]];
-        const EVec3f& v1 = m.m_vVerts[m.m_pPolys[pi].idx[1]];
-        const EVec3f& v2 = m.m_vVerts[m.m_pPolys[pi].idx[2]];
+        const EVec3f& v0 = m.m_verts[m.m_polys[pi].idx[0]];
+        const EVec3f& v1 = m.m_verts[m.m_polys[pi].idx[1]];
+        const EVec3f& v2 = m.m_verts[m.m_polys[pi].idx[2]];
         float y;
         if (IntersectRayYToTriangle(v0, v1, v2, x, z, y))
-          blist.insert(std::make_pair(y, m.m_pNorms[pi][1]));
+          blist.insert(std::make_pair(y, m.m_poly_norms[pi][1]));
       }
 
       if (blist.size() == 0) continue;
@@ -306,12 +306,12 @@ static void SetBoundaryCondition
   memset( map_hc, 0, sizeof(float) * W*H*D );
 
   //対象となる三角形を境界制約として描画
-  for( int pi = 0; pi < cage.m_pSize; ++pi )
+  for( int pi = 0; pi < cage.GetNumPolys(); ++pi )
   {
-    int* poly = cage.m_pPolys[pi].idx;
-    EVec3f &x0 = cage.m_vVerts[poly[0]]; 
-    EVec3f &x1 = cage.m_vVerts[poly[1]]; 
-    EVec3f &x2 = cage.m_vVerts[poly[2]]; 
+    const int* poly = cage.m_polys[pi].idx;
+    const EVec3f &x0 = cage.m_verts[poly[0]]; 
+    const EVec3f &x1 = cage.m_verts[poly[1]]; 
+    const EVec3f &x2 = cage.m_verts[poly[2]]; 
 
     if ( poly[0] == piv_cage_vi ) {
       SetBoundaryCondition(W,H,D, pitch, map_pos, map_flg, x0,x1,x2, map_hc);
@@ -481,7 +481,7 @@ static void LaplacianSmoothing_multilevel(
 
 void HarmCoord3D::CalcHarmonicCoordinateMap()
 {
-  const int N = m_cage.m_vSize;
+  const int N = m_cage.GetNumVerts();
   const int W = m_map_reso[0];
   const int H = m_map_reso[1];
   const int D = m_map_reso[2], WH = W * H;
@@ -554,7 +554,7 @@ void HarmCoord3D::CalcHarmonicCoordinateMap()
 
 std::vector<float> HarmCoord3D::GetHarmonicCoordinate(const EVec3f &v)
 {
-  const int N = m_cage.m_vSize;
+  const int N = m_cage.GetNumVerts();
   const int W = m_map_reso[0];
   const int H = m_map_reso[1];
   const int D = m_map_reso[2], WH = W * H;
@@ -601,10 +601,10 @@ std::vector<float> HarmCoord3D::GetHarmonicCoordinate(const EVec3f &v)
 /*
 std::vector<float> HarmCoord3D::RefineHarmonicCoordinates(const EVec3f &v, std::vector<float> hc)
 {
-  const int N = m_cage.m_vSize;
+  const int N = m_cage.GetNumVerts();
   EVec3f current_v(0,0,0);
 
-  for( int i=0; i < N; ++i) current_v += hc[i] * m_cage.m_vVerts[i];
+  for( int i=0; i < N; ++i) current_v += hc[i] * m_cage.m_verts[i];
 
   EVec3f diff = v - current_v;
 
@@ -638,9 +638,9 @@ std::vector<float> HarmCoord3D::RefineHarmonicCoordinates(const EVec3f &v, std::
   }
 
   //diff = a x0 + b x1 + c x2
-  EVec3f x0 = m_cage.m_vVerts[top_ids[0]];
-  EVec3f x1 = m_cage.m_vVerts[top_ids[1]];
-  EVec3f x2 = m_cage.m_vVerts[top_ids[2]];
+  EVec3f x0 = m_cage.m_verts[top_ids[0]];
+  EVec3f x1 = m_cage.m_verts[top_ids[1]];
+  EVec3f x2 = m_cage.m_verts[top_ids[2]];
 
   EMat3f m;
   m << x0[0], x1[0], x2[0],
@@ -708,7 +708,7 @@ void HarmCoord3D::RefineHarmonicCoordinate(const int vsize, const EVec3f *verts)
   {
     const std::vector<float> &hc0 = m_verts_hc[vtx_idx];
 
-    const int N = m_cage.m_vSize;
+    const int N = m_cage.GetNumVerts();
     Eigen::MatrixXd Q    = Eigen::MatrixXd::Zero(N, N);
     Eigen::MatrixXd A_eq = Eigen::MatrixXd::Zero(4, N);
     Eigen::MatrixXd A_ls = Eigen::MatrixXd::Zero(N, N);
@@ -721,9 +721,9 @@ void HarmCoord3D::RefineHarmonicCoordinate(const int vsize, const EVec3f *verts)
       Q(i,i) = 2; 
       c[i] = 2 * hc0[i];
       A_eq(0,i) = 1;
-      A_eq(1,i) = m_cage.m_vVerts[i][0];
-      A_eq(2,i) = m_cage.m_vVerts[i][1];
-      A_eq(3,i) = m_cage.m_vVerts[i][2];
+      A_eq(1,i) = m_cage.m_verts[i][0];
+      A_eq(2,i) = m_cage.m_verts[i][1];
+      A_eq(3,i) = m_cage.m_verts[i][2];
       A_ls(i,i) = -1;
     }
     b_eq << 1.0, verts[vtx_idx][0], verts[vtx_idx][1], verts[vtx_idx][2];
@@ -778,7 +778,7 @@ void HarmCoord3D::Debug_showDebugInfo(const int vsize, const EVec3f *verts)
 {
   std::cout << "Debug_showDebugInfo\n";
 
-  const int n_cagevtx = m_cage.m_vSize;
+  const int n_cagevtx = m_cage.GetNumVerts();
 
   for ( int i=0; i < vsize; ++i)
   {
@@ -787,7 +787,7 @@ void HarmCoord3D::Debug_showDebugInfo(const int vsize, const EVec3f *verts)
     bool isAllSemiPositive = true;
     for ( int j = 0; j < n_cagevtx; ++j)
     {
-      p += m_verts_hc[i][j] * m_cage.m_vVerts[j];
+      p += m_verts_hc[i][j] * m_cage.m_verts[j];
       sum += m_verts_hc[i][j];
       if ( m_verts_hc[i][j] < -0.0000001f ) isAllSemiPositive = false;
     }

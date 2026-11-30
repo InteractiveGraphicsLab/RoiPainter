@@ -457,9 +457,9 @@ void GeneralizedCylinder::UpdateOrientedBoundinbBox()
     int start_idx =  cp_i      * NUM_VERTS_AXISSEGM     * NUM_VERTS_CIRCLE;
     int end_idx   = (cp_i + 1) * (NUM_VERTS_AXISSEGM +1)* NUM_VERTS_CIRCLE;
     int num_verts = (NUM_VERTS_AXISSEGM +1)* NUM_VERTS_CIRCLE;
-    m_obbs[cp_i].InitializeOBB( &m_mesh.m_vVerts[start_idx], num_verts ); 
+    m_obbs[cp_i].InitializeOBB( &m_mesh.m_verts[start_idx], num_verts ); 
     
-    std::cout << "gen_obb... " << start_idx << " " << end_idx << " " << m_mesh.m_vSize << "\n";    
+    std::cout << "gen_obb... " << start_idx << " " << end_idx << " " << m_mesh.GetNumVerts() << "\n";    
 	}
 }
 
@@ -608,10 +608,10 @@ void GeneralizedCylinder::FillVoxelInCylinder(
   const int num_obb = (int)m_obbs.size();
 
   //prepare polygon (gc/norm/verts)
-  const int num_polys = m_mesh.m_pSize;
-  const EVec3f *verts = m_mesh.m_vVerts;
-  const TPoly  *polys = m_mesh.m_pPolys;
-  const EVec3f *poly_norms = m_mesh.m_pNorms;
+  const int num_polys = m_mesh.GetNumPolys();
+  const EVec3f *verts = m_mesh.m_verts.data();
+  const TPoly  *polys = m_mesh.m_polys.data();
+  const EVec3f *poly_norms = m_mesh.m_poly_norms.data();
 
   float  *poly_areas   = new float [num_polys];
   EVec3f *poly_gcenter = new EVec3f[num_polys];

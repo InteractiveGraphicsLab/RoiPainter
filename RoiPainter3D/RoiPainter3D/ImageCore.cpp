@@ -1174,7 +1174,7 @@ void ImageCore::ActiveMask_SetRendSurf(const bool tf)
 
 	trgtMsk.m_b_drawsurface = tf;
 	
-	if( tf == true && trgtMsk.m_surface.m_vSize == 0)
+	if( tf == true && !trgtMsk.m_surface.IsInitialized())
 	{
 		const int N = GetNumVoxels();
 

@@ -193,7 +193,7 @@ void ModeSegStrokeFfd::LBtnDown(const EVec2i& p, OglForCLI* ogl)
         {
           const TMesh& mesh = m_meshseq.GetMesh(frame_idx);
           int nearest_vertex_idx = mesh.GetNearestVertexIdx(pos);
-          if (nearest_vertex_idx >= 0) mesh_normal = mesh.m_vNorms[nearest_vertex_idx];
+          if (nearest_vertex_idx >= 0) mesh_normal = mesh.m_vert_norms[nearest_vertex_idx];
         }
 
         //picking失敗 & crosec pick成功 - 新curve追加 or 新CP追加

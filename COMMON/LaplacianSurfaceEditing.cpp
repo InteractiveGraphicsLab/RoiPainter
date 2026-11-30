@@ -15,9 +15,9 @@ static void ConstructLaplacian(
   const TMesh& mesh,
   std::vector<Eigen::Triplet<float>>& _triplets)
 {
-  for (int i = 0; i < mesh.m_vSize; ++i) 
+  for (int i = 0; i < mesh.GetNumVerts(); ++i) 
   {
-    const std::vector<int>& neighbors = mesh.m_vRingVs[i];
+    const std::vector<int>& neighbors = mesh.m_ring_verts[i];
     const int degree = static_cast<int>(neighbors.size());
     if (degree == 0) continue;
 
@@ -40,7 +40,7 @@ void LaplacianDeformer::Deform(
 
 
   std::cout << "STEP 1 CONSTRUCT LAPLACIAN MATRIX ..\n";
-  const int num_verts = mesh.m_vSize;
+  const int num_verts = mesh.GetNumVerts();
 
   std::vector<bool  > verts_fixed(num_verts, false);
   std::vector<EVec3f> verts_trgt (num_verts, EVec3f());
@@ -80,7 +80,7 @@ void LaplacianDeformer::Deform(
   // verts & original laplacian vectors を Nx3 行列にまとめる
   Eigen::MatrixXf verts = Eigen::MatrixXf(num_verts, 3);
   for (int i = 0; i < num_verts; ++i)
-    verts.row(i) = mesh.m_vVerts[i].transpose();
+    verts.row(i) = mesh.m_verts[i].transpose();
 
   Eigen::MatrixXf delta = laplacian * verts;
 
@@ -106,7 +106,7 @@ void LaplacianDeformer::Deform(
   // update mesh
   for (int i = 0; i < num_verts; ++i)
   {
-    mesh.m_vVerts[i] = result.row(i).transpose();
+    mesh.m_verts[i] = result.row(i).transpose();
   }
   mesh.UpdateNormal();
 

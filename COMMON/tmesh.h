@@ -2,7 +2,6 @@
 #define COMMON_TMESH_H_
 #pragma unmanaged
 
-
 //stl
 #include <vector>
 #include <set>
@@ -16,51 +15,51 @@ class TPoly
 public:
   int idx[3];
 
-  TPoly(int v0 = 0, int v1 = 0, int v2 = 0) 
+  TPoly(int v0 = 0, int v1 = 0, int v2 = 0)
   {
     idx[0] = v0; idx[1] = v1; idx[2] = v2;
   }
 
-  TPoly(const TPoly &p) { Set(p); }
-  TPoly& operator= (const TPoly& v) { Set(v); return *this; }
+  TPoly(const TPoly& p) { Set(p); }
+  TPoly& operator= (const TPoly& v) 
+  { 
+    Set(v); 
+    return *this; 
+  }
 
-  void Set(const TPoly &p) 
+  void Set(const TPoly& p)
   {
     memcpy(idx, p.idx, sizeof(int) * 3);
   }
 };
 
 
-
 // simple mesh model
 class TMesh
 {
 public:
-  //Vertex Info (num, position, TexCoord, Normal)
-  int      m_vSize;
-  EVec3f  *m_vVerts;
-  EVec3f  *m_vTexCd; //(u,v,w) 
-  EVec3f  *m_vNorms;
-  std::vector<int> *m_vRingPs;
-  std::vector<int> *m_vRingVs;
+  //Vertex Info (position, normal, TexCoord, 1-ring polygons, 1-ring vertices)
+  std::vector<EVec3f> m_verts;
+  std::vector<EVec3f> m_vert_norms;
+  std::vector<EVec3f> m_vert_texcd; //(u,v,w)
+  std::vector<std::vector<int>> m_ring_polys;
+  std::vector<std::vector<int>> m_ring_verts;
 
-  //Polygon Info (num, normal, polygon_idx)
-  int     m_pSize;
-  EVec3f *m_pNorms;
-  TPoly  *m_pPolys;
-
-private:
-  void SetFieldNull();
+  //Polygon Info (vertex indices, normal)
+  std::vector<TPoly>  m_polys;
+  std::vector<EVec3f> m_poly_norms;
 
 public:
-  ~TMesh();
-  TMesh();
+  TMesh() {}
   TMesh(const char* fname);
-  TMesh(const TMesh& src) ;
-  TMesh &operator=(const TMesh& src);
   void Clear();
-  void Set(const TMesh& v);
+  void Set(const TMesh& v) { *this = v; }
 
+  bool IsInitialized() const { return !m_verts.empty(); }
+  int  GetNumVerts() const { return (int)m_verts.size(); }
+  int  GetNumPolys() const { return (int)m_polys.size(); }
+
+  //Initaialize
   bool Initialize(const char* fName);
   void Initialize(const std::vector<EVec3f>& Vs, const std::vector<TPoly>& Ps);
   void InitializeIcosaHedron(const double r);
@@ -80,82 +79,60 @@ public:
   //ger info
   EVec3f GetGravityCenter() const;
 
-  void GetBoundingBox(EVec3f& bb_min, EVec3f& bb_max) const;  
+  void GetBoundingBox(EVec3f& bb_min, EVec3f& bb_max) const;
   BoundingBox GetBoundingBox() const;
   BoundingBox GetBoundingBox_OnePoly(const int pid) const;
 
   //rendering
   void Draw() const;
-  void Draw( const float* diff, const float* ambi,
-             const float* spec, const float* shin ) const;
+  void Draw(const float* diff, const float* ambi,
+      const float* spec, const float* shin) const;
   void DrawEdges() const;
   void DrawEdges(int width, double r, double g, double b) const;
 
-
-  //draw edge [i,j] if vert_flg[i] || vert_flg[j] 
+  //draw edge [i,j] if vert_flg[i] || vert_flg[j]
   void DrawEdges(int width, double r, double g, double b,
-    const std::vector<int>& vert_flg) const;
-  
-  //export 
+      const std::vector<int>& vert_flg) const;
+
+  //export
   void ExportObjNoTexCd(const char* fname) const;
   bool ExportStl(const char* fname);
 
-  //picking 
+  //picking
   bool PickByRay(const EVec3f& rayP, const EVec3f& rayD, EVec3f& pos, int& pid) const;
   bool PickByRay(const EVec3f& rayP, const EVec3f& rayD, EVec3f& pos) const;
-  
-  //other tools 
-  void ExtractLinkedVertsPolys( const int vid,
-                                std::vector<int>& vert_ids,
-                                std::vector<int>& poly_ids) const;
-  void ExtractRingNeighborVerts(const int vid,
-                                const int ringsize,
-                                std::set<int>& output_ids) const;
+
+  //other tools
+  void ExtractLinkedVertsPolys(const int vid,
+      std::vector<int>& vert_ids, std::vector<int>& poly_ids) const;
+  void ExtractRingNeighborVerts(const int vid, const int ringsize,
+      std::set<int>& output_ids) const;
   int GetNearestVertexIdx(const EVec3f& p) const;
 
   //最近傍点検索
-  void GetDistToPoint( const EVec3f& p, 
-                       const int nearest_vid,
-                       EVec3f& pos_onsurf, 
-                       double& dist) const;
+  void GetDistToPoint(const EVec3f& p, const int nearest_vid,
+      EVec3f& pos_onsurf, double& dist) const;
 
   // Convert Mesh to voxel by filling its inside
   // reso & pitch : resolution and pitch of volume
   // binVol       : allocated[WxHxD], 0:out, 1:in
-  void GenBinaryVolume( const EVec3i& reso, 
-                        const EVec3f& pitch, 
-                                byte* bin_vol) const; 
-  
-  static void DrawIcosaHedron(
-    const float r,
-    const float* diff,
-    const float* ambi,
-    const float* spec,
-    const float* shin);
+  void GenBinaryVolume(const EVec3i& reso, const EVec3f& pitch, byte* bin_vol) const;
 
-  static void DrawIcosaHedron(
-    const EVec3f& p,
-    const float r,
-    const float* diff,
-    const float* ambi,
-    const float* spec,
-    const float* shin);
+  static void DrawIcosaHedron(const float r,
+      const float* diff, const float* ambi, const float* spec, const float* shin);
+  static void DrawIcosaHedron(const EVec3f& p, const float r,
+      const float* diff, const float* ambi, const float* spec, const float* shin);
 
   static void DrawSphere(const EVec3f& position, const float radius);
   static void DrawSphere(const EVec3f& position, const float radius,
-    const float* diff, const float* ambi,
-    const float* spec, const float* shin);
+      const float* diff, const float* ambi, const float* spec, const float* shin);
   static void DrawSpheres(const std::vector<EVec3f>& positions, const float radius,
-    const float* diff, const float* ambi,
-    const float* spec, const float* shin);
-
-
+      const float* diff, const float* ambi, const float* spec, const float* shin);
 };
 
 
 class TMeshSequence
 {
-
 public:
   std::vector<TMesh> m_meshes;
 
@@ -179,9 +156,6 @@ public:
       m_meshes.push_back(TMesh(i.c_str()));
   }
 };
-
-
-
 
 
 #endif

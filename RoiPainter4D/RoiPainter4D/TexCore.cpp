@@ -678,7 +678,7 @@ void TexCore::ActvMsk_SetRendSurf(const bool   tf    )
 	trgtMsk.bRendSurf = tf;
 	
 
-	if( tf == true && trgtMsk.surf.m_vSize == 0)
+	if( tf == true && !trgtMsk.surf.IsInitialized())
 	{
 		const int N = m_Reso[0] * m_Reso[1] * m_Reso[2];
 

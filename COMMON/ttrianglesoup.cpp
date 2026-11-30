@@ -183,16 +183,16 @@ void TTriangleSoup::ImportObj( const char* fname )
   TMesh mesh;
   mesh.Initialize(fname);
     
-  Allocate(mesh.m_pSize);
+  Allocate(mesh.GetNumPolys());
 
   if( m_num_triangles == 0 ) return;
 
-  for( int t = 0; t < mesh.m_pSize; ++t)
+  for( int t = 0; t < mesh.GetNumPolys(); ++t)
   {
-    int* idx = mesh.m_pPolys[t].idx;
-    m_triangles[t].m_verts[0] = mesh.m_vVerts[idx[0]];
-    m_triangles[t].m_verts[1] = mesh.m_vVerts[idx[1]];
-    m_triangles[t].m_verts[2] = mesh.m_vVerts[idx[2]];
+    const int* idx = mesh.m_polys[t].idx;
+    m_triangles[t].m_verts[0] = mesh.m_verts[idx[0]];
+    m_triangles[t].m_verts[1] = mesh.m_verts[idx[1]];
+    m_triangles[t].m_verts[2] = mesh.m_verts[idx[2]];
   }
   UpdateNormal();
 }

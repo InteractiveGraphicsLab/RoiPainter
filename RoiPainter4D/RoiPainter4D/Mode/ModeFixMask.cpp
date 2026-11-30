@@ -757,9 +757,9 @@ void ModeFixMask::FindClosestPointFromStroke(const int _frame_idx, std::vector<i
       // get nearest vertex idx
       float dist_max = FLT_MAX;
       int idx_max = -1;
-      for (int k = 0; k < mesh.m_vSize; ++k)
+      for (int k = 0; k < mesh.GetNumVerts(); ++k)
       {
-        const EVec3f diff = p - mesh.m_vVerts[k];
+        const EVec3f diff = p - mesh.m_verts[k];
         Eigen::MatrixXf mat =
             powf(5.0f, 2.0f) * vec0 * vec0.transpose()
           + powf(1.0f, 2.0f) * vec1 * vec1.transpose()
@@ -786,7 +786,7 @@ void ModeFixMask::FindClosestPointFromStroke(const int _frame_idx, std::vector<i
       {
         _idxs.push_back(idx_max);
         _target_pos.push_back(p);
-        _src_pos.push_back(mesh.m_vVerts[idx_max]);
+        _src_pos.push_back(mesh.m_verts[idx_max]);
       }
     }
   }

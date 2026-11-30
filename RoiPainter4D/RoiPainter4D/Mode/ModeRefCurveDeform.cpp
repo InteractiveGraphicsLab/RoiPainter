@@ -215,11 +215,11 @@ void ModeRefCurveDeform::LBtnDown(const EVec2i& p, OglForCLI* ogl)
       {
         //最近傍のmesh法線を取得
         EVec3f mesh_normal(0.0f, 0.0f, 0.0f);
-        if (frame_idx >= 0 && frame_idx < m_meshes_def.size() && m_meshes_def[frame_idx].m_vSize > 0)
+        if (frame_idx >= 0 && frame_idx < m_meshes_def.size() && m_meshes_def[frame_idx].IsInitialized())
         {
           const TMesh& mesh = m_meshes_def[frame_idx];
           int nearest_vertex_idx = mesh.GetNearestVertexIdx(pos);
-          if (nearest_vertex_idx >= 0) mesh_normal = mesh.m_vNorms[nearest_vertex_idx];
+          if (nearest_vertex_idx >= 0) mesh_normal = mesh.m_vert_norms[nearest_vertex_idx];
         }
 
         if( !m_select_info.selected)
@@ -466,7 +466,7 @@ void ModeRefCurveDeform::DrawScene(
     glColor3f(1.0f, 0.0f, 1.0f);  
     for (size_t i = 0; i < vids.size(); ++i)
     {
-      glVertex3fv(m.m_vVerts[vids[i]].data());
+      glVertex3fv(m.m_verts[vids[i]].data());
       glVertex3fv(trgtpos[i].data());
     }
     glEnd();
@@ -697,11 +697,11 @@ static bool FindNearestVertex(
   min_dist = FLT_MAX;
   min_idx = -1;
   
-  for (int k = 0; k < mesh.m_vSize; ++k)
+  for (int k = 0; k < mesh.GetNumVerts(); ++k)
   {
-    if (mesh.m_vNorms[k].dot(curve_normal) <= 0.0f) continue;
+    if (mesh.m_vert_norms[k].dot(curve_normal) <= 0.0f) continue;
 
-    const EVec3f diff = pos - mesh.m_vVerts[k];
+    const EVec3f diff = pos - mesh.m_verts[k];
     Eigen::Matrix3f mat = 
         powf(5.0f, 2.0f) * crssec_normal * crssec_normal.transpose()
       + powf(1.0f, 2.0f) * curve_tangent * curve_tangent.transpose()
@@ -726,8 +726,8 @@ static void FindPullOrientation(
   std::vector<int>&    const_vids,
   std::vector<EVec3f>& const_trgtpos) 
 {
-  std::vector<float>  vert_mindist  (mesh.m_vSize, FLT_MAX);
-  std::vector<EVec3f> vert_targetpos(mesh.m_vSize, EVec3f(0.0f, 0.0f, 0.0f));
+  std::vector<float>  vert_mindist  (mesh.GetNumVerts(), FLT_MAX);
+  std::vector<EVec3f> vert_targetpos(mesh.GetNumVerts(), EVec3f(0.0f, 0.0f, 0.0f));
 
   const int num_curves = (int) curves.size();
   const int num_shared_curves = (int) shared_curves.size();
@@ -768,7 +768,7 @@ static void FindPullOrientation(
   const_vids.clear();
   const_trgtpos.clear();
 
-  for (int vi = 0; vi < mesh.m_vSize; ++vi)
+  for (int vi = 0; vi < mesh.GetNumVerts(); ++vi)
   {
     if (vert_mindist[vi] < FLT_MAX)
     {
@@ -783,7 +783,7 @@ void ModeRefCurveDeform::_Deform(const int _frame_idx)
 {
   if (_frame_idx < 0 || _frame_idx >= (int)m_meshes_orig.size() ||
       _frame_idx >= (int)m_meshes_def.size() ||
-      m_meshes_orig[_frame_idx].m_vSize == 0) return;
+      !m_meshes_orig[_frame_idx].IsInitialized()) return;
   if (m_curves[_frame_idx].size() + m_shared_curves.size() == 0) return;
 
   std::cout << "_Deform : " << _frame_idx << "\n";
@@ -1152,7 +1152,7 @@ void ModeRefCurveDeform::KeyDown(int nChar)
 
     for (size_t i = 0; i < const_vids.size(); ++i)
     {
-      EVec3f pos = mesh.m_vVerts[ const_vids[i] ];
+      EVec3f pos = mesh.m_verts[ const_vids[i] ];
       m_debug_matched_vids   [frame_idx].push_back(const_vids[i]);
       m_debug_matched_trgtpos[frame_idx].push_back(const_trgt[i]);
     }
