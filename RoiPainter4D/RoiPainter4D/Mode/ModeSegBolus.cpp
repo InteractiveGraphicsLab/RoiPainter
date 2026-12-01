@@ -383,7 +383,7 @@ void ModeSegBolus::SaveCylinderInfoAsTextFile(std::string file_path )
 	  fp << "num_of_cp:    " << m_cylinders[ci].GetControlPointNum() << "\n";
 		for (const auto& cp : m_cylinders[ci].GetControlPoints() )
 		{
-			fp << cp.x() << " " << cp.y() << " " << cp.z() << "\n";
+			WriteToFstream(fp, cp);
 		}
 	}
 	fp.close();
@@ -431,7 +431,7 @@ void ModeSegBolus::LoadCylinderInfoFromTextFile(std::string filePath, bool to_pe
     std::cout << ncp;
 
     std::vector<EVec3f> cps(ncp);
-    for( int i = 0; i < ncp; ++i) ifs >> cps[i][0] >> cps[i][1] >> cps[i][2]; 
+    for( int i = 0; i < ncp; ++i) ReadFromFstream(ifs, cps[i]);
 
     m_cylinders.push_back( GeneralizedCylinder(r1,r2,tw,cps));
   }

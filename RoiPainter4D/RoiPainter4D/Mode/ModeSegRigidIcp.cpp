@@ -285,7 +285,7 @@ void ModeSegRigidIcp::MouseMove(const EVec2i &p, OglForCLI *ogl)
     EMat4d& mat = m_icpmats[frameI];
 
     EMat3d dR   = CalcObjectRotationMatrixByMouseDrag(ogl, dx, dy, 0.007);
-    EVec3d piv  = Mult( mat, m_handle_pivot).cast<double>();    
+    EVec3d piv  = Mult( mat, m_handle_pivot.cast<double>());
     EMat3d R    = mat.block<3, 3>(0, 0);
     EVec3d t    = mat.block<3, 1>(0, 3);
     SetMat(dR * R, piv + dR * (t - piv), mat);
@@ -305,7 +305,7 @@ void ModeSegRigidIcp::MouseMove(const EVec2i &p, OglForCLI *ogl)
     //      = R * (handle_piv + Rinv dt ) * t -->Rinv * dt だけ handle_piv を移動 
     EVec3d t = CalcObjectTransVectorByMouseDrag(ogl, dx, dy, 0.1); 
     EMat4d Minv = m_icpmats[frameI].inverse();
-    m_handle_pivot += MultOnlyRot( Minv, t.cast<float>());
+    m_handle_pivot += MultOnlyRot( Minv, t).cast<float>();
     m_b_modified = true;
   }
   else
@@ -360,7 +360,7 @@ void ModeSegRigidIcp::DrawScene(const EVec3f &cam_pos, const EVec3f &cam_cnt)
   //draw handle
   if ( IsShiftKeyOn() )
   {
-    EVec3f pivot = Mult( m_icpmats[frame_idx], m_handle_pivot );
+    EVec3f pivot = Mult( m_icpmats[frame_idx], m_handle_pivot.cast<double>()).cast<float>();
 
     TMesh::DrawSphere( pivot, pitch[0] * 3);
     float len = cuboid.norm();

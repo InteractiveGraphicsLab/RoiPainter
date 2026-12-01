@@ -563,7 +563,7 @@ void ModeSegParallelWires::ImportWireInfo(std::string fname)
   EVec3f p;
   ifs >> buf;
   ifs >> r[0] >> r[1] >> r[2];
-  ifs >> p[0] >> p[1] >> p[2];
+  ReadFromFstream(ifs, p);
 
   if ( r[0] != reso[0] || r[1] != reso[1] || r[2] != reso[2])  
   {
@@ -600,7 +600,7 @@ void ModeSegParallelWires::ExportWireInfo(std::string fname)
   
   ofs << "wire_info\n";
   ofs << reso[0]  << " " << reso[1]  << " " << reso[2]  << "\n";
-  ofs << pitch[0] << " " << pitch[1] << " " << pitch[2] << "\n";
+  WriteToFstream(ofs, pitch);
   
   //xy 
   for ( const auto& wire : m_wires_xy ) wire.exportCpInfo( ofs );
@@ -777,7 +777,7 @@ void SplineWire::exportCpInfo(std::ofstream &ofs) const
 {
   ofs << (int) m_cps.size() << "\n";
   for ( int i=0; i < (int) m_cps.size(); ++i)
-    ofs << m_cps[i][0] << " " << m_cps[i][1] << " " << m_cps[i][2] << "\n";
+    WriteToFstream(ofs, m_cps[i]);
 }
 
 
@@ -791,7 +791,7 @@ void SplineWire::importCpInfo(std::ifstream &ifs)
   m_cps.resize(n);
 
   for ( int i=0; i < (int) m_cps.size(); ++i)
-    ifs >> m_cps[i][0] >> m_cps[i][1] >> m_cps[i][2];
+    ReadFromFstream(ifs, m_cps[i]);
   
   UpdateCurveFromCPs();
 }

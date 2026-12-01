@@ -926,7 +926,7 @@ void CagedMeshSequence::ImportCageSequenceFromTxt(
     for ( int j = 0; j < num_verts; ++j)
     {
       EVec3f &p = m_cages[f].m_verts[j];
-      ifs >> p[0] >> p[1] >> p[2];
+      ReadFromFstream(ifs, p);
     }
     UpdateMeshShape( f );
   }

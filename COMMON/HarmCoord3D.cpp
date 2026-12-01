@@ -31,8 +31,8 @@ void HarmCoord3D::InitMap()
 
   std::cout << "compute Harmonic coordinate volume configuration\n";
 
-  Trace(m_map_reso);
-  Trace(m_map_pos );
+  std::cout << m_map_reso.transpose() << "\n";
+  std::cout << m_map_pos.transpose() << "\n";
   std::cout << "pitch  =  " << m_map_pitch << "\n";
 
   //calc flag image (0:out,1:inside,2:boundary)
@@ -84,7 +84,7 @@ static bool CalcBarycentricCoordinate(
 {
   const EVec3f d1 = x1-x0;
   const EVec3f d2 = x2-x0;
-  bool tf = SolveLinearEq2f( 
+  bool tf = SolveLinear2x2( 
     d1.dot(d1), d1.dot(d2), 
     d1.dot(d2), d2.dot(d2),  d1.dot(p-x0), 
                              d2.dot(p-x0), s, t);

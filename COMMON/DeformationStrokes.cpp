@@ -217,7 +217,7 @@ void PlanarCurve::WriteToFile(std::ofstream& file)
   file << "NUM_CPS " << m_cps.size() << "\n";
   for (const auto& cp : m_cps) 
   {
-    file << cp[0] << " " << cp[1] << " " << cp[2] << "\n";
+    WriteToFstream(file, cp);
   }
 }
 

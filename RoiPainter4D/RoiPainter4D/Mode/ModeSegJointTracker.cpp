@@ -332,7 +332,7 @@ void ModeSegJointTracker::MouseMove(const EVec2i &p, OglForCLI *ogl)
     else if ( trsbone1 || trsbone2 || trsobj )
     {
       EVec3f trans = CalcObjectTransVectorByMouseDragF( ogl, dx, dy);
-      Trace(trans);
+      std::cout << trans.transpose() << "\n";
       if (      trsbone1 ) t_TransRigidMat( trans, m_mats_bone1[frame_idx] ) ; 
       else if ( trsbone2 ) t_TransRigidMat( trans, m_mats_bone2[frame_idx] ) ;
       else if ( trsobj   ) EvalObj_Translate( frame_idx, trans );
@@ -742,11 +742,11 @@ void ModeSegJointTracker::CPs_Draw( int frameidx )
   //coordinate frame
 	if( m_cps_bone1.size() >= 3 )
 	{
-    EMat4d m1 = m_mats_bone1[frameidx];
-    EMat4d m2 = m_mats_bone2[frameidx];
+    const EMat4f m1 = m_mats_bone1[frameidx].cast<float>();
+    const EMat4f m2 = m_mats_bone2[frameidx].cast<float>();
     std::vector<EVec3f> cps1, cps2;
-    for ( const auto& p1 : m_cps_bone1) cps1.push_back( Mult( m1, p1) );    
-    for ( const auto& p2 : m_cps_bone2) cps2.push_back( Mult( m2, p2) );    
+    for ( const auto& p1 : m_cps_bone1) cps1.push_back( Mult( m1, p1) );
+    for ( const auto& p2 : m_cps_bone2) cps2.push_back( Mult( m2, p2) );
 
     //gen coordinate system 
     EVec3f orig, axisx, axisy, axisz;
@@ -909,7 +909,7 @@ static EMat4d t_ICP(
   std::cout << "rejScale: "<< icp_reject << " numLv: " << icp_levels << "\n";
   std::cout << "srcmat  : row:" << src_mat.rows  <<  " col:" <<  src_mat.cols  << "\n";
   std::cout << "trgtmat : row:" << trgt_mat.rows <<  " col:" <<  trgt_mat.cols << "\n";
-  Trace( init_mat );
+  std::cout << init_mat << "\n";
 
   init_mat.transposeInPlace();
 
@@ -938,7 +938,7 @@ static EMat4d t_ICP(
   m(0, 3) = poses[0]->pose[3]; m(1, 3) = poses[0]->pose[7]; m(2, 3) = poses[0]->pose[11]; m(3, 3) = poses[0]->pose[15];
 
   std::cout << "result matrix\n";
-  Trace( m );
+  std::cout << m << "\n";
   std::cout << "fin icp\n";
 
   return m;
@@ -1231,16 +1231,17 @@ static void t_GetNearestVtxIdx
 static void t_ExtractVsNs
 (
   const TMesh  &mesh, 
-	const EMat4d  mat ,
+  const EMat4d& mat ,
   
   std::vector<std::pair<EVec3f,EVec3f>> &verts_norms
 )
 {
+  const EMat4f matf = mat.cast<float>();
   verts_norms.resize(mesh.GetNumVerts());
   for ( int i = 0; i < mesh.GetNumVerts(); ++i )
   {
-    verts_norms[i].first  = Mult( mat, mesh.m_verts[i]);
-    verts_norms[i].second = MultOnlyRot( mat, mesh.m_vert_norms[i]);
+    verts_norms[i].first  = Mult( matf, mesh.m_verts[i]);
+    verts_norms[i].second = MultOnlyRot( matf, mesh.m_vert_norms[i]);
   }
 }
 
@@ -1359,9 +1360,10 @@ void ModeSegJointTracker::ExportCPsInfo( std::string fname )
   {
     fs << "frame[" << f << "] CPonBone1 " << m_cps_bone1.size() << 
                            " CPonBone2 "  << m_cps_bone2.size() << "\n";
-	  
-    for( const auto cp : m_cps_bone1) WriteToFstream( fs, Mult( m_mats_bone1[f], cp));
-	  for( const auto cp : m_cps_bone2) WriteToFstream( fs, Mult( m_mats_bone2[f], cp));
+    const EMat4f m1 = m_mats_bone1[f].cast<float>();
+    const EMat4f m2 = m_mats_bone2[f].cast<float>();
+    for( const auto& cp : m_cps_bone1) WriteToFstream( fs, Mult( m1, cp));
+    for( const auto& cp : m_cps_bone2) WriteToFstream( fs, Mult( m2, cp));
   }
 
   //cp pos with respect to local coardinate
@@ -1373,11 +1375,11 @@ void ModeSegJointTracker::ExportCPsInfo( std::string fname )
     fs << "frame[" << f << "] CPonBone1 " << m_cps_bone1.size() << 
                            "  CPonBone2 " << m_cps_bone2.size() << "\n";
     //conver cps by matrix     
-    EMat4d m1 = m_mats_bone1[f];
-    EMat4d m2 = m_mats_bone2[f];
+    const EMat4f m1 = m_mats_bone1[f].cast<float>();
+    const EMat4f m2 = m_mats_bone2[f].cast<float>();
     std::vector<EVec3f> cps1, cps2;
-    for ( const auto& p1 : m_cps_bone1) cps1.push_back( Mult( m1, p1) );    
-    for ( const auto& p2 : m_cps_bone2) cps2.push_back( Mult( m2, p2) );    
+    for ( const auto& p1 : m_cps_bone1) cps1.push_back( Mult( m1, p1) );
+    for ( const auto& p2 : m_cps_bone2) cps2.push_back( Mult( m2, p2) );
 
     //gen coordinate system 
     EVec3f orig, cdX, cdZ, cdY;

@@ -145,11 +145,10 @@ inline ORTHO_HANDLE_ID PickHandleOrthoArrows(
   EVec3f line_z0(center[0], center[1], center[2] - length);
   EVec3f line_z1(center[0], center[1], center[2] + length);
 
-  float dx,dy,dz;
-  EVec3f px,py,pz;
-  std::tie(dx,px) = DistRayAndLineSegm(ray_pos, ray_dir, line_x0, line_x1 );
-  std::tie(dy,py) = DistRayAndLineSegm(ray_pos, ray_dir, line_y0, line_y1 );
-  std::tie(dz,pz) = DistRayAndLineSegm(ray_pos, ray_dir, line_z0, line_z1 );
+  EVec3f px, py, pz;
+  float dx = DistRayAndLineSegm(ray_pos, ray_dir, line_x0, line_x1, px);
+  float dy = DistRayAndLineSegm(ray_pos, ray_dir, line_y0, line_y1, py);
+  float dz = DistRayAndLineSegm(ray_pos, ray_dir, line_z0, line_z1, pz);
 
   int min_idx = -1;
   float min_dist = FLT_MAX;
@@ -191,9 +190,7 @@ inline ORTHO_HANDLE_ID PickHandleOrthoCircles(
   float min_dist = FLT_MAX;
   int   min_idx  = -1;
 
-  float d;
-  EVec3f p;
-  EVec3f p0, p1;
+  EVec3f p, p0, p1;
 
   //xy平面
   for (int i = 0; i < RES; ++i)
@@ -201,8 +198,9 @@ inline ORTHO_HANDLE_ID PickHandleOrthoCircles(
     p0 = EVec3f( length*cos(step * (i-1)), length* sin(step * (i-1)), 0) + center;
     p1 = EVec3f( length*cos(step * i    ), length* sin(step * i    ), 0) + center;
 
-    std::tie(d,p) = DistRayAndLineSegm(ray_pos, ray_dir, p0, p1);
-    if ( d < radius && Dist(p, ray_pos) < min_dist ) {
+    float d = DistRayAndLineSegm(ray_pos, ray_dir, p0, p1, p);
+    if ( d < radius && Dist(p, ray_pos) < min_dist ) 
+    {
       min_dist = Dist(p, ray_pos);
       min_idx = 0;
     }
@@ -214,8 +212,9 @@ inline ORTHO_HANDLE_ID PickHandleOrthoCircles(
     p0 = EVec3f( 0, length*cos(step * (i-1)), length* sin(step * (i-1)) ) + center;
     p1 = EVec3f( 0, length*cos(step * i    ), length* sin(step * i    ) ) + center;
 
-    std::tie(d,p) = DistRayAndLineSegm(ray_pos, ray_dir, p0, p1);
-    if ( d < radius && Dist(p, ray_pos) < min_dist ) {
+    float d = DistRayAndLineSegm(ray_pos, ray_dir, p0, p1, p);
+    if ( d < radius && Dist(p, ray_pos) < min_dist ) 
+    {
       min_dist = Dist(p, ray_pos);
       min_idx = 1;
     }
@@ -227,7 +226,7 @@ inline ORTHO_HANDLE_ID PickHandleOrthoCircles(
     p0 = EVec3f( length* sin(step * (i-1)), 0, length*cos(step * (i-1)) ) + center;
     p1 = EVec3f( length* sin(step * i    ), 0, length*cos(step * i    ) ) + center;
 
-    std::tie(d,p) = DistRayAndLineSegm(ray_pos, ray_dir, p0, p1);
+    float d = DistRayAndLineSegm(ray_pos, ray_dir, p0, p1, p);
     if ( d < radius && Dist(p, ray_pos) < min_dist ) {
       min_dist = Dist(p, ray_pos);
       min_idx = 2;

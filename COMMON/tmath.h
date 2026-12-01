@@ -18,9 +18,13 @@
 #include <list>
 #include <sstream>
 #include <string>
-#include <tuple>
 #include <vector>
 
+
+
+//------------------------------------------------------------------
+// 基本型・マクロ・変数
+//------------------------------------------------------------------
 typedef Eigen::Vector2i EVec2i;
 typedef Eigen::Vector2d EVec2d;
 typedef Eigen::Vector2f EVec2f;
@@ -66,8 +70,6 @@ inline T Crop(
   return std::min(maxV, std::max(minV, v));
 }
 
-
-
 enum CRSSEC_ID
 {
   CRSSEC_NON,
@@ -78,41 +80,12 @@ enum CRSSEC_ID
 };
 
 
-
-inline bool BInWindow3D(
-    const EVec3f& minW,
-    const EVec3f& maxW,
-    const EVec3f& p, float offset = 0)
-{
-  return
-    minW[0] - offset <= p[0] && p[0] <= maxW[0] + offset &&
-    minW[1] - offset <= p[1] && p[1] <= maxW[1] + offset &&
-    minW[2] - offset <= p[2] && p[2] <= maxW[2] + offset;
-}
-
-
-
-inline float DistSq(const EVec3f& p1, const EVec3f& p2)
-{
-  return (p1[0] - p2[0]) * (p1[0] - p2[0]) +
-         (p1[1] - p2[1]) * (p1[1] - p2[1]) +
-         (p1[2] - p2[2]) * (p1[2] - p2[2]);
-}
-
-
-
-inline float Dist(const EVec3f& p1, const EVec3f& p2)
-{
-  return sqrt((p1[0] - p2[0]) * (p1[0] - p2[0]) +
-              (p1[1] - p2[1]) * (p1[1] - p2[1]) +
-              (p1[2] - p2[2]) * (p1[2] - p2[2]));
-}
-
-
-
+//------------------------------------------------------------------
+// 線形代数・変換ツール・距離関連
+//------------------------------------------------------------------
 //    | a b | |s|    w1
 //    | c d | |t|  = w2
-inline bool SolveLinearEq2d(
+inline bool SolveLinear2x2(
     const double a,  const double b,
     const double c,  const double d,
     const double w1, const double w2,
@@ -128,7 +101,7 @@ inline bool SolveLinearEq2d(
 
 
 
-inline bool SolveLinearEq2f(
+inline bool SolveLinear2x2(
     const float a,  const float b,
     const float c,  const float d,
     const float w1, const float w2,
@@ -144,67 +117,298 @@ inline bool SolveLinearEq2f(
 
 
 
-inline void Trace(const EVec3f& v)
+// 4x4 の同次変換行列 m で点 v を変換する（Rv+t）
+inline EVec3f Mult(const EMat4f& m, const EVec3f& v)
 {
-  std::cout << v[0] << " " << v[1] << " " << v[2] << "\n";
+  return m.topLeftCorner(3, 3) * v + m.col(3).head(3);
 }
 
 
 
-inline void Trace(const EVec3i& v)
+inline EVec3d Mult(const EMat4d& m, const EVec3d& v)
 {
-  std::cout << v[0] << " " << v[1] << " " << v[2] << "\n";
+  return m.topLeftCorner(3, 3) * v + m.col(3).head(3);
 }
 
 
 
-inline void Trace(const EMat4d& m)
+// 4x4 の同次変換行列 m で点 v を変換する（回転のみ）
+inline EVec3f MultOnlyRot(const EMat4f& m, const EVec3f& v)
 {
-  for (int i = 0; i < 4; i++)
-    std::cout << m(i,0) << " " << m(i,1) << " "
-              << m(i,2) << " " << m(i,3) << "\n";
+  return m.topLeftCorner(3, 3) * v;
 }
 
 
 
-inline void Trace(const EMat3f& m)
+inline EVec3d MultOnlyRot(const EMat4d& m, const EVec3d& v)
 {
-  for (int i = 0; i < 3; i++)
-    std::cout << m(i,0) << " " << m(i,1) << " " << m(i,2) << "\n";
+  return m.topLeftCorner(3, 3) * v;
 }
 
 
 
-inline void Trace(const char* text, const Eigen::VectorXd& x)
+inline float DistSq(const EVec3f& p1, const EVec3f& p2)
 {
-  std::cout << text << "(";
-  for ( int i=0; i < (int)x.rows(); ++i) std::cout << x[i] << " ";
-  std::cout << ")\n";
+  return (p1 - p2).squaredNorm(); // EVec3fのコンストラクタは呼ばれないので十分速い
 }
 
 
 
-//distance between
-//ray(ray_pos + t * ray_dir) and a point
-inline float DistRayAndPoint(
-    const EVec3f& ray_pos,
-    const EVec3f& ray_dir,
-    const EVec3f& point,
-    float& t)
+inline float Dist(const EVec3f& p1, const EVec3f& p2)
 {
-  t = (point - ray_pos).dot(ray_dir) / ray_dir.dot(ray_dir);
-  return (ray_pos + t * ray_dir - point).norm();
+  return (p1 - p2).norm();  
 }
 
 
 
+//distance between ray(ray_pos + t * ray_dir) and a point
 inline float DistRayAndPoint(
     const EVec3f& ray_pos,
     const EVec3f& ray_dir,
     const EVec3f& point)
 {
-  float t;
-  return DistRayAndPoint(ray_pos, ray_dir, point,t);
+  float t = (point - ray_pos).dot(ray_dir) / ray_dir.dot(ray_dir);
+  return (ray_pos + t * ray_dir - point).norm();
+}
+
+
+
+inline float DistPointAndLineSegmSq(
+    const EVec3f& p,
+    const EVec3f& line_p0,
+    const EVec3f& line_p1,
+    EVec3f& nearestpos)
+{
+  EVec3f dir = (line_p1 - line_p0);
+  if (dir.norm() == 0)
+  {
+    nearestpos = line_p0;
+    return DistSq(p, nearestpos);
+  }
+
+  float t = dir.dot( p - line_p0 ) / dir.dot( line_p1 - line_p0 );
+  nearestpos = (t < 0) ? line_p0 :
+               (t > 1) ? line_p1 : line_p0 + t * dir;
+  return DistSq(p, nearestpos);
+}
+
+
+
+// 
+// ray  (ray_pos + t * ray_dir)
+// line (line_p0 - line_p1    )
+// 
+// 計算過程 :  
+//   h0 = ray_pos + t0 * ray_dir
+//   h1 = line_p0 + t1 * (line_p1 - line_p0)
+//   solve (h1-h0)*ray_dir = 0 , (h1-h0)*(line_p1-line_p0) = 0
+//
+inline float DistRayAndLineSegm(
+    const EVec3f& ray_pos, 
+    const EVec3f& ray_dir,
+    const EVec3f& line_p0, 
+    const EVec3f& line_p1, 
+    EVec3f& nearest_pos)
+{
+  const EVec3f dr = ray_dir;
+  const EVec3f dl = line_p1 - line_p0;
+
+  float a = dr.dot(dr), b = -dr.dot(dl), b0 = dr.dot(line_p0 - ray_pos);
+  float c = dl.dot(dr), d = -dl.dot(dl), b1 = dl.dot(line_p0 - ray_pos);
+
+  float t0, t1;
+  if (!SolveLinear2x2( a, b, c, d, b0, b1, t0, t1))
+  {
+    t1 = 0; // 並行なのでどこでも同じ
+  }
+  
+  nearest_pos = (t1 < 0) ? line_p0 :
+                (t1 > 1) ? line_p1 : line_p0 + t1 * dl;
+  return DistRayAndPoint(ray_pos, ray_dir, nearest_pos);
+}
+
+
+
+inline EVec3f ProjectPointToPlane(
+    const EVec3f& plane_pos,
+    const EVec3f& plane_norm,
+    const EVec3f& point)
+{
+  float n2 = plane_norm.squaredNorm();
+  if (n2 == 0) return EVec3f(0, 0, 0);
+  float t = plane_norm.dot(plane_pos - point) / n2;
+  return point + t * plane_norm;
+}
+
+
+
+//------------------------------------------------------------------
+// 角度・回転
+//------------------------------------------------------------------
+//2D座標系において左回りが正（右ねじ座標系でz(0,0,1)を軸にして右回りが正）
+inline double CalcAngle(const EVec2d& d1, const EVec2d& d2)
+{
+  double l = d1.norm() * d2.norm();
+  if (l == 0) return 0;
+
+  double cosT = Crop<double>(-1., 1., (d1.dot(d2)) / l);
+
+  if (d1[0] * d2[1] - d1[1] * d2[0] >= 0)
+    return  acos(cosT);
+  else
+    return -acos(cosT);
+}
+
+
+ 
+// v1 から v2 への角度 [-π, π]。axis 周りの右ねじ方向が正
+// （axis は符号を決めるためだけに使う。v1, v2 が axis に直交していれば axis 周りの回転角そのもの）
+inline double CalcAngle(
+    const EVec3f& v1,
+    const EVec3f& v2,
+    const EVec3f& axis)
+{
+  double v1_len = v1.norm();
+  double v2_len = v2.norm();
+  if (v1_len == 0 || v2_len == 0) return 0;
+  double cosT = v1.dot(v2) / v1_len / v2_len;
+  if (cosT >=  1.0) cosT = 1;
+  if (cosT <= -1.0) cosT = -1;
+
+  if (axis.dot(v1.cross(v2)) >= 0) return acos(cosT);
+  else return -acos(cosT);
+}
+
+
+
+inline EMat3f CalcRotationMat(
+    const EVec3f& v1,
+    const EVec3f& v2,
+    const EVec3f& axis)
+{
+  double t = CalcAngle(v1,v2,axis);
+  return Eigen::AngleAxis<float>((float)t, axis).matrix();
+}
+
+
+
+//3この角度の平均をとる
+//（単純な平均ではなく、一度単位ベクトルにして、その和の偏角を利用）
+inline float CalcAverageAngle3(float t0, float t1, float t2)
+{
+  float x = cos(t0) + cos(t1) + cos(t2);
+  float y = sin(t0) + sin(t1) + sin(t2);
+  float t = atan2(y, x);
+  return t;
+}
+
+
+
+//------------------------------------------------------------------
+// 交差判定
+//------------------------------------------------------------------
+inline bool IntersectRayToTriangle(
+    const EVec3f& ray_pos,
+    const EVec3f& ray_dir,
+    const EVec3f& x0,
+    const EVec3f& x1,
+    const EVec3f& x2,
+    EVec3f& pos)
+{
+  Eigen::Matrix3f A;
+  A << x1[0] - x0[0], x2[0] - x0[0], -ray_dir[0],
+       x1[1] - x0[1], x2[1] - x0[1], -ray_dir[1],
+       x1[2] - x0[2], x2[2] - x0[2], -ray_dir[2];
+
+  EVec3f stu = A.inverse()*(ray_pos - x0); // 逆行列がない場合は stu == Nan で以下はfalseに
+
+  if (0 <= stu[0] && stu[0] <= 1 &&
+      0 <= stu[1] && stu[1] <= 1 &&
+      0 <= stu[0] + stu[1] && stu[0] + stu[1] <= 1)
+  {
+    pos = ray_pos + stu[2] * ray_dir;
+    return true;
+  }
+
+  return false;
+}
+
+
+
+inline bool IntersectRayToQuad(
+    const EVec3f& ray_pos,
+    const EVec3f& ray_dir,
+    const EVec3f& x0,
+    const EVec3f& x1,
+    const EVec3f& x2,
+    const EVec3f& x3,
+    EVec3f& pos)
+{
+  if (IntersectRayToTriangle(ray_pos, ray_dir, x0, x1, x2, pos)) return true;
+  if (IntersectRayToTriangle(ray_pos, ray_dir, x0, x2, x3, pos)) return true;
+  return false;
+}
+
+
+
+// intersection h = v0 + s(v1-v0) + t(v2-v0) = (x,y,z)
+// (x, z), v0,v1,v2 are known, (s,t,y) are unknown
+inline bool IntersectRayYToTriangle(
+    const EVec3f& v0,
+    const EVec3f& v1,
+    const EVec3f& v2,
+    const float  x,
+    const float  z,
+    float& y) //output
+{
+  //pre-check
+  if ((x < v0[0] && x < v1[0] && x < v2[0]) || (x > v0[0] && x > v1[0] && x > v2[0])) return false;
+  if ((z < v0[2] && z < v1[2] && z < v2[2]) || (z > v0[2] && z > v1[2] && z > v2[2])) return false;
+
+  float s, t;
+  if (!SolveLinear2x2(v1[0] - v0[0], v2[0] - v0[0],
+                      v1[2] - v0[2], v2[2] - v0[2],
+                      x - v0[0], z - v0[2], s, t)) return false;
+
+  const float error = 0.000001f;
+  if (s < -error || t < -error || s + t > 1 + error) return false;
+
+  y = (1 - s - t) * v0[1] + s * v1[1] + t * v2[1];
+  return true;
+}
+
+
+
+inline bool IntersectRayToPlane(
+    const EVec3f& ray_pos,
+    const EVec3f& ray_dir,
+    const EVec3f& plane_pos,
+    const EVec3f& plane_norm,
+    EVec3f& pos)
+{
+  float d_n = ray_dir.dot(plane_norm);
+  if (std::abs(d_n) <= 0.000001f)
+  {
+    pos << 0, 0, 0;
+    return false;
+  }
+
+  float t = -plane_norm.dot(ray_pos - plane_pos) / d_n;
+  pos = ray_pos + t * ray_dir;
+  return true;
+}
+
+
+
+inline bool IsInCuboid(
+    const EVec3f& p,
+    const EVec3f& bb_min,
+    const EVec3f& bb_max)
+{
+  return
+    bb_min[0] <= p[0] && p[0] <= bb_max[0] &&
+    bb_min[1] <= p[1] && p[1] <= bb_max[1] &&
+    bb_min[2] <= p[2] && p[2] <= bb_max[2];
 }
 
 
@@ -236,203 +440,9 @@ inline bool PickControlPoints(
 
 
 
-inline float DistPointAndLineSegmSq(
-    const EVec3f& p,
-    const EVec3f& line_p0,
-    const EVec3f& line_p1,
-    EVec3f& nearestpos)
-{
-  EVec3f dir = (line_p1 - line_p0);
-  if (dir.norm() == 0)
-  {
-    nearestpos = line_p0;
-  }
-  else
-  {
-    float t = dir.dot( p - line_p0 ) / dir.dot( line_p1 - line_p0 );
-    nearestpos = (t < 0) ? line_p0 :
-                 (t > 1) ? line_p1 :
-                           line_p0 + t * dir;
-  }
-  return DistSq( p, nearestpos) ;
-}
-
-
-
-// ray  (ray_pos + t * ray_dir)
-// line (line_p0 - line_p1    )
-// h0 = ray_pos + t0 * ray_dir
-// h1 = line_p0 + t1 * (line_p1 - line_p0)
-// idear : (h1-h0)*ray_dir = 0
-// idear : (h1-h0)*(line_p1-line_p0) = 0
-//
-// return (distance, 3D point on line segment)
-inline std::tuple<float,EVec3f> DistRayAndLineSegm(
-    const EVec3f& ray_pos, const EVec3f ray_dir,
-    const EVec3f& line_p0, const EVec3f line_p1)
-{
-  const EVec3f dr = ray_dir;
-  const EVec3f dl = line_p1-line_p0;
-
-  float a = dr.dot(dr), b = -dr.dot(dl), b0 = dr.dot(line_p0 - ray_pos);
-  float c = dl.dot(dr), d = -dl.dot(dl), b1 = dl.dot(line_p0 - ray_pos);
-
-  float t0,t1;
-  SolveLinearEq2f( a,b,c,d, b0,b1, t0,t1);
-
-  if(      t1 <= 0 ) {
-    float dist = DistRayAndPoint( ray_pos, ray_dir, line_p0);
-    return std::forward_as_tuple( dist, line_p0 ) ;
-  }
-  else if( 1  <= t1) {
-    float dist = DistRayAndPoint( ray_pos, ray_dir, line_p1);
-    return std::forward_as_tuple( dist, line_p1 ) ;
-  }
-  else{
-    float dist = (ray_pos + t0*dr - line_p0 - t1*dl).norm();
-    return std::forward_as_tuple( dist, line_p0 + t1*dl ) ;
-  }
-}
-
-
-
-inline EVec3f Mult( const EMat4d& m, const EVec3f& v)
-{
-  EMat3d R;
-  EVec3d t;
-  R(0,0)=m(0,0);  R(0,1)=m(0,1);  R(0,2)=m(0,2);  t(0,0)=m(0,3);
-  R(1,0)=m(1,0);  R(1,1)=m(1,1);  R(1,2)=m(1,2);  t(1,0)=m(1,3);
-  R(2,0)=m(2,0);  R(2,1)=m(2,1);  R(2,2)=m(2,2);  t(2,0)=m(2,3);
-  EVec3d p = R * v.cast<double>() + t;
-  return p.cast<float>();
-}
-
-
-
-inline EVec3f MultOnlyRot( const EMat4d& m, const EVec3f& v)
-{
-  EMat3d R;
-  R(0,0)=m(0,0);  R(0,1)=m(0,1);  R(0,2)=m(0,2);
-  R(1,0)=m(1,0);  R(1,1)=m(1,1);  R(1,2)=m(1,2);
-  R(2,0)=m(2,0);  R(2,1)=m(2,1);  R(2,2)=m(2,2);
-  EVec3d p = R * v.cast<double>();
-  return p.cast<float>();
-}
-
-
-
-inline bool IntersectRayToTriangle(
-    const EVec3f& rayP,
-    const EVec3f& rayD,
-    const EVec3f& x0,
-    const EVec3f& x1,
-    const EVec3f& x2,
-    EVec3f& pos)
-{
-  Eigen::Matrix3f A;
-  A << x1[0] - x0[0], x2[0] - x0[0], -rayD[0],
-       x1[1] - x0[1], x2[1] - x0[1], -rayD[1],
-       x1[2] - x0[2], x2[2] - x0[2], -rayD[2];
-
-  EVec3f stu = A.inverse()*(rayP - x0);
-
-  if (0 <= stu[0] && stu[0] <= 1 &&
-      0 <= stu[1] && stu[1] <= 1 &&
-      0 <= stu[0] + stu[1] && stu[0] + stu[1] <= 1)
-  {
-    pos = rayP + stu[2] * rayD;
-    return true;
-  }
-
-  return false;
-}
-
-
-
-inline bool IntersectRayToQuad(
-    const EVec3f& rayP,
-    const EVec3f& rayD,
-    const EVec3f& x0,
-    const EVec3f& x1,
-    const EVec3f& x2,
-    const EVec3f& x3,
-    EVec3f& pos)
-{
-  if (IntersectRayToTriangle(rayP, rayD, x0, x1, x2, pos)) return true;
-  if (IntersectRayToTriangle(rayP, rayD, x0, x2, x3, pos)) return true;
-  return false;
-}
-
-
-
-// intersection h = v0 + s(v1-v0) + t(v2-v0) = (x,y,z)
-// two of x,y,z are known , v0,v1,v2 are known
-inline bool IntersectRayYToTriangle(
-    const EVec3f& v0,
-    const EVec3f& v1,
-    const EVec3f& v2,
-    const float  x,
-    const float  z,
-    float& y) //output
-{
-  //pre-check
-  if ((x < v0[0] && x < v1[0] && x < v2[0]) ||
-      (x > v0[0] && x > v1[0] && x > v2[0])) return false;
-  if ((z < v0[2] && z < v1[2] && z < v2[2]) ||
-      (z > v0[2] && z > v1[2] && z > v2[2])) return false;
-
-  float s, t;
-  if (!SolveLinearEq2f(v1[0] - v0[0], v2[0] - v0[0],
-                       v1[2] - v0[2], v2[2] - v0[2],
-                       x - v0[0], z - v0[2], s, t)) return false;
-
-  const float error = 0.000001f;
-
-  if (s < -error || t < -error || s + t > 1 + error) return false;
-
-  y = (1 - s - t) * v0[1] + s * v1[1] + t * v2[1];
-  return true;
-}
-
-
-
-inline bool IntersectRayToPlane(
-    const EVec3f& ray_pos,
-    const EVec3f& ray_dir,
-    const EVec3f& plane_pos,
-    const EVec3f& plane_norm,
-    EVec3f& pos)
-{
-  float d_n = ray_dir.dot(plane_norm);
-  if (abs(d_n) <= 0.000001f)
-  {
-    pos << 0, 0, 0;
-    return false;
-  }
-
-  float t = -plane_norm.dot(ray_pos - plane_pos) / d_n;
-  pos = ray_pos + t * ray_dir;
-  return true;
-}
-
-
-
-template<class T>
-void GetMaxMinOfArray(
-    const int N, const T* src, T& minV, T& maxV)
-{
-  if (N == 0) return;
-
-  minV = src[0];
-  maxV = src[0];
-  for (int i = 0; i < N; ++i)
-  {
-    if (src[i] < minV) minV = src[i];
-    if (src[i] > maxV) maxV = src[i];
-  }
-}
-
-
+//------------------------------------------------------------------
+// 点群・ポリライン (Verts*)
+//------------------------------------------------------------------
 
 template<class T>
 inline T CalcCentroid(
@@ -448,50 +458,30 @@ inline T CalcCentroid(
 
 
 
-inline EVec3f CalcGravityCenter(const std::vector<EVec3f>& vs)
-{
-  EVec3f gc(0, 0, 0);
-  if (vs.size() == 0) return gc;
-
-  for (const auto& p : vs) gc += p;
-  gc /= (float)vs.size();
-  return gc;
-}
-
-
-
+// 点群 vs の共分散行列 (1/N) Σ (p-c)(p-c)^T
 inline EMat3f CalcCovMatrix(const std::vector<EVec3f>& vs)
 {
-  EVec3f c = CalcGravityCenter(vs);
-  EMat3f A;
-  A << 0, 0, 0, 0, 0, 0, 0, 0, 0;
+  EMat3f A = EMat3f::Zero();
+  if (vs.empty()) return A;
 
-  for (auto& p : vs)
+  const EVec3f c = CalcCentroid(vs);
+  for (const auto& p : vs) 
   {
-    float x = p[0] - c[0];
-    float y = p[1] - c[1];
-    float z = p[2] - c[2];
-    A(0, 0) += x * x;  A(0, 1) += x * y;  A(0, 2) += x * z;
-    A(1, 0) += y * x;  A(1, 1) += y * y;  A(1, 2) += y * z;
-    A(2, 0) += z * x;  A(2, 1) += z * y;  A(2, 2) += z * z;
+    A += (p - c) * (p - c).transpose(); // v x v.t 
   }
-  A /= (float)vs.size();
-  return A;
+  return A / (float)vs.size();
 }
 
 
 
-///////////////////////////////////////////////////////////////////////
-//functions for vertices std::vector<EVec3f> verts/////////////////////
-
 //calc length of a polyline
-inline float VertsLength(
+inline float VertsLength( 
     const std::vector<EVec3f>& verts,
-    bool bClosed = false)
+    bool is_closed = false)
 {
   const int N = (int)verts.size();
   float d = 0;
-  if (bClosed && N >= 2) d += Dist(verts.back(), verts.front());
+  if (is_closed && N >= 2) d += Dist(verts.back(), verts.front());
 
   for (int i = 1; i < N; ++i) d += Dist(verts[i], verts[i - 1]);
 
@@ -504,46 +494,46 @@ inline float VertsLength(
 // resampling a polyline into "n" section with equal interval
 // This function returns n+1 points
 // ---------------------------------------------------------------------
-inline void VertsResampleEqualInterval(
+inline std::vector<EVec3f> VertsResample(
     const int n,
-    const std::vector<EVec3f>& verts,
-    std::vector<EVec3f>& result)
+    const std::vector<EVec3f>& verts)
 {
-  result.clear();
-  if (verts.size() < 2) { result.resize(n + 1); return; }
+  std::vector<EVec3f> result;
+  if (n < 0 || verts.empty()) return result;
 
-  const float stepD = VertsLength(verts) / (float)n;
-
-  if (stepD == 0) {
-    result.resize(n + 1);
-    return;
+  const float step = VertsLength(verts) / (float)n;
+  if (verts.size() == 1 || n == 0 || step == 0)
+  {
+    result.resize(n + 1, verts[0]);
+    return result;
   }
 
   result.push_back(verts[0]);
   float distance = 0;
 
-  EVec3f vec, pivot = verts[0];
+  EVec3f pivot = verts[0];
 
   for (int index = 1; index < (int)verts.size();)
   {
-    distance += Dist(verts[index], pivot);
+    const float seg_len = Dist(verts[index], pivot);
 
-    if (distance >= stepD)//steo over
+    if (distance + seg_len >= step)
     {
-      vec = pivot - verts[index];
-      vec *= (distance - stepD) / vec.norm();
-
-      pivot = verts[index] + vec;
+      // pivot から進行方向へ、残り (step - distance) だけ進んだ点がサンプル点
+      pivot += (verts[index] - pivot).normalized() * (step - distance);
       result.push_back(pivot);
       distance = 0;
     }
     else
     {
+      distance += seg_len;
       pivot = verts[index];
       ++index;
     }
   }
-  if (result.size() != n + 1) result.push_back(verts.back());
+
+  if ((int)result.size() < n + 1) result.push_back(verts.back());
+  return result;
 }
 
 
@@ -553,11 +543,11 @@ inline void VertsSmoothing(std::vector<EVec3f>& verts)
   const int N = (int)verts.size();
   if (N < 2) return;
 
-  std::vector<EVec3f> result = verts;
+  std::vector<EVec3f> tmp = verts;
 
   for (int i = 1; i < N - 1; ++i)
-    result[i] = 0.5 * verts[i] + 0.25 * verts[i - 1] + 0.25 * verts[i + 1];
-  verts = result;
+    tmp[i] = 0.5 * verts[i] + 0.25 * verts[i - 1] + 0.25 * verts[i + 1];
+  verts = tmp;
 }
 
 
@@ -590,197 +580,78 @@ inline void VertsGetNearestPoint(
 
 
 
-class BoundingBox
-{
-public:
-  float minx, miny, minz;
-  float maxx, maxy, maxz;
-  BoundingBox() {
-    minx = miny = minz = 0;
-    maxx = maxy = maxz = 0;
-  }
-
-  BoundingBox(const int N, const EVec3f* verts)
-  {
-    minx = miny = minz =  FLT_MAX;
-    maxx = maxy = maxz = -FLT_MAX;
-    for (int i = 0; i < N; ++i)
-    {
-      minx = std::min(minx, verts[i][0]);
-      miny = std::min(miny, verts[i][1]);
-      minz = std::min(minz, verts[i][2]);
-      maxx = std::max(maxx, verts[i][0]);
-      maxy = std::max(maxy, verts[i][1]);
-      maxz = std::max(maxz, verts[i][2]);
-    }
-  }
-
-  BoundingBox(const EVec3f& v0, const EVec3f& v1, const EVec3f& v2)
-  {
-    minx = min3(v0[0], v1[0], v2[0]);
-    miny = min3(v0[1], v1[1], v2[1]);
-    minz = min3(v0[2], v1[2], v2[2]);
-    maxx = max3(v0[0], v1[0], v2[0]);
-    maxy = max3(v0[1], v1[1], v2[1]);
-    maxz = max3(v0[2], v1[2], v2[2]);
-  }
-
-  BoundingBox(const BoundingBox& src) {
-    Set(src);
-  }
-  BoundingBox& operator=(const BoundingBox& src)
-  {
-    Set(src);
-    return *this;
-  }
-  void Set(const BoundingBox& src) {
-    minx = src.minx;
-    miny = src.miny;
-    minz = src.minz;
-    maxx = src.maxx;
-    maxy = src.maxy;
-    maxz = src.maxz;
-  }
-};
+//------------------------------------------------------------------
+// バウンディングボックス
+//------------------------------------------------------------------
 
 
 
+// verts の各座標の最小値・最大値を bb_min, bb_max に入れる（EVec3f, EVec2i など）
+// verts が空のときは bb_min = bb_max = 0
+template<class T>
 inline void CalcBoundingBox(
     const int N,
-    const EVec3f* verts,
-    EVec3f& bb_min,
-    EVec3f& bb_max)
+    const T* verts,
+    T& bb_min,
+    T& bb_max)
 {
-  bb_min <<  FLT_MAX,  FLT_MAX,  FLT_MAX;
-  bb_max << -FLT_MAX, -FLT_MAX, -FLT_MAX;
+  bb_min = bb_max = T::Zero();
+  if (N <= 0) return;
 
+  bb_min = bb_max = verts[0];
+  for (int i = 1; i < N; ++i)
+  {
+    bb_min = bb_min.cwiseMin(verts[i]);
+    bb_max = bb_max.cwiseMax(verts[i]);
+  }
+}
+
+
+
+template<class T>
+inline void CalcBoundingBox(
+    const std::vector<T>& verts,
+    T& bb_min,
+    T& bb_max)
+{
+  CalcBoundingBox((int)verts.size(), verts.data(), bb_min, bb_max);
+}
+
+
+
+template<class T>
+void GetMaxMinOfArray(
+  const int N, const T* src, T& minV, T& maxV)
+{
+  if (N == 0) return;
+
+  minV = src[0];
+  maxV = src[0];
   for (int i = 0; i < N; ++i)
   {
-    bb_min[0] = std::min(bb_min[0], verts[i][0]);
-    bb_min[1] = std::min(bb_min[1], verts[i][1]);
-    bb_min[2] = std::min(bb_min[2], verts[i][2]);
-    bb_max[0] = std::max(bb_max[0], verts[i][0]);
-    bb_max[1] = std::max(bb_max[1], verts[i][1]);
-    bb_max[2] = std::max(bb_max[2], verts[i][2]);
+    if (src[i] < minV) minV = src[i];
+    if (src[i] > maxV) maxV = src[i];
   }
 }
 
 
 
-inline void CalcBoundingBox(
-    const std::vector<EVec3f>& verts,
-    EVec3f& bb_min,
-    EVec3f& bb_max)
-{
-  bb_min <<  FLT_MAX,  FLT_MAX,  FLT_MAX;
-  bb_max << -FLT_MAX, -FLT_MAX, -FLT_MAX;
-
-  for (const auto& v : verts) {
-    bb_min[0] = std::min(bb_min[0], v[0]);
-    bb_min[1] = std::min(bb_min[1], v[1]);
-    bb_min[2] = std::min(bb_min[2], v[2]);
-    bb_max[0] = std::max(bb_max[0], v[0]);
-    bb_max[1] = std::max(bb_max[1], v[1]);
-    bb_max[2] = std::max(bb_max[2], v[2]);
-  }
-}
-
-
-
-inline void CalcBoundingBox(
-    const std::vector<EVec2i>& verts,
-    EVec2i& bb_min,
-    EVec2i& bb_max)
-{
-  bb_min << INT_MAX, INT_MAX;
-  bb_max << INT_MIN, INT_MIN;
-
-  for (int i = 0; i < (int)verts.size(); ++i)
-  {
-    bb_min[0] = std::min(bb_min[0], verts[i][0]);
-    bb_min[1] = std::min(bb_min[1], verts[i][1]);
-    bb_max[0] = std::max(bb_max[0], verts[i][0]);
-    bb_max[1] = std::max(bb_max[1], verts[i][1]);
-  }
-}
-
-
-
-//calculate the angle of two 3D vectors
-//axisに対して右ねじ方向が正
-inline double CalcAngle(
-    const EVec3f& v1,
-    const EVec3f& v2,
-    const EVec3f& axis)
-{
-  double v1_len = v1.norm();
-  double v2_len = v2.norm();
-  if (v1_len == 0 || v2_len == 0) return 0;
-  double cosT = v1.dot(v2) / v1_len / v2_len;
-  if (cosT >= 1.0) cosT = 1;
-  if (cosT <= -1.0) cosT = -1;
-
-  if (axis.dot(v1.cross(v2)) >= 0) return acos(cosT);
-  else return -acos(cosT);
-}
-
-
-
-inline EMat3f CalcRotationMat(
-    const EVec3f& v1,
-    const EVec3f& v2,
-    const EVec3f& axis)
-{
-  double t = CalcAngle(v1,v2,axis);
-  return Eigen::AngleAxis<float>((float)t, axis).matrix();
-}
-
-
-
-//3この角度の平均をとる
-//（単純な平均ではなく、一度単位ベクトルにして、その和の変革を利用）
-inline float CalcAverageAngle3(float t0, float t1, float t2)
-{
-  float x = cos(t0) + cos(t1) + cos(t2);
-  float y = sin(t0) + sin(t1) + sin(t2);
-  float t = atan2(y, x);
-  return t;
-}
-
-
-
-//2D座標系において左回りが正（右ねじ座標系でz(0,0,1)を軸にして右回りが正）
-inline double CalcAngle(const EVec2d& d1, const EVec2d& d2)
-{
-  double l = d1.norm() * d2.norm();
-  if (l == 0) return 0;
-
-  double cosT = Crop<double>(-1., 1., (d1.dot(d2)) / l);
-
-  if (d1[0] * d2[1] - d1[1] * d2[0] >= 0)
-    return  acos(cosT);
-  else
-    return -acos(cosT);
-}
-
-
-
-inline EVec3f ProjectPointToPlane(
-    const EVec3f& plane_pos,
-    const EVec3f& plane_norm,
-    const EVec3f& point)
-{
-  float n2 = plane_norm.squaredNorm();
-  if (n2 == 0) return EVec3f(0, 0, 0);
-  float t = plane_norm.dot(plane_pos - point) / n2;
-  return point + t * plane_norm;
-}
+//------------------------------------------------------------------
+// ファイル入出力
+//------------------------------------------------------------------
 
 
 
 inline void WriteToFstream(std::ofstream& fs, const EVec3f& v)
 {
   fs << v[0] << " " << v[1] << " " << v[2] << "\n";
+}
+
+
+
+inline void ReadFromFstream(std::ifstream& fs, EVec3f& v)
+{
+  fs >> v[0] >> v[1] >> v[2];
 }
 
 
@@ -805,9 +676,54 @@ inline void ReadFromFstream(std::ifstream& fs, EMat4d& m)
 
 
 
-inline void ReadFromFstream(std::ifstream& fs, EVec3f& v)
+//空行読み飛ばし付き ReadLine
+inline bool ReadNextLine(std::ifstream& file, std::string& line, std::stringstream& ss)
 {
-  fs >> v[0] >> v[1] >> v[2];
+  line.clear();
+  while (std::getline(file, line))
+  {
+    if (line.size() != 0) 
+    {
+      ss.clear();
+      ss.str(line);
+      return true;
+    }
+  }
+  return false;
+}
+
+
+
+//------------------------------------------------------------------
+// ボリューム処理
+//------------------------------------------------------------------
+
+
+
+template<class T>
+void FlipVolumeInZ(
+    const int W, const int H, const int D, T* img)
+{
+  const int WH = W * H;
+  T* tmp = new T[WH];
+  for (int i = 0; i < D / 2; ++i)
+  {
+    T* img1 = &(img[i * WH]);
+    T* img2 = &(img[(D - 1 - i) * WH]);
+    memcpy( tmp, img1, sizeof(T) * WH);
+    memcpy(img1, img2, sizeof(T) * WH);
+    memcpy(img2,  tmp, sizeof(T) * WH);
+  }
+  delete[] tmp;
+}
+
+
+
+template<class T>
+void FlipVolumeInZ(
+    const EVec3i& reso, T* img)
+{
+  FlipVolumeInZ<T>(reso[0], reso[1], reso[2], img);
 }
 
 
@@ -958,6 +874,12 @@ inline void CalcDistanceTransform(
   delete[] vol_flg;
   std::cout << "...Distance Transform Done\n";
 }
+
+
+
+//------------------------------------------------------------------
+// その他（未整理）
+//------------------------------------------------------------------
 
 
 
@@ -1120,7 +1042,7 @@ static Eigen::VectorXd SolveQpActiveSetMethod(
     SolveQPActiveSetMethodStep1( Q, c, A_eq, b_eq, A_ls, b_ls,
                                    b_active, res_x,res_lambda, res_mu);
 
-    if( b_vis_debug ) Trace( "step1. ", res_x);
+    if( b_vis_debug ) std::cout << "step1. " << res_x.transpose() << "\n";
 
     //step2 check termination condition
     bool b_passallconsts = true;
@@ -1138,7 +1060,7 @@ static Eigen::VectorXd SolveQpActiveSetMethod(
       int    min_mu_idx;
       GetMinIdxAndValue ( res_mu, min_mu_idx, min_mu);
 
-      if( b_vis_debug ) Trace("step2. mu = ", res_mu);
+      if( b_vis_debug ) std::cout << "step2. mu = " << res_mu.transpose() << "\n";
       if( b_vis_debug ) std::cout << "(min_mu, min_mu_idx)="
                                   << min_mu << " " <<  min_mu_idx << "\n";
 
@@ -1181,39 +1103,11 @@ static Eigen::VectorXd SolveQpActiveSetMethod(
     curr_x = res_x;
 
     //stdoutput for debug
-    if( b_vis_debug ) Trace( "updated solution x= ", curr_x);
+    if( b_vis_debug ) std::cout << "updated solution x= " << curr_x.transpose() << "\n";
     ++iteration;
     if ( iteration > A_ls.rows()*2 )
       return curr_x;
   }
-}
-
-
-
-template<class T>
-void FlipVolumeInZ(
-    const int W, const int H, const int D, T* img)
-{
-  const int WH = W * H;
-  T* tmp = new T[WH];
-  for (int i = 0; i < D / 2; ++i)
-  {
-    T* img1 = &(img[i * WH]);
-    T* img2 = &(img[(D - 1 - i) * WH]);
-    memcpy(tmp, img1, sizeof(T) * WH);
-    memcpy(img1, img2, sizeof(T) * WH);
-    memcpy(img2, tmp, sizeof(T) * WH);
-  }
-  delete[] tmp;
-}
-
-
-
-template<class T>
-void FlipVolumeInZ(
-    const EVec3i& reso, T* img)
-{
-  FlipVolumeInZ<T>(reso[0], reso[1], reso[2], img);
 }
 
 
@@ -1327,23 +1221,6 @@ inline static void CalcTriangleMatching(
   mat.setIdentity();
   mat.block<3, 3>(0, 0) = Rot2 * Rot1;
   mat.block<3, 1>(0, 3) = -(Rot2 * Rot1) * cx + cy;
-}
-
-
-
-//空行読み飛ばし付き ReadLine
-inline bool ReadNextLine(std::ifstream& file, std::string& line, std::stringstream& ss)
-{
-  line.clear();
-  while (std::getline(file, line))
-  {
-    if (line.size() != 0) {
-      ss.clear();
-      ss.str(line);
-      return true;
-    }
-  }
-  return false;
 }
 
 

@@ -231,8 +231,8 @@ void TTriangleSoup::MultMat(const EMat4f M)
         M(2, 0), M(2, 1), M(2, 2);
   EVec3f t(M(0, 3), M(1, 3), M(2, 3));
 
-  Trace(R);
-  Trace(t);
+  std::cout << R << "\n";
+  std::cout << t.transpose() << "\n";
 
   for (int i = 0; i < m_num_triangles; ++i) 
   {
@@ -334,11 +334,12 @@ void GenBinaryVolumeFromMeshY
   {
     const TTriangle &t = tris[p];
 
-    BoundingBox bb_poly(t.m_verts[0], t.m_verts[1], t.m_verts[2]);
-    int xS = Crop(0, BIN_SIZE - 1, (int)(bb_poly.minx / cuboid[0] * BIN_SIZE));
-    int zS = Crop(0, BIN_SIZE - 1, (int)(bb_poly.minz / cuboid[2] * BIN_SIZE));
-    int xE = Crop(0, BIN_SIZE - 1, (int)(bb_poly.maxx / cuboid[0] * BIN_SIZE));
-    int zE = Crop(0, BIN_SIZE - 1, (int)(bb_poly.maxz / cuboid[2] * BIN_SIZE));
+    EVec3f bb_min, bb_max;
+    CalcBoundingBox(3, t.m_verts, bb_min, bb_max);
+    int xS = Crop(0, BIN_SIZE - 1, (int)(bb_min[0] / cuboid[0] * BIN_SIZE));
+    int zS = Crop(0, BIN_SIZE - 1, (int)(bb_min[2] / cuboid[2] * BIN_SIZE));
+    int xE = Crop(0, BIN_SIZE - 1, (int)(bb_max[0] / cuboid[0] * BIN_SIZE));
+    int zE = Crop(0, BIN_SIZE - 1, (int)(bb_max[2] / cuboid[2] * BIN_SIZE));
     for (int z = zS; z <= zE; ++z) 
       for (int x = xS; x <= xE; ++x) 
         polyID_Bins[z * BIN_SIZE + x].push_back(p);

@@ -942,7 +942,7 @@ void ImageCore::LoadMask_Msk4(std::string fname, int timeI)
 
   if (W != m_reso[0] || H != m_reso[1] || D != m_reso[2] || F != (int)m_img4d.size())
   {
-    Trace(m_reso);
+    std::cout << m_reso.transpose() << "\n";
     std::cout << W << " " << H << " " << D << " " << F << "\n";
   
     ShowMsgDlg_OK("caution", "strange volume size");

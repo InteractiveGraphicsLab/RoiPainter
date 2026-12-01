@@ -576,9 +576,8 @@ void GeneralizedCylinder::FillVoxelInCylinder(
   //calc distance transform
   std::vector<EVec4i> dist_tf_seeds;
   
-  std::vector<EVec3f> resample_curve;
-  int   num_sample = int( VertsLength(m_axiscurve, false) / ( (pitch[0]+pitch[1]+pitch[2])/3.0 ) );
-  VertsResampleEqualInterval(num_sample, m_axiscurve, resample_curve);
+  int num_sample = int( VertsLength(m_axiscurve, false) / ( (pitch[0]+pitch[1]+pitch[2])/3.0 ) );
+  std::vector<EVec3f> resample_curve = VertsResample(num_sample, m_axiscurve);
 
   for ( int i=0; i < resample_curve.size(); ++i)
   {

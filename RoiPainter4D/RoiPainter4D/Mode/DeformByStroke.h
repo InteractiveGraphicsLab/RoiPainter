@@ -48,12 +48,10 @@ namespace DeformByStroke
     const int num_tail = NUM_P - num * (strokes_size - 1);
     for (int i = 0; i < strokes_size - 1; ++i)
     {
-      std::vector<EVec3f> vec;
-      VertsResampleEqualInterval(num - 1, _strokes[i], vec);
+      const std::vector<EVec3f> vec = VertsResample(num - 1, _strokes[i]);
       p0.insert(p0.end(), vec.begin(), vec.end());
     }
-    std::vector<EVec3f> vec;
-    VertsResampleEqualInterval(num_tail - 1, _strokes[strokes_size - 1], vec);
+    const std::vector<EVec3f> vec = VertsResample(num_tail - 1, _strokes[strokes_size - 1]);
     p0.insert(p0.end(), vec.begin(), vec.end());
 
     const int numCageVtx = _meshseq.GetNumCageVertex();

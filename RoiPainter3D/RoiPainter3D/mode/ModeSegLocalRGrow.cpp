@@ -142,7 +142,7 @@ void  ModeSegLocalRGrow::ExportSeedInfo(std::string fname)
                            << s.m_radius   << "\n";
 
     for ( auto c : s.m_cps )
-      ofs << c[0] << " " << c[1] << " " << c[2] << "\n";
+      WriteToFstream(ofs, c);
   }
   ofs.close();
 }
@@ -182,7 +182,7 @@ void  ModeSegLocalRGrow::ImportSeedInfo(std::string fname)
     m_seeds.back().m_cps.resize(num_cps);
     for ( auto& c : m_seeds.back().m_cps)
     {
-      ifs >> c[0] >> c[1] >> c[2];    
+      ReadFromFstream(ifs, c);
     }
   }
   
@@ -599,9 +599,8 @@ bool ModeSegLocalRGrow::PickActiveSeed(const EVec3f &ray_pos, const EVec3f &ray_
     //  (t2 > 1.0f) ? cp2 :
     //  ray_pos + t1 * ray_dir;
 
-    auto res = DistRayAndLineSegm(ray_pos, ray_dir, cp1, cp2);
-    float  dist = std::get<0>(res);
-    EVec3f pos  = std::get<1>(res);
+    EVec3f pos;
+    const float dist = DistRayAndLineSegm(ray_pos, ray_dir, cp1, cp2, pos);
 
     if (dist < s.m_radius)
     {

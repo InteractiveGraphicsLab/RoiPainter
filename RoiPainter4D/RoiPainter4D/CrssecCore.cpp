@@ -467,6 +467,10 @@ bool t_intersectRayToCuboid(
   bool hasNear = false;
   bool hasFar = false;
 
+  // 交点の丸め誤差を吸収するため、少し広げた直方体で判定する
+  const EVec3f bb_min = EVec3f::Constant(-0.001f);
+  const EVec3f bb_max = cube + EVec3f::Constant(0.001f);
+
   for (int xyz = 0; xyz < 3; ++xyz)
   {
     if (rayD[xyz] == 0) continue;
@@ -476,7 +480,7 @@ bool t_intersectRayToCuboid(
     EVec3f tmpP1 = rayP + t1 * rayD;
     EVec3f tmpP2 = rayP + t2 * rayD;
 
-    if (BInWindow3D(EVec3f(0, 0, 0), cube, tmpP1, 0.001f)) {
+    if (IsInCuboid(tmpP1, bb_min, bb_max)) {
       if (rayD[xyz] < 0) {
         nearP = tmpP1;
         hasNear = true;
@@ -486,7 +490,7 @@ bool t_intersectRayToCuboid(
         hasFar = true;
       }
     }
-    if (BInWindow3D(EVec3f(0, 0, 0), cube, tmpP2, 0.001f)) {
+    if (IsInCuboid(tmpP2, bb_min, bb_max)) {
       if (rayD[xyz] > 0) {
         nearP = tmpP2;
         hasNear = true;
@@ -519,17 +523,17 @@ void CrssecCore::CreateCurvedCrssec_(
   if (_stroke.size() <= 5) return;
 
   // smoothing and resampling stroke
-  std::vector<EVec3f> tmp = _stroke, stroke3D;
+  std::vector<EVec3f> tmp = _stroke;
   VertsSmoothing(2, tmp);
 
   int strN = std::min(100, std::max(30, (int)tmp.size()));
-  VertsResampleEqualInterval(strN, tmp, stroke3D);
+  const std::vector<EVec3f> stroke3D = VertsResample(strN, tmp);
 
   //gen surface
   std::vector<EVec3f> Vs;
   std::vector<TPoly > Ps;
 
-  if ( BInWindow3D(EVec3f(0, 0, 0), cuboid, cam_pos))
+  if ( IsInCuboid(cam_pos, EVec3f(0, 0, 0), cuboid))
   {
     Vs.push_back(cam_pos);
 

@@ -344,7 +344,7 @@ void ModeRefSplitByPlane::GeneratePlaneFromPoints()
   }
 
   //step compute plane  
-  m_plane_pos = CalcGravityCenter(m_cps);
+  m_plane_pos = CalcCentroid(m_cps);
   EMat3f A = CalcCovMatrix(m_cps);
   Eigen::SelfAdjointEigenSolver<Eigen::Matrix3f> solver(A);
 
@@ -444,8 +444,9 @@ void ModeRefSplitByPlane::SplitVolumeByPlane()
 
 inline bool isInCube(const EVec3f& p, const EVec3f& cube)
 {
-  return 0 <= p[0] && 0 <= p[1] && 0 <= p[2] &&
-    p[0] <= cube[0] && p[1] <= cube[1] && p[1] <= cube[1];
+  return 0 <= p[0] && p[0] <= cube[0] && 
+         0 <= p[1] && p[1] <= cube[1] && 
+         0 <= p[2] && p[2] <= cube[2] ;
 }
 
 inline float CalcHeight(

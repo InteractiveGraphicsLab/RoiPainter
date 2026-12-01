@@ -737,7 +737,7 @@ void TMesh::GetDistToPoint(
   if ( trgt_ps.size() == 0)
   {
     std::cout << "strange input !!!!!!! " << nearest_vid << "\n";
-    Trace( m_verts[ nearest_vid] );
+    std::cout << m_verts[nearest_vid].transpose() << "\n";
   }
 
   //check on edges
@@ -763,7 +763,7 @@ void TMesh::GetDistToPoint(
     const EVec3f d1 = m_verts[ m_polys[it].idx[1] ] - x0;
     const EVec3f d2 = m_verts[ m_polys[it].idx[2] ] - x0;
     double s,t;
-    SolveLinearEq2d( d1.dot(d1), d1.dot(d2),
+    SolveLinear2x2( d1.dot(d1), d1.dot(d2),
                      d2.dot(d1), d2.dot(d2), d1.dot(p-x0),
                                              d2.dot(p-x0), s,t);
     if (0 <= s && 0 <= t && s + t <= 1)
