@@ -392,7 +392,7 @@ void GeneralizedCylinder::ParameterModified(bool do_update_axis, bool do_update_
     t_GenerateCurvedCylinder(
         m_axiscurve, m_radius1, m_radius2, m_twist_angle, NUM_VERTS_CIRCLE, 
         verts, polys, m_rotmat_onaxis );
-    m_mesh.Initialize( verts, polys );
+    m_mesh.Init( verts, polys );
   }
 
   m_mesh.GetBoundingBox(m_bbmin, m_bbmax);

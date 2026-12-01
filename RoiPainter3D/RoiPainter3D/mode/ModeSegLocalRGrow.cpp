@@ -1149,33 +1149,23 @@ void LRGSeed::Draw() const
 
 void LRGSeed::DrawAsActive() const
 {
-	float r = (m_flg_fore == 1) ? 1.0f : 0;
-	float b = (m_flg_fore == 1) ? 0 : 1.0f;
-	float diff[4] = { r,0,b,0.3f };
-	float ambi[4] = { 2.0f*r,0,2.0f*b,1.0f };
-
-	glMaterialfv(GL_FRONT_AND_BACK, GL_SPECULAR , C_WHITE);
-	glMaterialfv(GL_FRONT_AND_BACK, GL_DIFFUSE  , diff);
-	glMaterialfv(GL_FRONT_AND_BACK, GL_AMBIENT  , ambi);
-	glMaterialfv(GL_FRONT_AND_BACK, GL_SHININESS, C_SHIN64);
+  float r = (m_flg_fore == 1) ? 1.0f : 0;
+  float b = (m_flg_fore == 1) ? 0 : 1.0f;
+  float diff[4] = { r,0,b,0.3f };
+  float ambi[4] = { 2.0f*r,0,2.0f*b,1.0f };
 
   glEnable(GL_CULL_FACE );
   glCullFace(GL_BACK);
+  glEnable(GL_LIGHTING);
+  glEnable(GL_BLEND);
 
-	glEnable(GL_LIGHTING);
-	glEnable(GL_BLEND);
+  // 制御点を管でつなぎ、関節に球を置く
+  for (int i = 1; i < (int)m_cps.size(); ++i)
+    TMesh::DrawCylinderFlat(m_cps[i-1], m_cps[i], m_radius, diff, ambi, C_WHITE, C_SHIN64);
+  TMesh::DrawSpheres(m_cps, m_radius, diff, ambi, C_WHITE, C_SHIN64);
 
-	//glDepthMask(false);
-	for (int i = 1; i < (int)m_cps.size(); ++i)
-		DrawCylinder(m_cps[i-1], m_cps[i], m_radius);
-	//glDepthMask(true);
-  
-	for (int i = 0; i < (int)m_cps.size(); ++i)
-	  DrawSphere(m_cps[i], m_radius);
-
-
-	glDisable(GL_BLEND);
-	glDisable(GL_LIGHTING);
+  glDisable(GL_BLEND);
+  glDisable(GL_LIGHTING);
 }
 
 

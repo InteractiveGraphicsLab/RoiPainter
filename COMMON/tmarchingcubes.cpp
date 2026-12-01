@@ -1139,7 +1139,7 @@ void marchingcubes::MarchingCubes(
   std::vector<EVec3f> Vs;
   std::vector<TPoly > Ps;
   MarchingCubes(vRes, vPitch, vol, thresh, minIdx, maxIdx, Vs, Ps);
-  mesh.Initialize(Vs, Ps);
+  mesh.Init(Vs, Ps);
 }
 
 

@@ -90,12 +90,12 @@ bool t_LoadMeshAndCage(
   TMesh& cage
 )
 {
-  if (!mesh.Initialize(meshname.c_str())) {
+  if (!mesh.Init(meshname.c_str())) {
     ShowMsgDlg_OK(MESSAGE_FAILLOADING, "message");
     return false;
   }
 
-  if (cagename.length() == 0 || !cage.Initialize(cagename.c_str()))
+  if (cagename.length() == 0 || !cage.Init(cagename.c_str()))
   {
     EVec3f bbmin, bbmax;
     mesh.GetBoundingBox(bbmin, bbmax);
@@ -110,7 +110,7 @@ bool t_LoadMeshAndCage(
       TPoly(0,1,5), TPoly(1,6,5), TPoly(1,2,6),
       TPoly(2,7,6), TPoly(2,3,7), TPoly(3,4,7),
       TPoly(3,0,4), TPoly(4,5,6), TPoly(4,6,7) };
-    cage.Initialize(vs, ps);
+    cage.Init(vs, ps);
   }
 
   //calc scale / trans
@@ -1036,8 +1036,9 @@ void DrawCageWithCPs(
 
   //cage edges
   glDisable(GL_LIGHTING);
-  if (allmesh) mesh.DrawEdges(3, 0.3, 0.5, 1);
-  else         mesh.DrawEdges(3, 0.3, 0.5, 1, vtx_hl);
+  const float edge_color[3] = {0.3f, 0.5f, 1.0f};
+  if (allmesh) mesh.DrawEdges(3, edge_color);
+  else         mesh.DrawEdges(3, edge_color, vtx_hl);
 
   //cage vtx
   glEnable(GL_LIGHTING);

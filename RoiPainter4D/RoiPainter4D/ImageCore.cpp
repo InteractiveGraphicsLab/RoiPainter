@@ -519,7 +519,7 @@ void ImageCore::importObjOne(const std::string& fname, const int frameI)
 {
   // load mesh from file
   TMesh mesh;
-  if (!mesh.Initialize(fname.c_str())) {
+  if (!mesh.Init(fname.c_str())) {
     const char* MESSAGE_FAILLOADING =
       "objファイル読み込みに失敗しました. fails to load Obj file";
     ShowMsgDlg_OK(MESSAGE_FAILLOADING, "message");
@@ -595,7 +595,7 @@ void ImageCore::importObjAll(const std::vector<std::string>& fnames)
 
     // load mesh from file
     TMesh mesh;
-    if (!mesh.Initialize(fnames[frame].c_str())) {
+    if (!mesh.Init(fnames[frame].c_str())) {
       const char* MESSAGE_FAILLOADING =
         "objファイル読み込みに失敗しました. fails to load Obj file";
       ShowMsgDlg_OK(MESSAGE_FAILLOADING, "message");

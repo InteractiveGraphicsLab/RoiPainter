@@ -80,7 +80,7 @@ void ModeSegBronchi::StartMode()
   IntializeVarState(num_frames, num_voxels);
 
   TreeObj::SetRadius(pitch.x() * 4);
-  m_cp_mesh.InitializeIcosaHedron(TreeObj::GetRadius());
+  m_cp_mesh.InitAsIcosaHedron(TreeObj::GetRadius());
   TreeObj::SetPathWidth(4.0f);
 
   InitCenteredness(num_frames, num_voxels, reso);
@@ -412,7 +412,7 @@ void ModeSegBronchi::UpControlPointSize()
 {
   TreeObj::SetRadius(TreeObj::GetRadius() * 2);
   std::cout << TreeObj::GetRadius() << "\n";
-  m_cp_mesh.InitializeIcosaHedron(TreeObj::GetRadius());
+  m_cp_mesh.InitAsIcosaHedron(TreeObj::GetRadius());
   formMain_RedrawMainPanel();
 }
 
@@ -425,7 +425,7 @@ void ModeSegBronchi::DownControlPointSize()
     std::cout << "r " << r << "\n";
     TreeObj::SetRadius(r);
   }
-  m_cp_mesh.InitializeIcosaHedron(TreeObj::GetRadius());
+  m_cp_mesh.InitAsIcosaHedron(TreeObj::GetRadius());
   formMain_RedrawMainPanel();
 }
 

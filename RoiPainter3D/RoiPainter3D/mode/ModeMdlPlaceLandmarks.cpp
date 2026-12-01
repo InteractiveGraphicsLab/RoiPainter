@@ -172,7 +172,7 @@ void ModeMdlPlaceLandmarks::StartMode()
 
   m_drag_lmk_ID = -1;
   m_lmk_radius = ImageCore::GetInst()->GetPitch()[0];
-  m_lmk_mesh.InitializeAsSphere(m_lmk_radius, 10, 10);
+  m_lmk_mesh.InitAsSphere(m_lmk_radius, 10, 10);
 
   formVisParam_UnlockPitchBox();
 }

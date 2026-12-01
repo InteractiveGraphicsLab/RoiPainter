@@ -56,7 +56,7 @@ void ModePlaceCps::StartMode()
   UpdateImageCoreVisVolumes();
 
   m_cp_rad = ImageCore::GetInst()->GetPitch()[0] * 2;
-  m_cp_mesh.InitializeAsSphere(m_cp_rad, 10, 10);
+  m_cp_mesh.InitAsSphere(m_cp_rad, 10, 10);
 
   const int num_frames = ImageCore::GetInst()->GetNumFrames();
   m_isosurfaces       = std::vector<TTriangleSoup      >(num_frames);
@@ -568,7 +568,7 @@ void ModePlaceCps::ImportControlPoints(std::string fname)
 void ModePlaceCps::LoadTemplateMesh(std::string fname)
 {
   m_template_cps.clear();
-  m_template.Initialize(fname.c_str());
+  m_template.Init(fname.c_str());
   
   EVec3f minbb, maxbb;
   m_template.GetBoundingBox(minbb, maxbb);

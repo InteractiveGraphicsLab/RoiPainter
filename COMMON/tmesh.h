@@ -19,18 +19,6 @@ public:
   {
     idx[0] = v0; idx[1] = v1; idx[2] = v2;
   }
-
-  TPoly(const TPoly& p) { Set(p); }
-  TPoly& operator= (const TPoly& v) 
-  { 
-    Set(v); 
-    return *this; 
-  }
-
-  void Set(const TPoly& p)
-  {
-    memcpy(idx, p.idx, sizeof(int) * 3);
-  }
 };
 
 
@@ -58,55 +46,51 @@ public:
   bool IsInitialized() const { return !m_verts.empty(); }
   int  GetNumVerts() const { return (int)m_verts.size(); }
   int  GetNumPolys() const { return (int)m_polys.size(); }
+  EVec3f GetGravityCenter() const;
 
-  //Initaialize
-  bool Initialize(const char* fName);
-  void Initialize(const std::vector<EVec3f>& Vs, const std::vector<TPoly>& Ps);
-  void InitializeIcosaHedron(const double r);
-  void InitializeAsSphere(const float r, const int reso_hori, const int reso_verti);
+  //Initialize
+  bool Init(const char* fName);
+  void Init(const std::vector<EVec3f>& Vs, const std::vector<TPoly>& Ps);
+  void InitAsIcosaHedron(const double r);
+  void InitAsSphere(const float r, const int reso_hori, const int reso_verti);
+  void InitAsCube(const float half_size);
+  void InitAsCylinder(const float r, const float len, const int reso);
+  void InitAsCone(const float r, const float len, const int reso);
+
+  void UpdateNormal();
+  void UpdateRingInfo();
 
   //modification
   void Smoothing(int n);
-  void UpdateNormal();
-  void UpdateRingInfo();
-  void Translate(const EVec3f t);
-  void Scale(const float  s);
-  void Rotate(Eigen::AngleAxis<float>& R);
-  void Rotate(const EMat3f& R);
-  void MultMat(const EMat4f M);
-  void NormalizeByUniformScaling();
-
-  //ger info
-  EVec3f GetGravityCenter() const;
+  void Translate(const EVec3f& t);
+  void Scale    (const float   s);
+  void Rotate   (const EMat3f& R);
+  void MultMat  (const EMat4f& M);
 
   void GetBoundingBox(EVec3f& bb_min, EVec3f& bb_max) const;
-  BoundingBox GetBoundingBox() const;
-  BoundingBox GetBoundingBox_OnePoly(const int pid) const;
 
   //rendering
   void Draw() const;
-  void Draw(const float* diff, const float* ambi,
-      const float* spec, const float* shin) const;
+  void Draw(const float* diff, const float* ambi, const float* spec, const float* shin) const;
+  void DrawFlat() const;
+  void DrawFlat(const float* diff, const float* ambi, const float* spec, const float* shin) const;
   void DrawEdges() const;
-  void DrawEdges(int width, double r, double g, double b) const;
-
-  //draw edge [i,j] if vert_flg[i] || vert_flg[j]
-  void DrawEdges(int width, double r, double g, double b,
-      const std::vector<int>& vert_flg) const;
+  void DrawEdges(int width, const float* color) const;
+  void DrawEdges(int width, const float* color, const std::vector<int>& vert_flg) const;
 
   //export
   void ExportObjNoTexCd(const char* fname) const;
   bool ExportStl(const char* fname);
 
   //picking
-  bool PickByRay(const EVec3f& rayP, const EVec3f& rayD, EVec3f& pos, int& pid) const;
-  bool PickByRay(const EVec3f& rayP, const EVec3f& rayD, EVec3f& pos) const;
+  bool PickByRay(const EVec3f& ray_pos, const EVec3f& ray_dir, EVec3f& pos, int& pid) const;
+  bool PickByRay(const EVec3f& ray_pos, const EVec3f& ray_dir, EVec3f& pos) const;
 
   //other tools
   void ExtractLinkedVertsPolys(const int vid,
       std::vector<int>& vert_ids, std::vector<int>& poly_ids) const;
   void ExtractRingNeighborVerts(const int vid, const int ringsize,
-      std::set<int>& output_ids) const;
+      std::vector<int>& vert_ids) const;
   int GetNearestVertexIdx(const EVec3f& p) const;
 
   //最近傍点検索
@@ -120,13 +104,20 @@ public:
 
   static void DrawIcosaHedron(const float r,
       const float* diff, const float* ambi, const float* spec, const float* shin);
-  static void DrawIcosaHedron(const EVec3f& p, const float r,
+  static void DrawIcosaHedron(const EVec3f& position, const float r,
       const float* diff, const float* ambi, const float* spec, const float* shin);
 
   static void DrawSphere(const EVec3f& position, const float radius);
   static void DrawSphere(const EVec3f& position, const float radius,
       const float* diff, const float* ambi, const float* spec, const float* shin);
   static void DrawSpheres(const std::vector<EVec3f>& positions, const float radius,
+      const float* diff, const float* ambi, const float* spec, const float* shin);
+
+  static void DrawCubeFlat(const EVec3f& position, const float half_size,
+      const float* diff, const float* ambi, const float* spec, const float* shin);
+  static void DrawCylinderFlat(const EVec3f& p0, const EVec3f& p1, const float r,
+      const float* diff, const float* ambi, const float* spec, const float* shin);
+  static void DrawConeFlat(const EVec3f& p0, const EVec3f& p1, const float r,
       const float* diff, const float* ambi, const float* spec, const float* shin);
 };
 

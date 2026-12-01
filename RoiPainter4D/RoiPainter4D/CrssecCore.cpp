@@ -586,7 +586,7 @@ void CrssecCore::CreateCurvedCrssec_(
     }
   }
 
-  m_curve_crssec.Initialize(Vs, Ps);
+  m_curve_crssec.Init(Vs, Ps);
 
 
   m_curve_crssec_norm << 0, 0, 0;

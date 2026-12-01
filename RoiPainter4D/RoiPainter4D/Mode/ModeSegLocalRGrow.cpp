@@ -87,7 +87,7 @@ void ModeSegLocalRGrow::StartMode()
   m_seeds.clear();
 
   m_cp_radius = 2.0f * ImageCore::GetInst()->GetPitch().x();
-  m_unitsphere.InitializeAsSphere(1.0, 20, 20);
+  m_unitsphere.InitAsSphere(1.0, 20, 20);
 
   //initialize vFlg 0, 1
   ImageCore::GetInst()->InitializeFlg4dByMask(formMain_SetProgressValue);

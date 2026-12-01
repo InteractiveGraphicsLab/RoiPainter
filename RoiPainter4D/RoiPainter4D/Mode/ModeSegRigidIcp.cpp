@@ -365,9 +365,9 @@ void ModeSegRigidIcp::DrawScene(const EVec3f &cam_pos, const EVec3f &cam_cnt)
     TMesh::DrawSphere( pivot, pitch[0] * 3);
     float len = cuboid.norm();
     if (FormSegRigidICPBTrans()) 
-      DrawHandleOrthoArrows( pivot, len*0.2, len*0.01, C_RED, C_GREEN, C_BLUE);
+      DrawHandleOrthoArrows( pivot, len*0.2, len*0.01);
     if (FormSegRigidICPBTransPiv()) 
-      DrawHandleOrthoArrows( pivot, len*0.2, len*0.005,C_RED, C_RED, C_RED);
+      DrawHandleOrthoArrows( pivot, len*0.2, len*0.005, C_RED, C_RED, C_RED);
     if (FormSegRigidICPBRot()  )
       DrawHandleOrthoCircles(pivot, len*0.15);
   }

@@ -387,7 +387,7 @@ void ModeRefSplitByPlane::GeneratePlaneFromPoints()
     m_plane_x = EVec3f(1, 0, 0);
   }
   std::cout << Vs[0] << Vs[1] << Vs[2] << Vs[3];
-  m_plane.Initialize(Vs, Ps);
+  m_plane.Init(Vs, Ps);
   for (int i = 0; i < m_plane.GetNumVerts(); ++i)
   {
     m_plane.m_vert_texcd[i][0] = m_plane.m_verts[i][0] / c[0];

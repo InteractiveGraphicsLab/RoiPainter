@@ -469,9 +469,9 @@ void ModeSegJointTracker::DrawScene(
   if ( FormJTrack_bModeRotBone2() )
     DrawHandleOrthoCircles( CalcCentroid( m_cps_bone2 ), HNDL_R);    
   if ( FormJTrack_bModeTransBone1() ) 
-    DrawHandleOrthoArrows(  CalcCentroid( m_cps_bone1 ), HNDL_R, HNDL_W, C_RED, C_GREEN, C_BLUE);
+    DrawHandleOrthoArrows(  CalcCentroid( m_cps_bone1 ), HNDL_R, HNDL_W);
   if ( FormJTrack_bModeTransBone2() ) 
-    DrawHandleOrthoArrows(  CalcCentroid( m_cps_bone2 ), HNDL_R, HNDL_W, C_RED, C_GREEN, C_BLUE);
+    DrawHandleOrthoArrows(  CalcCentroid( m_cps_bone2 ), HNDL_R, HNDL_W);
   if ( FormJTrack_bModeRotObj()   ) {
     EVec3f gc( (float)m_mats_evalobj[0](0,3), 
                (float)m_mats_evalobj[0](1,3), 
@@ -482,7 +482,7 @@ void ModeSegJointTracker::DrawScene(
     EVec3f gc( (float)m_mats_evalobj[0](0,3), 
                (float)m_mats_evalobj[0](1,3), 
                (float)m_mats_evalobj[0](2,3) );
-    DrawHandleOrthoArrows( gc, HNDL_R, HNDL_W, C_RED, C_GREEN, C_BLUE);
+    DrawHandleOrthoArrows( gc, HNDL_R, HNDL_W);
   }
 
   if (formVisParam_bRendVol())
@@ -583,7 +583,7 @@ void ModeSegJointTracker::IsoSurf_Draw( int frame_idx )
 
   if( IsSpaceKeyOn() )
   {
-    mesh.DrawEdges(1,0,1,0);
+    mesh.DrawEdges(1, C_GREEN);
   }
 }
 
@@ -704,7 +704,7 @@ void ModeSegJointTracker::CPs_Draw( int frameidx )
   static TMesh sphere;
   if ( !sphere.IsInitialized() )
   {
-    sphere.InitializeAsSphere(CP_SIZE, 10,10);
+    sphere.InitAsSphere(CP_SIZE, 10,10);
   }  
 
   //control points on bone 1  
@@ -839,13 +839,10 @@ static void t_ExtractLinkedVsNs
 
   //std::vector<int> vertids, polyids;
   //mesh.ExtractLinkedVertsPolys(vi, vertids, polyids);
-  std::set<int> vertids;
-  mesh.ExtractRingNeighborVerts(vi, ringsize, vertids);
-  
-  vector_vertids = std::vector<int> (vertids.begin(), vertids.end());  
+  mesh.ExtractRingNeighborVerts(vi, ringsize, vector_vertids);
 
-  vertnorms.reserve( vertids.size() );
-  for ( auto it : vertids ) 
+  vertnorms.reserve( vector_vertids.size() );
+  for ( auto it : vector_vertids ) 
   { 
     vertnorms.push_back( std::make_pair( mesh.m_verts[it], mesh.m_vert_norms[it]) );
   }
@@ -1054,7 +1051,7 @@ void ModeSegJointTracker::RunICP_currenrt(
 void ModeSegJointTracker::EvalObj_Load(
     std::string fname)
 {
-  m_evalobj.Initialize( fname.c_str() );
+  m_evalobj.Init( fname.c_str() );
   EVec3f gc = m_evalobj.GetGravityCenter();
   m_evalobj.Translate(-gc);
   for ( auto &it : m_mats_evalobj )

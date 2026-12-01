@@ -181,7 +181,7 @@ void TTriangleSoup::DrawEdges(int width, double r, double g, double b)
 void TTriangleSoup::ImportObj( const char* fname )
 {
   TMesh mesh;
-  mesh.Initialize(fname);
+  mesh.Init(fname);
     
   Allocate(mesh.GetNumPolys());
 
