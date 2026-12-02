@@ -148,7 +148,7 @@ void ModeSegRigidIcp::StartMode()
   bool prev_isosurf_available = (num_frame == m_isosurfaces.size()) ? true : false;
   for( int i= 0 ; i < m_isosurfaces.size(); ++i)
   {
-    if( m_isosurfaces[i].m_num_triangles == 0 ){
+    if( !m_isosurfaces[i].IsInitialized() ){
       prev_isosurf_available = false;
       break;
     }
@@ -378,7 +378,7 @@ void ModeSegRigidIcp::DrawScene(const EVec3f &cam_pos, const EVec3f &cam_cnt)
   glPushMatrix();
   glMultMatrixd(m_icpmats[frame_idx].data());
   if (m_b_show_source_and_iso_surface)
-    m_source_surface.Draw(COLOR_PB, COLOR_PB, C_WHITE, C_SHIN64);
+    m_source_surface.DrawFlat(COLOR_PB, COLOR_PB, C_WHITE, C_SHIN64);
   glPopMatrix();
 
   glDepthMask( false );
@@ -478,7 +478,7 @@ static void SetOpenCvMatrix(
     const TTriangleSoup &triangle_soup,
     cv::Mat &matrix)
 {
-  const int num_tri = triangle_soup.m_num_triangles;
+  const int num_tri = triangle_soup.GetNumTriangles();
   matrix = cv::Mat( num_tri, 6, CV_32F);
 
   EVec3f gc; 
@@ -499,6 +499,31 @@ static void SetOpenCvMatrix(
 
 
 
+// 三角形ごとに（重心, 法線）を 1 点とする点群を作る（TTriangleSoup 版と同じ並び）
+static void SetOpenCvMatrix(
+    const TMesh& mesh,
+    cv::Mat& matrix)
+{
+  const int num_polys = mesh.GetNumPolys();
+  matrix = cv::Mat(num_polys, 6, CV_32F);
+
+  EVec3f gc;
+  for (int n = 0; n < num_polys; ++n)
+  {
+    const int* idx = mesh.m_polys[n].idx;
+    gc = mesh.m_verts[idx[0]] + mesh.m_verts[idx[1]] + mesh.m_verts[idx[2]];
+    gc /= 3.0;
+    matrix.at<float>(n, 0) = gc[0];
+    matrix.at<float>(n, 1) = gc[1];
+    matrix.at<float>(n, 2) = gc[2];
+    matrix.at<float>(n, 3) = mesh.m_poly_norms[n][0];
+    matrix.at<float>(n, 4) = mesh.m_poly_norms[n][1];
+    matrix.at<float>(n, 5) = mesh.m_poly_norms[n][2];
+  }
+}
+
+
+
 
 // rigid registrtation for bones in first frame to other frames
 void ModeSegRigidIcp::PerformTracking(
@@ -509,12 +534,12 @@ void ModeSegRigidIcp::PerformTracking(
     const bool  b_parallelTracking
 )
 {
-  if ( m_source_surface.m_num_triangles == 0)
+  if ( !m_source_surface.IsInitialized())
   {
     ShowMsgDlg_OK("位置合わせを行うメッシュデータをロードしてください。", "caution");
     return;
   }
-  if (m_isosurfaces[0].m_num_triangles == 0)
+  if (!m_isosurfaces[0].IsInitialized())
   {
     ShowMsgDlg_OK("isoSurface を生成してください。", "caution");
     return;
@@ -544,7 +569,7 @@ void ModeSegRigidIcp::PerformTracking(
     for (int i = 0; i < trgtFrameListSize; ++i)
     {
       const int f = trgtFrameList[i];
-      if (m_isosurfaces[f].m_num_triangles == 0) continue;
+      if (!m_isosurfaces[f].IsInitialized()) continue;
       cv::Mat trgtM;
       SetOpenCvMatrix( m_isosurfaces[f], trgtM);
       int prev_fidx = f;
@@ -556,7 +581,7 @@ void ModeSegRigidIcp::PerformTracking(
     int count = 0;
     for (auto f : trgtFrameList)
     {
-      if (m_isosurfaces[f].m_num_triangles == 0) continue;
+      if (!m_isosurfaces[f].IsInitialized()) continue;
       std::cout << "\nstart registration  " << f << "\n";
 
       cv::Mat trgtM;
@@ -588,9 +613,8 @@ void ModeSegRigidIcp::PerformTracking(
 
 void ModeSegRigidIcp::LoadSrcSurface(const std::string file_name)
 {
-  //obj or stl
   m_source_surface.Clear();
-  m_source_surface.ImportObj( file_name.c_str() );
+  m_source_surface.Init( file_name.c_str() );
 
   m_handle_pivot = m_source_surface.GetGravityCenter();
 
@@ -606,7 +630,7 @@ void ModeSegRigidIcp::FillInMesh(
     int	end_idx
 )
 {
-  if (m_source_surface.m_num_triangles == 0)
+  if (!m_source_surface.IsInitialized())
   {
     ShowMsgDlg_OK("ICPが計算されていません\n ICP is not computed yet ", "no mesh");
     return;
@@ -625,11 +649,9 @@ void ModeSegRigidIcp::FillInMesh(
   int count = 0;
   for ( int f = start_idx; f <= end_idx; ++f )
   {
-    TTriangleSoup mesh = m_source_surface;
-    EMat4f M = m_icpmats[f].cast<float>();
-    mesh.MultMat( M );
-
-    GenBinaryVolumeFromMeshY(resolution, pitch, mesh, flgInOut);
+    TMesh mesh = m_source_surface;
+    mesh.MultMat( m_icpmats[f].cast<float>() );
+    mesh.GenBinaryVolume(resolution, pitch, flgInOut);
 
     byte* flg3d = flg4d[f];
 #pragma omp parallel for

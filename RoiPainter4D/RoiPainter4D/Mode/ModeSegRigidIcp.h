@@ -4,6 +4,7 @@
 
 #include "ModeInterface.h"
 #include "ttrianglesoup.h"
+#include "tmesh.h"
 #include <vector>
 #include <set>
 
@@ -27,7 +28,7 @@ class ModeSegRigidIcp : public ModeInterface
   std::vector<TTriangleSoup> m_isosurfaces;
 
   //surface for fitting (各frameにfittingする面と行列)
-  TTriangleSoup       m_source_surface;
+  TMesh               m_source_surface;
   std::vector<EMat4d> m_icpmats;
 
   //Cut Stroke

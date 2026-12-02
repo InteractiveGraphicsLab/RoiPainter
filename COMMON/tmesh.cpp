@@ -954,124 +954,18 @@ void TMesh::DrawIcosaHedron(
 //------------------------------------------------------------------
 // Mesh filling
 //------------------------------------------------------------------
-// レイとメッシュの交点（y の位置、法線の y 成分）から、重なった交点を取り除く
-// レイが辺や頂点の上を通ると、隣接三角形と交わって同じ面を複数回数えるのでそれを除く処理
-// + 1つ前に残した交点と向きが同じ交点は捨てる。
-// + 最後に1つしか残らなければ、内側と外側を区切れないので全部捨てる
-static void RemoveDuplicatedHits(std::multimap<float, float>& hits)
-{
-  if (hits.empty()) return;
-
-  auto prev = hits.begin();
-  auto it   = std::next(prev);
-  while (it != hits.end())
-  {
-    if (prev->second * it->second > 0)
-    {
-      it = hits.erase(it);
-    }
-    else
-    {
-      prev = it;
-      ++it;
-    }
-  }
-  if (hits.size() == 1) hits.clear();
-}
-
-
-
 void TMesh::GenBinaryVolume(
     const EVec3i& reso,
     const EVec3f& pitch,
     byte* bin_vol) const
 {
-  const int    W = reso[0];
-  const int    H = reso[1];
-  const int    D = reso[2];
-  const int   WH = W * H;
-  const int  WHD = W * H * D;
-  const float px = pitch[0];
-  const float py = pitch[1];
-  const float pz = pitch[2];
-  const EVec3f cuboid(W * px, H * py, D * pz);
-
-  memset(bin_vol, 0, sizeof(byte) * WHD);
-
-  // insert triangles in BINs -- divide xz space into (BIN_SIZE x BIN_SIZE)
-  const int BIN_SIZE = 20;
-  std::vector< std::vector<int> > polyID_Bins(BIN_SIZE * BIN_SIZE, std::vector<int>());
-
-  for (int p = 0; p < (int)m_polys.size(); ++p)
+  std::vector<TTriangle> triangles;
+  triangles.reserve(m_polys.size());
+  for (const auto& p : m_polys)
   {
-    const int* idx = m_polys[p].idx;
-    const EVec3f& v0 = m_verts[idx[0]];
-    const EVec3f& v1 = m_verts[idx[1]];
-    const EVec3f& v2 = m_verts[idx[2]];
-    const EVec3f poly_min = v0.cwiseMin(v1).cwiseMin(v2);
-    const EVec3f poly_max = v0.cwiseMax(v1).cwiseMax(v2);
-    const int bin_x_start = Crop(0, BIN_SIZE - 1, (int)(poly_min[0] / cuboid[0] * BIN_SIZE));
-    const int bin_z_start = Crop(0, BIN_SIZE - 1, (int)(poly_min[2] / cuboid[2] * BIN_SIZE));
-    const int bin_x_end   = Crop(0, BIN_SIZE - 1, (int)(poly_max[0] / cuboid[0] * BIN_SIZE));
-    const int bin_z_end   = Crop(0, BIN_SIZE - 1, (int)(poly_max[2] / cuboid[2] * BIN_SIZE));
-    for (int z = bin_z_start; z <= bin_z_end; ++z)
-      for (int x = bin_x_start; x <= bin_x_end; ++x)
-        polyID_Bins[z * BIN_SIZE + x].push_back(p);
+    triangles.push_back(TTriangle(m_verts[p.idx[0]], m_verts[p.idx[1]], m_verts[p.idx[2]]));
   }
-
-  EVec3f bb_min, bb_max;
-  GetBoundingBox(bb_min, bb_max);
-
-  // ray casting along y axis to fill inside the mesh
-#pragma omp parallel for
-  for (int zI = 0; zI < D; ++zI)
-  {
-    const float z = (0.5f + zI) * pz;
-    if (z < bb_min[2] || bb_max[2] < z) continue;
-
-    for (int xI = 0; xI < W; ++xI)
-    {
-      const float x = (0.5f + xI) * px;
-      if (x < bb_min[0] || bb_max[0] < x) continue;
-
-      int bin_xi = (int)(x / cuboid[0] * BIN_SIZE);
-      int bin_zi = (int)(z / cuboid[2] * BIN_SIZE);
-      const std::vector<int>& bin = polyID_Bins[bin_zi * BIN_SIZE + bin_xi];
-
-      std::multimap<float, float> blist;// (yPos, norm in ydir);
-
-      for (const int pi : bin)
-      {
-        const int* idx = m_polys[pi].idx;
-        const EVec3f& v0 = m_verts[idx[0]];
-        const EVec3f& v1 = m_verts[idx[1]];
-        const EVec3f& v2 = m_verts[idx[2]];
-        float y;
-        if (!IntersectRayYToTriangle(v0, v1, v2, x, z, y)) continue;
-
-        // 法線の y 成分（向きの判定にだけ使うので正規化しない）
-        const float norm_y = (v1 - v0).cross(v2 - v0)[1];
-        blist.insert(std::make_pair(y, norm_y));
-      }
-
-      RemoveDuplicatedHits(blist);
-      if (blist.empty()) continue;
-
-      bool flag = false;
-      int yI = 0;
-
-      for (auto it = blist.begin(); it != blist.end(); ++it)
-      {
-        float piv_yi = flag ? (it->first / py - 0.500000f) : // fore to piv_y (y=1.5ならyi=1)
-                              (it->first / py - 0.500001f);  // back to piv_y (y=1.5ならyi=0)
-        //it->first / py = 0.5のときに、int castすると0になるのでfloatのまま利用
-
-        for (; yI <= piv_yi && yI < H; ++yI) bin_vol[xI + yI * W + zI * WH] = flag;
-        flag = !flag;
-      }
-      if (flag == true) std::cout << "error double check here!";
-    }
-  }
+  ::GenBinaryVolume(reso, pitch, triangles, bin_vol);
 }
 
 

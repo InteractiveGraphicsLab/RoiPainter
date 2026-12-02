@@ -16,6 +16,7 @@
 #include <fstream>
 #include <iostream>
 #include <list>
+#include <map>
 #include <sstream>
 #include <string>
 #include <vector>
@@ -77,6 +78,24 @@ enum CRSSEC_ID
   CRSSEC_YZ,
   CRSSEC_ZX,
   CRSSEC_CURVE
+};
+
+
+// 3 頂点からなる三角形
+class TTriangle
+{
+public:
+  EVec3f m_verts[3];
+
+  TTriangle(){
+    m_verts[0] = m_verts[1] = m_verts[2] = EVec3f(0, 0, 0);
+  }
+
+  TTriangle(const EVec3f& v0, const EVec3f& v1, const EVec3f& v2){
+    m_verts[0] = v0;
+    m_verts[1] = v1;
+    m_verts[2] = v2;
+  }
 };
 
 
@@ -873,6 +892,132 @@ inline void CalcDistanceTransform(
 
   delete[] vol_flg;
   std::cout << "...Distance Transform Done\n";
+}
+
+
+
+// レイとメッシュの交点（y の位置、法線の y 成分）から、重なった交点を取り除く
+// レイが辺や頂点の上を通ると、隣接三角形と交わって同じ面を複数回数えるのでそれを除く処理
+// + 1つ前に残した交点と向きが同じ交点は捨てる。
+// + 最後に1つしか残らなければ、内側と外側を区切れないので全部捨てる
+inline void RemoveDuplicatedHits(std::multimap<float, float>& hits)
+{
+  if (hits.empty()) return;
+
+  auto prev = hits.begin();
+  auto it   = std::next(prev);
+  while (it != hits.end())
+  {
+    if (prev->second * it->second > 0)
+    {
+      it = hits.erase(it);
+    }
+    else
+    {
+      prev = it;
+      ++it;
+    }
+  }
+  if (hits.size() == 1) hits.clear();
+}
+
+
+
+// 三角形の集まりで囲まれた領域の内側のボクセルを 1、外側を 0 にする（bin_vol は W*H*D 確保済み）
+// xz 平面を BIN に分割して三角形を登録し、各 (x, z) から y 方向にレイを飛ばして交点の間を塗る
+inline void GenBinaryVolume(
+    const EVec3i& reso,
+    const EVec3f& pitch,
+    const std::vector<TTriangle>& triangles,
+    byte* bin_vol)
+{
+  const int    W = reso[0];
+  const int    H = reso[1];
+  const int    D = reso[2];
+  const int   WH = W * H;
+  const int  WHD = W * H * D;
+  const float px = pitch[0];
+  const float py = pitch[1];
+  const float pz = pitch[2];
+  const EVec3f cuboid(W * px, H * py, D * pz);
+
+  memset(bin_vol, 0, sizeof(byte) * WHD);
+  if (triangles.empty()) return;
+
+  // insert triangles in BINs -- divide xz space into (BIN_SIZE x BIN_SIZE)
+  const int BIN_SIZE = 20;
+  std::vector< std::vector<int> > poly_id_bins(BIN_SIZE * BIN_SIZE, std::vector<int>());
+
+  EVec3f bb_min = triangles[0].m_verts[0];
+  EVec3f bb_max = triangles[0].m_verts[0];
+
+  for (int p = 0; p < (int)triangles.size(); ++p)
+  {
+    const EVec3f& v0 = triangles[p].m_verts[0];
+    const EVec3f& v1 = triangles[p].m_verts[1];
+    const EVec3f& v2 = triangles[p].m_verts[2];
+    const EVec3f poly_min = v0.cwiseMin(v1).cwiseMin(v2);
+    const EVec3f poly_max = v0.cwiseMax(v1).cwiseMax(v2);
+    bb_min = bb_min.cwiseMin(poly_min);
+    bb_max = bb_max.cwiseMax(poly_max);
+    const int bin_x_start = Crop(0, BIN_SIZE - 1, (int)(poly_min[0] / cuboid[0] * BIN_SIZE));
+    const int bin_z_start = Crop(0, BIN_SIZE - 1, (int)(poly_min[2] / cuboid[2] * BIN_SIZE));
+    const int bin_x_end   = Crop(0, BIN_SIZE - 1, (int)(poly_max[0] / cuboid[0] * BIN_SIZE));
+    const int bin_z_end   = Crop(0, BIN_SIZE - 1, (int)(poly_max[2] / cuboid[2] * BIN_SIZE));
+    for (int z = bin_z_start; z <= bin_z_end; ++z)
+      for (int x = bin_x_start; x <= bin_x_end; ++x)
+        poly_id_bins[z * BIN_SIZE + x].push_back(p);
+  }
+
+  // ray casting along y axis to fill inside the mesh
+#pragma omp parallel for
+  for (int zI = 0; zI < D; ++zI)
+  {
+    const float z = (0.5f + zI) * pz;
+    if (z < bb_min[2] || bb_max[2] < z) continue;
+
+    for (int xI = 0; xI < W; ++xI)
+    {
+      const float x = (0.5f + xI) * px;
+      if (x < bb_min[0] || bb_max[0] < x) continue;
+
+      int bin_xi = (int)(x / cuboid[0] * BIN_SIZE);
+      int bin_zi = (int)(z / cuboid[2] * BIN_SIZE);
+      const std::vector<int>& bin = poly_id_bins[bin_zi * BIN_SIZE + bin_xi];
+
+      std::multimap<float, float> blist;// (yPos, norm in ydir);
+
+      for (const int pi : bin)
+      {
+        const EVec3f& v0 = triangles[pi].m_verts[0];
+        const EVec3f& v1 = triangles[pi].m_verts[1];
+        const EVec3f& v2 = triangles[pi].m_verts[2];
+        float y;
+        if (!IntersectRayYToTriangle(v0, v1, v2, x, z, y)) continue;
+
+        // 法線の y 成分（向きの判定にだけ使うので正規化しない）
+        const float norm_y = (v1 - v0).cross(v2 - v0)[1];
+        blist.insert(std::make_pair(y, norm_y));
+      }
+
+      RemoveDuplicatedHits(blist);
+      if (blist.empty()) continue;
+
+      bool flag = false;
+      int yI = 0;
+
+      for (auto it = blist.begin(); it != blist.end(); ++it)
+      {
+        float piv_yi = flag ? (it->first / py - 0.500000f) : // fore to piv_y (y=1.5ならyi=1)
+                              (it->first / py - 0.500001f);  // back to piv_y (y=1.5ならyi=0)
+        //it->first / py = 0.5のときに、int castすると0になるのでfloatのまま利用
+
+        for (; yI <= piv_yi && yI < H; ++yI) bin_vol[xI + yI * W + zI * WH] = flag;
+        flag = !flag;
+      }
+      if (flag == true) std::cout << "error double check here!";
+    }
+  }
 }
 
 
