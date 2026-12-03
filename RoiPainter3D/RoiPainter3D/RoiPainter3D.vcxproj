@@ -165,7 +165,7 @@
     <ClInclude Include="..\..\3rdParty\riken\TWatershedEx.h" />
     <ClInclude Include="..\..\3rdParty\vvv\ddsbase.h" />
     <ClInclude Include="..\..\COMMON\HarmCoord3D.h" />
-    <ClInclude Include="..\..\COMMON\KCurves.h" />
+    <ClInclude Include="..\..\COMMON\kcurves.h" />
     <ClInclude Include="..\..\COMMON\OglForCLI.h" />
     <ClInclude Include="..\..\COMMON\OglImage.h" />
     <ClInclude Include="..\..\COMMON\tcolor.h" />

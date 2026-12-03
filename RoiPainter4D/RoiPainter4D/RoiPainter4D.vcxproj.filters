@@ -308,7 +308,7 @@
     <ClInclude Include="..\..\COMMON\HarmCoord3D.h">
       <Filter>COMMON</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\COMMON\KCurves.h">
+    <ClInclude Include="..\..\COMMON\kcurves.h">
       <Filter>COMMON</Filter>
     </ClInclude>
     <ClInclude Include="..\..\COMMON\OglForCLI.h">

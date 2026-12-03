@@ -3,7 +3,7 @@
 #include "ModeCommonTools.h"
 #include "ImageCore.h"
 #include "CrssecCore.h"
-#include "KCurves.h"
+#include "kcurves.h"
 #include "tcolor.h"
 #include <fstream>
 #include "../ModeCore.h"

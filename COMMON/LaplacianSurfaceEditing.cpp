@@ -1,7 +1,5 @@
 ﻿#include "LaplacianSurfaceEditing.h"
 
-//#define DEBUG_LAPLACIAN_DEFORMER
-
 
 static const float COEF_FIXED = 1.0f;
 static const float COEF_WEAK  = 0.0001f;

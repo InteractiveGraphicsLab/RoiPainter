@@ -214,7 +214,7 @@
     <ClInclude Include="..\..\COMMON\DeformationStrokes.h" />
     <ClInclude Include="Mode\DeformByStroke.h" />
     <ClInclude Include="..\..\COMMON\HarmCoord3D.h" />
-    <ClInclude Include="..\..\COMMON\KCurves.h" />
+    <ClInclude Include="..\..\COMMON\kcurves.h" />
     <ClInclude Include="..\..\COMMON\LaplacianSurfaceEditing.h" />
     <ClInclude Include="..\..\COMMON\OglForCLI.h" />
     <ClInclude Include="..\..\COMMON\OglImage.h" />

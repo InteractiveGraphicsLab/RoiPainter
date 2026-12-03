@@ -1,7 +1,7 @@
 #include "DeformationStrokes.h"
 #include "OglForCLI.h"
 #include "TMesh.h"
-#include "KCurves.h"
+#include "kcurves.h"
 #include <fstream>
 
 

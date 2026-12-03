@@ -24,7 +24,7 @@
 
 
 #include "ModeInterface.h"
-#include "KCurves.h"
+#include "kcurves.h"
 #include <vector>
 
 class SplineWire
