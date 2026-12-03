@@ -6,6 +6,9 @@
 #include <gl/gl.h>
 #include <gl/glu.h>
 
+//Eigen
+#include <Sparse>
+
 //stl
 #include <algorithm>
 #include <iostream>
@@ -394,6 +397,93 @@ void TMesh::MultMat(const EMat4f& M)
   const EMat3f R = M.topLeftCorner(3, 3);  // 回転（左上 3x3）
   const EVec3f t = M.col(3).head(3);       // 平行移動（4列目の上3つ）
   for (auto& v : m_verts) v = R * v + t;
+}
+
+
+
+// 固定点を目標位置へ引く強さ / それ以外の点を元の位置に弱く留める強さ
+static const float COEF_FIXED = 1.0f;
+static const float COEF_WEAK  = 0.0001f;
+
+
+
+// Laplacian Surface Editing（Sorkine et al. 2004）の簡易版。回転への追従はしない
+// 次のエネルギーを最小にする頂点位置 v を求める
+//   |L v - L v_orig|^2 + Σ_i w_i |v_i - q_i|^2
+//   固定点  ： w_i = COEF_FIXED, q_i = 目標位置
+//   それ以外： w_i = COEF_WEAK,  q_i = 元の位置（解を一意に決めるため）
+// 正規方程式 (L^T L + W) v = L^T L v_orig + W q を Cholesky 分解で解く
+void TMesh::DeformByLaplacian(
+    const std::vector<int>& const_vids,
+    const std::vector<EVec3f>& trgt_pos)
+{
+  if (const_vids.size() != trgt_pos.size()) return;
+
+  const int num_verts = (int)m_verts.size();
+
+  // STEP1 固定する頂点と、その目標位置
+  std::vector<bool>   verts_fixed(num_verts, false);
+  std::vector<EVec3f> verts_trgt(num_verts, EVec3f(0, 0, 0));
+  for (int i = 0; i < (int)const_vids.size(); ++i)
+  {
+    const int vid = const_vids[i];
+    if (vid < 0 || num_verts <= vid) continue;
+    verts_fixed[vid] = true;
+    verts_trgt[vid] = trgt_pos[i];
+  }
+
+  // STEP2 Laplacian 行列 LtL x = Lt delta  
+  Eigen::SparseMatrix<float> L(num_verts, num_verts);
+  std::vector<Eigen::Triplet<float>> triplets;
+
+  for (int i = 0; i < (int)m_ring_verts.size(); ++i)
+  {
+    const int degree = (int)m_ring_verts[i].size();
+    if (degree == 0) continue;
+
+    for (int neighbor : m_ring_verts[i])
+      triplets.emplace_back(i, neighbor, -1.0f / degree);
+    triplets.emplace_back(i, i, 1.0f);
+  }
+
+  L.setFromTriplets(triplets.begin(), triplets.end());
+  const Eigen::SparseMatrix<float> Lt = L.transpose();
+  Eigen::SparseMatrix<float> LtL = Lt * L;
+
+  // STEP3 右辺 Ltb = L^T (L v_orig) 
+  Eigen::MatrixXf verts(num_verts, 3);
+  for (int i = 0; i < num_verts; ++i)
+  {
+    verts.row(i) = m_verts[i].transpose();
+  }
+  const Eigen::MatrixXf delta = L * verts;
+  Eigen::MatrixXf Ltb = Lt * delta;
+
+  // STEP4 制約を追加
+  for (int i = 0; i < num_verts; ++i)
+  {
+    const float  w = verts_fixed[i] ? COEF_FIXED : COEF_WEAK;
+    const EVec3f q = verts_fixed[i] ? verts_trgt[i] : m_verts[i];
+    LtL.coeffRef(i, i) += w;
+    Ltb.row(i)         += w * q.transpose();
+  }
+
+  // STEP5 解いて頂点を更新する
+  LtL.makeCompressed();
+
+  Eigen::SimplicialLLT<Eigen::SparseMatrix<float>> solver(LtL);
+  if (solver.info() != Eigen::Success)
+  {
+    std::cout << "DeformByLaplacian : failed to factorize\n";
+    return;
+  }
+
+  const Eigen::MatrixXf result = solver.solve(Ltb);
+  for (int i = 0; i < num_verts; ++i)
+  {
+    m_verts[i] = result.row(i).transpose();
+  }
+  UpdateNormal();
 }
 
 

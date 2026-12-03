@@ -6,7 +6,6 @@
 #include "OglForCLI.h"   
 #include "ImageCore.h"   
 #include "CrssecCore.h"  
-#include "LaplacianSurfaceEditing.h"
 #include <fstream>
 #include <queue>
 #include "./Mode/GlslShader.h"
@@ -805,8 +804,7 @@ void ModeRefCurveDeform::_Deform(const int _frame_idx)
   if (const_vids.size() == 0) return;
 
   // Deform
-  LaplacianDeformer deformer;
-  deformer.Deform(m_meshes_def[_frame_idx], const_vids, const_trgtpos);
+  m_meshes_def[_frame_idx].DeformByLaplacian(const_vids, const_trgtpos);
 #pragma omp critical(refcurve_modified)
   {
     m_b_modified = true;

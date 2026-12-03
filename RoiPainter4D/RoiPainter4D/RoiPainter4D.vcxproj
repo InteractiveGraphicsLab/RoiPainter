@@ -158,7 +158,6 @@
     <ClCompile Include="..\..\3rdParty\dcmtk\tdcmtk.cpp" />
     <ClCompile Include="..\..\COMMON\DeformationStrokes.cpp" />
     <ClCompile Include="..\..\COMMON\HarmCoord3D.cpp" />
-    <ClCompile Include="..\..\COMMON\LaplacianSurfaceEditing.cpp" />
     <ClCompile Include="..\..\COMMON\OglImage.cpp" />
     <ClCompile Include="..\..\COMMON\tmarchingcubes.cpp" />
     <ClCompile Include="..\..\COMMON\tmesh.cpp" />
@@ -215,7 +214,6 @@
     <ClInclude Include="Mode\DeformByStroke.h" />
     <ClInclude Include="..\..\COMMON\HarmCoord3D.h" />
     <ClInclude Include="..\..\COMMON\kcurves.h" />
-    <ClInclude Include="..\..\COMMON\LaplacianSurfaceEditing.h" />
     <ClInclude Include="..\..\COMMON\OglForCLI.h" />
     <ClInclude Include="..\..\COMMON\OglImage.h" />
     <ClInclude Include="..\..\COMMON\thandle3d.h" />

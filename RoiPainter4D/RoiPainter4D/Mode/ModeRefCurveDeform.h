@@ -7,7 +7,7 @@
 #include <vector>
 #include <stack>
 #include "DeformationStrokes.h"
-#include "LaplacianSurfaceEditing.h"
+#include "tmesh.h"
 
 //-----------------------------------------------
 // (*) User Interface 

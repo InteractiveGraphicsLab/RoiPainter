@@ -67,6 +67,10 @@ public:
   void Rotate   (const EMat3f& R);
   void MultMat  (const EMat4f& M);
 
+  // 頂点 const_vids[i] を trgt_pos[i] へ動かし、他の頂点は Laplacian（形の細部）を保つように動かす
+  void DeformByLaplacian(const std::vector<int>& const_vids,
+      const std::vector<EVec3f>& trgt_pos);
+
   void GetBoundingBox(EVec3f& bb_min, EVec3f& bb_max) const;
 
   //rendering
