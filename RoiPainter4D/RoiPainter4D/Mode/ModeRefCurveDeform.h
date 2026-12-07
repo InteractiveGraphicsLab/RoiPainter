@@ -49,6 +49,7 @@ class ModeRefCurveDeform : public ModeInterface
   std::vector<std::vector<EVec3f>> m_debug_matched_trgtpos;
 
   bool m_b_modified;
+  bool m_b_show_normals = true;
   bool m_meshes_imported = false;
 
   ModeRefCurveDeform();

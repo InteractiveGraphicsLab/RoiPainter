@@ -591,7 +591,7 @@ void ModeSegStrokeFfd::DrawScene(
     const bool VIS_ONLY_SEL = FormSegStrokeFfd_GetShowOnlySelectedStroke();
     DrawPlanerCurvesAndSharedCurves(
       frame_idx, m_select_info,
-      VIS_ONLY_SEL, VIS_CP, CP_RAD,
+      VIS_ONLY_SEL, VIS_CP, true, CP_RAD,
       m_curves[frame_idx], m_shared_curves);
   
     if (IsCtrKeyOn() && m_meshseq.GetNumSelectedVtx() > 0)

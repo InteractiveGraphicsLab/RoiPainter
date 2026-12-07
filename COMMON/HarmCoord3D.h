@@ -4,7 +4,6 @@
 
 #include "tmesh.h"
 
-
 class HarmCoord3D
 {
 public:
@@ -31,7 +30,10 @@ public:
 
 public:
   ~HarmCoord3D();
-  HarmCoord3D(const TMesh &cage, const int num_verts, const EVec3f *verts, 
+  HarmCoord3D(
+    const TMesh &cage, 
+    const int num_verts, 
+    const EVec3f *verts, 
     const int LATTICE_RESOLUTION = 160, 
     const int SMOOTHING_LEVEL    = 5  ,
     const int Smoothing_ITER_N   = 400);
@@ -41,7 +43,6 @@ private:
   void CalcHarmonicCoordinateMap();
   std::vector<float> GetHarmonicCoordinate(const EVec3f &v);
   void RefineHarmonicCoordinate(const int vsize, const EVec3f *verts);
-  //std::vector<float> RefineHarmonicCoordinates(const EVec3f &v, std::vector<float> hc);
 
   void Debug_showDebugInfo(const int vsize, const EVec3f *verts);
 };

@@ -450,7 +450,7 @@ void ModeRefCurveDeform::DrawScene(
 
   DrawPlanerCurvesAndSharedCurves(
     frame_idx, m_select_info, 
-    VIS_ONLY_SEL, VIS_CP, CP_RAD, 
+    VIS_ONLY_SEL, VIS_CP, m_b_show_normals, CP_RAD, 
     m_curves[frame_idx], m_shared_curves);
 
 
@@ -746,7 +746,7 @@ static void FindPullOrientation(
       curve_tangent.normalize();
 
       EVec3f curve_normal;
-      if (!c.GetCurveNormal(idx, curve_normal)) continue;
+      if (!c.CalcNormalAtCurvePoint(idx, curve_normal)) continue;
 
       // get nearest vertex idx
       float min_dist = FLT_MAX;
@@ -852,13 +852,7 @@ void ModeRefCurveDeform::FlipSelectedCurveNormals()
 
 void ModeRefCurveDeform::ToggleSelectedCurveNormals()
 {
-  const int frame_idx = formVisParam_getframeI();
-  ValidateSelectionForFrame(frame_idx);
-  if (!m_select_info.selected) return;
-
-  const int curve_idx = m_select_info.curve_idx;
-  if (m_select_info.is_shared) m_shared_curves[curve_idx].ToggleNormalVisibility();
-  else m_curves[frame_idx][curve_idx].ToggleNormalVisibility();
+  m_b_show_normals = !m_b_show_normals;
   formMain_RedrawMainPanel();
   formMain_ActivateMainForm();
 }
