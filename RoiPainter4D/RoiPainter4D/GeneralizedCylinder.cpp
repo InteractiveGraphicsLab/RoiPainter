@@ -5,6 +5,7 @@
 #include "OglForCLI.h"
 #include <algorithm>
 #include "tmesh.h"
+#include "tvolumeutil.h"
 
 
 #define NUM_VERTS_AXISSEGM 5

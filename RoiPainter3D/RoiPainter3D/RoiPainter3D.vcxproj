@@ -176,7 +176,7 @@
     <ClInclude Include="..\..\COMMON\tmesh.h" />
     <ClInclude Include="..\..\COMMON\tqueue.h" />
     <ClInclude Include="..\..\COMMON\ttrianglesoup.h" />
-    <ClInclude Include="..\..\COMMON\tvolumeloader.h" />
+    <ClInclude Include="..\..\COMMON\tvolumeutil.h" />
     <ClInclude Include="CliMessageBox.h" />
     <ClInclude Include="CrssecCore.h" />
     <ClInclude Include="FormIntegerSelection.h">
@@ -258,7 +258,7 @@
     <ClCompile Include="..\..\COMMON\tmarchingcubes.cpp" />
     <ClCompile Include="..\..\COMMON\tmesh.cpp" />
     <ClCompile Include="..\..\COMMON\ttrianglesoup.cpp" />
-    <ClCompile Include="..\..\COMMON\tvolumeloader.cpp" />
+    <ClCompile Include="..\..\COMMON\tvolumeutil.cpp" />
     <ClCompile Include="AssemblyInfo.cpp" />
     <ClCompile Include="CrssecCore.cpp" />
     <ClCompile Include="FormIntegerSelection.cpp" />

@@ -20,6 +20,7 @@
 //COMMON
 #include "tmath.h"
 #include "tqueue.h"
+#include "tvolumeutil.h"
 
 #pragma warning(disable : 4996)
 

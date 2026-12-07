@@ -12,6 +12,7 @@
 
 //COMMON
 #include "tmath.h"
+#include "tvolumeutil.h"
 
 
 
@@ -271,11 +272,6 @@ private:
     m_name_gpu = 0;
   }
 };
-
-
-
-// 3D Sobel フィルタで勾配の大きさを求める（res には vol と同じ数の要素を確保しておく）
-void Sobel3D(const EVec3i& reso, const short* vol, float* res);
 
 
 

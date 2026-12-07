@@ -3,7 +3,7 @@
 #include "tmath.h"
 #include "tmarchingcubes.h"
 #include "tdcmtk.h"
-#include "tvolumeloader.h"
+#include "tvolumeutil.h"
 #include "ddsbase.h"
 #include "./Mode/ModeSegGCut.h"
 #include <iostream>

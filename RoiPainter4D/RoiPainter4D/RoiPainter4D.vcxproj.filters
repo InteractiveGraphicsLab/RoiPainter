@@ -168,7 +168,7 @@
     <ClCompile Include="FormPlaceCPs.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\COMMON\tvolumeloader.cpp">
+    <ClCompile Include="..\..\COMMON\tvolumeutil.cpp">
       <Filter>COMMON</Filter>
     </ClCompile>
     <ClCompile Include="..\..\COMMON\DeformationStrokes.cpp">
@@ -347,7 +347,7 @@
     <ClInclude Include="FormPlaceCPs.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\COMMON\tvolumeloader.h">
+    <ClInclude Include="..\..\COMMON\tvolumeutil.h">
       <Filter>COMMON</Filter>
     </ClInclude>
     <ClInclude Include="..\..\COMMON\DeformationStrokes.h">

@@ -14,6 +14,7 @@
 #pragma unmanaged
 
 #include "tqueue.h"
+#include "tvolumeutil.h"
 
 using namespace RoiPainter4D;
 #pragma warning(disable : 4996)

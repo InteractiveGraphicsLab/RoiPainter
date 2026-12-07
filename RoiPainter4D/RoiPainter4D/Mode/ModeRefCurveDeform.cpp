@@ -20,7 +20,7 @@
 #pragma unmanaged
 
 #include "tmarchingcubes.h"
-#include "tvolumeloader.h"
+#include "tvolumeutil.h"
 #include "RefCurveDeformData.h"
 #include <algorithm>
 #include <exception>

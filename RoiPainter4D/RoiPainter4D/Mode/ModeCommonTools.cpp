@@ -10,6 +10,7 @@
 #include "OglForCLI.h"
 #include "CrssecCore.h"
 #include "ImageCore.h"
+#include "tvolumeutil.h"
 
 using namespace RoiPainter4D;
 

@@ -5,60 +5,6 @@
 
 
 
-// 3D Sobel フィルタで勾配の大きさを求める
-// 境界のボクセルでは、その軸方向の勾配を 0 にする
-void Sobel3D(const EVec3i& reso, const short* vol, float* res)
-{
-  // [z][y][x]
-  static const int sobel_x[3][3][3] = {
-    { { -1,  0,  1 }, { -2,  0,  2 }, { -1,  0,  1 } },
-    { { -2,  0,  2 }, { -4,  0,  4 }, { -2,  0,  2 } },
-    { { -1,  0,  1 }, { -2,  0,  2 }, { -1,  0,  1 } } };
-  static const int sobel_y[3][3][3] = {
-    { { -1, -2, -1 }, {  0,  0,  0 }, {  1,  2,  1 } },
-    { { -2, -4, -2 }, {  0,  0,  0 }, {  2,  4,  2 } },
-    { { -1, -2, -1 }, {  0,  0,  0 }, {  1,  2,  1 } } };
-  static const int sobel_z[3][3][3] = {
-    { { -1, -2, -1 }, { -2, -4, -2 }, { -1, -2, -1 } },
-    { {  0,  0,  0 }, {  0,  0,  0 }, {  0,  0,  0 } },
-    { {  1,  2,  1 }, {  2,  4,  2 }, {  1,  2,  1 } } };
-
-  const int W = reso[0];
-  const int H = reso[1];
-  const int D = reso[2];
-  const int WH = W * H, WHD = WH * D;
-
-#pragma omp parallel for
-  for (int i = 0; i < WHD; ++i)
-  {
-    const int z = (i) / WH;
-    const int y = (i - z * WH) / W;
-    const int x = (i - z * WH - y * W);
-
-    double gx = 0, gy = 0, gz = 0;
-
-    for (int zz = -1; zz < 2; ++zz) if (0 <= z + zz && z + zz < D)
-      for (int yy = -1; yy < 2; ++yy) if (0 <= y + yy && y + yy < H)
-        for (int xx = -1; xx < 2; ++xx) if (0 <= x + xx && x + xx < W)
-        {
-          int I = i + xx + yy * W + zz * WH;
-          gx += sobel_x[zz + 1][yy + 1][xx + 1] * vol[I];
-          gy += sobel_y[zz + 1][yy + 1][xx + 1] * vol[I];
-          gz += sobel_z[zz + 1][yy + 1][xx + 1] * vol[I];
-        }
-
-    // for boundary voxels
-    if (x == 0 || x == W - 1) gx = 0;
-    if (y == 0 || y == H - 1) gy = 0;
-    if (z == 0 || z == D - 1) gz = 0;
-    res[i] = (float)(sqrt(gx * gx + gy * gy + gz * gz) / 16.0);
-
-    // if (res[i] > 40000) std::cout << x << " " << y << " " << z << "\n";
-  }
-}
-
-
-
 //------------------------------------------------------------------
 // OglImage3D
 //------------------------------------------------------------------
