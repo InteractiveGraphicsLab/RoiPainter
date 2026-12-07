@@ -119,7 +119,7 @@ void ModeSegJointTracker::LBtnDown (const EVec2i &p, OglForCLI *ogl)
   {
     //1. pick cp to move
     EVec3f ray_p, ray_d;
-    std::tie(ray_p, ray_d) = ogl->GetCursorRay1(p);
+    ogl->GetCursorRay(p, ray_p, ray_d);
     
     if ( frame_idx == 0 )
       m_dragcp = CPs_Pick(  ray_p, ray_d);

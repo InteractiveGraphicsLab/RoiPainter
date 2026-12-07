@@ -330,7 +330,7 @@ void ModeRefStrokeTrim::UpdateVolFlgByStroke(OglForCLI &ogl)
 {
 	if (m_stroke2d.size() < 3) return;
 
-	if (!ogl.IsDrawing()) ogl.oglMakeCurrent();
+	if (!ogl.IsDrawing()) ogl.OglMakeCurrent();
 
 	std::vector<byte*> &img4D_flg = ImageCore::GetInst()->m_flg4d;
 	const EVec3i  reso  = ImageCore::GetInst()->GetReso();

@@ -384,7 +384,7 @@ void ModeSegRGrow::RunRegionGrow26(short minV, short maxV)
 
 void ModeSegRGrow::RunDilation()
 {
-	Dilate3D( ImageCore::GetInst()->m_vol_flag );
+	ImageCore::GetInst()->m_vol_flag.Dilate();
 	m_b_roi_update = true;
   RedrawScene();
 }
@@ -392,7 +392,7 @@ void ModeSegRGrow::RunDilation()
 
 void ModeSegRGrow::RunErosion()
 {
-	Erode3D( ImageCore::GetInst()->m_vol_flag );
+	ImageCore::GetInst()->m_vol_flag.Erode();
 	m_b_roi_update = true;
   RedrawScene();
 }
@@ -410,7 +410,7 @@ void ModeSegRGrow::RunFillHole()
     flg[i] = (flg[i] == 255) ? 255 : 0;
   }
 
-  FillHole3D(flg);
+  flg.FillHole();
 
   // update flg volume (never change voxel with vflg[i]==0)
 	byte *flg3d = ImageCore::GetInst()->m_vol_flag.GetVolumePtr();

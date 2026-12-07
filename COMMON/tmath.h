@@ -21,6 +21,9 @@
 #include <string>
 #include <vector>
 
+//COMMON
+#include "tqueue.h"
+
 
 
 //------------------------------------------------------------------
@@ -743,6 +746,130 @@ void FlipVolumeInZ(
     const EVec3i& reso, T* img)
 {
   FlipVolumeInZ<T>(reso[0], reso[1], reso[2], img);
+}
+
+
+
+// voxel value (input/output)
+//   0 : never change
+//   1 : background
+// 255 : foreground
+inline void Erode3D(const EVec3i& reso, byte* vol)
+{
+  const int W = reso[0];
+  const int H = reso[1];
+  const int D = reso[2];
+  const int WH = W * H, WHD = W * H * D;
+
+  for (int z = 0; z < D; ++z)
+  {
+    for (int y = 0; y < H; ++y)
+    {
+      for (int x = 0; x < W; ++x)
+      {
+        int idx = x + y * W + z * WH;
+        if (vol[idx] != 255) continue;
+
+        if (x == 0 || y == 0 || z == 0 || x == W - 1 || y == H - 1 || z == D - 1 ||
+            vol[idx - 1] <= 1 || vol[idx - W] <= 1 || vol[idx - WH] <= 1 ||
+            vol[idx + 1] <= 1 || vol[idx + W] <= 1 || vol[idx + WH] <= 1)
+        {
+          vol[idx] = 2;
+        }
+      }
+    }
+  }
+
+  for (int i = 0; i < WHD; ++i) if (vol[i] == 2) vol[i] = 1;
+}
+
+
+
+// voxel value (input/output)
+//   0 : never change
+//   1 : background
+// 255 : foreground
+inline void Dilate3D(const EVec3i& reso, byte* vol)
+{
+  const int W = reso[0];
+  const int H = reso[1];
+  const int D = reso[2];
+  const int WH = W * H, WHD = W * H * D;
+
+  for (int z = 0; z < D; ++z)
+  {
+    for (int y = 0; y < H; ++y)
+    {
+      for (int x = 0; x < W; ++x)
+      {
+        int idx = x + y * W + z * WH;
+        if (vol[idx] != 1) continue;
+
+        if ((x > 0 && vol[idx - 1 ] == 255) || (x < W - 1 && vol[idx + 1 ] == 255) ||
+            (y > 0 && vol[idx - W ] == 255) || (y < H - 1 && vol[idx + W ] == 255) ||
+            (z > 0 && vol[idx - WH] == 255) || (z < D - 1 && vol[idx + WH] == 255))
+        {
+          vol[idx] = 2;
+        }
+      }
+    }
+  }
+  for (int i = 0; i < WHD; ++i) if (vol[i] == 2) vol[i] = 255;
+}
+
+
+
+// voxel value (input/output)
+//   0 : background
+// 255 : foreground
+inline void FillHole3D(const EVec3i& reso, byte* vol)
+{
+  const int W = reso[0];
+  const int H = reso[1];
+  const int D = reso[2];
+  const int WH = W * H, WHD = W * H * D;
+  TQueue<EVec3i> Q(WHD / 3);
+
+  for (int y = 0; y < H; ++y)
+    for (int x = 0; x < W; ++x)
+    {
+      if (vol[x + y * W + 0 * WH] == 0) Q.push_back(EVec3i(x, y, 0));
+      if (vol[x + y * W + (D - 1) * WH] == 0) Q.push_back(EVec3i(x, y, (D - 1)));
+    }
+
+  for (int z = 0; z < D; ++z)
+    for (int y = 0; y < H; ++y)
+    {
+      if (vol[0 + y * W + z * WH] == 0) Q.push_back(EVec3i(0, y, z));
+      if (vol[(W - 1) + y * W + z * WH] == 0) Q.push_back(EVec3i(W - 1, y, z));
+    }
+
+  for (int z = 0; z < D; ++z)
+    for (int x = 0; x < W; ++x)
+    {
+      if (vol[x + 0 * W + z * WH] == 0) Q.push_back(EVec3i(x, 0, z));
+      if (vol[x + (H - 1) * W + z * WH] == 0) Q.push_back(EVec3i(x, H - 1, z));
+    }
+
+  for (int i = 0; i < Q.size(); ++i) vol[Q[i].x() + Q[i].y() * W + Q[i].z() * WH] = 2;
+
+  // region growing for background
+  while (!Q.empty())
+  {
+    const int x = Q.front().x();
+    const int y = Q.front().y();
+    const int z = Q.front().z();
+    const int I = x + y * W + z * WH;
+    Q.pop_front();
+
+    if (x !=   0   && !vol[I -  1]) { vol[I -  1] = 2; Q.push_back(EVec3i(x - 1, y, z)); }
+    if (x != W - 1 && !vol[I +  1]) { vol[I +  1] = 2; Q.push_back(EVec3i(x + 1, y, z)); }
+    if (y !=   0   && !vol[I -  W]) { vol[I -  W] = 2; Q.push_back(EVec3i(x, y - 1, z)); }
+    if (y != H - 1 && !vol[I +  W]) { vol[I +  W] = 2; Q.push_back(EVec3i(x, y + 1, z)); }
+    if (z !=   0   && !vol[I - WH]) { vol[I - WH] = 2; Q.push_back(EVec3i(x, y, z - 1)); }
+    if (z != D - 1 && !vol[I + WH]) { vol[I + WH] = 2; Q.push_back(EVec3i(x, y, z + 1)); }
+  }
+  for (int i = 0; i < WHD; ++i) vol[i] = (vol[i] == 2) ? 0 : 255;
 }
 
 

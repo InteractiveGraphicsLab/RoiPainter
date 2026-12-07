@@ -504,7 +504,7 @@ void CagedMeshSequence::SelectCageVtxByRect(
 {
   if ( frame_idx < 0 || (int)m_cages.size() <= frame_idx  ) return; 
 
-  if (!ogl->IsDrawing()) ogl->oglMakeCurrent();
+  if (!ogl->IsDrawing()) ogl->OglMakeCurrent();
 
   double mat_mv[16], mat_proj[16];
 	int mat_viewport[4];
@@ -688,8 +688,8 @@ void CagedMeshSequence::TranslateSelectedVerts(
   const EVec3f gc = GetSelectedVtxCentroid( frame_idx );
   
   EVec3f ray_p0, ray_p1, ray_d0, ray_d1;
-  std::tie(ray_p0, ray_d0) = ogl->GetCursorRay1(p0);
-  std::tie(ray_p1, ray_d1) = ogl->GetCursorRay1(p1);
+  ogl->GetCursorRay(p0, ray_p0, ray_d0);
+  ogl->GetCursorRay(p1, ray_p1, ray_d1);
 
   float coef = Dist( gc    , ogl->GetCamPos() ) / 
                Dist( ray_p0, ogl->GetCamPos() );
@@ -727,13 +727,13 @@ void CagedMeshSequence::RotateSelectedVerts(
   const EVec3f gc = GetSelectedVtxCentroid( frame_idx );
   
   EVec3f ray_p0, ray_p1, ray_d0, ray_d1;
-  std::tie(ray_p0, ray_d0) = ogl->GetCursorRay1(p0);
-  std::tie(ray_p1, ray_d1) = ogl->GetCursorRay1(p1);
+  ogl->GetCursorRay(p0, ray_p0, ray_d0);
+  ogl->GetCursorRay(p1, ray_p1, ray_d1);
 
   float coef = Dist( gc    , ogl->GetCamPos() ) / 
                Dist( ray_p0, ogl->GetCamPos() );
   
-  EVec3f eye_ray = (ogl->GetCamCnt() - ogl->GetCamPos()).normalized();
+  EVec3f eye_ray = (ogl->GetCamCenter() - ogl->GetCamPos()).normalized();
   EVec3f trans = coef * (ray_p1 - ray_p0);
   
   EMat3f dR; // = CalcObjectRotationMatrixByMouseDragF(ogl, dx, dy, 0.007f);

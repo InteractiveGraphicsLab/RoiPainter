@@ -420,7 +420,7 @@ void ModeRefStrokeTrim::UpdateVolFlgByStroke( OglForCLI *ogl)
   }
 
   //get projection information
-	if( !ogl->IsDrawing() ) ogl->oglMakeCurrent();
+	if( !ogl->IsDrawing() ) ogl->OglMakeCurrent();
 
 	double model_mat[16], projection_mat[16];
 	int viewport[4];

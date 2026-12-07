@@ -7,6 +7,7 @@
 #include "tmesh.h"
 
 #include <tuple>
+#include <vector>
 
 #define NUM_POINT_GROUPS 10
 
@@ -110,7 +111,7 @@ class ModeSegSwallowOrgans : public ModeInterface
   std::vector<EVec3f> m_cagevtx_prev;
 
   bool   m_b_draw_selectionrect;
-  EVec3f m_selectrect[4];
+  std::vector<EVec3f> m_selectrect; // 選択矩形の4隅
 
   //cursor point
   EVec2i m_initpt;

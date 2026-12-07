@@ -290,7 +290,7 @@ void FormMain::RedrawMainPanel()
   int    pw = FormMainPanel->Width ;
   int    ph = FormMainPanel->Height;
   EVec3f cam_pos = m_ogl->GetCamPos();
-  EVec3f cam_cnt = m_ogl->GetCamCnt();
+  EVec3f cam_cnt = m_ogl->GetCamCenter();
   EVec3f cam_up  = m_ogl->GetCamUp();
 
   m_ogl->OnDrawBegin(pw, ph, 45.0, nearDist, farDist);
@@ -361,7 +361,7 @@ bool FormMain::PickViewIndicator(int px, int py)
   int curViewW = FormMainPanel->Width;
   int curViewH = FormMainPanel->Height;
   EVec3f camP = m_ogl->GetCamPos();
-  EVec3f camC = m_ogl->GetCamCnt();
+  EVec3f camC = m_ogl->GetCamCenter();
   EVec3f camY = m_ogl->GetCamUp();
 
   int flg = ViewIndiCore::getInst()->PickIndicator(m_ogl, curViewW, curViewH,

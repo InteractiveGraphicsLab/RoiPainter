@@ -10,6 +10,7 @@
 #include "OglImage.h"
 
 #pragma managed
+#include "timageloader.h"
 #include "FormMain.h"
 #include "FormVisParam.h"
 #include "FormRefSplitByPlane.h"
@@ -508,9 +509,7 @@ void ModeRefSplitByPlane::AnalysisWithCurrentPlane(std::string fname)
   }
 
   //画像を作成してセーブ
-  OGLImage2D1 oglimg_val;
-  OGLImage2D4 oglimg_height;
-  oglimg_val.Allocate(W, H);
+  OglImage2D oglimg_height;
   oglimg_height.Allocate(W, H);
   int WH = W * H;
   
@@ -521,8 +520,6 @@ void ModeRefSplitByPlane::AnalysisWithCurrentPlane(std::string fname)
 
   for (int i = 0; i < WH; ++i)
   {
-    oglimg_val[i] = img_val[i];
-
     oglimg_height[4 * i] = oglimg_height[4 * i + 1] = oglimg_height[4 * i + 2] = 0;
 
     float h = img_height[i] / max_height;
@@ -539,7 +536,7 @@ void ModeRefSplitByPlane::AnalysisWithCurrentPlane(std::string fname)
 
   std::string fname1 = fname + "_val.png";
   std::string fname2 = fname + "_height.png";
-  oglimg_val.SaveAs(fname1.c_str());
+  SaveImageGray(fname1, W, H, img_val);
   oglimg_height.SaveAs(fname2.c_str());
 
 }

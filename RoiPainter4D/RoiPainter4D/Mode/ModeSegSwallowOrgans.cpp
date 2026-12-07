@@ -28,6 +28,7 @@ ModeSegSwallowOrgans::ModeSegSwallowOrgans()
 {
   std::cout << "ModeSegSwallowOrgans...\n";
   m_bL = m_bR = m_bM = false;
+  m_selectrect.resize(4, EVec3f(0, 0, 0));
   std::cout << "ModeSegSwallowOrgans DONE\n";
 }
 
@@ -276,7 +277,7 @@ void ModeSegSwallowOrgans::LBtnDown(const EVec2i& p, OglForCLI* ogl)
 
   const int frame_idx = formVisParam_getframeI();
   EVec3f ray_p, ray_d;
-  std::tie(ray_p, ray_d) = ogl->GetCursorRay1(p);
+  ogl->GetCursorRay(p, ray_p, ray_d);
 
   if (IsCtrKeyOn())
   {
@@ -454,8 +455,8 @@ void ModeSegSwallowOrgans::MouseMove(const EVec2i& p, OglForCLI* ogl)
 
     for (int i = 0; i < 4; ++i)
     {
-      auto ray = ogl->GetCursorRay1(rectpt[i]);
-      m_selectrect[i] = std::get<0>(ray) + 0.1f * std::get<1>(ray);
+      ogl->GetCursorRay(rectpt[i], ray_pos, ray_dir);
+      m_selectrect[i] = ray_pos + 0.1f * ray_dir;
     }
   }
   else
@@ -562,7 +563,7 @@ void ModeSegSwallowOrgans::DrawScene(
     DrawPolyLine(EVec3f(1, 1, 0), 3, m_stroke, false);
 
   if (m_b_draw_selectionrect)
-    DrawPolyLine(EVec3f(1, 1, 0), 3, 4, m_selectrect, true);
+    DrawPolyLine(EVec3f(1, 1, 0), 3, m_selectrect, true);
 
 
   glEnable(GL_LIGHT0);

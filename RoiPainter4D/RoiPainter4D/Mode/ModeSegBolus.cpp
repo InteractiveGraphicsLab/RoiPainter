@@ -568,7 +568,7 @@ void ModeSegBolus::FillInCylinder()
 void ModeSegBolus::AddNewCylinder()
 {
   const EVec3f cam_pos    = formMain_GetOgl()->GetCamPos();
-  const EVec3f cam_center = formMain_GetOgl()->GetCamCnt();
+  const EVec3f cam_center = formMain_GetOgl()->GetCamCenter();
   const EVec3f cam_up     = formMain_GetOgl()->GetCamUp();
 
   EVec3f cp1 = EVec3f( 0,  0,  0);
@@ -702,7 +702,7 @@ void ModeSegBolus::RunDilationOneFrame()
   byte* flg3d  = ImageCore::GetInst()->m_flg4d[frame_idx];
 
   std::cout << "RunDilationOneFrame...\n";
-  Dilate3D(reso[0], reso[1], reso[2], flg3d );
+  Dilate3D(reso, flg3d );
   
   //はみ出しチェック
   for(int i=0; i < num_voxels; ++i) 
@@ -735,7 +735,7 @@ void ModeSegBolus::RunDilationAllFrame()
   for (int fI = 0; fI < num_frames; ++fI)
   {
     byte* flg3d = flg4d[fI];
-    Dilate3D(reso[0], reso[1], reso[2], flg3d );
+    Dilate3D(reso, flg3d );
 
     //はみ出しチェック
     for (int i=0; i < num_voxels; ++i) 

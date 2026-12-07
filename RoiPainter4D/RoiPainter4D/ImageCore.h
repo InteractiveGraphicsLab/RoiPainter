@@ -90,7 +90,7 @@ private:
   OglImage3D  m_vol;
   OglImage3D  m_vol_flg;
   OglImage3D  m_vol_mask;
-  OglImage1D<CH_RGBA> m_img_maskcolor; // func: maskID  --> color
+  OglImage1D m_img_maskcolor; // func: maskID  --> color
 
 public:
   //4D volumes (CPUに保持)

@@ -51,7 +51,7 @@ public:
 	OglImage3D  m_vol_mask  ; // 8 bit mask volume  
 	OglImage3D  m_vol_gm    ; // 8 bit gradient magnitude volume
 
-	OglImage1D<CH_RGBA> m_img_maskcolor ; // func: maskID    --> color
+	OglImage1D m_img_maskcolor ; // func: maskID    --> color
 
 
   //I/O Loaders volume 

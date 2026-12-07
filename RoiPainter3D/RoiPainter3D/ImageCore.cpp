@@ -9,6 +9,7 @@
 #include <iostream>
 
 #pragma managed
+#include "timageloader.h"
 #include "FormStackOrder.h"
 #include "FormIntegerSelection.h"
 #include "CliMessageBox.h"
@@ -187,7 +188,7 @@ static bool t_LoadBMP_TIFs
 	short* &vol 
 )
 {
-	OglImage2D<CH_RGBA> img;
+	OglImage2D img;
 	img.Allocate( fnames.front().c_str() );
 
 	const int W = reso[0] = img.GetW();
@@ -201,7 +202,7 @@ static bool t_LoadBMP_TIFs
 
 	for(int z=0; z < (int)fnames.size(); ++z)
 	{
-		OglImage2D<CH_RGBA> slice;
+		OglImage2D slice;
 		slice.Allocate( fnames[z].c_str() );
 
 		if( slice.GetW() != W || slice.GetH() != H )
@@ -459,7 +460,7 @@ void ImageCore::UpdateGradMagnituteVolume()
 	const int N = m_reso[0] * m_reso[1] * m_reso[2];
 
 	memset( m_vol_origgm, 0, sizeof(float) * N);
-	Sobel3D<short, float>( m_reso[0], m_reso[1], m_reso[2], m_vol_orig, m_vol_origgm);
+	Sobel3D(m_reso, m_vol_orig, m_vol_origgm);
 
 	float minV, maxV;
 	GetMaxMinOfArray<float>( N, m_vol_origgm, minV, maxV);
@@ -865,7 +866,7 @@ void ImageCore::FillHole(std::set<int>& ids, int dilation_size)
     vol_fill[i] = (vol_dilate[i] == 255) ? 255 : 0;
   }
 
-  FillHole3D(m_reso[0], m_reso[1], m_reso[2], vol_fill);
+  FillHole3D(m_reso, vol_fill);
 
 #pragma omp parallel for 
   for (int i = 0; i < num_voxels; ++i)
@@ -981,7 +982,7 @@ void ImageCore::ExportAllMaskIdAsBmpSlice( const char *fname )
   int W, H, D, WH, WHD;
   std::tie(W,H,D,WH,WHD) = GetResolution5();
 
-  OGLImage2D4 img;
+  OglImage2D img;
   img.Allocate(W,H);
 
   for ( int z = 0; z < D; ++z )
@@ -1009,7 +1010,7 @@ void ImageCore::ExportVolumeAsBmpSlice(
   int W, H, D, WH, WHD;
   std::tie(W,H,D,WH,WHD) = GetResolution5();
 
-  OGLImage2D4 img;
+  OglImage2D img;
 
   if ( xy_yz_zx == 0 )
   {
@@ -1071,8 +1072,7 @@ void ImageCore::ExportOneMaskIdAsBmpSlice( int mask_id, const char *fname)
   int W, H, D, WH, WHD;
   std::tie(W,H,D,WH,WHD) = GetResolution5();
 
-  OGLImage2D1 img;
-  img.Allocate(W,H);
+  std::vector<byte> img(W * H);
 
   for ( int z = 0; z < D; ++z )
   {
@@ -1093,7 +1093,7 @@ void ImageCore::ExportOneMaskIdAsBmpSlice( int mask_id, const char *fname)
     else if ( z < 1000) bmp_name += string("0")  ;
     bmp_name += std::to_string(z) + string(".bmp");
     
-    img.SaveAs( bmp_name.c_str() );
+    SaveImageGray(bmp_name, W, H, img.data());
   }
 }
 

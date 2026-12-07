@@ -33,7 +33,7 @@ TexCore::TexCore()
 	m_imgTf.Allocate(TRANS_FUNC_SIZE);
 	for (int i = 0; i < TRANS_FUNC_SIZE; ++i) m_imgTf[4 * i] = m_imgTf[4 * i + 1] = i;
 
-	m_imgPsu   .AllocateHeuImg(256);
+	m_imgPsu   .AllocateHueImg(256);
 	m_imgMskCol.Allocate(256);
 
 	fprintf(stderr, "TexCore constractor DONE! \n");
@@ -196,7 +196,7 @@ static bool t_LoadBMP_TIFs(
 	float* &vol )
 {
 	bool bFlip;
-	OglImage2D<CH_RGBA> img;
+	OglImage2D img;
 	img.Allocate( fnames.front().c_str(), bFlip );
 
 	const int W = reso[0] = img.getWidth ();
@@ -210,7 +210,7 @@ static bool t_LoadBMP_TIFs(
 
 	for(int z=0; z < (int)fnames.size(); ++z)
 	{
-		OglImage2D<CH_RGBA> slice;
+		OglImage2D slice;
 		slice.Allocate( fnames[z].c_str(), bFlip );
 		if( bFlip ) {}//do nothing (左上が原点でOK)
 
@@ -944,7 +944,7 @@ void TexCore::ActvMsk_ExportBmp(const char *fname)
 		else if( z < 1000  ) str.Format( "%s0%d.bmp"  , fname, z);
 		else if( z < 10000 ) str.Format( "%s%d.bmp"   , fname, z);
 
-		OGLImage2D4 img;
+		OglImage2D img;
 		img.Allocate(W,H);
 
 		for( int y = 0; y < H; ++y)

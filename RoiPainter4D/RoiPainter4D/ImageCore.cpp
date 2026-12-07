@@ -311,7 +311,7 @@ static void t_ErodeTargetMask(
     flgs[i] = (mask3d[i] == trgtmaskid) ? 255 : 1;
   }
 
-  Erode3D( resolution[0], resolution[1], resolution[2], flgs);
+  Erode3D(resolution, flgs);
 
 #pragma omp parallel for
   for (int i = 0; i < num_voxels; ++i) if (mask3d[i] == trgtmaskid)
@@ -346,7 +346,7 @@ static void t_DilateTargetMask(
               (mask_locked[mask3d[i]]   ) ? 0   : 1;
   }
 
-  Dilate3D(resolution[0], resolution[1], resolution[2], flgs);
+  Dilate3D(resolution, flgs);
 
 #pragma omp parallel for
   for (int i = 0; i < num_voxels; ++i) {
@@ -378,7 +378,7 @@ static void t_FillHoleTargetMask(
     flgs[i] =(mask3d[i] == trgtmaskid ) ? 255 : 0;
   }
 
-  FillHole3D(resolution[0], resolution[1], resolution[2], flgs);
+  FillHole3D(resolution, flgs);
 
 #pragma omp parallel for
   for (int i = 0; i < num_voxels; ++i)
