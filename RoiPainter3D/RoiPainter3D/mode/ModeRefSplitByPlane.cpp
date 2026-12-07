@@ -489,10 +489,8 @@ void ModeRefSplitByPlane::AnalysisWithCurrentPlane(std::string fname)
   EVec3f piv = center - (px * W / 2.0f) * m_plane_x
                       - (py * H / 2.0f) * m_plane_y;
 
-  byte* img_val = new byte[W * H];
-  float* img_height = new float[W * H];
-  memset(img_val, 0, sizeof(byte) * W * H);
-  memset(img_height, 0, sizeof(float) * W * H);
+  std::vector<byte>  img_val(W * H, 0);
+  std::vector<float> img_height(W * H, 0.0f);
 
   for (int y = 0; y < H; ++y)
   {
@@ -536,7 +534,7 @@ void ModeRefSplitByPlane::AnalysisWithCurrentPlane(std::string fname)
 
   std::string fname1 = fname + "_val.png";
   std::string fname2 = fname + "_height.png";
-  SaveImageGray(fname1, W, H, img_val);
+  SaveImageGray(fname1, W, H, img_val.data());
   oglimg_height.SaveAs(fname2.c_str());
 
 }

@@ -448,9 +448,9 @@ inline bool PickControlPoints(
     if (DistRayAndPoint(cam_pos, ray_dir, cps[i]) > cp_radius) continue;
 
     float d = (cam_pos - cps[i]).norm();
-    if ( d < min_depth )
+    if (d < min_depth)
     {
-      min_depth = (cam_pos - cps[i]).norm();
+      min_depth = d;
       cp_idx = i;
     }
   }

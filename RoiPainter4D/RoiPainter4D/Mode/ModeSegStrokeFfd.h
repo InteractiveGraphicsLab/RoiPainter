@@ -30,7 +30,7 @@ class ModeSegStrokeFfd : public ModeInterface
   CagedMeshSequence m_meshseq;
 
   // Curve Mode
-  std::vector<std::vector<PlanarCurve>> m_curves       ; // [framd_idx][curve_idx]
+  std::vector<std::vector<PlanarCurve>> m_curves       ; // [frame_idx][curve_idx]
   std::vector<SharedCurves>             m_shared_curves; // [curve_idx]
 
   PlanarCurveSelectionInfo m_select_info;
