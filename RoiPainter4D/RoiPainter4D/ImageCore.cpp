@@ -8,7 +8,7 @@
 #pragma unmanaged
 
 
-#include "../COMMON/tvolumelader.h"
+#include "../COMMON/tvolumeutil.h"
 #include "tmarchingcubes.h"
 #include <deque>
 #include <iostream>
@@ -110,11 +110,11 @@ void ImageCore::load4DCT(
   m_pitch << 1, 1, 1;
   m_reso  << 0, 0, 0;
 
-  if (     type == FT_DCM2D  ) Open4DImgDcm2Ds (filesInDirs, m_reso, m_pitch, m_img4d);
-  else if (type == FT_DCM3D  ) Open4DImgDcm3Ds (files, m_reso, m_pitch, m_img4d);
-  else if (type == FT_TRAW3D ) Open4DImgTraw3D (files, m_reso, m_pitch, m_img4d);
-  else if (type == FT_RAW8BIT) Open4DImgRaw8bit(files, m_reso, m_pitch, m_img4d);
-  else if (type == FT_MHA    ) Open4DImgMha    (files, m_reso, m_pitch, m_img4d);
+  if (     type == FT_DCM2D  ) Load4DImgDcmSlices(filesInDirs, m_reso, m_pitch, m_img4d);
+  else if (type == FT_DCM3D  ) Load4DImgDcm      (files, m_reso, m_pitch, m_img4d);
+  else if (type == FT_TRAW3D ) Load4DImgTraw3D   (files, m_reso, m_pitch, m_img4d);
+  else if (type == FT_RAW8BIT) Load4DImgRaw8bit  (files, m_reso, m_pitch, m_img4d);
+  else if (type == FT_MHA    ) Load4DImgMha      (files, m_reso, m_pitch, m_img4d);
 
   std::cout <<  " m_img4d.size() " << m_img4d.size() << "\n";
 
@@ -311,7 +311,7 @@ static void t_ErodeTargetMask(
     flgs[i] = (mask3d[i] == trgtmaskid) ? 255 : 1;
   }
 
-  Erode3D( resolution[0], resolution[1], resolution[2], flgs);
+  Erode3D(resolution, flgs);
 
 #pragma omp parallel for
   for (int i = 0; i < num_voxels; ++i) if (mask3d[i] == trgtmaskid)
@@ -346,7 +346,7 @@ static void t_DilateTargetMask(
               (mask_locked[mask3d[i]]   ) ? 0   : 1;
   }
 
-  Dilate3D(resolution[0], resolution[1], resolution[2], flgs);
+  Dilate3D(resolution, flgs);
 
 #pragma omp parallel for
   for (int i = 0; i < num_voxels; ++i) {
@@ -378,7 +378,7 @@ static void t_FillHoleTargetMask(
     flgs[i] =(mask3d[i] == trgtmaskid ) ? 255 : 0;
   }
 
-  FillHole3D(resolution[0], resolution[1], resolution[2], flgs);
+  FillHole3D(resolution, flgs);
 
 #pragma omp parallel for
   for (int i = 0; i < num_voxels; ++i)
@@ -474,8 +474,7 @@ void ImageCore::SelectedMsk_expObjOne(
   short *v = new short[num_voxels];
   for (int i = 0; i < num_voxels; ++i) v[i] = (m_mask4d[frame_idx][i] == m_active_maskid) ? 255 : 0;
 
-  TMesh mesh;
-  marchingcubes::MarchingCubes(m_reso, m_pitch, v, 128, 0, 0, mesh);
+  TMesh mesh = marchingcubes::MarchingCubes(m_reso, m_pitch, v, 128);
   mesh.Smoothing(10);
   mesh.ExportObjNoTexCd(fname.c_str());
   
@@ -497,8 +496,7 @@ void ImageCore::SelectedMsk_expObjAll(const std::string &fname)
   {
     for (int vi = 0; vi < num_voxels; ++vi) v[vi] = (m_mask4d[fi][vi] == m_active_maskid) ? 255 : 0;
 
-    TMesh mesh;
-    marchingcubes::MarchingCubes(m_reso, m_pitch, v, 128, 0, 0, mesh);
+    TMesh mesh = marchingcubes::MarchingCubes(m_reso, m_pitch, v, 128);
     //mesh.Smoothing(2);
 
     std::string nameStr = fname.substr(0, fname.find_last_of("."));
@@ -519,7 +517,7 @@ void ImageCore::importObjOne(const std::string& fname, const int frameI)
 {
   // load mesh from file
   TMesh mesh;
-  if (!mesh.Initialize(fname.c_str())) {
+  if (!mesh.Init(fname.c_str())) {
     const char* MESSAGE_FAILLOADING =
       "objファイル読み込みに失敗しました. fails to load Obj file";
     ShowMsgDlg_OK(MESSAGE_FAILLOADING, "message");
@@ -595,7 +593,7 @@ void ImageCore::importObjAll(const std::vector<std::string>& fnames)
 
     // load mesh from file
     TMesh mesh;
-    if (!mesh.Initialize(fnames[frame].c_str())) {
+    if (!mesh.Init(fnames[frame].c_str())) {
       const char* MESSAGE_FAILLOADING =
         "objファイル読み込みに失敗しました. fails to load Obj file";
       ShowMsgDlg_OK(MESSAGE_FAILLOADING, "message");
@@ -882,7 +880,7 @@ void ImageCore::SaveMask_Trawub(std::string fname)
 
   for (int i = 0; i < F; ++i)
   {
-    WriteTraw3d<byte>(fnames[i], m_reso, m_pitch, m_mask4d[i]);
+    SaveTraw3d<byte>(fnames[i], m_reso, m_pitch, m_mask4d[i]);
   }
 }
 
@@ -894,7 +892,7 @@ void ImageCore::SaveMask_Mha(std::string fname)
 
   for(int i = 0; i < F; ++i)
   {
-    WriteMha3d(fnames[i], m_reso, m_pitch, m_mask4d[i], 0);
+    SaveMha3d(fnames[i], m_reso, m_pitch, m_mask4d[i], 0);
   }
 }
 
@@ -906,7 +904,7 @@ void ImageCore::SaveImg4D_traw3dss(std::string fname)
 
   for (int i = 0; i < F; ++i)
   {
-    WriteTraw3d<short>(fnames[i], m_reso, m_pitch, m_img4d[i]);
+    SaveTraw3d<short>(fnames[i], m_reso, m_pitch, m_img4d[i]);
   }
 }
 
@@ -916,7 +914,7 @@ void ImageCore::SaveImg4D_mha(std::string fname)
   auto fnames = GenFileNames(F, fname, ".mha");
   for (int i = 0; i < F; ++i)
   {
-    WriteMha3d(fnames[i], m_reso, m_pitch, 0, m_img4d[i]);
+    SaveMha3d(fnames[i], m_reso, m_pitch, 0, m_img4d[i]);
   }
 }
 
@@ -942,7 +940,7 @@ void ImageCore::LoadMask_Msk4(std::string fname, int timeI)
 
   if (W != m_reso[0] || H != m_reso[1] || D != m_reso[2] || F != (int)m_img4d.size())
   {
-    Trace(m_reso);
+    std::cout << m_reso.transpose() << "\n";
     std::cout << W << " " << H << " " << D << " " << F << "\n";
   
     ShowMsgDlg_OK("caution", "strange volume size");
@@ -1012,7 +1010,7 @@ void ImageCore::LoadMask_Mha(std::vector<std::string> fnames, int timeI)
     EVec3i reso ;
     std::unique_ptr<byte[]> data_b;
     std::unique_ptr<short[]> data_s;
-    if (!ReadMha3d(f, reso, pitch, data_b, data_s)|| data_b == nullptr)
+    if (!LoadMha3d(f, reso, pitch, data_b, data_s)|| data_b == nullptr)
     {
       std::cout << "Fail to read mha files\n";
       return;
@@ -1063,7 +1061,7 @@ void ImageCore::LoadMask_Trawub(
     EVec3i reso;
     EVec3f pitch;
     byte *img;
-    if (!ReadTraw3d<byte>(fnames[fi], reso, pitch, img))
+    if (!LoadTraw3d<byte>(fnames[fi], reso, pitch, img))
     {
       std::cout << "failed reading " << fi << " files\n";
       continue;

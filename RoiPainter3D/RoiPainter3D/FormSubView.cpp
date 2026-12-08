@@ -5,7 +5,7 @@
 
 #pragma unmanaged
 #include "ImageCore.h"
-#include "CrsSecCore.h"
+#include "CrssecCore.h"
 #include "ModeCore.h"
 #include "ViewAngleCore.h"
 
@@ -90,11 +90,11 @@ void FormSubView::RedrawPanel()
 
   if (FormVisParam::getInst()->bRendFrame()) t_DrawCuboidFrame(cuboid);
 
-  ModeCore::GetInst()->DrawScene(m_cam->m_pos, m_cam->m_cnt);
+  ModeCore::GetInst()->DrawScene(m_cam->m_pos, m_cam->m_center);
 
   if (FormVisParam::getInst()->bRendIndi())
   {
-    ViewAngleCore::GetInst()->DrawIndicator(viewW, viewH, m_cam->m_pos, m_cam->m_cnt, m_cam->m_up );
+    ViewAngleCore::GetInst()->DrawIndicator(viewW, viewH, m_cam->m_pos, m_cam->m_center, m_cam->m_up );
   }
   
   ogl->OnDrawEndByOtherForm( m_dc );

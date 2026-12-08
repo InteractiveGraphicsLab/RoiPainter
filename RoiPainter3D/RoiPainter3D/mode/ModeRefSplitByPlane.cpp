@@ -3,18 +3,19 @@
 #include "ModeCommonTools.h"
 #include "ImageCore.h"
 #include "ModeCore.h"
-#include "CrsSecCore.h"
+#include "CrssecCore.h"
 #include "time.h"
 #include "tcolor.h"
 #include "LogCore.h"
 #include "OglImage.h"
 
 #pragma managed
+#include "timageloader.h"
 #include "FormMain.h"
 #include "FormVisParam.h"
 #include "FormRefSplitByPlane.h"
 #include "FormMaskIDselection.h"
-#include "climessagebox.h"
+#include "CliMessageBox.h"
 
 #pragma unmanaged
 
@@ -319,7 +320,7 @@ void ModeRefSplitByPlane::DrawScene(
 
   //draw control points
   glEnable(GL_LIGHTING);
-  TMesh::DrawSpheres(m_cps, m_cp_radi, COLOR_R, COLOR_R, COLOR_W, COLOR_SHIN64);
+  TMesh::DrawSpheres(m_cps, m_cp_radi, C_RED, C_RED, C_WHITE, C_SHIN64);
   
   glDisable(GL_LIGHTING);
   //draw plane 
@@ -344,7 +345,7 @@ void ModeRefSplitByPlane::GeneratePlaneFromPoints()
   }
 
   //step compute plane  
-  m_plane_pos = CalcGravityCenter(m_cps);
+  m_plane_pos = CalcCentroid(m_cps);
   EMat3f A = CalcCovMatrix(m_cps);
   Eigen::SelfAdjointEigenSolver<Eigen::Matrix3f> solver(A);
 
@@ -387,12 +388,12 @@ void ModeRefSplitByPlane::GeneratePlaneFromPoints()
     m_plane_x = EVec3f(1, 0, 0);
   }
   std::cout << Vs[0] << Vs[1] << Vs[2] << Vs[3];
-  m_plane.Initialize(Vs, Ps);
-  for (int i = 0; i < m_plane.m_vSize; ++i)
+  m_plane.Init(Vs, Ps);
+  for (int i = 0; i < m_plane.GetNumVerts(); ++i)
   {
-    m_plane.m_vTexCd[i][0] = m_plane.m_vVerts[i][0] / c[0];
-    m_plane.m_vTexCd[i][1] = m_plane.m_vVerts[i][1] / c[1];
-    m_plane.m_vTexCd[i][2] = m_plane.m_vVerts[i][2] / c[2];
+    m_plane.m_vert_texcd[i][0] = m_plane.m_verts[i][0] / c[0];
+    m_plane.m_vert_texcd[i][1] = m_plane.m_verts[i][1] / c[1];
+    m_plane.m_vert_texcd[i][2] = m_plane.m_verts[i][2] / c[2];
   }
 
   m_plane_x += (-m_plane_x.dot(m_plane_norm)) * m_plane_norm;
@@ -444,8 +445,9 @@ void ModeRefSplitByPlane::SplitVolumeByPlane()
 
 inline bool isInCube(const EVec3f& p, const EVec3f& cube)
 {
-  return 0 <= p[0] && 0 <= p[1] && 0 <= p[2] &&
-    p[0] <= cube[0] && p[1] <= cube[1] && p[1] <= cube[1];
+  return 0 <= p[0] && p[0] <= cube[0] && 
+         0 <= p[1] && p[1] <= cube[1] && 
+         0 <= p[2] && p[2] <= cube[2] ;
 }
 
 inline float CalcHeight(
@@ -487,10 +489,8 @@ void ModeRefSplitByPlane::AnalysisWithCurrentPlane(std::string fname)
   EVec3f piv = center - (px * W / 2.0f) * m_plane_x
                       - (py * H / 2.0f) * m_plane_y;
 
-  byte* img_val = new byte[W * H];
-  float* img_height = new float[W * H];
-  memset(img_val, 0, sizeof(byte) * W * H);
-  memset(img_height, 0, sizeof(float) * W * H);
+  std::vector<byte>  img_val(W * H, 0);
+  std::vector<float> img_height(W * H, 0.0f);
 
   for (int y = 0; y < H; ++y)
   {
@@ -507,9 +507,7 @@ void ModeRefSplitByPlane::AnalysisWithCurrentPlane(std::string fname)
   }
 
   //画像を作成してセーブ
-  OGLImage2D1 oglimg_val;
-  OGLImage2D4 oglimg_height;
-  oglimg_val.Allocate(W, H);
+  OglImage2D oglimg_height;
   oglimg_height.Allocate(W, H);
   int WH = W * H;
   
@@ -520,8 +518,6 @@ void ModeRefSplitByPlane::AnalysisWithCurrentPlane(std::string fname)
 
   for (int i = 0; i < WH; ++i)
   {
-    oglimg_val[i] = img_val[i];
-
     oglimg_height[4 * i] = oglimg_height[4 * i + 1] = oglimg_height[4 * i + 2] = 0;
 
     float h = img_height[i] / max_height;
@@ -538,7 +534,7 @@ void ModeRefSplitByPlane::AnalysisWithCurrentPlane(std::string fname)
 
   std::string fname1 = fname + "_val.png";
   std::string fname2 = fname + "_height.png";
-  oglimg_val.SaveAs(fname1.c_str());
+  SaveImageGray(fname1, W, H, img_val.data());
   oglimg_height.SaveAs(fname2.c_str());
 
 }

@@ -13,14 +13,14 @@
 #include "FormRefSplitByPlane.h"
 #include "formMaskIdSelection.h"
 #include "FormIntegerSelection.h"
-#include "climessagebox.h"
+#include "CliMessageBox.h"
 #include "FormMdlPlaceLMKs.h"
 
 
 #pragma unmanaged
 #include "ImageCore.h"
 #include "ModeCore.h"
-#include "CrsSecCore.h"
+#include "CrssecCore.h"
 #include "ViewAngleCore.h"
 #include <iostream>
 
@@ -152,7 +152,7 @@ bool FormMain::pickViewAngleIndicator(int x, int y)
   int curViewW = FormMainPanel->Width;
   int curViewH = FormMainPanel->Height;
   EVec3f  camP = m_ogl->GetCamPos();
-  EVec3f  camC = m_ogl->GetCamCnt();
+  EVec3f  camC = m_ogl->GetCamCenter();
   EVec3f  camY = m_ogl->GetCamUp();
 
   int flg = ViewAngleCore::GetInst()->PickIndicator(*m_ogl, curViewW, curViewH, camP, camC, camY, EVec2i(x,y));
@@ -300,11 +300,11 @@ void FormMain::redrawMainPanel()
 
   if (FormVisParam::getInst()->bRendFrame()) t_DrawCuboidFrame(cuboid);
 
-  ModeCore::GetInst()->DrawScene(m_ogl->GetCamPos(), m_ogl->GetCamCnt());
+  ModeCore::GetInst()->DrawScene(m_ogl->GetCamPos(), m_ogl->GetCamCenter());
 
   if (FormVisParam::getInst()->bRendIndi())
   {
-    ViewAngleCore::GetInst()->DrawIndicator(viewW, viewH, m_ogl->GetCamPos(), m_ogl->GetCamCnt(), m_ogl->GetCamUp());
+    ViewAngleCore::GetInst()->DrawIndicator(viewW, viewH, m_ogl->GetCamPos(), m_ogl->GetCamCenter(), m_ogl->GetCamUp());
   }
   m_ogl->OnDrawEnd();
 }

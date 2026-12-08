@@ -59,8 +59,8 @@ namespace RoiPainter4D {
     Bitmap ^m_HistgramBmp;
     bool    m_isMouseOn;
     int     m_mouseX, m_mouseY;
-    void*   m_imgTf;//OglImage1D<OGL_IMAGE_CH::CH_RGBA = 4>
-    void*   m_imgPsu;//OglImage1D<OGL_IMAGE_CH::CH_RGBA = 4>
+    void*   m_imgTf;//OglImage1D
+    void*   m_imgPsu;//OglImage1D
 
     static FormVisParam^ m_singleton;
   public:

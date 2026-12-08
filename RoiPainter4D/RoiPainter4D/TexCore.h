@@ -120,9 +120,9 @@ public:
 	OglImage3D          m_volFlg   ; // Flg 
 	OglImage3D          m_volMsk   ; // mask 
 	OglImage3D          m_volGmag  ; // gradient magnitude 
-	OglImage1D<CH_RGBA> m_imgTf    ; // 1st ch(intensity-->trans), 2nd (grad mag-->trans) 
-	OglImage1D<CH_RGBA> m_imgPsu   ; // func: intensity --> psude color 
-	OglImage1D<CH_RGBA> m_imgMskCol; // func: maskID    --> color
+	OglImage1D m_imgTf    ; // 1st ch(intensity-->trans), 2nd (grad mag-->trans) 
+	OglImage1D m_imgPsu   ; // func: intensity --> psude color 
+	OglImage1D m_imgMskCol; // func: maskID    --> color
 
 	int                 m_maskActiveId;
 	vector<MaskData>    m_maskData    ;

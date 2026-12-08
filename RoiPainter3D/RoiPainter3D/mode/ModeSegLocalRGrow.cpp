@@ -5,7 +5,7 @@
 #include "ModeCore.h"
 #include "tmesh.h"
 #include "tcolor.h"
-#include "CrsSecCore.h"
+#include "CrssecCore.h"
 #include "LogCore.h"
 #include "thandle3d.h"
 #include <fstream>
@@ -18,7 +18,7 @@
 #include "FormMain.h"
 #include "FormVisParam.h"
 #include "FormSegLocalRGrow.h"
-#include "climessagebox.h"
+#include "CliMessageBox.h"
 
 #pragma unmanaged
 
@@ -142,7 +142,7 @@ void  ModeSegLocalRGrow::ExportSeedInfo(std::string fname)
                            << s.m_radius   << "\n";
 
     for ( auto c : s.m_cps )
-      ofs << c[0] << " " << c[1] << " " << c[2] << "\n";
+      WriteToFstream(ofs, c);
   }
   ofs.close();
 }
@@ -182,7 +182,7 @@ void  ModeSegLocalRGrow::ImportSeedInfo(std::string fname)
     m_seeds.back().m_cps.resize(num_cps);
     for ( auto& c : m_seeds.back().m_cps)
     {
-      ifs >> c[0] >> c[1] >> c[2];    
+      ReadFromFstream(ifs, c);
     }
   }
   
@@ -599,9 +599,8 @@ bool ModeSegLocalRGrow::PickActiveSeed(const EVec3f &ray_pos, const EVec3f &ray_
     //  (t2 > 1.0f) ? cp2 :
     //  ray_pos + t1 * ray_dir;
 
-    auto res = DistRayAndLineSegm(ray_pos, ray_dir, cp1, cp2);
-    float  dist = std::get<0>(res);
-    EVec3f pos  = std::get<1>(res);
+    EVec3f pos;
+    const float dist = DistRayAndLineSegm(ray_pos, ray_dir, cp1, cp2, pos);
 
     if (dist < s.m_radius)
     {
@@ -1141,41 +1140,31 @@ void LRGSeed::Draw() const
 {
 	//draw seed 
 	glEnable(GL_LIGHTING);
-  const float* c = m_flg_fore ? COLOR_R : COLOR_B;
-  TMesh::DrawSpheres(m_cps, m_cp_radius, c, c, COLOR_W, COLOR_SHIN64);
+  const float* c = m_flg_fore ? C_RED : C_BLUE;
+  TMesh::DrawSpheres(m_cps, m_cp_radius, c, c, C_WHITE, C_SHIN64);
 	glDisable(GL_LIGHTING);
 }
 
 
 void LRGSeed::DrawAsActive() const
 {
-	float r = (m_flg_fore == 1) ? 1.0f : 0;
-	float b = (m_flg_fore == 1) ? 0 : 1.0f;
-	float diff[4] = { r,0,b,0.3f };
-	float ambi[4] = { 2.0f*r,0,2.0f*b,1.0f };
-
-	glMaterialfv(GL_FRONT_AND_BACK, GL_SPECULAR , COLOR_W);
-	glMaterialfv(GL_FRONT_AND_BACK, GL_DIFFUSE  , diff);
-	glMaterialfv(GL_FRONT_AND_BACK, GL_AMBIENT  , ambi);
-	glMaterialfv(GL_FRONT_AND_BACK, GL_SHININESS, COLOR_SHIN64);
+  float r = (m_flg_fore == 1) ? 1.0f : 0;
+  float b = (m_flg_fore == 1) ? 0 : 1.0f;
+  float diff[4] = { r,0,b,0.3f };
+  float ambi[4] = { 2.0f*r,0,2.0f*b,1.0f };
 
   glEnable(GL_CULL_FACE );
   glCullFace(GL_BACK);
+  glEnable(GL_LIGHTING);
+  glEnable(GL_BLEND);
 
-	glEnable(GL_LIGHTING);
-	glEnable(GL_BLEND);
+  // 制御点を管でつなぎ、関節に球を置く
+  for (int i = 1; i < (int)m_cps.size(); ++i)
+    TMesh::DrawCylinderFlat(m_cps[i-1], m_cps[i], m_radius, diff, ambi, C_WHITE, C_SHIN64);
+  TMesh::DrawSpheres(m_cps, m_radius, diff, ambi, C_WHITE, C_SHIN64);
 
-	//glDepthMask(false);
-	for (int i = 1; i < (int)m_cps.size(); ++i)
-		DrawCylinder(m_cps[i-1], m_cps[i], m_radius);
-	//glDepthMask(true);
-  
-	for (int i = 0; i < (int)m_cps.size(); ++i)
-	  DrawSphere(m_cps[i], m_radius);
-
-
-	glDisable(GL_BLEND);
-	glDisable(GL_LIGHTING);
+  glDisable(GL_BLEND);
+  glDisable(GL_LIGHTING);
 }
 
 

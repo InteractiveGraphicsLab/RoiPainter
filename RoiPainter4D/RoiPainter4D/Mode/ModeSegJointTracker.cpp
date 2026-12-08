@@ -13,7 +13,7 @@
 #include <iostream>
 #include <fstream>
 #include "ImageCore.h"
-#include "ModeSegRigidICP.h"
+#include "ModeSegRigidIcp.h"
 
 //openCV
 #include "thandle3d.h"
@@ -119,7 +119,7 @@ void ModeSegJointTracker::LBtnDown (const EVec2i &p, OglForCLI *ogl)
   {
     //1. pick cp to move
     EVec3f ray_p, ray_d;
-    std::tie(ray_p, ray_d) = ogl->GetCursorRay1(p);
+    ogl->GetCursorRay(p, ray_p, ray_d);
     
     if ( frame_idx == 0 )
       m_dragcp = CPs_Pick(  ray_p, ray_d);
@@ -332,7 +332,7 @@ void ModeSegJointTracker::MouseMove(const EVec2i &p, OglForCLI *ogl)
     else if ( trsbone1 || trsbone2 || trsobj )
     {
       EVec3f trans = CalcObjectTransVectorByMouseDragF( ogl, dx, dy);
-      Trace(trans);
+      std::cout << trans.transpose() << "\n";
       if (      trsbone1 ) t_TransRigidMat( trans, m_mats_bone1[frame_idx] ) ; 
       else if ( trsbone2 ) t_TransRigidMat( trans, m_mats_bone2[frame_idx] ) ;
       else if ( trsobj   ) EvalObj_Translate( frame_idx, trans );
@@ -469,9 +469,9 @@ void ModeSegJointTracker::DrawScene(
   if ( FormJTrack_bModeRotBone2() )
     DrawHandleOrthoCircles( CalcCentroid( m_cps_bone2 ), HNDL_R);    
   if ( FormJTrack_bModeTransBone1() ) 
-    DrawHandleOrthoArrows(  CalcCentroid( m_cps_bone1 ), HNDL_R, HNDL_W, COLOR_R, COLOR_G, COLOR_B);
+    DrawHandleOrthoArrows(  CalcCentroid( m_cps_bone1 ), HNDL_R, HNDL_W);
   if ( FormJTrack_bModeTransBone2() ) 
-    DrawHandleOrthoArrows(  CalcCentroid( m_cps_bone2 ), HNDL_R, HNDL_W, COLOR_R, COLOR_G, COLOR_B);
+    DrawHandleOrthoArrows(  CalcCentroid( m_cps_bone2 ), HNDL_R, HNDL_W);
   if ( FormJTrack_bModeRotObj()   ) {
     EVec3f gc( (float)m_mats_evalobj[0](0,3), 
                (float)m_mats_evalobj[0](1,3), 
@@ -482,7 +482,7 @@ void ModeSegJointTracker::DrawScene(
     EVec3f gc( (float)m_mats_evalobj[0](0,3), 
                (float)m_mats_evalobj[0](1,3), 
                (float)m_mats_evalobj[0](2,3) );
-    DrawHandleOrthoArrows( gc, HNDL_R, HNDL_W, COLOR_R, COLOR_G, COLOR_B);
+    DrawHandleOrthoArrows( gc, HNDL_R, HNDL_W);
   }
 
   if (formVisParam_bRendVol())
@@ -514,10 +514,10 @@ void ModeSegJointTracker::IsoSurf_Generate(short isovalue )
   {
     const short* vol = ImageCore::GetInst()->m_img4d[i];
     TMesh &mesh = m_isosurfaces[i]; 
-		MarchingCubes( reso, pitch, vol, isovalue, 0, 0, mesh);
+		mesh = MarchingCubes(reso, pitch, vol, isovalue);
     
-    m_isosurf_pflg[i] = new byte[mesh.m_pSize];
-    memset( m_isosurf_pflg[i],0, sizeof(byte)* mesh.m_pSize);
+    m_isosurf_pflg[i] = new byte[mesh.GetNumPolys()];
+    memset( m_isosurf_pflg[i],0, sizeof(byte)* mesh.GetNumPolys());
     
     std::cout << "compute iso surface " << i << "/" << num_frames << "\n"; 
   }
@@ -537,10 +537,10 @@ void ModeSegJointTracker::IsoSurf_Draw( int frame_idx )
   if( frame_idx < 0 || m_isosurfaces.size() <= frame_idx) return;
 
   const TMesh &mesh = m_isosurfaces[ frame_idx ];
-  const int    num_poly = mesh.m_pSize;
-  const TPoly  *polys   = mesh.m_pPolys ;
-  const EVec3f *verts   = mesh.m_vVerts;
-  const EVec3f *norms   = mesh.m_vNorms;
+  const int    num_poly = mesh.GetNumPolys();
+  const TPoly  *polys   = mesh.m_polys.data() ;
+  const EVec3f *verts   = mesh.m_verts.data();
+  const EVec3f *norms   = mesh.m_vert_norms.data();
   const byte   *pflg    = m_isosurf_pflg[ frame_idx ];
 
   glEnable( GL_LIGHTING );
@@ -583,7 +583,7 @@ void ModeSegJointTracker::IsoSurf_Draw( int frame_idx )
 
   if( IsSpaceKeyOn() )
   {
-    mesh.DrawEdges(1,0,1,0);
+    mesh.DrawEdges(1, C_GREEN);
   }
 }
 
@@ -598,7 +598,7 @@ void ModeSegJointTracker::IsoSurf_PickToActivate(
     const TMesh &mesh  = m_isosurfaces[i];
     byte        *pflgs = m_isosurf_pflg[i];
 
-    memset( pflgs, 0, sizeof( byte ) * mesh.m_pSize );
+    memset( pflgs, 0, sizeof( byte ) * mesh.GetNumPolys() );
 
     //extract connected component
     EVec3f pos;
@@ -606,7 +606,7 @@ void ModeSegJointTracker::IsoSurf_PickToActivate(
     if( mesh.PickByRay( rayp, rayd, pos, pid ) )
     {
       std::vector<int> polyids, vertids;
-      int vid = mesh.m_pPolys[ pid ].idx[0];
+      int vid = mesh.m_polys[ pid ].idx[0];
       mesh.ExtractLinkedVertsPolys(vid, vertids, polyids);
 
       for( auto it : polyids ) pflgs[ it ] = 255;
@@ -627,9 +627,9 @@ bool ModeSegJointTracker::IsoSurf_PickActiveSurf(
 
   const TMesh &mesh = m_isosurfaces [ 0 ];
   const byte* flg   = m_isosurf_pflg[ 0 ];
-  const auto  num_polys = mesh.m_pSize;
-  const auto *polys     = mesh.m_pPolys;
-  const auto *verts     = mesh.m_vVerts;
+  const auto  num_polys = mesh.GetNumPolys();
+  const auto *polys     = mesh.m_polys.data();
+  const auto *verts     = mesh.m_verts.data();
 
   float depth = FLT_MAX;
   EVec3f tmppos;
@@ -702,9 +702,9 @@ void ModeSegJointTracker::CPs_Draw( int frameidx )
   if ( frameidx < 0 || m_mats_bone1.size() <= frameidx ) return; 
   
   static TMesh sphere;
-  if ( sphere.m_vSize == 0 )
+  if ( !sphere.IsInitialized() )
   {
-    sphere.InitializeAsSphere(CP_SIZE, 10,10);
+    sphere.InitAsSphere(CP_SIZE, 10,10);
   }  
 
   //control points on bone 1  
@@ -742,11 +742,11 @@ void ModeSegJointTracker::CPs_Draw( int frameidx )
   //coordinate frame
 	if( m_cps_bone1.size() >= 3 )
 	{
-    EMat4d m1 = m_mats_bone1[frameidx];
-    EMat4d m2 = m_mats_bone2[frameidx];
+    const EMat4f m1 = m_mats_bone1[frameidx].cast<float>();
+    const EMat4f m2 = m_mats_bone2[frameidx].cast<float>();
     std::vector<EVec3f> cps1, cps2;
-    for ( const auto& p1 : m_cps_bone1) cps1.push_back( Mult( m1, p1) );    
-    for ( const auto& p2 : m_cps_bone2) cps2.push_back( Mult( m2, p2) );    
+    for ( const auto& p1 : m_cps_bone1) cps1.push_back( Mult( m1, p1) );
+    for ( const auto& p2 : m_cps_bone2) cps2.push_back( Mult( m2, p2) );
 
     //gen coordinate system 
     EVec3f orig, axisx, axisy, axisz;
@@ -839,15 +839,12 @@ static void t_ExtractLinkedVsNs
 
   //std::vector<int> vertids, polyids;
   //mesh.ExtractLinkedVertsPolys(vi, vertids, polyids);
-  std::set<int> vertids;
-  mesh.ExtractRingNeighborVerts(vi, ringsize, vertids);
-  
-  vector_vertids = std::vector<int> (vertids.begin(), vertids.end());  
+  mesh.ExtractRingNeighborVerts(vi, ringsize, vector_vertids);
 
-  vertnorms.reserve( vertids.size() );
-  for ( auto it : vertids ) 
+  vertnorms.reserve( vector_vertids.size() );
+  for ( auto it : vector_vertids ) 
   { 
-    vertnorms.push_back( std::make_pair( mesh.m_vVerts[it], mesh.m_vNorms[it]) );
+    vertnorms.push_back( std::make_pair( mesh.m_verts[it], mesh.m_vert_norms[it]) );
   }
 }
 
@@ -873,15 +870,15 @@ static void t_SetMat(
 
 static void t_SetMat( const TMesh &mesh, cv::Mat &mat )
 {
-  mat = cv::Mat( mesh.m_vSize, 6, CV_32F);
-  for (int n = 0; n < (int)mesh.m_vSize; ++n)
+  mat = cv::Mat( mesh.GetNumVerts(), 6, CV_32F);
+  for (int n = 0; n < mesh.GetNumVerts(); ++n)
   {
-    mat.at<float>(n, 0) = mesh.m_vVerts[n][0];
-    mat.at<float>(n, 1) = mesh.m_vVerts[n][1];
-    mat.at<float>(n, 2) = mesh.m_vVerts[n][2];
-    mat.at<float>(n, 3) = mesh.m_vNorms[n][0];
-    mat.at<float>(n, 4) = mesh.m_vNorms[n][1];
-    mat.at<float>(n, 5) = mesh.m_vNorms[n][2];
+    mat.at<float>(n, 0) = mesh.m_verts[n][0];
+    mat.at<float>(n, 1) = mesh.m_verts[n][1];
+    mat.at<float>(n, 2) = mesh.m_verts[n][2];
+    mat.at<float>(n, 3) = mesh.m_vert_norms[n][0];
+    mat.at<float>(n, 4) = mesh.m_vert_norms[n][1];
+    mat.at<float>(n, 5) = mesh.m_vert_norms[n][2];
   }
 }
 
@@ -912,7 +909,7 @@ static EMat4d t_ICP(
   std::cout << "rejScale: "<< icp_reject << " numLv: " << icp_levels << "\n";
   std::cout << "srcmat  : row:" << src_mat.rows  <<  " col:" <<  src_mat.cols  << "\n";
   std::cout << "trgtmat : row:" << trgt_mat.rows <<  " col:" <<  trgt_mat.cols << "\n";
-  Trace( init_mat );
+  std::cout << init_mat << "\n";
 
   init_mat.transposeInPlace();
 
@@ -941,7 +938,7 @@ static EMat4d t_ICP(
   m(0, 3) = poses[0]->pose[3]; m(1, 3) = poses[0]->pose[7]; m(2, 3) = poses[0]->pose[11]; m(3, 3) = poses[0]->pose[15];
 
   std::cout << "result matrix\n";
-  Trace( m );
+  std::cout << m << "\n";
   std::cout << "fin icp\n";
 
   return m;
@@ -956,7 +953,7 @@ void ModeSegJointTracker::RunICP_all(
 {
 	const int num_frames = ImageCore::GetInst()->GetNumFrames();
 
-  for ( const auto &mesh : m_isosurfaces ) if( mesh.m_vSize == 0 ) {
+  for ( const auto &mesh : m_isosurfaces ) if( !mesh.IsInitialized() ) {
     ShowMsgDlg_OK( "Iso surfaceが未作成です", "MSG");
     return;
   }
@@ -981,7 +978,7 @@ void ModeSegJointTracker::RunICP_all(
 	for( int t = 1; t < num_frames; ++t)
   {
 		const TMesh &mesh = m_isosurfaces[t];
-		cv::Mat trgt = cv::Mat( (int)mesh.m_vSize, 6, CV_32F);
+		cv::Mat trgt = cv::Mat( mesh.GetNumVerts(), 6, CV_32F);
 		t_SetMat( mesh, trgt );
 
 	  std::cout << "start registration " << t << "\n";
@@ -1003,7 +1000,7 @@ void ModeSegJointTracker::RunICP_currenrt(
 	const int num_frames = ImageCore::GetInst()->GetNumFrames();
   const int frame_idx = formVisParam_getframeI();
 
-  for ( const auto &mesh : m_isosurfaces ) if( mesh.m_vSize == 0 ) {
+  for ( const auto &mesh : m_isosurfaces ) if( !mesh.IsInitialized() ) {
     ShowMsgDlg_OK( "Iso surfaceが未作成です", "MSG");
     return;
   }
@@ -1031,7 +1028,7 @@ void ModeSegJointTracker::RunICP_currenrt(
   t_SetMat( m_srcbone2, mat_src2);
   
 	const TMesh &mesh = m_isosurfaces[frame_idx];
-	cv::Mat trgt = cv::Mat( (int)mesh.m_vSize, 6, CV_32F);
+	cv::Mat trgt = cv::Mat( mesh.GetNumVerts(), 6, CV_32F);
 	t_SetMat( mesh, trgt );
 
 	std::cout << "start registration " << frame_idx << "\n";
@@ -1054,7 +1051,7 @@ void ModeSegJointTracker::RunICP_currenrt(
 void ModeSegJointTracker::EvalObj_Load(
     std::string fname)
 {
-  m_evalobj.Initialize( fname.c_str() );
+  m_evalobj.Init( fname.c_str() );
   EVec3f gc = m_evalobj.GetGravityCenter();
   m_evalobj.Translate(-gc);
   for ( auto &it : m_mats_evalobj )
@@ -1129,7 +1126,7 @@ void ModeSegJointTracker::EvalObj_DrawDiff (int frameidx )
 
 void ModeSegJointTracker::EvalObj_DrawSurf (int frameidx )
 {
-  if( m_evalobj.m_vSize ==0 ) return;
+  if( !m_evalobj.IsInitialized() ) return;
   static float spec [4] = {0.9f,0.9f,0.9f,0.2f};
   static float shin [1] = {54.0f};
   static float diff[4]  = {0.2f,0.0f,0.8f,0.2f};
@@ -1186,18 +1183,18 @@ static void t_GetNearestVtxIdx
   std::vector<int> idsets[DIV_N][DIV_N][DIV_N];
 
 	//登録
-	for( int i = 0; i < trgtmesh.m_vSize; ++i)
+	for( int i = 0; i < trgtmesh.GetNumVerts(); ++i)
 	{
 		//C[0] = 50.0, DIV_N = 4 のとき, [0,12.5] -> 0, [12.5,25.0]-->1
-    const EVec3f &v = trgtmesh.m_vVerts[i]; 
+    const EVec3f &v = trgtmesh.m_verts[i]; 
 		int xi = (int) std::min( v[0] / cube[0] * DIV_N, DIV_N-1.0f);  
 		int yi = (int) std::min( v[1] / cube[1] * DIV_N, DIV_N-1.0f);  
 		int zi = (int) std::min( v[2] / cube[2] * DIV_N, DIV_N-1.0f);  
 		idsets[zi][yi][xi].push_back(i);
 	}
   
-  const EVec3f *tgt_vs = trgtmesh.m_vVerts;
-  const EVec3f *tgt_ns = trgtmesh.m_vNorms;
+  const EVec3f *tgt_vs = trgtmesh.m_verts.data();
+  const EVec3f *tgt_ns = trgtmesh.m_vert_norms.data();
 	//検索
 	for (int i = 0; i < (int)src_vsns.size(); ++i)
 	{
@@ -1221,7 +1218,7 @@ static void t_GetNearestVtxIdx
 		if ( min_i == -1)
 		{
       std::cout << "searchAll- ";
-      VertsGetNearestPoint( trgtmesh.m_vSize, trgtmesh.m_vVerts, p, min_i, min_d);
+      VertsGetNearestPoint( trgtmesh.GetNumVerts(), trgtmesh.m_verts.data(), p, min_i, min_d);
 		}
 		vid_src2tgt[i] = min_i;
 	}
@@ -1234,16 +1231,17 @@ static void t_GetNearestVtxIdx
 static void t_ExtractVsNs
 (
   const TMesh  &mesh, 
-	const EMat4d  mat ,
+  const EMat4d& mat ,
   
   std::vector<std::pair<EVec3f,EVec3f>> &verts_norms
 )
 {
-  verts_norms.resize(mesh.m_vSize);
-  for ( int i = 0; i < mesh.m_vSize; ++i )
+  const EMat4f matf = mat.cast<float>();
+  verts_norms.resize(mesh.GetNumVerts());
+  for ( int i = 0; i < mesh.GetNumVerts(); ++i )
   {
-    verts_norms[i].first  = Mult( mat, mesh.m_vVerts[i]);
-    verts_norms[i].second = MultOnlyRot( mat, mesh.m_vNorms[i]);
+    verts_norms[i].first  = Mult( matf, mesh.m_verts[i]);
+    verts_norms[i].second = MultOnlyRot( matf, mesh.m_vert_norms[i]);
   }
 }
 
@@ -1259,11 +1257,11 @@ void ModeSegJointTracker::EvalObj_RunAnalysis(
 {
 	const int num_frames = (int) m_isosurfaces.size();
 
-	if( m_evalobj.m_vSize == 0 ) {
+	if( !m_evalobj.IsInitialized() ) {
 		ShowMsgDlg_OK( "評価用surfaceを読み込んでください", "MSG");
     return;
   } 
-  for( int i=0; i < num_frames; ++i ) if( m_isosurfaces[i].m_vSize == 0 ) {
+  for( int i=0; i < num_frames; ++i ) if( !m_isosurfaces[i].IsInitialized() ) {
     ShowMsgDlg_OK( "Iso surfaceが未作成です", "MSG" );
     return;
   }
@@ -1296,11 +1294,11 @@ void ModeSegJointTracker::EvalObj_RunAnalysis(
     t_ExtractVsNs( m_evalobj, m_mats_evalobj[fi], src_vsns);
     
     //precompute nearest vid 		
-		int *nearest_vids = new int[ m_evalobj.m_vSize ];
+		int *nearest_vids = new int[ m_evalobj.GetNumVerts() ];
 		t_GetNearestVtxIdx( cuboid, src_vsns, m_isosurfaces[fi], nearest_vids );
 
     //compute nearest points on surf verts
-		m_evalinfo[fi].resize(m_evalobj.m_vSize);
+		m_evalinfo[fi].resize(m_evalobj.GetNumVerts());
 		for (int i=0; i < (int)src_vsns.size(); ++i)
 		{
 			const EVec3f &p = src_vsns[i].first ;
@@ -1311,7 +1309,7 @@ void ModeSegJointTracker::EvalObj_RunAnalysis(
       m_evalinfo[fi][i] = TVtxDistInfo( i, Dist(p, pos), p, pos );
 
 			if( i%50000 == 0 ) 
-        std::cout << i << "/" << m_evalobj.m_vSize << "\n";
+        std::cout << i << "/" << m_evalobj.GetNumVerts() << "\n";
 		}
 
 		delete[] nearest_vids;
@@ -1319,7 +1317,7 @@ void ModeSegJointTracker::EvalObj_RunAnalysis(
 	}
 
   std::ofstream fs(fname);
-  fs << "dist data  vtx_num: " << m_evalobj.m_vSize 
+  fs << "dist data  vtx_num: " << m_evalobj.GetNumVerts() 
      << " frame_Num: " << num_frames << "\n";
 
 	for( int fi = 0; fi < num_frames; ++fi) 
@@ -1362,9 +1360,10 @@ void ModeSegJointTracker::ExportCPsInfo( std::string fname )
   {
     fs << "frame[" << f << "] CPonBone1 " << m_cps_bone1.size() << 
                            " CPonBone2 "  << m_cps_bone2.size() << "\n";
-	  
-    for( const auto cp : m_cps_bone1) WriteToFstream( fs, Mult( m_mats_bone1[f], cp));
-	  for( const auto cp : m_cps_bone2) WriteToFstream( fs, Mult( m_mats_bone2[f], cp));
+    const EMat4f m1 = m_mats_bone1[f].cast<float>();
+    const EMat4f m2 = m_mats_bone2[f].cast<float>();
+    for( const auto& cp : m_cps_bone1) WriteToFstream( fs, Mult( m1, cp));
+    for( const auto& cp : m_cps_bone2) WriteToFstream( fs, Mult( m2, cp));
   }
 
   //cp pos with respect to local coardinate
@@ -1376,11 +1375,11 @@ void ModeSegJointTracker::ExportCPsInfo( std::string fname )
     fs << "frame[" << f << "] CPonBone1 " << m_cps_bone1.size() << 
                            "  CPonBone2 " << m_cps_bone2.size() << "\n";
     //conver cps by matrix     
-    EMat4d m1 = m_mats_bone1[f];
-    EMat4d m2 = m_mats_bone2[f];
+    const EMat4f m1 = m_mats_bone1[f].cast<float>();
+    const EMat4f m2 = m_mats_bone2[f].cast<float>();
     std::vector<EVec3f> cps1, cps2;
-    for ( const auto& p1 : m_cps_bone1) cps1.push_back( Mult( m1, p1) );    
-    for ( const auto& p2 : m_cps_bone2) cps2.push_back( Mult( m2, p2) );    
+    for ( const auto& p1 : m_cps_bone1) cps1.push_back( Mult( m1, p1) );
+    for ( const auto& p2 : m_cps_bone2) cps2.push_back( Mult( m2, p2) );
 
     //gen coordinate system 
     EVec3f orig, cdX, cdZ, cdY;
@@ -1514,21 +1513,21 @@ void ModeSegJointTracker::ImportCPsInfo(std::string fname)
   m_srcbone1.reserve(n1);
 	for(auto it : m_srcbone1_ids )
   {
-    if ( it >= mesh.m_vSize ) { 
+    if ( it >= mesh.GetNumVerts() ) { 
       std::cout  << "strange!!";
       break;
     }
-    m_srcbone1.push_back(std::make_pair( mesh.m_vVerts[it],mesh.m_vNorms[it]) );
+    m_srcbone1.push_back(std::make_pair( mesh.m_verts[it],mesh.m_vert_norms[it]) );
   }
   m_srcbone2.clear();
   m_srcbone2.reserve(n2);
 	for(auto it : m_srcbone2_ids )
   {
-    if ( it >= mesh.m_vSize ) { 
+    if ( it >= mesh.GetNumVerts() ) { 
       std::cout  << "strange!!";
       break;
     }
-    m_srcbone2.push_back(std::make_pair( mesh.m_vVerts[it], mesh.m_vNorms[it]) );
+    m_srcbone2.push_back(std::make_pair( mesh.m_verts[it], mesh.m_vert_norms[it]) );
   }
   
   fs.close();

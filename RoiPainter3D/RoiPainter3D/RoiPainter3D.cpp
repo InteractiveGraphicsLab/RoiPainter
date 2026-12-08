@@ -4,10 +4,10 @@
 #pragma unmanaged 
 #include "ImageCore.h"
 #include "ModeCore.h"
-#include "CrsSecCore.h"
+#include "CrssecCore.h"
 #include <iostream>
-#include "mode/ModeVizMask.h"
-#include "mode/ModeVizNormal.h"
+#include "mode/ModeVisMask.h"
+#include "mode/ModeVisNormal.h"
 #include "mode/ModeSegRGrow.h"
 #include "mode/ModeSegGCut.h"
 #include "mode/ModeSegLocalRGrow.h"
@@ -36,8 +36,8 @@ int main()
   ImageCore ::GetInst();
   CrssecCore::GetInst();
 
-  ModeVizMask::getInst();
-  ModeVizNormal::getInst();
+  ModeVisMask::getInst();
+  ModeVisNormal::getInst();
   ModeSegRGrow::GetInst();
   ModeSegGCut::getInst();
   ModeSegLocalRGrow::GetInst();

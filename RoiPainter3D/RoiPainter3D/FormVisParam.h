@@ -69,8 +69,8 @@ namespace RoiPainter3D {
       Bitmap ^m_HistBmp, ^m_HistGMBmp;
       bool    m_isMouseOn;
       int     m_mouseX, m_mouseY;
-      void* m_imgTf ; // OglImage1D<CH_RGBA> 1st ch(intensity-->trans), 2nd (grad mag-->trans) 
-      void* m_imgPsu; // OglImage1D<CH_RGBA> func: intensity --> psude color 
+      void* m_imgTf ; // OglImage1D 1st ch(intensity-->trans), 2nd (grad mag-->trans) 
+      void* m_imgPsu; // OglImage1D func: intensity --> psude color 
 
     static FormVisParam^ m_singleton;
 

@@ -4,9 +4,9 @@
 #include "ModeCommonTools.h"
 
 #include "ImageCore.h"        
-#include "CrsSecCore.h"       
+#include "CrssecCore.h"       
 #include "ModeCore.h"       
-#include "deform_by_stroke.h" 
+#include "DeformByStroke.h" 
 #include <fstream>
 
 #pragma managed
@@ -25,6 +25,7 @@ ModeSegStrokeFfd::ModeSegStrokeFfd()
 {
   std::cout << "ModeSegStrokeFfd...\n";
   m_bL = m_bR = m_bM = false;
+  m_selectrect.resize(4, EVec3f(0, 0, 0));
   std::cout << "ModeSegStrokeFfd done\n";
 }
 
@@ -193,7 +194,7 @@ void ModeSegStrokeFfd::LBtnDown(const EVec2i& p, OglForCLI* ogl)
         {
           const TMesh& mesh = m_meshseq.GetMesh(frame_idx);
           int nearest_vertex_idx = mesh.GetNearestVertexIdx(pos);
-          if (nearest_vertex_idx >= 0) mesh_normal = mesh.m_vNorms[nearest_vertex_idx];
+          if (nearest_vertex_idx >= 0) mesh_normal = mesh.m_vert_norms[nearest_vertex_idx];
         }
 
         //picking失敗 & crosec pick成功 - 新curve追加 or 新CP追加
@@ -210,7 +211,7 @@ void ModeSegStrokeFfd::LBtnDown(const EVec2i& p, OglForCLI* ogl)
           int cpidx;
           if (m_curves[frame_idx][m_select_info.curve_idx].AddCP(pos, cpidx)) m_select_info.cp_idx = cpidx;
           //2点目が追加されたら外側を向くように法線計算
-          if (m_curves[frame_idx][m_select_info.curve_idx].GetNumCPs() == 2) m_curves[frame_idx][m_select_info.curve_idx].AlignNormalWithMesh(mesh_normal);
+          if (m_curves[frame_idx][m_select_info.curve_idx].GetNumCPs() == 2) m_curves[frame_idx][m_select_info.curve_idx].SetNormalSide(mesh_normal);
         }
       }
       else
@@ -409,14 +410,15 @@ void ModeSegStrokeFfd::MouseMove(const EVec2i& p, OglForCLI* ogl)
   {
     //rect points
     int x = m_initpt[0], y = m_initpt[1];
-    auto ray0 = ogl->GetCursorRay1(std::min(p[0], x), std::min(p[1], y));
-    auto ray1 = ogl->GetCursorRay1(std::min(p[0], x), std::max(p[1], y));
-    auto ray2 = ogl->GetCursorRay1(std::max(p[0], x), std::max(p[1], y));
-    auto ray3 = ogl->GetCursorRay1(std::max(p[0], x), std::min(p[1], y));
-    m_selectrect[0] = std::get<0>(ray0) + 0.1f * std::get<1>(ray0);
-    m_selectrect[1] = std::get<0>(ray1) + 0.1f * std::get<1>(ray1);
-    m_selectrect[2] = std::get<0>(ray2) + 0.1f * std::get<1>(ray2);
-    m_selectrect[3] = std::get<0>(ray3) + 0.1f * std::get<1>(ray3);
+    EVec3f ray_pos, ray_dir;
+    ogl->GetCursorRay(EVec2i(std::min(p[0], x), std::min(p[1], y)), ray_pos, ray_dir);
+    m_selectrect[0] = ray_pos + 0.1f * ray_dir;
+    ogl->GetCursorRay(EVec2i(std::min(p[0], x), std::max(p[1], y)), ray_pos, ray_dir);
+    m_selectrect[1] = ray_pos + 0.1f * ray_dir;
+    ogl->GetCursorRay(EVec2i(std::max(p[0], x), std::max(p[1], y)), ray_pos, ray_dir);
+    m_selectrect[2] = ray_pos + 0.1f * ray_dir;
+    ogl->GetCursorRay(EVec2i(std::max(p[0], x), std::min(p[1], y)), ray_pos, ray_dir);
+    m_selectrect[3] = ray_pos + 0.1f * ray_dir;
   }
   else if (m_draghandle_id != OHDL_NON)
   {
@@ -589,7 +591,7 @@ void ModeSegStrokeFfd::DrawScene(
     const bool VIS_ONLY_SEL = FormSegStrokeFfd_GetShowOnlySelectedStroke();
     DrawPlanerCurvesAndSharedCurves(
       frame_idx, m_select_info,
-      VIS_ONLY_SEL, VIS_CP, CP_RAD,
+      VIS_ONLY_SEL, VIS_CP, true, CP_RAD,
       m_curves[frame_idx], m_shared_curves);
   
     if (IsCtrKeyOn() && m_meshseq.GetNumSelectedVtx() > 0)
@@ -617,7 +619,7 @@ void ModeSegStrokeFfd::DrawScene(
     // draw selection rect
     if (m_b_draw_selectionrect)
     {
-      DrawPolyLine(EVec3f(1, 1, 0), 3, 4, m_selectrect, true);
+      DrawPolyLine(EVec3f(1, 1, 0), 3, m_selectrect, true);
     }
   }
 }

@@ -20,16 +20,16 @@ FormVisParam::FormVisParam(void)
 
   isGray->Checked = true;
 
-  auto* img_tf  = new OglImage1D<CH_RGBA>();
+  auto* img_tf  = new OglImage1D();
   img_tf->Allocate(TRANS_FUNC_SIZE);
 	for (int i = 0; i < TRANS_FUNC_SIZE; ++i) (*img_tf)[4 * i] = (*img_tf)[4 * i + 1] = i;
 
   //load transfer function image 
-  auto* img_psu = new OglImage1D<CH_RGBA>();
+  auto* img_psu = new OglImage1D();
   img_psu->Allocate("shader/psued_bar.bmp");
   if (img_psu->GetResolution() == 0 )
   {
-    img_psu->AllocateHeuImg(TRANS_FUNC_SIZE);
+    img_psu->AllocateHueImg(TRANS_FUNC_SIZE);
   }
   m_imgTf = img_tf;
   m_imgPsu = img_psu;
@@ -38,13 +38,13 @@ FormVisParam::FormVisParam(void)
 
 void FormVisParam::bindTfImg()
 {
-  ((OglImage1D<CH_RGBA>*)m_imgTf)->BindOgl(false);
+  ((OglImage1D*)m_imgTf)->BindOgl(false);
 }
 
 
 void FormVisParam::bindPsuImg() 
 { 
-  ((OglImage1D<CH_RGBA>*)m_imgPsu)->BindOgl(true);
+  ((OglImage1D*)m_imgPsu)->BindOgl(true);
 }
 
 
@@ -160,7 +160,7 @@ void FormVisParam::redrawTransFuncPictBox()
   graphics1->DrawLine(blackPen, W - 1, H - 1, 0, H - 1);
   graphics1->DrawLine(blackPen, 0, H - 1, 0, 0);
 
-  auto* img_tf  = (OGLImage1D4*)m_imgTf;
+  auto* img_tf  = (OglImage1D*)m_imgTf;
 
   //draw tranfer function
   for (int i = 1; i < TRANS_FUNC_SIZE; ++i)
@@ -320,7 +320,7 @@ System::Void FormVisParam::pictBox1_MouseMove(System::Object^  sender, System::W
     std::swap(x1, x2);
     std::swap(y1, y2);
   }
-  auto* img_tf = (OGLImage1D4*)m_imgTf;
+  auto* img_tf = (OglImage1D*)m_imgTf;
 
   for (int i = x1; i < x2; ++i) 
   {
@@ -354,7 +354,7 @@ System::Void FormVisParam::pictBox2_MouseMove(System::Object^  sender, System::W
     std::swap(y1, y2);
   }
   
-  auto* img_tf = (OGLImage1D4*)m_imgTf;
+  auto* img_tf = (OglImage1D*)m_imgTf;
 
   for (int i = x1; i < x2; ++i) {
     double y = (double)(i - x1) / (double)(x2 - x1) * (y2 - y1) + y1;

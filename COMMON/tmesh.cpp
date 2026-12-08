@@ -3,10 +3,14 @@
 
 //3rdparty/glew
 #include "gl/glew.h"
-#include <gl/gl.h> 
-#include <gl/glu.h> 
+#include <gl/gl.h>
+#include <gl/glu.h>
+
+//Eigen
+#include <Sparse>
 
 //stl
+#include <algorithm>
 #include <iostream>
 #include <list>
 #include <vector>
@@ -16,98 +20,30 @@
 //COMMON
 #include "tmath.h"
 #include "tqueue.h"
+#include "tvolumeutil.h"
 
 #pragma warning(disable : 4996)
 
-void TMesh::SetFieldNull()
-{
-  m_vSize = 0;
-  m_vVerts = nullptr;
-  m_vNorms = nullptr;
-  m_vTexCd = nullptr;
-  m_vRingPs = nullptr;
-  m_vRingVs = nullptr;
-  m_pSize = 0;
-  m_pNorms = nullptr;
-  m_pPolys = nullptr;
-}
 
-
-TMesh::TMesh()
-{
-  SetFieldNull();
-}
 
 TMesh::TMesh(const char* fname)
 {
-  SetFieldNull();
-  Initialize(fname);
+  Init(fname);
 }
 
-TMesh::TMesh(const TMesh& src)
-{
-  SetFieldNull();
-  Set(src);
-}
-
-TMesh &TMesh::operator=(const TMesh& src)
-{
-  SetFieldNull();
-  Set(src);
-  return *this;
-}
-
-TMesh::~TMesh()
-{
-  Clear();
-}
 
 
 void TMesh::Clear()
 {
-  if (m_vVerts  != nullptr) delete[] m_vVerts;
-  if (m_vNorms  != nullptr) delete[] m_vNorms;
-  if (m_vTexCd  != nullptr) delete[] m_vTexCd;
-  if (m_pNorms  != nullptr) delete[] m_pNorms;
-  if (m_pPolys  != nullptr) delete[] m_pPolys;
-  if (m_vRingPs != nullptr) delete[] m_vRingPs;
-  if (m_vRingVs != nullptr) delete[] m_vRingVs;
-  SetFieldNull();
+  m_verts.clear();
+  m_vert_norms.clear();
+  m_vert_texcd.clear();
+  m_ring_polys.clear();
+  m_ring_verts.clear();
+  m_polys.clear();
+  m_poly_norms.clear();
 }
 
-
-void TMesh::Set(const TMesh &v)
-{
-  Clear();
-  m_vSize = v.m_vSize;
-  m_pSize = v.m_pSize;
-
-  if (m_vSize != 0)
-  {
-    m_vVerts = new EVec3f[m_vSize];
-    m_vNorms = new EVec3f[m_vSize];
-    m_vTexCd = new EVec3f[m_vSize];
-    memcpy(m_vVerts, v.m_vVerts, sizeof(EVec3f) * m_vSize);
-    memcpy(m_vNorms, v.m_vNorms, sizeof(EVec3f) * m_vSize);
-    memcpy(m_vTexCd, v.m_vTexCd, sizeof(EVec3f) * m_vSize);
-
-    m_vRingVs = new std::vector<int>[m_vSize];
-    m_vRingPs = new std::vector<int>[m_vSize];
-    for (int i = 0; i < m_vSize; ++i)
-    {
-      m_vRingVs[i] = v.m_vRingVs[i];
-      m_vRingPs[i] = v.m_vRingPs[i];
-    }
-  }
-
-  if (m_pSize != 0)
-  {
-    m_pNorms = new EVec3f[m_pSize];
-    m_pPolys = new TPoly[m_pSize];
-    memcpy(m_pNorms, v.m_pNorms, sizeof(EVec3f) * m_pSize);
-    memcpy(m_pPolys, v.m_pPolys, sizeof(TPoly) * m_pSize);
-  }
-}
 
 
 static bool IsSame(const std::vector<TPoly>& Ps, const std::vector<TPoly>& Puv)
@@ -116,14 +52,15 @@ static bool IsSame(const std::vector<TPoly>& Ps, const std::vector<TPoly>& Puv)
   for (int i = 0; i < (int)Ps.size(); ++i)
   {
     if (Ps[i].idx[0] != Puv[i].idx[0] ||
-      Ps[i].idx[1] != Puv[i].idx[1] ||
-      Ps[i].idx[2] != Puv[i].idx[2]) return false;
+        Ps[i].idx[1] != Puv[i].idx[1] ||
+        Ps[i].idx[2] != Puv[i].idx[2]) return false;
   }
   return true;
 }
 
 
-bool TMesh::Initialize(const char *fName)
+
+bool TMesh::Init(const char* fName)
 {
   FILE* fp = fopen(fName, "r");
   if (!fp) return false;
@@ -154,15 +91,16 @@ bool TMesh::Initialize(const char *fName)
     else if (stricmp(token, "f") == 0)
     {
       //sscanfの返り値は正常に読めた数: / が入ったら2文字しか読めない
-
       int v[3], t[3], s;
       int vtxnum = sscanf(bkup, "f %d %d %d %d", &v[0], &v[1], &v[2], &s);
-      if (vtxnum < 3) vtxnum = sscanf(bkup, "f %d/%d %d/%d %d/%d %d/%d"            , &v[0], &t[0], &v[1], &t[1], &v[2], &t[2], &s, &s) / 2;
-      if (vtxnum < 3) vtxnum = sscanf(bkup, "f %d/%d/%d %d/%d/%d %d/%d/%d %d/%d/%d", &v[0], &t[0], &s, &v[1], &t[1], &s, &v[2], &t[2], &s, &s, &s, &s) / 3;
-      if (vtxnum < 3) vtxnum = sscanf(bkup, "f %d//%d %d//%d %d//%d %d//%d"        , &v[0], &s, &v[1], &s, &v[2], &s, &s, &s) / 2;
+      if (vtxnum < 3) vtxnum = sscanf(bkup, "f %d/%d %d/%d %d/%d %d/%d",
+          &v[0], &t[0], &v[1], &t[1], &v[2], &t[2], &s, &s) / 2;
+      if (vtxnum < 3) vtxnum = sscanf(bkup, "f %d/%d/%d %d/%d/%d %d/%d/%d %d/%d/%d",
+          &v[0], &t[0], &s, &v[1], &t[1], &s, &v[2], &t[2], &s, &s, &s, &s) / 3;
+      if (vtxnum < 3) vtxnum = sscanf(bkup, "f %d//%d %d//%d %d//%d %d//%d",
+          &v[0], &s, &v[1], &s, &v[2], &s, &s, &s) / 2;
       pList  .push_back(TPoly(v[0] - 1, v[1] - 1, v[2] - 1));
       pUvList.push_back(TPoly(t[0] - 1, t[1] - 1, t[2] - 1));
-
     }
     free(bkup);
   }
@@ -172,109 +110,83 @@ bool TMesh::Initialize(const char *fName)
   std::vector<EVec2f> Ts { std::begin(uvList ), std::end(uvList ) };
   std::vector<TPoly>  Ps { std::begin(pList  ), std::end(pList  ) };
   std::vector<TPoly>  Puv{ std::begin(pUvList), std::end(pUvList) };
-  Initialize(Vs, Ps);
+  Init(Vs, Ps);
 
   //1頂点につき1 texCdのときのみ，入力されたTexCdを利用
   if (Ts.size() == Vs.size() && Ps.size() == Puv.size() && IsSame(Ps, Puv))
   {
-    for (int i = 0; i < m_vSize; ++i) m_vTexCd[i] << Ts[i][0], Ts[i][1], 0;
+    for (int i = 0; i < (int)m_verts.size(); ++i) m_vert_texcd[i] << Ts[i][0], Ts[i][1], 0;
   }
 
-  std::cout << "Obj File Loaded:" << m_vSize << " " << m_pSize << "\n";
+  std::cout << "Obj File Loaded:" << m_verts.size() << " " << m_polys.size() << "\n";
   return true;
 }
 
 
 
-void TMesh::Initialize(const std::vector<EVec3f> &Vs, const std::vector<TPoly> &Ps)
+void TMesh::Init(const std::vector<EVec3f>& Vs, const std::vector<TPoly>& Ps)
 {
-  Clear();
+  const int num_verts = (int)Vs.size();
+  const int num_polys = (int)Ps.size();
 
-  m_vSize = (int)Vs.size();
-  if (m_vSize != 0)
-  {
-    m_vVerts = new EVec3f[m_vSize];
-    m_vNorms = new EVec3f[m_vSize];
-    m_vTexCd = new EVec3f[m_vSize];
-    m_vRingVs = new std::vector<int>[m_vSize];
-    m_vRingPs = new std::vector<int>[m_vSize];
-    for (int i = 0; i < m_vSize; ++i) m_vVerts[i] = Vs[i];
-  }
+  m_verts = Vs;
+  m_vert_norms.assign(num_verts, EVec3f::Zero());
+  m_vert_texcd.assign(num_verts, EVec3f::Zero());
+  m_ring_polys.assign(num_verts, std::vector<int>());
+  m_ring_verts.assign(num_verts, std::vector<int>());
 
-  m_pSize = (int)Ps.size();
-  if (m_pSize != 0)
-  {
-    m_pPolys = new TPoly[m_pSize];
-    m_pNorms = new EVec3f[m_pSize];
-    for (int i = 0; i < m_pSize; ++i) m_pPolys[i] = Ps[i];
-  }
+  m_polys = Ps;
+  m_poly_norms.assign(num_polys, EVec3f::Zero());
 
   UpdateNormal();
   UpdateRingInfo();
-
-  //for debug
-  std::cout << "for debug : check data\n";
-  for (int i = 0; i < m_pSize; ++i)
-  {
-    int *idx = m_pPolys[i].idx;
-    if (idx[0] < 0 || idx[0] >= m_vSize) std::cout << "error 1";
-    if (idx[1] < 0 || idx[1] >= m_vSize) std::cout << "error 2";
-    if (idx[2] < 0 || idx[2] >= m_vSize) std::cout << "error 3";
-  }
 }
 
-  
 
 
-void TMesh::InitializeIcosaHedron(const double r)
+void TMesh::InitAsIcosaHedron(const double r)
 {
   float a = (float)(r * 0.525731);
   float b = (float)(r * 0.850651);
   std::vector<EVec3f> Vs = {
-    EVec3f(0,-a, b), EVec3f(b, 0, a), EVec3f(b, 0,-a),
+    EVec3f( 0,-a, b), EVec3f( b, 0, a), EVec3f( b, 0,-a),
     EVec3f(-b, 0,-a), EVec3f(-b, 0, a), EVec3f(-a, b, 0),
-    EVec3f(a, b, 0), EVec3f(a,-b, 0), EVec3f(-a,-b, 0),
-    EVec3f(0,-a,-b), EVec3f(0, a,-b), EVec3f(0, a, b) };
+    EVec3f( a, b, 0), EVec3f( a,-b, 0), EVec3f(-a,-b, 0),
+    EVec3f( 0,-a,-b), EVec3f( 0, a,-b), EVec3f( 0, a, b) };
   std::vector<TPoly> Ps = {
     TPoly(1, 2, 6), TPoly(1, 7, 2), TPoly(3, 4, 5), TPoly( 4, 3, 8),
     TPoly(6, 5,11), TPoly(5, 6,10), TPoly(9,10, 2), TPoly(10, 9, 3),
     TPoly(7, 8, 9), TPoly(8, 7, 0), TPoly(11,0, 1), TPoly( 0,11, 4),
     TPoly(6, 2,10), TPoly(1, 6,11), TPoly(3, 5,10), TPoly( 5, 4,11),
     TPoly(2, 7, 9), TPoly(7, 1, 0), TPoly(3, 9, 8), TPoly( 4, 8, 0) };
-  Initialize(Vs, Ps);
+  Init(Vs, Ps);
 }
 
 
 
-void TMesh::InitializeAsSphere(
-  const float r,
-  const int reso_hori,
-  const int reso_verti)
+// y = height の高さにある、半径 r の円周上の点（reso 分割の i 番目）
+static EVec3f CirclePointY(const float r, const float height, const int i, const int reso)
+{
+  const float a = (float)(2 * M_PI * i / reso);
+  return EVec3f(r * sin(a), height, r * cos(a));
+}
+
+
+
+void TMesh::InitAsSphere(const float r, const int reso_hori, const int reso_verti)
 {
   std::vector<EVec3f> vs;
   std::vector<TPoly>  ps;
 
-  const float step_phi = (float)(M_PI / (reso_verti + 1.0));
-  const float step_theta = (float)(2 * M_PI / (reso_hori));
-
-  vs.push_back(EVec3f(0, 0, -1)); //南極
+  // 頂点：南極、緯線の輪、北極
+  vs.push_back(EVec3f(0, -r, 0));
   for (int phi_i = 0; phi_i < reso_verti; ++phi_i)
   {
-    //std::cout << "\n";
-    for (int theta_i = 0; theta_i < reso_hori; ++theta_i)
-    {
-      float phi = step_phi * (phi_i + 1) - (float)(0.5 * M_PI);
-      float theta = step_theta * theta_i;
-      //std::cout << "(" <<phi << "," << theta << ")";
-
-      vs.push_back(EVec3f(r * cos(theta) * cos(phi),
-        r * sin(theta) * cos(phi),
-        r * sin(phi)));
-    }
+    const float phi = (float)(M_PI * (phi_i + 1) / (reso_verti + 1) - 0.5 * M_PI);
+    for (int i = 0; i < reso_hori; ++i)
+      vs.push_back(CirclePointY(r * cos(phi), r * sin(phi), i, reso_hori));
   }
-  vs.push_back(EVec3f(0, 0, 1)); //北極
-
-  //vertex size == reso_hori * reso_verti + 2
+  vs.push_back(EVec3f(0, r, 0));
 
   //蓋
   for (int theta_i = 0; theta_i < reso_hori; ++theta_i)
@@ -297,133 +209,298 @@ void TMesh::InitializeAsSphere(
   const int n = (int)vs.size() - 1;
   for (int theta_i = 0; theta_i < reso_hori; ++theta_i)
   {
-    ps.push_back(TPoly(n, n - reso_hori +  theta_i, 
+    ps.push_back(TPoly(n, n - reso_hori +  theta_i,
                           n - reso_hori + (theta_i + 1) % reso_hori));
   }
-  Initialize(vs, ps);
+  Init(vs, ps);
 }
 
 
+
+// 原点を中心とする立方体（一辺は 2 * half_size）
+void TMesh::InitAsCube(const float half_size)
+{
+  const float h = half_size;
+  std::vector<EVec3f> vs = {
+    EVec3f(-h, -h, -h), EVec3f( h, -h, -h), EVec3f( h,  h, -h), EVec3f(-h,  h, -h),
+    EVec3f(-h, -h,  h), EVec3f( h, -h,  h), EVec3f( h,  h,  h), EVec3f(-h,  h,  h) };
+
+  // 1行に1面（外から見て反時計回り）
+  std::vector<TPoly> ps = {
+    TPoly(0, 3, 2), TPoly(0, 2, 1),  // -z
+    TPoly(4, 5, 6), TPoly(4, 6, 7),  // +z
+    TPoly(0, 1, 5), TPoly(0, 5, 4),  // -y
+    TPoly(3, 7, 6), TPoly(3, 6, 2),  // +y
+    TPoly(0, 4, 7), TPoly(0, 7, 3),  // -x
+    TPoly(1, 2, 6), TPoly(1, 6, 5)}; // +x
+  Init(vs, ps);
+}
+
+
+
+// y 軸に沿った円柱（底面 y = 0、上面 y = len）
+void TMesh::InitAsCylinder(const float r, const float len, const int reso)
+{
+  std::vector<EVec3f> vs;
+  std::vector<TPoly>  ps;
+
+  // 頂点：下の輪 [0, reso)、上の輪 [reso, 2 * reso)、下の中心、上の中心
+  for (int i = 0; i < reso; ++i) vs.push_back(CirclePointY(r, 0  , i, reso));
+  for (int i = 0; i < reso; ++i) vs.push_back(CirclePointY(r, len, i, reso));
+
+  const int bottom = (int)vs.size();
+  const int top    = bottom + 1;
+  vs.push_back(EVec3f(0, 0  , 0));
+  vs.push_back(EVec3f(0, len, 0));
+
+  for (int i = 0; i < reso; ++i)
+  {
+    const int j = (i + 1) % reso;
+    ps.push_back(TPoly(i     , j       , reso + j)); // 側面
+    ps.push_back(TPoly(i     , reso + j, reso + i)); // 側面
+    ps.push_back(TPoly(bottom, j       , i       )); // 底面
+    ps.push_back(TPoly(top   , reso + i, reso + j)); // 上面
+  }
+  Init(vs, ps);
+}
+
+
+
+// y 軸に沿った円錐（底面 y = 0、頂点 y = len）
+void TMesh::InitAsCone(const float r, const float len, const int reso)
+{
+  std::vector<EVec3f> vs;
+  std::vector<TPoly>  ps;
+
+  // 頂点：先端 0、底の輪 [1, reso + 1)、底の中心
+  vs.push_back(EVec3f(0, len, 0));
+  for (int i = 0; i < reso; ++i) vs.push_back(CirclePointY(r, 0, i, reso));
+  const int bottom = (int)vs.size();
+  vs.push_back(EVec3f(0, 0, 0));
+
+  for (int i = 0; i < reso; ++i)
+  {
+    const int j = (i + 1) % reso;
+    ps.push_back(TPoly(0, 1 + i, 1 + j));      // 側面
+    ps.push_back(TPoly(bottom, 1 + j, 1 + i)); // 底面
+  }
+  Init(vs, ps);
+}
 
 
 
 void TMesh::Smoothing(int n)
 {
-  EVec3f *vs = new EVec3f[m_vSize];
+  const int num_verts = (int)m_verts.size();
+  std::vector<EVec3f> vs(num_verts);
 
   for (int k = 0; k < n; ++k)
   {
 #pragma omp parallel for
-    for (int i = 0; i < m_vSize; ++i)
+    for (int i = 0; i < num_verts; ++i)
     {
       vs[i] << 0, 0, 0;
-      for (const auto &it : m_vRingVs[i]) vs[i] += m_vVerts[it];
-      vs[i] /= (float)m_vRingVs[i].size();
+      for (const auto& it : m_ring_verts[i]) vs[i] += m_verts[it];
+      vs[i] /= (float)m_ring_verts[i].size();
     }
-    std::swap(vs, m_vVerts);
+    std::swap(vs, m_verts);
   }
-  delete[] vs;
   UpdateNormal();
 }
+
 
 
 void TMesh::UpdateNormal()
 {
+  const int num_verts = (int)m_verts.size();
+  const int num_polys = (int)m_polys.size();
+
 #pragma omp parallel for
-  for (int i = 0; i < m_vSize; ++i) 
-    m_vNorms[i].setZero();
+  for (int i = 0; i < num_verts; ++i)
+    m_vert_norms[i].setZero();
 
-  for (int i = 0; i < m_pSize; ++i)
+  for (int i = 0; i < num_polys; ++i)
   {
-    int *idx = m_pPolys[i].idx;
+    const int* idx = m_polys[i].idx;
 
-    // ※ゼロ割に気を付ける
-    m_pNorms[i] = (m_vVerts[idx[1]] - m_vVerts[idx[0]]).cross(m_vVerts[idx[2]] - m_vVerts[idx[0]]);
-    float l = m_pNorms[i].norm();
-    if( l != 0 ) m_pNorms[i] /= l;
+    m_poly_norms[i] = (m_verts[idx[1]] - m_verts[idx[0]])
+                .cross(m_verts[idx[2]] - m_verts[idx[0]]);
+    float l = m_poly_norms[i].norm();
+    if( l != 0 ) m_poly_norms[i] /= l;
 
-    m_vNorms[idx[0]] += m_pNorms[i];
-    m_vNorms[idx[1]] += m_pNorms[i];
-    m_vNorms[idx[2]] += m_pNorms[i];
+    m_vert_norms[idx[0]] += m_poly_norms[i];
+    m_vert_norms[idx[1]] += m_poly_norms[i];
+    m_vert_norms[idx[2]] += m_poly_norms[i];
   }
 
 #pragma omp parallel for
-  for (int i = 0; i < m_vSize; ++i) 
+  for (int i = 0; i < num_verts; ++i)
   {
-    float n = m_vNorms[i].norm(); 
-    if ( n > 0)  m_vNorms[i] /= n;
+    float n = m_vert_norms[i].norm();
+    if ( n > 0)  m_vert_norms[i] /= n;
   }
 }
+
 
 
 void TMesh::UpdateRingInfo()
 {
-  for (int i = 0; i < m_vSize; ++i) m_vRingPs[i].clear();
-  for (int i = 0; i < m_vSize; ++i) m_vRingVs[i].clear();
+  const int num_verts = (int)m_verts.size();
 
-  for (int i = 0; i < m_pSize; ++i)
+  // 頂点ごとの隣接面の数を数えて先に確保する（push_back での再確保を避けるため）
+  std::vector<int> count(num_verts, 0);
+  for (const auto& p : m_polys)
   {
-    int *idx = m_pPolys[i].idx;
-    m_vRingPs[idx[0]].push_back(i);
-    m_vRingPs[idx[1]].push_back(i);
-    m_vRingPs[idx[2]].push_back(i);
-    m_vRingVs[idx[0]].push_back(idx[1]);
-    m_vRingVs[idx[0]].push_back(idx[2]);
-    m_vRingVs[idx[1]].push_back(idx[0]);
-    m_vRingVs[idx[1]].push_back(idx[2]);
-    m_vRingVs[idx[2]].push_back(idx[0]);
-    m_vRingVs[idx[2]].push_back(idx[1]);
+    count[p.idx[0]] += 1;
+    count[p.idx[1]] += 1;
+    count[p.idx[2]] += 1;
   }
 
-  for (int i = 0; i < m_vSize; ++i)
+  for (int i = 0; i < num_verts; ++i)
   {
-    sort(m_vRingVs[i].begin(), m_vRingVs[i].end());
-    auto it = unique(m_vRingVs[i].begin(), m_vRingVs[i].end());
-    m_vRingVs[i].erase(it, m_vRingVs[i].end());
+    m_ring_polys[i].clear();
+    m_ring_verts[i].clear();
+    m_ring_polys[i].reserve(count[i]);
+    m_ring_verts[i].reserve(2 * count[i]);
+  }
+
+  for (int i = 0; i < (int)m_polys.size(); ++i)
+  {
+    const int* idx = m_polys[i].idx;
+    m_ring_polys[idx[0]].push_back(i);
+    m_ring_polys[idx[1]].push_back(i);
+    m_ring_polys[idx[2]].push_back(i);
+    m_ring_verts[idx[0]].push_back(idx[1]);
+    m_ring_verts[idx[0]].push_back(idx[2]);
+    m_ring_verts[idx[1]].push_back(idx[0]);
+    m_ring_verts[idx[1]].push_back(idx[2]);
+    m_ring_verts[idx[2]].push_back(idx[0]);
+    m_ring_verts[idx[2]].push_back(idx[1]);
+  }
+
+  for (int i = 0; i < (int)m_verts.size(); ++i)
+  {
+    std::sort(m_ring_verts[i].begin(), m_ring_verts[i].end());
+    auto it = std::unique(m_ring_verts[i].begin(), m_ring_verts[i].end());
+    m_ring_verts[i].erase(it, m_ring_verts[i].end());
   }
 }
 
-void TMesh::Translate(const EVec3f t)
-{ 
-  for (int i = 0; i < m_vSize; ++i) m_vVerts[i] += t; 
-}
 
-void TMesh::Scale(const float  s)
-{ 
-  for (int i = 0; i < m_vSize; ++i) m_vVerts[i] *= s; 
-}
 
-void TMesh::Rotate(Eigen::AngleAxis<float> &R)
-{ 
-  for (int i = 0; i < m_vSize; ++i) m_vVerts[i] = R * m_vVerts[i]; 
-}
-
-void TMesh::Rotate(const EMat3f &R)
-{ 
-  for (int i = 0; i < m_vSize; ++i) m_vVerts[i] = R * m_vVerts[i]; 
-}
-
-void TMesh::MultMat(const EMat4f M)
+void TMesh::Translate(const EVec3f& t)
 {
-  EMat3f R;
-  R << M(0, 0), M(0, 1), M(0, 2),
-        M(1, 0), M(1, 1), M(1, 2),
-        M(2, 0), M(2, 1), M(2, 2);
-  EVec3f t(M(0, 3), M(1, 3), M(2, 3));
-  for (int i = 0; i < m_vSize; ++i) m_vVerts[i] = R * m_vVerts[i] + t;
+  for (auto& v : m_verts) v += t;
+}
+
+
+
+void TMesh::Scale(const float s)
+{
+  for (auto& v : m_verts) v *= s;
+}
+
+
+
+void TMesh::Rotate(const EMat3f& R)
+{
+  for (auto& v : m_verts) v = R * v;
+}
+
+
+
+void TMesh::MultMat(const EMat4f& M)
+{
+  const EMat3f R = M.topLeftCorner(3, 3);  // 回転（左上 3x3）
+  const EVec3f t = M.col(3).head(3);       // 平行移動（4列目の上3つ）
+  for (auto& v : m_verts) v = R * v + t;
+}
+
+
+
+// 固定点を目標位置へ引く強さ / それ以外の点を元の位置に弱く留める強さ
+static const float COEF_FIXED = 1.0f;
+static const float COEF_WEAK  = 0.0001f;
+
+
+
+// Laplacian Surface Editing（Sorkine et al. 2004）の簡易版。回転への追従はしない
+// 次のエネルギーを最小にする頂点位置 v を求める
+//   |L v - L v_orig|^2 + Σ_i w_i |v_i - q_i|^2
+//   固定点  ： w_i = COEF_FIXED, q_i = 目標位置
+//   それ以外： w_i = COEF_WEAK,  q_i = 元の位置（解を一意に決めるため）
+// 正規方程式 (L^T L + W) v = L^T L v_orig + W q を Cholesky 分解で解く
+void TMesh::DeformByLaplacian(
+    const std::vector<int>& const_vids,
+    const std::vector<EVec3f>& trgt_pos)
+{
+  if (const_vids.size() != trgt_pos.size()) return;
+
+  const int num_verts = (int)m_verts.size();
+
+  // STEP1 固定する頂点と、その目標位置
+  std::vector<bool>   verts_fixed(num_verts, false);
+  std::vector<EVec3f> verts_trgt(num_verts, EVec3f(0, 0, 0));
+  for (int i = 0; i < (int)const_vids.size(); ++i)
+  {
+    const int vid = const_vids[i];
+    if (vid < 0 || num_verts <= vid) continue;
+    verts_fixed[vid] = true;
+    verts_trgt[vid] = trgt_pos[i];
+  }
+
+  // STEP2 Laplacian 行列 LtL x = Lt delta  
+  Eigen::SparseMatrix<float> L(num_verts, num_verts);
+  std::vector<Eigen::Triplet<float>> triplets;
+
+  for (int i = 0; i < (int)m_ring_verts.size(); ++i)
+  {
+    const int degree = (int)m_ring_verts[i].size();
+    if (degree == 0) continue;
+
+    for (int neighbor : m_ring_verts[i])
+      triplets.emplace_back(i, neighbor, -1.0f / degree);
+    triplets.emplace_back(i, i, 1.0f);
+  }
+
+  L.setFromTriplets(triplets.begin(), triplets.end());
+  const Eigen::SparseMatrix<float> Lt = L.transpose();
+  Eigen::SparseMatrix<float> LtL = Lt * L;
+
+  // STEP3 右辺 Ltb = L^T (L v_orig) 
+  Eigen::MatrixXf verts(num_verts, 3);
+  for (int i = 0; i < num_verts; ++i)
+  {
+    verts.row(i) = m_verts[i].transpose();
+  }
+  const Eigen::MatrixXf delta = L * verts;
+  Eigen::MatrixXf Ltb = Lt * delta;
+
+  // STEP4 制約を追加
+  for (int i = 0; i < num_verts; ++i)
+  {
+    const float  w = verts_fixed[i] ? COEF_FIXED : COEF_WEAK;
+    const EVec3f q = verts_fixed[i] ? verts_trgt[i] : m_verts[i];
+    LtL.coeffRef(i, i) += w;
+    Ltb.row(i)         += w * q.transpose();
+  }
+
+  // STEP5 解いて頂点を更新する
+  LtL.makeCompressed();
+
+  Eigen::SimplicialLLT<Eigen::SparseMatrix<float>> solver(LtL);
+  if (solver.info() != Eigen::Success)
+  {
+    std::cout << "DeformByLaplacian : failed to factorize\n";
+    return;
+  }
+
+  const Eigen::MatrixXf result = solver.solve(Ltb);
+  for (int i = 0; i < num_verts; ++i)
+  {
+    m_verts[i] = result.row(i).transpose();
+  }
   UpdateNormal();
-}
-
-
-void TMesh::NormalizeByUniformScaling()
-{
-  EVec3f minV, maxV;
-  GetBoundingBox(minV, maxV);
-  EVec3f a = maxV - minV;
-  float  s = std::max(a[0], std::max(a[1], a[2]));
-
-  Translate(-minV);
-  Scale(1.0f / s);
 }
 
 
@@ -431,160 +508,195 @@ void TMesh::NormalizeByUniformScaling()
 EVec3f TMesh::GetGravityCenter() const
 {
   EVec3f p(0,0,0);
-  for (int i = 0; i < m_vSize; ++i) p += m_vVerts[i];
-  return p / (float)m_vSize;
+  for (int i = 0; i < (int)m_verts.size(); ++i) p += m_verts[i];
+  return p / (float)m_verts.size();
 }
 
-void TMesh::GetBoundingBox(EVec3f &BBmin, EVec3f &BBmax) const
+
+
+void TMesh::GetBoundingBox(EVec3f& BBmin, EVec3f& BBmax) const
 {
-  CalcBoundingBox(m_vSize, m_vVerts, BBmin, BBmax);
+  CalcBoundingBox((int)m_verts.size(), m_verts.data(), BBmin, BBmax);
 }
 
 
-BoundingBox TMesh::GetBoundingBox() const
+
+//------------------------------------------------------------------
+// rendering
+//------------------------------------------------------------------
+static void SetMaterial(
+    const float* diff,
+    const float* ambi,
+    const float* spec,
+    const float* shin)
 {
-  return BoundingBox(m_vSize, m_vVerts);
-}
-
-BoundingBox TMesh::GetBoundingBox_OnePoly(const int pid) const
-{
-  const TPoly  &p = m_pPolys[pid];
-  const EVec3f& x0 = m_vVerts[p.idx[0]];
-  const EVec3f& x1 = m_vVerts[p.idx[1]];
-  const EVec3f& x2 = m_vVerts[p.idx[2]];
-  return BoundingBox(x0, x1, x2);
+  glMaterialfv(GL_FRONT_AND_BACK, GL_SPECULAR , spec);
+  glMaterialfv(GL_FRONT_AND_BACK, GL_DIFFUSE  , diff);
+  glMaterialfv(GL_FRONT_AND_BACK, GL_AMBIENT  , ambi);
+  glMaterialfv(GL_FRONT_AND_BACK, GL_SHININESS, shin);
 }
 
 
 
-
-
-//rendering 
-
-
+// 頂点ごとの法線（m_vert_norms）で描く
 void TMesh::Draw() const
 {
-  if (m_vSize == 0 || m_pSize == 0) return;
+  if (m_verts.empty() || m_polys.empty()) return;
 
   glEnableClientState(GL_VERTEX_ARRAY);
   glEnableClientState(GL_NORMAL_ARRAY);
   glEnableClientState(GL_TEXTURE_COORD_ARRAY);
 
-  glNormalPointer(GL_FLOAT, 0, m_vNorms);
-  glTexCoordPointer(3, GL_FLOAT, 0, m_vTexCd);
-  glVertexPointer(3, GL_FLOAT, 0, m_vVerts);
-  glDrawElements(GL_TRIANGLES, m_pSize * 3, GL_UNSIGNED_INT, m_pPolys);
+  glNormalPointer(GL_FLOAT, 0, m_vert_norms.data());
+  glTexCoordPointer(3, GL_FLOAT, 0, m_vert_texcd.data());
+  glVertexPointer(3, GL_FLOAT, 0, m_verts.data());
+  glDrawElements(GL_TRIANGLES, (int)m_polys.size() * 3, GL_UNSIGNED_INT, m_polys.data());
   glDisableClientState(GL_VERTEX_ARRAY);
   glDisableClientState(GL_NORMAL_ARRAY);
   glDisableClientState(GL_TEXTURE_COORD_ARRAY);
 }
 
 
-//only for surface where each vertex has unique texture coordinate
+
 void TMesh::Draw(
-    const float *diff, 
-    const float *ambi, 
-    const float *spec, 
-    const float *shin ) const
+    const float* diff,
+    const float* ambi,
+    const float* spec,
+    const float* shin) const
 {
-  glMaterialfv(GL_FRONT_AND_BACK, GL_SPECULAR, spec);
-  glMaterialfv(GL_FRONT_AND_BACK, GL_DIFFUSE, diff);
-  glMaterialfv(GL_FRONT_AND_BACK, GL_AMBIENT, ambi);
-  glMaterialfv(GL_FRONT_AND_BACK, GL_SHININESS, shin);
+  SetMaterial(diff, ambi, spec, shin);
   Draw();
 }
+
+
+
+// 各三角形の法線（m_poly_norms）で描く。
+// 毎回頂点を複製した配列を作るので、大きなメッシュには向かない
+void TMesh::DrawFlat() const
+{
+  if (m_verts.empty() || m_polys.empty()) return;
+
+  std::vector<EVec3f> verts;
+  std::vector<EVec3f> norms;
+  verts.reserve(3 * m_polys.size());
+  norms.reserve(3 * m_polys.size());
+  for (int i = 0; i < (int)m_polys.size(); ++i)
+  {
+    for (int k = 0; k < 3; ++k)
+    {
+      verts.push_back(m_verts[m_polys[i].idx[k]]);
+      norms.push_back(m_poly_norms[i]);
+    }
+  }
+
+  glEnableClientState(GL_VERTEX_ARRAY);
+  glEnableClientState(GL_NORMAL_ARRAY);
+
+  glNormalPointer(GL_FLOAT, 0, norms.data());
+  glVertexPointer(3, GL_FLOAT, 0, verts.data());
+  glDrawArrays(GL_TRIANGLES, 0, (int)verts.size());
+  glDisableClientState(GL_VERTEX_ARRAY);
+  glDisableClientState(GL_NORMAL_ARRAY);
+}
+
+
+
+void TMesh::DrawFlat(
+    const float* diff,
+    const float* ambi,
+    const float* spec,
+    const float* shin) const
+{
+  SetMaterial(diff, ambi, spec, shin);
+  DrawFlat();
+}
+
+
 
 void TMesh::DrawEdges() const
 {
   glBegin(GL_LINES);
-  for (int i = 0; i < m_pSize; ++i)
+  for (int i = 0; i < (int)m_polys.size(); ++i)
   {
-    int* idx = m_pPolys[i].idx;
-    glVertex3fv(m_vVerts[idx[0]].data());
-    glVertex3fv(m_vVerts[idx[1]].data());
-    glVertex3fv(m_vVerts[idx[1]].data());
-    glVertex3fv(m_vVerts[idx[2]].data());
-    glVertex3fv(m_vVerts[idx[2]].data());
-    glVertex3fv(m_vVerts[idx[0]].data());
+    const int* idx = m_polys[i].idx;
+    glVertex3fv(m_verts[idx[0]].data());
+    glVertex3fv(m_verts[idx[1]].data());
+    glVertex3fv(m_verts[idx[1]].data());
+    glVertex3fv(m_verts[idx[2]].data());
+    glVertex3fv(m_verts[idx[2]].data());
+    glVertex3fv(m_verts[idx[0]].data());
   }
   glEnd();
 }
 
-void TMesh::DrawEdges(int width, double r, double g, double b) const
+
+
+void TMesh::DrawEdges(int width, const float* color) const
 {
   glLineWidth((float)width);
-  glColor3d(r, g, b);
+  glColor3fv(color);
   DrawEdges();
 }
 
-//draw edge [i,j] if vert_flg[i] || vert_flg[j] 
-void TMesh::DrawEdges( 
-    int width, 
-    double r, 
-    double g, 
-    double b, 
-    const std::vector<int> &vert_flg ) const
+
+
+//draw edge [i,j] if vert_flg[i] || vert_flg[j]
+void TMesh::DrawEdges(
+    int width,
+    const float* color,
+    const std::vector<int>& vert_flg) const
 {
   glLineWidth((float)width);
-  glColor3d(r, g, b);
+  glColor3fv(color);
 
   glBegin(GL_LINES);
-  for (int i = 0; i < m_vSize; ++i)
+  for (int i = 0; i < (int)m_verts.size(); ++i)
   {
     if (!vert_flg[i]) continue;
-    for ( const auto &vi : m_vRingVs[i] )
+    for ( const auto& vi : m_ring_verts[i] )
     {
-      glVertex3fv(m_vVerts[ i].data());
-      glVertex3fv(m_vVerts[vi].data());
+      glVertex3fv(m_verts[ i].data());
+      glVertex3fv(m_verts[vi].data());
     }
   }
   glEnd();
 }
 
 
-void TMesh::ExportObjNoTexCd(const char *fname) const
+
+void TMesh::ExportObjNoTexCd(const char* fname) const
 {
   FILE* fp = fopen(fname, "w");
   if (!fp) return;
 
   fprintf(fp, "#Obj exported from tmesh\n");
-
-  for (int i = 0; i < m_vSize; ++i)
-    fprintf(fp, "v %f %f %f\n", m_vVerts[i][0], 
-                                m_vVerts[i][1], 
-                                m_vVerts[i][2]);
-
-  for (int i = 0; i < m_pSize; ++i)
-    fprintf(fp, "f %d %d %d\n", m_pPolys[i].idx[0] + 1, 
-                                m_pPolys[i].idx[1] + 1, 
-                                m_pPolys[i].idx[2] + 1);
+  for (const auto& v : m_verts)
+    fprintf(fp, "v %f %f %f\n", v[0], v[1], v[2]);
+  for (const auto& p : m_polys)
+    fprintf(fp, "f %d %d %d\n", p.idx[0] + 1, p.idx[1] + 1, p.idx[2] + 1);
   fclose(fp);
 }
 
 
-bool TMesh::ExportStl(const char *fname)
+
+bool TMesh::ExportStl(const char* fname)
 {
   FILE* fp = fopen(fname, "w");
   if (!fp) return false;
 
   fprintf(fp, "solid tmesh\n");
-  for (int i = 0; i < m_pSize; ++i)
+  for (int i = 0; i < (int)m_polys.size(); ++i)
   {
-    fprintf(fp, "facet normal %f %f %f\n", m_pNorms[i][0], 
-                                            m_pNorms[i][1], 
-                                            m_pNorms[i][2]);
+    const int* idx = m_polys[i].idx;
+    const EVec3f& n = m_poly_norms[i];
+    const EVec3f& v0 = m_verts[idx[0]];
+    const EVec3f& v1 = m_verts[idx[1]];
+    const EVec3f& v2 = m_verts[idx[2]];
+    fprintf(fp, "facet normal %f %f %f\n", n[0], n[1], n[2]);
     fprintf(fp, "  outer loop\n");
-
-    int *p = m_pPolys[i].idx;
-    fprintf(fp, "    vertex %f %f %f\n", m_vVerts[p[0]][0], 
-                                          m_vVerts[p[0]][1], 
-                                          m_vVerts[p[0]][2]);
-    fprintf(fp, "    vertex %f %f %f\n", m_vVerts[p[1]][0], 
-                                          m_vVerts[p[1]][1], 
-                                          m_vVerts[p[1]][2]);
-    fprintf(fp, "    vertex %f %f %f\n", m_vVerts[p[2]][0], 
-                                          m_vVerts[p[2]][1], 
-                                          m_vVerts[p[2]][2]);
+    fprintf(fp, "    vertex %f %f %f\n", v0[0], v0[1], v0[2]);
+    fprintf(fp, "    vertex %f %f %f\n", v1[0], v1[1], v1[2]);
+    fprintf(fp, "    vertex %f %f %f\n", v2[0], v2[1], v2[2]);
     fprintf(fp, "  endloop\n");
     fprintf(fp, "endfacet\n");
   }
@@ -595,19 +707,24 @@ bool TMesh::ExportStl(const char *fname)
 
 
 
-
-bool TMesh::PickByRay(const EVec3f &rayP, const EVec3f &rayD, EVec3f &pos, int &pid) const
+bool TMesh::PickByRay(
+    const EVec3f& ray_pos,
+    const EVec3f& ray_dir,
+    EVec3f& pos,
+    int& pid) const
 {
   float depth = FLT_MAX;
   EVec3f tmpPos;
   pid = -1;
 
-  for (int pi = 0; pi < m_pSize; ++pi)
+  for (int pi = 0; pi < (int)m_polys.size(); ++pi)
   {
-    const int *p = m_pPolys[pi].idx;
-    if (IntersectRayToTriangle(rayP, rayD, m_vVerts[p[0]], m_vVerts[p[1]], m_vVerts[p[2]], tmpPos))
+    const EVec3f& x0 = m_verts[m_polys[pi].idx[0]];
+    const EVec3f& x1 = m_verts[m_polys[pi].idx[1]];
+    const EVec3f& x2 = m_verts[m_polys[pi].idx[2]];
+    if (IntersectRayToTriangle(ray_pos, ray_dir, x0, x1, x2, tmpPos))
     {
-      float d = (tmpPos - rayP).norm();
+      float d = (tmpPos - ray_pos).norm();
       if (d < depth)
       {
         depth = d;
@@ -620,525 +737,342 @@ bool TMesh::PickByRay(const EVec3f &rayP, const EVec3f &rayD, EVec3f &pos, int &
 }
 
 
-bool TMesh::PickByRay(const EVec3f &rayP, const EVec3f &rayD, EVec3f &pos) const
+
+bool TMesh::PickByRay(const EVec3f& ray_pos, const EVec3f& ray_dir, EVec3f& pos) const
 {
   int pid;
-  return PickByRay(rayP, rayD, pos, pid);
+  return PickByRay(ray_pos, ray_dir, pos, pid);
 }
 
 
-//extract Verts and Polys connected to vertex[vi]
-void TMesh::ExtractLinkedVertsPolys( 
-  const int vid,
-  std::vector<int> &vert_ids, 
-  std::vector<int> &poly_ids) const
+
+// 頂点 vid とつながっている頂点とポリゴン（vid を含む連結成分）を取り出す
+void TMesh::ExtractLinkedVertsPolys(
+    const int vid,
+    std::vector<int>& vert_ids,
+    std::vector<int>& poly_ids) const
 {
-  if( vid < 0 || m_vSize - 1 < vid ) return;
+  vert_ids.clear();
+  poly_ids.clear();
+  if (vid < 0 || (int)m_verts.size() <= vid) return;
 
-  //flg 0:not visited, 1:visited
-  byte *flg = new byte[ m_vSize ]; 
-  memset( flg, 0, sizeof( byte ) * m_vSize );
+  // vid から隣の頂点を順にたどり、到達した頂点に印を付ける（幅優先探索）
+  std::vector<byte> visited(m_verts.size(), 0);
+  TQueue<int> Q((int)m_verts.size());
+  Q.push_back(vid);
+  visited[vid] = 1;
 
-  TQueue< int > Q( m_vSize );
-  Q.push_back( vid );
-  flg[ vid ] = 1;
-
-  while( !Q.empty() )
+  while (!Q.empty())
   {
-    const std::vector<int> &ring = m_vRingVs[Q.front()];
+    const int v = Q.front();
     Q.pop_front();
-    for ( auto it : ring )
+    for (const int neighbor : m_ring_verts[v])
     {
-      if ( flg[it] == 0 ) 
-      {
-        flg[it] = 1;
-        Q.push_back(it);
-      }
+      if (visited[neighbor]) continue;
+      visited[neighbor] = 1;
+      Q.push_back(neighbor);
     }
   }
 
-  //verts
-  vert_ids.clear();
-  vert_ids.reserve(m_vSize);
-  for ( int i = 0; i < m_vSize; ++i )
-    if ( flg[i] ) 
-      vert_ids.push_back( i );
-      
-  //polys 
-  poly_ids.clear();
-  poly_ids.reserve(m_pSize);
-  for ( int i = 0; i < m_pSize; ++i )
-    if ( flg[ m_pPolys[i].idx[0]] ) 
-      poly_ids.push_back( i );
+  for (int i = 0; i < (int)m_verts.size(); ++i)
+    if (visited[i]) vert_ids.push_back(i);
 
-  delete[] flg;
+  for (int i = 0; i < (int)m_polys.size(); ++i)
+    if (visited[m_polys[i].idx[0]]) poly_ids.push_back(i);
 }
 
 
-void TMesh::ExtractRingNeighborVerts( 
-  const int vid,
-  const int ringsize, 
-  std::set<int> &output_ids) const
+
+// 頂点 vid から辺を ringsize 本以内でたどれる頂点（k-ring 近傍）を、番号順に取り出す
+void TMesh::ExtractRingNeighborVerts(
+    const int vid,
+    const int ringsize,
+    std::vector<int>& vert_ids) const
 {
-  if( vid < 0 || m_vSize - 1 < vid ) return;
+  vert_ids.clear();
+  if (vid < 0 || (int)m_verts.size() <= vid || ringsize < 0) return;
 
-	output_ids.clear();
-	std::set<int> border_verts; 
-	border_verts.insert( vid );
+  // vid から隣の頂点を順にたどり辺の数を記録する（幅優先探索、-1 は未到達）
+  std::vector<int> dist(m_verts.size(), -1);
+  TQueue<int> Q((int)m_verts.size());
+  Q.push_back(vid);
+  dist[vid] = 0;
 
-	for( int count = -1; count < ringsize; ++count)
-	{
-		std::set<int> new_border;
-		for( auto piv : border_verts)
-		{
-			output_ids.insert( piv );
-			for( auto ringidx : m_vRingVs[piv] )
-			{
-				if( output_ids  .find( ringidx ) != output_ids  .end() ) continue;
-        if( border_verts.find( ringidx ) != border_verts.end() ) continue;
-        new_border.insert( ringidx );
-			}
-		}
-		border_verts = new_border;
-	}
+  while (!Q.empty())
+  {
+    const int v = Q.front();
+    Q.pop_front();
+    if (dist[v] == ringsize) continue;
+    for (const int neighbor : m_ring_verts[v])
+    {
+      if (dist[neighbor] >= 0) continue;
+      dist[neighbor] = dist[v] + 1;
+      Q.push_back(neighbor);
+    }
+  }
+
+  for (int i = 0; i < (int)m_verts.size(); ++i)
+    if (dist[i] >= 0) vert_ids.push_back(i);
 }
 
 
-int TMesh::GetNearestVertexIdx ( const EVec3f &p ) const
+
+int TMesh::GetNearestVertexIdx(const EVec3f& p) const
 {
   int idx;
   float distsq;
-  VertsGetNearestPoint(m_vSize, m_vVerts, p, idx, distsq);
+  VertsGetNearestPoint((int)m_verts.size(), m_verts.data(), p, idx, distsq);
   return idx;
 }
 
 
+
 //最近傍点検索
 void TMesh::GetDistToPoint(
-    const EVec3f &p, 
-    const int nearest_vid, 
-
-    EVec3f &pos_onsurf, 
-    double &dist) const
+    const EVec3f& p,
+    const int nearest_vid,
+    EVec3f& pos_onsurf,
+    double& dist) const
 {
-	dist = DBL_MAX;
+  dist = DBL_MAX;
   std::set<int> trgt_ps;
-  for ( const auto& vid : m_vRingVs[nearest_vid] )
-    for ( const auto& pid : m_vRingPs[vid] )
+  for ( const auto& vid : m_ring_verts[nearest_vid] )
+    for ( const auto& pid : m_ring_polys[vid] )
       trgt_ps.insert(pid);
 
   //edge
-	if ( trgt_ps.size() == 0)
-	{ 
+  if ( trgt_ps.size() == 0)
+  {
     std::cout << "strange input !!!!!!! " << nearest_vid << "\n";
-		Trace( m_vVerts[ nearest_vid] );
-	}
+    std::cout << m_verts[nearest_vid].transpose() << "\n";
+  }
 
   //check on edges
-	for (const auto &it : m_vRingVs[nearest_vid])
-	{
-		const EVec3f &x0 = m_vVerts[ nearest_vid ];
-		const EVec3f &x1 = m_vVerts[ it  ];
+  for (const auto& it : m_ring_verts[nearest_vid])
+  {
+    const EVec3f& x0 = m_verts[ nearest_vid ];
+    const EVec3f& x1 = m_verts[ it  ];
     EVec3f tmppos;
     float  tmpdist = DistPointAndLineSegmSq( p, x0, x1, tmppos);
     if ( tmpdist < dist ) {
       dist = tmpdist;
       pos_onsurf = tmppos;
     }
-	}
-  
-  //check on polyton 
-	for (auto it : trgt_ps)
-	{
-		// d1 = x1-x0, d2 = x2-x0, h = x0 + s d1 + t d2
-		// d1*(h-p) = 0
-		// d2*(h-p) = 0 よりstを計算
-		const EVec3f &x0 = m_vVerts[ m_pPolys[it].idx[0] ];
-		EVec3f d1 = m_vVerts[ m_pPolys[it].idx[1] ] - x0;
-		EVec3f d2 = m_vVerts[ m_pPolys[it].idx[2] ] - x0;
-		double s,t;
-		SolveLinearEq2d( d1.dot(d1), d1.dot(d2), 
-			                          d2.dot(d1), d2.dot(d2), d1.dot(p-x0),    
-			                                                  d2.dot(p-x0), s,t);
-		if (0 <= s && 0 <= t && s + t <= 1)
-		{
-			EVec3f h = x0 + (float)s * d1 + (float)t * d2;
-			double d = DistSq( p, h);
-			if( d < dist ) {
-				dist = d; 
-				pos_onsurf = h;
-			}
-		}
-	}
+  }
 
-	if( dist == DBL_MAX )
-	{
+  //check on polyton
+  for (auto it : trgt_ps)
+  {
+    // d1 = x1-x0, d2 = x2-x0, h = x0 + s d1 + t d2
+    // d1*(h-p) = 0
+    // d2*(h-p) = 0 よりstを計算
+    const EVec3f& x0 = m_verts[ m_polys[it].idx[0] ];
+    const EVec3f d1 = m_verts[ m_polys[it].idx[1] ] - x0;
+    const EVec3f d2 = m_verts[ m_polys[it].idx[2] ] - x0;
+    double s,t;
+    SolveLinear2x2( d1.dot(d1), d1.dot(d2),
+                     d2.dot(d1), d2.dot(d2), d1.dot(p-x0),
+                                             d2.dot(p-x0), s,t);
+    if (0 <= s && 0 <= t && s + t <= 1)
+    {
+      EVec3f h = x0 + (float)s * d1 + (float)t * d2;
+      double d = DistSq( p, h);
+      if( d < dist ) {
+        dist = d;
+        pos_onsurf = h;
+      }
+    }
+  }
+
+  if( dist == DBL_MAX )
+  {
     std::cout << "never comes here error !!\n" ;
-		for( auto i : trgt_ps ) 
-			std::cout << i << "--" << i ;
-	}
+    for( auto i : trgt_ps )
+      std::cout << i << "--" << i ;
+  }
 }
 
 
 
-
-#define BUFFER_OFFSET(bytes) ((GLubyte *)NULL + (bytes))
-
-void TMesh::DrawSphere(
-    const EVec3f &position, 
-    const float radius )
+void TMesh::DrawSphere(const EVec3f& position, const float radius)
 {
-  static int polygon_size;
-  static GLuint m_buffers[3] = {0,0,0};
-  if ( m_buffers[0] == 0 )
-  {
-    const int M = 12;
-    const int N = 12;
-    TMesh s;
-    s.InitializeAsSphere( 1.0f, M, N);
-    polygon_size = s.m_pSize;
-    
-    //generat vertex buffer object 
-    float  *vs = new float[9*s.m_pSize]; // 3*pize * 3
-    float  *ns = new float[9*s.m_pSize]; // 3*pize * 3
-    GLuint *id = new GLuint[3*s.m_pSize];
-    for( int p = 0; p < s.m_pSize; ++p)
-    {
-      const int *vidx = s.m_pPolys[p].idx;
-      for ( int i=0; i < 3; ++i ) vs[9*p+i+0] = s.m_vVerts[vidx[0]][i];
-      for ( int i=0; i < 3; ++i ) vs[9*p+i+3] = s.m_vVerts[vidx[1]][i];
-      for ( int i=0; i < 3; ++i ) vs[9*p+i+6] = s.m_vVerts[vidx[2]][i];
-      for ( int i=0; i < 3; ++i ) ns[9*p+i+0] = s.m_vNorms[vidx[0]][i];
-      for ( int i=0; i < 3; ++i ) ns[9*p+i+3] = s.m_vNorms[vidx[1]][i];
-      for ( int i=0; i < 3; ++i ) ns[9*p+i+6] = s.m_vNorms[vidx[2]][i];
-      id[p*3+0] = p*3+0;
-      id[p*3+1] = p*3+1;
-      id[p*3+2] = p*3+2;
-    }
-    //init vbo
-    glGenBuffers(3, m_buffers);
-    //１つ目のバッファオブジェクトに頂点データ配列を転送する 
-    glBindBuffer(GL_ARRAY_BUFFER, m_buffers[0]);
-    glBufferData(GL_ARRAY_BUFFER, sizeof(float)*s.m_pSize*9, vs, GL_STATIC_DRAW);
-    //２つ目のバッファオブジェクトに法線データ配列を転送する 
-    glBindBuffer(GL_ARRAY_BUFFER, m_buffers[1]);
-    glBufferData(GL_ARRAY_BUFFER, sizeof(float)*s.m_pSize*9, ns, GL_STATIC_DRAW);
-    //3つ目のバッファオブジェクトに頂点のインデックスを転送する 
-    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, m_buffers[2]);
-    glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(GLuint)*s.m_pSize*3, id, GL_STATIC_DRAW);
-    std::cout << radius << " " << polygon_size << " " << m_buffers[0] << "\n";
-    delete[] vs;
-    delete[] ns;
-    delete[] id;
-  }
+  static TMesh sphere;
+  if (!sphere.IsInitialized()) sphere.InitAsSphere(1.0f, 18, 18);
 
-  //rendering 
   glEnable(GL_NORMALIZE);
   glPushMatrix();
-  glTranslated(position[0], position[1], position[2]);
+  glTranslatef(position[0], position[1], position[2]);
   glScalef(radius, radius, radius);
-
-  //頂点データ，法線データ，テクスチャ座標の配列を有効にする 
-  glEnableClientState(GL_VERTEX_ARRAY);
-  glEnableClientState(GL_NORMAL_ARRAY);
-  
-  //頂点/法線/indexデータの場所を指定する 
-  glBindBuffer(GL_ARRAY_BUFFER, m_buffers[0]);
-  glVertexPointer(3, GL_FLOAT, 0, BUFFER_OFFSET(0));
-  glBindBuffer(GL_ARRAY_BUFFER, m_buffers[1]);
-  glNormalPointer(GL_FLOAT, 0, BUFFER_OFFSET(0));
-  glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, m_buffers[2]);
-  glDrawElements(GL_TRIANGLES, polygon_size * 3, GL_UNSIGNED_INT, BUFFER_OFFSET(0));
-
-  //頂点データ，法線データ
-  glBindBuffer(GL_ARRAY_BUFFER, 0);
-  glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0);
-  glDisableClientState(GL_VERTEX_ARRAY);
-  glDisableClientState(GL_NORMAL_ARRAY);
- 
+  sphere.Draw();
   glPopMatrix();
   glDisable(GL_NORMALIZE);
 }
 
 
-void TMesh::DrawSphere
-(
-  const EVec3f &position, 
-  const float radius,
-  const float *diff, 
-  const float *ambi, 
-  const float *spec, 
-  const float *shin) 
+
+void TMesh::DrawSphere(
+    const EVec3f& position,
+    const float radius,
+    const float* diff,
+    const float* ambi,
+    const float* spec,
+    const float* shin)
 {
-  glMaterialfv(GL_FRONT_AND_BACK, GL_SPECULAR , spec);
-  glMaterialfv(GL_FRONT_AND_BACK, GL_DIFFUSE  , diff);
-  glMaterialfv(GL_FRONT_AND_BACK, GL_AMBIENT  , ambi);
-  glMaterialfv(GL_FRONT_AND_BACK, GL_SHININESS, shin);
+  SetMaterial(diff, ambi, spec, shin);
   DrawSphere(position, radius);
 }
 
+
+
 void TMesh::DrawSpheres(
-  const std::vector<EVec3f> &positions, 
-  const float radius,
-  const float *diff, 
-  const float *ambi, 
-  const float *spec, 
-  const float *shin) 
+    const std::vector<EVec3f>& positions,
+    const float radius,
+    const float* diff,
+    const float* ambi,
+    const float* spec,
+    const float* shin)
 {
-  glMaterialfv(GL_FRONT_AND_BACK, GL_SPECULAR , spec);
-  glMaterialfv(GL_FRONT_AND_BACK, GL_DIFFUSE  , diff);
-  glMaterialfv(GL_FRONT_AND_BACK, GL_AMBIENT  , ambi);
-  glMaterialfv(GL_FRONT_AND_BACK, GL_SHININESS, shin);
-  for (const auto &p : positions) DrawSphere(p, radius);
+  SetMaterial(diff, ambi, spec, shin);
+  for (const auto& p : positions) DrawSphere(p, radius);
 }
 
 
 
-
-void TMesh::DrawIcosaHedron(
-  const float r,
-  const float* diff,
-  const float* ambi,
-  const float* spec,
-  const float* shin)
+// 中心 position、一辺 2 * half_size の立方体
+void TMesh::DrawCubeFlat(
+    const EVec3f& position,
+    const float half_size,
+    const float* diff,
+    const float* ambi,
+    const float* spec,
+    const float* shin)
 {
-  static TMesh m;
-  if (m.m_vSize == 0) m.InitializeIcosaHedron(1);
+  static TMesh cube;
+  if (!cube.IsInitialized()) cube.InitAsCube(1.0f);
 
   glEnable(GL_NORMALIZE);
   glPushMatrix();
-  glScalef(r, r, r);
-  m.Draw(diff, ambi, spec, shin);
+  glTranslatef(position[0], position[1], position[2]);
+  glScalef(half_size, half_size, half_size);
+  cube.DrawFlat(diff, ambi, spec, shin);
   glPopMatrix();
   glDisable(GL_NORMALIZE);
 }
 
 
+
+// 原点から y 軸方向に伸びる形状を、p0 から p1 へ伸びる形状に置く座標変換を掛ける
+// （太さ方向は r 倍、長さ方向は |p1 - p0| 倍）
+static void MultMatAlongSegment(const EVec3f& p0, const EVec3f& p1, const float r)
+{
+  const EVec3f dir = p1 - p0;
+  const float  len = dir.norm();
+  const Eigen::AngleAxisf rot(Eigen::Quaternionf::FromTwoVectors(EVec3f(0, 1, 0), dir));
+
+  glTranslatef(p0[0], p0[1], p0[2]);
+  glRotatef((float)(rot.angle() * 180 / M_PI), rot.axis()[0], rot.axis()[1], rot.axis()[2]);
+  glScalef(r, len, r);
+}
+
+
+
+// p0 を底面の中心、p1 を上面の中心とする、半径 r の円柱（18角柱）
+void TMesh::DrawCylinderFlat(
+    const EVec3f& p0,
+    const EVec3f& p1,
+    const float r,
+    const float* diff,
+    const float* ambi,
+    const float* spec,
+    const float* shin)
+{
+  static TMesh cylinder;
+  if (!cylinder.IsInitialized()) cylinder.InitAsCylinder(1.0f, 1.0f, 18);
+  if ((p1 - p0).norm() == 0) return;
+
+  glEnable(GL_NORMALIZE);
+  glPushMatrix();
+  MultMatAlongSegment(p0, p1, r);
+  cylinder.DrawFlat(diff, ambi, spec, shin);
+  glPopMatrix();
+  glDisable(GL_NORMALIZE);
+}
+
+
+
+// p0 を底面の中心、p1 を先端とする、底面の半径 r の円錐（18角錐）
+void TMesh::DrawConeFlat(
+    const EVec3f& p0,
+    const EVec3f& p1,
+    const float r,
+    const float* diff,
+    const float* ambi,
+    const float* spec,
+    const float* shin)
+{
+  static TMesh cone;
+  if (!cone.IsInitialized()) cone.InitAsCone(1.0f, 1.0f, 18);
+  if ((p1 - p0).norm() == 0) return;
+
+  glEnable(GL_NORMALIZE);
+  glPushMatrix();
+  MultMatAlongSegment(p0, p1, r);
+  cone.DrawFlat(diff, ambi, spec, shin);
+  glPopMatrix();
+  glDisable(GL_NORMALIZE);
+}
+
+
+
 void TMesh::DrawIcosaHedron(
-  const EVec3f& p,
-  const float r,
-  const float* diff,
-  const float* ambi,
-  const float* spec,
-  const float* shin)
+    const EVec3f& position,
+    const float r,
+    const float* diff,
+    const float* ambi,
+    const float* spec,
+    const float* shin)
 {
-  glTranslated(p[0], p[1], p[2]);
-  DrawIcosaHedron(r, diff, ambi, spec, shin);
-  glTranslated(-p[0], -p[1], -p[2]);
+  static TMesh icosa;
+  if (!icosa.IsInitialized()) icosa.InitAsIcosaHedron(1.0);
+
+  glEnable(GL_NORMALIZE);
+  glPushMatrix();
+  glTranslatef(position[0], position[1], position[2]);
+  glScalef(r, r, r);
+  icosa.Draw(diff, ambi, spec, shin);
+  glPopMatrix();
+  glDisable(GL_NORMALIZE);
 }
 
 
 
-/////////////////
-//Mesh filling //
-void TMesh::GenBinaryVolume
-(
-  const EVec3i& reso,
-  const EVec3f& pitch,
-  byte* binVol 
-) const
+void TMesh::DrawIcosaHedron(
+    const float r,
+    const float* diff,
+    const float* ambi,
+    const float* spec,
+    const float* shin)
 {
-  const int    W = reso[0];
-  const int    H = reso[1];
-  const int    D = reso[2];
-  const int   WH = W * H;
-  const int  WHD = W * H * D;
-  const float px = pitch[0];
-  const float py = pitch[1];
-  const float pz = pitch[2];
-  const EVec3f cuboid(W * px, H * py, D * pz);
-
-  memset(binVol, 0, sizeof(byte) * WHD);
-
-  // insert triangles in BINs -- divide yz space into (BIN_SIZE x BIN_SIZE)	
-  const int BIN_SIZE = 20;
-  std::vector< std::vector<int> > polyID_Bins(BIN_SIZE * BIN_SIZE, std::vector<int>());
-
-  for (int p = 0; p < m_pSize; ++p)
-  {
-    BoundingBox bb_poly = GetBoundingBox_OnePoly(p);
-    int xS = Crop(0, BIN_SIZE - 1, (int)(bb_poly.minx / cuboid[0] * BIN_SIZE));
-    int zS = Crop(0, BIN_SIZE - 1, (int)(bb_poly.minz / cuboid[2] * BIN_SIZE));
-    int xE = Crop(0, BIN_SIZE - 1, (int)(bb_poly.maxx / cuboid[0] * BIN_SIZE));
-    int zE = Crop(0, BIN_SIZE - 1, (int)(bb_poly.maxz / cuboid[2] * BIN_SIZE));
-    for (int z = zS; z <= zE; ++z)
-      for (int x = xS; x <= xE; ++x)
-        polyID_Bins[z * BIN_SIZE + x].push_back(p);
-  }
-
-  BoundingBox bb(m_vSize, m_vVerts);
-
-  // ray casting along x axis to fill inside the mesh 
-#pragma omp parallel for
-  for (int zI = 0; zI < D; ++zI) 
-  {
-    const float z = (0.5f + zI) * pz;
-    if (z < bb.minz && bb.maxz < z) continue;
-
-    for (int xI = 0; xI < W; ++xI) 
-    {
-      const float x = (0.5f + xI) * px;
-      if (x < bb.minx && bb.maxx < x) continue;
-      
-      int bin_xi = (int)(x / cuboid[0] * BIN_SIZE); 
-      int bin_zi = (int)(z / cuboid[2] * BIN_SIZE); 
-      std::vector<int>& trgtBin = polyID_Bins[bin_zi * BIN_SIZE + bin_xi];
-
-      std::multimap<float, float> blist;// (yPos, norm in ydir);
-
-      for (const auto pi : trgtBin) if (m_pNorms[pi][1] != 0)
-      {
-        const EVec3f& v0 = m_vVerts[m_pPolys[pi].idx[0]];
-        const EVec3f& v1 = m_vVerts[m_pPolys[pi].idx[1]];
-        const EVec3f& v2 = m_vVerts[m_pPolys[pi].idx[2]];
-        float y;
-        if (IntersectRayYToTriangle(v0, v1, v2, x, z, y))
-          blist.insert(std::make_pair(y, m_pNorms[pi][1]));
-      }
-
-      if (blist.size() == 0) continue;
-
-      //clean up blist (edge上で起こった交差重複を削除)
-      while (blist.size() != 0)
-      {
-        if (blist.size() == 1) 
-        { 
-          blist.clear(); 
-          break; 
-        }
-
-        bool found = false;
-        auto it0 = blist.begin();
-        auto it1 = blist.begin(); it1++;
-
-        for (; it1 != blist.end(); ++it0, ++it1) if (it0->second * it1->second > 0)
-        {
-          blist.erase(it1);
-          found = true;
-          break;
-        }
-        if (!found) break;
-      }
-
-      bool flag = false;
-      int yI = 0;
-
-      for (auto it = blist.begin(); it != blist.end(); ++it)
-      {
-        float piv_yi = flag ? (it->first / py - 0.500000f) : // fore to piv_y (y=1.5ならyi=1)
-                              (it->first / py - 0.500001f);  // back to piv_y (y=1.5ならyi=0)
-        //it->first / py = 0.5のときに、int castすると0になるのでfloatのまま利用
-
-        for (; yI <= piv_yi && yI < H; ++yI) binVol[xI + yI * W + zI * WH] = flag;
-        flag = !flag;
-      }
-      if (flag == true) std::cout << "error double check here!";
-    }
-  }
+  DrawIcosaHedron(EVec3f(0, 0, 0), r, diff, ambi, spec, shin);
 }
 
 
 
-/*
-// for test
-// cast ray in X axis
-static void genBinaryVolumeInTriangleMeshX
-(
-  const int    W,  const int    H,  const int    D,
-  const double px, const double py, const double pz,
-  const int vSize,
-  const int pSize,
-  const EVec3f *verts,
-  const EVec3f *vNorm,
-  const TPoly  *polys,
-  const EVec3f *pNorm,
-
-  byte *binVol //allocated[WxHxD], 0:out, 1:in
-)
+//------------------------------------------------------------------
+// Mesh filling
+//------------------------------------------------------------------
+void TMesh::GenBinaryVolume(
+    const EVec3i& reso,
+    const EVec3f& pitch,
+    byte* bin_vol) const
 {
-  //clock_t t0 = clock();
-  const int WH = W*H, WHD = W*H*D;
-  const EVec3f cuboid((float)(W*px), (float)(H*py), (float)(D*pz));
-
-  EVec3f BBmin, BBmax;
-  t_CalcBoundBox(vSize, verts, BBmin, BBmax);
-
-  memset(binVol, 0, sizeof(byte) * WHD);
-
-  // insert triangles in BINs -- divide yz space into (BIN_SIZE x BIN_SIZE)
-  const int BIN_SIZE = 100;
-  std::vector< std::vector<int> > polyID_Bins(BIN_SIZE * BIN_SIZE, std::vector<int>());
-
-  for (int p = 0; p < pSize; ++p)
+  std::vector<TTriangle> triangles;
+  triangles.reserve(m_polys.size());
+  for (const auto& p : m_polys)
   {
-    EVec3f bbMin, bbMax;
-    t_CalcBoundBox( verts[polys[p].idx[0]],
-                    verts[polys[p].idx[1]],
-                    verts[polys[p].idx[2]], bbMin, bbMax);
-    int yS = std::min((int)(bbMin[1] / cuboid[1] * BIN_SIZE), BIN_SIZE - 1);
-    int zS = std::min((int)(bbMin[2] / cuboid[2] * BIN_SIZE), BIN_SIZE - 1);
-    int yE = std::min((int)(bbMax[1] / cuboid[1] * BIN_SIZE), BIN_SIZE - 1);
-    int zE = std::min((int)(bbMax[2] / cuboid[2] * BIN_SIZE), BIN_SIZE - 1);
-    for (int z = zS; z <= zE; ++z) for (int y = yS; y <= yE; ++y) polyID_Bins[z*BIN_SIZE + y].push_back(p);
+    triangles.push_back(TTriangle(m_verts[p.idx[0]], m_verts[p.idx[1]], m_verts[p.idx[2]]));
   }
-
-  //clock_t t1 = clock();
-
-  // ray casting along x axis to fill inside the mesh
-#pragma omp parallel for
-  for (int zI = 0; zI < D; ++zI) if (BBmin[2] <= (0.5 + zI) * pz && (0.5 + zI) * pz <= BBmax[2])
-    for (int yI = 0; yI < W; ++yI) if (BBmin[1] <= (0.5 + yI) * py && (0.5 + yI) * px <= BBmax[1])
-    {
-      double y = (0.5 + yI) * px;
-      double z = (0.5 + zI) * pz;
-      int bin_yi = std::min((int)(y / cuboid[1] * BIN_SIZE), BIN_SIZE - 1);
-      int bin_zi = std::min((int)(z / cuboid[2] * BIN_SIZE), BIN_SIZE - 1);
-      std::vector<int> &trgtBin = polyID_Bins[bin_zi * BIN_SIZE + bin_yi];
-
-      std::multimap<double, double> blist;// (xPos, normInXdir);
-
-      for (const auto pi : trgtBin) if (pNorm[pi][1] != 0)
-      {
-        const EVec3f &V0 = verts[polys[pi].idx[0]];
-        const EVec3f &V1 = verts[polys[pi].idx[1]];
-        const EVec3f &V2 = verts[polys[pi].idx[2]];
-        double x;
-        if (t_IntersectRayXToTriangle(V0, V1, V2, y, z, x)) blist.insert(std::make_pair(x, pNorm[pi][0])); //(x 座標, normal[0])
-      }
-
-      //clean blist (edge上で起こった交差重複を削除)
-      while (blist.size() != 0)
-      {
-        if (blist.size() == 1) { blist.clear(); break; }
-
-        bool found = false;
-        auto it0 = blist.begin();
-        auto it1 = blist.begin(); it1++;
-
-        for (; it1 != blist.end(); ++it0, ++it1) if (it0->second * it1->second > 0)
-        {
-          blist.erase(it1);
-          found = true;
-          break;
-        }
-        if (!found) break;
-      }
-
-      bool flag = false;
-      int xI = 0;
-
-      //int pivIdx = xI ;
-      for (auto it = blist.begin(); it != blist.end(); ++it)
-      {
-        int pivXi = (int)(it->first / py);
-        for (; xI <= pivXi && xI < W; ++xI) binVol[xI + yI * W + zI*WH] = flag;
-        flag = !flag;
-      }
-      if (flag == true) std::cout << "error double check here!\n";
-    }
-
-  //clock_t t2 = clock();
-  //std::cout << "compute time : " << (t1-t0)/ (double) CLOCKS_PER_SEC << " " << (t2-t1)/ (double) CLOCKS_PER_SEC) << "\n";
+  ::GenBinaryVolume(reso, pitch, triangles, bin_vol);
 }
 
-*/
+

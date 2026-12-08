@@ -3,7 +3,7 @@
 #include "FormMain.h"
 
 #pragma unmanaged
-#include "mode/ModeMdlPlaceLMKs.h"
+#include "mode/ModeMdlPlaceLandmarks.h"
 #pragma managed
 
 using namespace RoiPainter3D;
@@ -18,7 +18,7 @@ System::Void FormMdlPlaceLMKs::m_trackbar_setIsoValue__Scroll(System::Object^ se
 System::Void FormMdlPlaceLMKs::m_btn_genIsosurface_Click(System::Object^ sender, System::EventArgs^ e) 
 {
   int value = m_trackbar_setIsoValue->Value;
-  ModeMdlPlaceLMKs::GetInst()->GenIsoSurface(value);
+  ModeMdlPlaceLandmarks::GetInst()->GenIsoSurface(value);
 }
 
 
@@ -55,7 +55,7 @@ System::Void FormMdlPlaceLMKs::m_btn_import_Click(System::Object^ sender, System
 
   IntPtr mptr = Marshal::StringToHGlobalAnsi(dlg->FileName);
   std::string fname = static_cast<const char*>(mptr.ToPointer());
-  ModeMdlPlaceLMKs::GetInst()->ImportLandmarks(fname);
+  ModeMdlPlaceLandmarks::GetInst()->ImportLandmarks(fname);
 }
 
 
@@ -67,12 +67,12 @@ System::Void FormMdlPlaceLMKs::m_btn_export_Click(System::Object^ sender, System
 
   IntPtr mptr = Marshal::StringToHGlobalAnsi(dlg->FileName);
   std::string fname = static_cast<const char*>(mptr.ToPointer());
-  ModeMdlPlaceLMKs::GetInst()->ExportLandmarks(fname);
+  ModeMdlPlaceLandmarks::GetInst()->ExportLandmarks(fname);
 }
 
 
 System::Void FormMdlPlaceLMKs::m_btn_finish_Click(System::Object^ sender, System::EventArgs^ e) 
 {
-  ModeMdlPlaceLMKs::GetInst()->FinishSegmentation();
+  ModeMdlPlaceLandmarks::GetInst()->FinishSegmentation();
 }
 

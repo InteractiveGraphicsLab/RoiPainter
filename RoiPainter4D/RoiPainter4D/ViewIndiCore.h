@@ -9,7 +9,7 @@ class OglForCLI;
 
 class ViewIndiCore
 {
-  OGLImage2D4 m_texture;
+  OglImage2D m_texture;
 
   ViewIndiCore();
 public:

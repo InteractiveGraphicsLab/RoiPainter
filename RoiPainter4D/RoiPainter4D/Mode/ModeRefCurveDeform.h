@@ -7,7 +7,7 @@
 #include <vector>
 #include <stack>
 #include "DeformationStrokes.h"
-#include "LaplacianSurfaceEditing.h"
+#include "tmesh.h"
 
 //-----------------------------------------------
 // (*) User Interface 
@@ -25,7 +25,7 @@
 class ModeRefCurveDeform : public ModeInterface
   {
   // Curves 
-  std::vector<std::vector<PlanarCurve>> m_curves; // [framd_idx][curve_idx]
+  std::vector<std::vector<PlanarCurve>> m_curves; // [frame_idx][curve_idx]
   std::vector<SharedCurves> m_shared_curves; // [curve_idx]
 
   typedef struct
@@ -49,6 +49,7 @@ class ModeRefCurveDeform : public ModeInterface
   std::vector<std::vector<EVec3f>> m_debug_matched_trgtpos;
 
   bool m_b_modified;
+  bool m_b_show_normals = true;
   bool m_meshes_imported = false;
 
   ModeRefCurveDeform();
@@ -102,7 +103,7 @@ public:
   bool ExportDeformationConfig(const std::wstring& config_path,
       const std::string& input_dir, const std::string& output_dir, std::string& error) const;
   // One mask per frame, sorted by numeric file name; meshes are replaced only on success.
-  bool ImportMeshSequenceFromMha(std::vector<std::wstring> file_paths, std::string& error);
+  bool ImportMeshSequenceFromMha(std::vector<std::string> file_paths, std::string& error);
 
   void FlipSelectedCurveNormals();
   void ToggleSelectedCurveNormals();

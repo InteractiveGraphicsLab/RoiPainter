@@ -27,8 +27,8 @@ FormVisParam::FormVisParam(void)
   m_isMouseOn = false;
 
   //transfer functions
-  OglImage1D<CH_RGBA>* trans_func = new OglImage1D<CH_RGBA>();
-  OglImage1D<CH_RGBA>* psuedo_color = new OglImage1D<CH_RGBA>();
+  OglImage1D* trans_func = new OglImage1D();
+  OglImage1D* psuedo_color = new OglImage1D();
   m_imgTf = trans_func;
   m_imgPsu = psuedo_color;
   
@@ -36,7 +36,7 @@ FormVisParam::FormVisParam(void)
 
   psuedo_color->Allocate("./shader/psued_bar.bmp");
   if (psuedo_color->GetResolution() == 0) 
-    psuedo_color->AllocateHeuImg(256);
+    psuedo_color->AllocateHueImg(256);
  
   for (int i = 0; i < TRANS_FUNC_SIZE; ++i) 
     (*trans_func)[4 * i] = (*trans_func)[4 * i + 1] = i;
@@ -46,13 +46,13 @@ FormVisParam::FormVisParam(void)
 void FormVisParam::BindImgTf()
 {
   if (m_imgTf == nullptr) return;
-  ((OglImage1D<CH_RGBA>*)m_imgTf)->BindOgl(false);
+  ((OglImage1D*)m_imgTf)->BindOgl(false);
 }
 
 void FormVisParam::BindImgPsu()
 {
   if (m_imgPsu == nullptr) return;
-  ((OglImage1D<CH_RGBA>*)m_imgPsu)->BindOgl();
+  ((OglImage1D*)m_imgPsu)->BindOgl();
 }
 
 FormVisParam::~FormVisParam()
@@ -205,7 +205,7 @@ void FormVisParam::RedrawTransFuncPictBox()
 
 
   //draw tranfer function
-  OglImage1D<CH_RGBA>* trans_func = (OglImage1D<CH_RGBA>*)m_imgTf;
+  OglImage1D* trans_func = (OglImage1D*)m_imgTf;
   for (int i = 1; i < TRANS_FUNC_SIZE; ++i)
   {
     int x1 = (int)((i - 1) / (double)TRANS_FUNC_SIZE * W);
@@ -246,7 +246,7 @@ System::Void FormVisParam::pictBox_MouseMove(
     std::swap(y1, y2);
   }
 
-  OglImage1D<CH_RGBA>* trans_func = (OglImage1D<CH_RGBA>*)m_imgTf;
+  OglImage1D* trans_func = (OglImage1D*)m_imgTf;
 
   for (int i = x1; i < x2; ++i) {
 

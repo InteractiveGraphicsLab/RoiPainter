@@ -8,8 +8,9 @@
 
 #include "ModeInterface.h"
 #include "OglForCLI.h"
-#include "CrsSecCore.h"
+#include "CrssecCore.h"
 #include "ImageCore.h"
+#include "tvolumeutil.h"
 
 using namespace RoiPainter4D;
 
@@ -82,7 +83,7 @@ void RunErosion3D_OneFrame_flg4(int frame_idx)
 {
   std::vector<byte*>& flg4d = ImageCore::GetInst()->m_flg4d;
   const EVec3i reso         = ImageCore::GetInst()->GetReso();
-  Erode3D(reso[0], reso[1], reso[2], flg4d[frame_idx]);
+  Erode3D(reso, flg4d[frame_idx]);
 }
 
 void RunErosion3D_AllFrame_flg4()
@@ -92,7 +93,7 @@ void RunErosion3D_AllFrame_flg4()
   const int num_frames      = ImageCore::GetInst()->GetNumFrames();
 #pragma omp parallel for 
   for (int fi = 0; fi < num_frames; ++fi)
-    Erode3D(reso[0], reso[1], reso[2], flg4d[fi]);
+    Erode3D(reso, flg4d[fi]);
 }
 
 
@@ -104,7 +105,7 @@ void RunDilation3D_OneFrame_flg4(int frame_idx)
 {
   std::vector<byte*>& flg4d = ImageCore::GetInst()->m_flg4d;
   const EVec3i reso = ImageCore::GetInst()->GetReso();
-  Dilate3D(reso[0], reso[1], reso[2], flg4d[frame_idx]);
+  Dilate3D(reso, flg4d[frame_idx]);
 }
 
 void RunDilation3D_AllFrame_flg4()
@@ -114,7 +115,7 @@ void RunDilation3D_AllFrame_flg4()
   const int num_frames = ImageCore::GetInst()->GetNumFrames();
 #pragma omp parallel for 
   for (int fi = 0; fi < num_frames; ++fi)
-    Dilate3D(reso[0], reso[1], reso[2], flg4d[fi]);
+    Dilate3D(reso, flg4d[fi]);
 }
 
 
@@ -141,7 +142,7 @@ void RunFillHole3D_AllFrame_flg4()
     for (int vi = 0; vi < num_voxels; ++vi)
       flgs[vi] = (flg3d[vi] == 255) ? 255 : 0;
 
-    FillHole3D(reso[0], reso[1], reso[2], flgs);
+    FillHole3D(reso, flgs);
 
 #pragma omp parallel for 
     for (int i = 0; i < num_voxels; ++i)

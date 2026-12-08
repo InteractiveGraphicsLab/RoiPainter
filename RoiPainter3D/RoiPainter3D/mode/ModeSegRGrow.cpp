@@ -3,7 +3,7 @@
 #include "ModeCommonTools.h"
 #include "ImageCore.h"
 #include "ModeCore.h"
-#include "CrsSecCore.h"
+#include "CrssecCore.h"
 #include "tqueue.h"
 #include "tcolor.h"
 
@@ -11,7 +11,7 @@
 #include "FormMain.h"
 #include "FormVisParam.h"
 #include "FormSegRGrow.h"
-#include "climessagebox.h"
+#include "CliMessageBox.h"
 
 #pragma unmanaged
 
@@ -216,7 +216,7 @@ void ModeSegRGrow::DrawScene(
 
   //draw control points
   glEnable(GL_LIGHTING);
-	TMesh::DrawSpheres(m_cps, m_cp_radius, COLOR_R, COLOR_R, COLOR_W, COLOR_SHIN64);
+	TMesh::DrawSpheres(m_cps, m_cp_radius, C_RED, C_RED, C_WHITE, C_SHIN64);
   glDisable(GL_LIGHTING);
 }
 
@@ -384,7 +384,7 @@ void ModeSegRGrow::RunRegionGrow26(short minV, short maxV)
 
 void ModeSegRGrow::RunDilation()
 {
-	Dilate3D( ImageCore::GetInst()->m_vol_flag );
+	ImageCore::GetInst()->m_vol_flag.Dilate();
 	m_b_roi_update = true;
   RedrawScene();
 }
@@ -392,7 +392,7 @@ void ModeSegRGrow::RunDilation()
 
 void ModeSegRGrow::RunErosion()
 {
-	Erode3D( ImageCore::GetInst()->m_vol_flag );
+	ImageCore::GetInst()->m_vol_flag.Erode();
 	m_b_roi_update = true;
   RedrawScene();
 }
@@ -410,7 +410,7 @@ void ModeSegRGrow::RunFillHole()
     flg[i] = (flg[i] == 255) ? 255 : 0;
   }
 
-  FillHole3D(flg);
+  flg.FillHole();
 
   // update flg volume (never change voxel with vflg[i]==0)
 	byte *flg3d = ImageCore::GetInst()->m_vol_flag.GetVolumePtr();

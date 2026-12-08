@@ -3,7 +3,7 @@
 #include "ModeCommonTools.h"
 #include "ImageCore.h"
 #include "ModeCore.h"
-#include "CrsSecCore.h"
+#include "CrssecCore.h"
 #include <algorithm>
 
 #pragma managed 
@@ -11,7 +11,7 @@
 #include "FormVisParam.h"
 #include "FormSegVoxelPaint.h"
 #include "FormMaskIDselection.h"
-#include "climessagebox.h"
+#include "CliMessageBox.h"
 
 #pragma unmanaged 
 

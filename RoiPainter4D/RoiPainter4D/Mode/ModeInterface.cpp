@@ -6,7 +6,7 @@
 #pragma unmanaged
 
 #include "OglForCLI.h"
-#include "CrsSecCore.h"
+#include "CrssecCore.h"
 #include "ImageCore.h"
 #include "GlslShader.h"
 

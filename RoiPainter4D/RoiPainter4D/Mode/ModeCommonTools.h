@@ -27,7 +27,7 @@ inline EMat3f CalcObjectRotationMatrixByMouseDragF(
 )
 {
   EVec3f cam_pos = ogl->GetCamPos();
-  EVec3f cam_cnt = ogl->GetCamCnt();
+  EVec3f cam_cnt = ogl->GetCamCenter();
   EVec3f cam_up = ogl->GetCamUp();
   EVec3f xdir = (cam_cnt - cam_pos).cross(cam_up);
   xdir.normalize();
@@ -48,7 +48,7 @@ inline EMat3d CalcObjectRotationMatrixByMouseDrag(
 )
 {
   EVec3f cam_pos = ogl->GetCamPos();
-  EVec3f cam_cnt = ogl->GetCamCnt();
+  EVec3f cam_cnt = ogl->GetCamCenter();
   EVec3f cam_up = ogl->GetCamUp();
   EVec3f xdir = (cam_cnt - cam_pos).cross(cam_up);
   xdir.normalize();
@@ -70,7 +70,7 @@ inline EVec3d CalcObjectTransVectorByMouseDrag(
 )
 {
   EVec3f cam_pos = ogl->GetCamPos();
-  EVec3f cam_cnt = ogl->GetCamCnt();
+  EVec3f cam_cnt = ogl->GetCamCenter();
   EVec3f cam_up = ogl->GetCamUp();
   EVec3f xdir = (cam_cnt - cam_pos).cross(cam_up);
   xdir.normalize();
@@ -89,7 +89,7 @@ inline EVec3f CalcObjectTransVectorByMouseDragF(
 )
 {
   EVec3f cam_pos = ogl->GetCamPos();
-  EVec3f cam_cnt = ogl->GetCamCnt();
+  EVec3f cam_cnt = ogl->GetCamCenter();
   EVec3f cam_up = ogl->GetCamUp();
   EVec3f xdir = (cam_cnt - cam_pos).cross(cam_up);
   xdir.normalize();

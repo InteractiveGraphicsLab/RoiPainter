@@ -2,7 +2,7 @@
 #include "ModeSegParallelWires.h"
 #include "ModeCommonTools.h"
 #include "ImageCore.h"
-#include "CrsSecCore.h"
+#include "CrssecCore.h"
 #include "kcurves.h"
 #include "tcolor.h"
 #include <fstream>
@@ -12,7 +12,7 @@
 #include "FormSegParallelWires.h"
 #include "FormMain.h"
 #include "FormVisParam.h"
-#include "climessagebox.h"
+#include "CliMessageBox.h"
 
 #pragma unmanaged
 
@@ -563,7 +563,7 @@ void ModeSegParallelWires::ImportWireInfo(std::string fname)
   EVec3f p;
   ifs >> buf;
   ifs >> r[0] >> r[1] >> r[2];
-  ifs >> p[0] >> p[1] >> p[2];
+  ReadFromFstream(ifs, p);
 
   if ( r[0] != reso[0] || r[1] != reso[1] || r[2] != reso[2])  
   {
@@ -600,7 +600,7 @@ void ModeSegParallelWires::ExportWireInfo(std::string fname)
   
   ofs << "wire_info\n";
   ofs << reso[0]  << " " << reso[1]  << " " << reso[2]  << "\n";
-  ofs << pitch[0] << " " << pitch[1] << " " << pitch[2] << "\n";
+  WriteToFstream(ofs, pitch);
   
   //xy 
   for ( const auto& wire : m_wires_xy ) wire.exportCpInfo( ofs );
@@ -720,7 +720,7 @@ void SplineWire::UpdateCurveFromCPs()
 
   //compute curve
   std::vector<EVec2f> curve_2d, new_cps;
-  KCurves::compute_kCurves(cps_2d, 30, new_cps, curve_2d);
+  KCurves::ComputeKCurves(cps_2d, 30, new_cps, curve_2d);
 
   //convert curve 3D --> 2D 
   m_curve.resize( curve_2d.size() );
@@ -750,8 +750,8 @@ void SplineWire::DrawCPs( ) const
   glEnable( GL_LIGHTING );
   for ( int i=0; i < (int)m_cps.size(); ++i)
   { 
-    float *c = (i == 0 || i == m_cps.size() - 1) ? COLOR_G : COLOR_R;
-    TMesh::DrawSphere(m_cps[i], m_cp_radius, c, c, COLOR_W, COLOR_SHIN64);
+    const float *c = (i == 0 || i == m_cps.size() - 1) ? C_GREEN : C_RED;
+    TMesh::DrawSphere(m_cps[i], m_cp_radius, c, c, C_WHITE, C_SHIN64);
   }
   glDisable( GL_LIGHTING );
 
@@ -777,7 +777,7 @@ void SplineWire::exportCpInfo(std::ofstream &ofs) const
 {
   ofs << (int) m_cps.size() << "\n";
   for ( int i=0; i < (int) m_cps.size(); ++i)
-    ofs << m_cps[i][0] << " " << m_cps[i][1] << " " << m_cps[i][2] << "\n";
+    WriteToFstream(ofs, m_cps[i]);
 }
 
 
@@ -791,7 +791,7 @@ void SplineWire::importCpInfo(std::ifstream &ifs)
   m_cps.resize(n);
 
   for ( int i=0; i < (int) m_cps.size(); ++i)
-    ifs >> m_cps[i][0] >> m_cps[i][1] >> m_cps[i][2];
+    ReadFromFstream(ifs, m_cps[i]);
   
   UpdateCurveFromCPs();
 }
