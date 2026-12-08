@@ -59,7 +59,7 @@ void ModePlaceCps::StartMode()
   m_cp_mesh.InitAsSphere(m_cp_rad, 10, 10);
 
   const int num_frames = ImageCore::GetInst()->GetNumFrames();
-  m_isosurfaces       = std::vector<TTriangleSoup      >(num_frames);
+  m_isosurfaces       = std::vector<TMesh>(num_frames);
   m_cps               = std::vector<std::vector<EVec3f>>(num_frames);
   m_template_rottrans = std::vector<EMat4f             >(num_frames);
 
@@ -406,7 +406,7 @@ void ModePlaceCps::DrawScene(const EVec3f& cam_pos, const EVec3f& cam_cnt)
     //draw isosurface
     if (FormPlaceCPs_VisIsoSurface())
     {
-      m_isosurfaces[frame_idx].Draw(COLOR_HY, COLOR_HY, C_WHITE, C_SHIN64);
+      m_isosurfaces[frame_idx].DrawFlat(COLOR_HY, COLOR_HY, C_WHITE, C_SHIN64);
     }
 
     m_template.Draw(COLOR_RB, COLOR_RB, C_WHITE, C_SHIN64);
@@ -434,7 +434,7 @@ static void GenIsoSurfHalf(
   const EVec3f pitch ,
   const short  *volume,
   const int  isovalue,
-  TTriangleSoup &mesh
+  TMesh &mesh
 )
 {
   const int W = reso[0], H = reso[1], D = reso[2];
@@ -448,7 +448,7 @@ static void GenIsoSurfHalf(
       for (int x = 0; x < hW; ++x)
         vh[z * hW * hH + y * hW + x] = volume[2 * z * W * H + 2 * y * W + 2 * x];
 
-  MarchingCubesPolygonSoup(rh, ph, vh, isovalue, 0, 0, mesh);
+  mesh = MarchingCubes(rh, ph, vh, isovalue);
   delete[] vh;
 }
 
@@ -480,7 +480,7 @@ void ModePlaceCps::GenIsoSurface(
       if (do_halfen)
         GenIsoSurfHalf(reso, pitch, volume, isovalue, m_isosurfaces[i]);
       else
-        MarchingCubesPolygonSoup(reso, pitch, volume, isovalue, 0, 0, m_isosurfaces[i]);
+        m_isosurfaces[i] = MarchingCubes(reso, pitch, volume, isovalue);
       
       std::cout << "isoSurfGen " << i << "/" << num_frames << "\n";
     }
@@ -492,7 +492,7 @@ void ModePlaceCps::GenIsoSurface(
     if (do_halfen)
       GenIsoSurfHalf(reso, pitch, volume, isovalue, m_isosurfaces[frame_idx]);
     else
-      MarchingCubesPolygonSoup(reso, pitch, volume, isovalue, 0, 0, m_isosurfaces[frame_idx]);
+      m_isosurfaces[frame_idx] = MarchingCubes(reso, pitch, volume, isovalue);
 
     std::cout << "isoSurfGen1Frame " << frame_idx << " / " << num_frames << "\n";
   }

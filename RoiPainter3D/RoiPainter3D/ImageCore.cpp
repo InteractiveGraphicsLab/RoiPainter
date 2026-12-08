@@ -928,8 +928,7 @@ void ImageCore::ActiveMask_ExportObj  (const string &fname)
     v[i] = (m_vol_mask[i] == m_active_maskid) ? 255 : 0;
   }
 
-  TMesh mesh;
-  marchingcubes::MarchingCubes(m_reso, m_pitch, v, 128, 0, 0, mesh);
+  TMesh mesh = marchingcubes::MarchingCubes(m_reso, m_pitch, v, 128);
   mesh.Smoothing(smoothing_n);
   mesh.ExportObjNoTexCd(fname.c_str());
 
@@ -957,8 +956,7 @@ void ImageCore::ExportMaskIDsAsOneMesh   ( std::set<int> mask_ids, const char *f
     v[i] = ( mask_b_trgt[ m_vol_mask[i] ] ) ? 255 : 0;
   }
 
-  TMesh mesh;
-  marchingcubes::MarchingCubes( m_reso, m_pitch, v, 128, 0, 0, mesh);
+  TMesh mesh = marchingcubes::MarchingCubes(m_reso, m_pitch, v, 128);
   mesh.Smoothing(smoothing_n);
   mesh.ExportObjNoTexCd( fname );
 
@@ -1185,7 +1183,7 @@ void ImageCore::ActiveMask_SetRendSurf(const bool tf)
       v[i] = ( m_vol_mask[i] == m_active_maskid ) ? 255 : 0;
     }
 
-    marchingcubes::MarchingCubes(m_reso, m_pitch, v, 128, 0, 0, trgtMsk.m_surface);
+    trgtMsk.m_surface = marchingcubes::MarchingCubes(m_reso, m_pitch, v, 128);
 		trgtMsk.m_surface.Smoothing(2);
 
 		delete[] v;

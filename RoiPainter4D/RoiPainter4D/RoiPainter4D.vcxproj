@@ -161,7 +161,6 @@
     <ClCompile Include="..\..\COMMON\OglImage.cpp" />
     <ClCompile Include="..\..\COMMON\tmarchingcubes.cpp" />
     <ClCompile Include="..\..\COMMON\tmesh.cpp" />
-    <ClCompile Include="..\..\COMMON\ttrianglesoup.cpp" />
     <ClCompile Include="..\..\COMMON\tvolumeutil.cpp" />
     <ClCompile Include="Mode\CagedMeshSequence.cpp" />
     <ClCompile Include="CrssecCore.cpp" />
@@ -222,7 +221,6 @@
     <ClInclude Include="..\..\COMMON\tmath.h" />
     <ClInclude Include="..\..\COMMON\tmesh.h" />
     <ClInclude Include="..\..\COMMON\tqueue.h" />
-    <ClInclude Include="..\..\COMMON\ttrianglesoup.h" />
     <ClInclude Include="..\..\COMMON\tvolumeutil.h" />
     <ClInclude Include="Mode\CagedMeshSequence.h" />
     <ClInclude Include="CliMessageBox.h" />

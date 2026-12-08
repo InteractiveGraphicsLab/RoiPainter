@@ -5,7 +5,6 @@
 
 #include "ModeInterface.h"
 #include "tmesh.h"
-#include "ttrianglesoup.h"
 #include <vector>
 #include <set>
 
@@ -26,7 +25,7 @@ class ModePlaceCps : public ModeInterface
 {
   //等値面情報
   int                        m_isovalue;
-  std::vector<TTriangleSoup> m_isosurfaces;
+  std::vector<TMesh> m_isosurfaces;
 
   //Cut Stroke
   bool m_b_draw_stroke;

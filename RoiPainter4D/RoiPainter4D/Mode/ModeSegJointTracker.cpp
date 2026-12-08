@@ -514,7 +514,7 @@ void ModeSegJointTracker::IsoSurf_Generate(short isovalue )
   {
     const short* vol = ImageCore::GetInst()->m_img4d[i];
     TMesh &mesh = m_isosurfaces[i]; 
-		MarchingCubes( reso, pitch, vol, isovalue, 0, 0, mesh);
+		mesh = MarchingCubes(reso, pitch, vol, isovalue);
     
     m_isosurf_pflg[i] = new byte[mesh.GetNumPolys()];
     memset( m_isosurf_pflg[i],0, sizeof(byte)* mesh.GetNumPolys());

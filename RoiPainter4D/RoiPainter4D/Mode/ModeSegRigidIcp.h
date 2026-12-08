@@ -3,7 +3,6 @@
 #pragma unmanaged
 
 #include "ModeInterface.h"
-#include "ttrianglesoup.h"
 #include "tmesh.h"
 #include <vector>
 #include <set>
@@ -25,7 +24,7 @@ class ModeSegRigidIcp : public ModeInterface
 {
   //iso surfaces 等値面
   int m_isovalue;
-  std::vector<TTriangleSoup> m_isosurfaces;
+  std::vector<TMesh> m_isosurfaces;
 
   //surface for fitting (各frameにfittingする面と行列)
   TMesh               m_source_surface;

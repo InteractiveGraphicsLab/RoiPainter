@@ -219,7 +219,7 @@ void ModeMdlPlaceLandmarks::DrawScene(const EVec3f& cam_pos, const EVec3f& cam_c
   glEnable(GL_LIGHTING);
   DrawColoredLandmark(m_lmk_mesh, m_lmk);
 
-  m_isosurface.Draw(COLOR_HY, COLOR_HY, C_WHITE, C_SHIN64);
+  m_isosurface.DrawFlat(COLOR_HY, COLOR_HY, C_WHITE, C_SHIN64);
 
   if (formVisParam_bRendVol())
   {
@@ -230,7 +230,7 @@ void ModeMdlPlaceLandmarks::DrawScene(const EVec3f& cam_pos, const EVec3f& cam_c
 }
 
 
-static void GenIsoSurfaceHalf(const EVec3i reso, const EVec3f pitch, const short* volume, const int isovalue, TTriangleSoup& mesh) 
+static void GenIsoSurfaceHalf(const EVec3i reso, const EVec3f pitch, const short* volume, const int isovalue, TMesh& mesh) 
 {
   const int W = reso[0], H = reso[1], D = reso[2];
   const int hW = W / 2, hH = H / 2, hD = D / 2;
@@ -242,7 +242,7 @@ static void GenIsoSurfaceHalf(const EVec3i reso, const EVec3f pitch, const short
     for (int y = 0; y < hH; ++y)
       for (int x = 0; x < hW; ++x)
         vh[z * hW * hH + y * hW + x] = volume[2 * z * W * H + 2 * y * W + 2 * x];
-  MarchingCubesPolygonSoup(rh, ph, vh, isovalue, 0, 0, mesh);
+  mesh = MarchingCubes(rh, ph, vh, isovalue);
 
   delete[] vh;
 }
@@ -261,7 +261,7 @@ void ModeMdlPlaceLandmarks::GenIsoSurface(const int isovalue)
   if (do_halfen)
     GenIsoSurfaceHalf(reso, pitch, volume, isovalue, m_isosurface);
   else
-    MarchingCubesPolygonSoup(reso, pitch, volume, isovalue, 0, 0, m_isosurface);
+    m_isosurface = MarchingCubes(reso, pitch, volume, isovalue);
 }
 
 

@@ -384,7 +384,7 @@ void ModeSegRigidIcp::DrawScene(const EVec3f &cam_pos, const EVec3f &cam_cnt)
   glDepthMask( false );
   glEnable( GL_BLEND );
   if (m_b_show_source_and_iso_surface) 
-    m_isosurfaces[frame_idx].Draw(COLOR_LG, COLOR_LG, C_WHITE, C_SHIN64);
+    m_isosurfaces[frame_idx].DrawFlat(COLOR_LG, COLOR_LG, C_WHITE, C_SHIN64);
   glDisable( GL_BLEND );
   glDisable(GL_LIGHTING);
   glDepthMask( true );
@@ -413,16 +413,17 @@ void ModeSegRigidIcp::GenIsoSurface(
   const std::vector<short*> &vols = ImageCore::GetInst()->m_img4d;
   if (do_all_frame) //all
   {
+#pragma omp parallel for
     for (int i = 0; i < num_frames; ++i)
     {
-      MarchingCubesPolygonSoup(reso, pitch, vols[i], isovalue, 0, 0, m_isosurfaces[i]);
+      m_isosurfaces[i] = MarchingCubes(reso, pitch, vols[i], isovalue);
       std::cout << "isoSurfGen " << i << "/" << num_frames << "\n";
     }
   }
   else //only frame[frame_idx] 
   {
     int fi = frame_idx;
-    MarchingCubesPolygonSoup(reso, pitch, vols[fi], isovalue, 0, 0, m_isosurfaces[fi]);
+    m_isosurfaces[fi] = MarchingCubes(reso, pitch, vols[fi], isovalue);
     std::cout << "isoSurfGen1Frame " << frame_idx << " / " << num_frames << "\n";
   }
 }
@@ -474,32 +475,7 @@ static EMat4d t_calcRigidTransformation(
 
 
 
-static void SetOpenCvMatrix(
-    const TTriangleSoup &triangle_soup,
-    cv::Mat &matrix)
-{
-  const int num_tri = triangle_soup.GetNumTriangles();
-  matrix = cv::Mat( num_tri, 6, CV_32F);
-
-  EVec3f gc; 
-  for (int n = 0; n < num_tri; ++n)
-  {
-    gc = triangle_soup.m_triangles[n].m_verts[0] 
-       + triangle_soup.m_triangles[n].m_verts[1] 
-       + triangle_soup.m_triangles[n].m_verts[2];
-    gc /= 3.0;
-    matrix.at<float>(n, 0) = gc[0];
-    matrix.at<float>(n, 1) = gc[1];
-    matrix.at<float>(n, 2) = gc[2];
-    matrix.at<float>(n, 3) = triangle_soup.m_normals[n][0];
-    matrix.at<float>(n, 4) = triangle_soup.m_normals[n][1];
-    matrix.at<float>(n, 5) = triangle_soup.m_normals[n][2];
-  }
-}
-
-
-
-// 三角形ごとに（重心, 法線）を 1 点とする点群を作る（TTriangleSoup 版と同じ並び）
+// 三角形ごとに（重心, 法線）を 1 点とする点群を作る
 static void SetOpenCvMatrix(
     const TMesh& mesh,
     cv::Mat& matrix)

@@ -474,8 +474,7 @@ void ImageCore::SelectedMsk_expObjOne(
   short *v = new short[num_voxels];
   for (int i = 0; i < num_voxels; ++i) v[i] = (m_mask4d[frame_idx][i] == m_active_maskid) ? 255 : 0;
 
-  TMesh mesh;
-  marchingcubes::MarchingCubes(m_reso, m_pitch, v, 128, 0, 0, mesh);
+  TMesh mesh = marchingcubes::MarchingCubes(m_reso, m_pitch, v, 128);
   mesh.Smoothing(10);
   mesh.ExportObjNoTexCd(fname.c_str());
   
@@ -497,8 +496,7 @@ void ImageCore::SelectedMsk_expObjAll(const std::string &fname)
   {
     for (int vi = 0; vi < num_voxels; ++vi) v[vi] = (m_mask4d[fi][vi] == m_active_maskid) ? 255 : 0;
 
-    TMesh mesh;
-    marchingcubes::MarchingCubes(m_reso, m_pitch, v, 128, 0, 0, mesh);
+    TMesh mesh = marchingcubes::MarchingCubes(m_reso, m_pitch, v, 128);
     //mesh.Smoothing(2);
 
     std::string nameStr = fname.substr(0, fname.find_last_of("."));

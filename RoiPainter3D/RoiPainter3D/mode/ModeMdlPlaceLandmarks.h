@@ -4,7 +4,6 @@
 #include <vector>
 #include <set>
 #include "tmesh.h"
-#include "ttrianglesoup.h"
 
 #pragma unmanaged
 
@@ -14,7 +13,7 @@ class ModeMdlPlaceLandmarks : public ModeInterface
 private:
 	// 等値面
 	int m_isovalue;
-	TTriangleSoup m_isosurface;
+	TMesh m_isosurface;
 
 	// landmark
 	int m_drag_lmk_ID;

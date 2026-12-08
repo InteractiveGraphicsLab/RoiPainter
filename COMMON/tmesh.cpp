@@ -345,8 +345,24 @@ void TMesh::UpdateNormal()
 
 void TMesh::UpdateRingInfo()
 {
-  for (int i = 0; i < (int)m_verts.size(); ++i) m_ring_polys[i].clear();
-  for (int i = 0; i < (int)m_verts.size(); ++i) m_ring_verts[i].clear();
+  const int num_verts = (int)m_verts.size();
+
+  // 頂点ごとの隣接面の数を数えて先に確保する（push_back での再確保を避けるため）
+  std::vector<int> count(num_verts, 0);
+  for (const auto& p : m_polys)
+  {
+    count[p.idx[0]] += 1;
+    count[p.idx[1]] += 1;
+    count[p.idx[2]] += 1;
+  }
+
+  for (int i = 0; i < num_verts; ++i)
+  {
+    m_ring_polys[i].clear();
+    m_ring_verts[i].clear();
+    m_ring_polys[i].reserve(count[i]);
+    m_ring_verts[i].reserve(2 * count[i]);
+  }
 
   for (int i = 0; i < (int)m_polys.size(); ++i)
   {

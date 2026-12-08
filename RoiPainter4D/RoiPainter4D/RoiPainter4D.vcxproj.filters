@@ -153,9 +153,6 @@
     <ClCompile Include="..\..\COMMON\tmesh.cpp">
       <Filter>COMMON</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\COMMON\ttrianglesoup.cpp">
-      <Filter>COMMON</Filter>
-    </ClCompile>
     <ClCompile Include="Mode\ModeSegStrokeFfd.cpp">
       <Filter>Mode</Filter>
     </ClCompile>
@@ -330,9 +327,6 @@
       <Filter>COMMON</Filter>
     </ClInclude>
     <ClInclude Include="..\..\COMMON\tqueue.h">
-      <Filter>COMMON</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\COMMON\ttrianglesoup.h">
       <Filter>COMMON</Filter>
     </ClInclude>
     <ClInclude Include="Mode\ModeSegStrokeFfd.h">

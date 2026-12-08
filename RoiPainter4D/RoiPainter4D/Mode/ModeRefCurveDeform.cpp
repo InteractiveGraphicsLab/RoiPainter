@@ -534,7 +534,7 @@ void ModeRefCurveDeform::RebuildMeshSequence(
     {
       auto sampled = RefCurveDeformData::DownsampleMask(masks[fi], reso, stride, (byte)m_target_mask_id);
       TMesh& mesh = original[fi];
-      marchingcubes::MarchingCubes(reso / stride, pitch, sampled.data(), 128, 0, 0, mesh);
+      mesh = marchingcubes::MarchingCubes(reso / stride, pitch, sampled.data(), 128);
       mesh.Scale(static_cast<float>(stride));
       mesh.Smoothing(3);
     }
