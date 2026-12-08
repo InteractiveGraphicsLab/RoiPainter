@@ -21,7 +21,7 @@
 #include "ImageCore.h"
 #include "ModeCore.h"
 #include "CrssecCore.h"
-#include "ViewAngleCore.h"
+#include "OglImage.h"
 #include <iostream>
 
 #pragma managed
@@ -43,7 +43,8 @@ FormMain::FormMain(void)
 
   m_prevKeyID = -1;
   m_ogl = 0;
-  
+  m_view_indicator = new ViewIndicator("./shader/boxTex.bmp");
+
   InitializeComponent();
   
   m_ogl = new OglForCLI(GetDC((HWND)FormMainPanel->Handle.ToPointer()));
@@ -57,6 +58,7 @@ FormMain::FormMain(void)
 FormMain::~FormMain()
 {
   delete m_ogl;
+  delete m_view_indicator;
 
   if (components)
   {
@@ -155,7 +157,7 @@ bool FormMain::pickViewAngleIndicator(int x, int y)
   EVec3f  camC = m_ogl->GetCamCenter();
   EVec3f  camY = m_ogl->GetCamUp();
 
-  int flg = ViewAngleCore::GetInst()->PickIndicator(*m_ogl, curViewW, curViewH, camP, camC, camY, EVec2i(x,y));
+  int flg = m_view_indicator->Pick(*m_ogl, curViewW, curViewH, camP, camC, camY, EVec2i(x,y));
 
   bool tf = false;
   if      (flg == 1) { camP << 0,-1, 0;  camY << 0, 0, 1; tf = true; }
@@ -304,7 +306,7 @@ void FormMain::redrawMainPanel()
 
   if (FormVisParam::getInst()->bRendIndi())
   {
-    ViewAngleCore::GetInst()->DrawIndicator(viewW, viewH, m_ogl->GetCamPos(), m_ogl->GetCamCenter(), m_ogl->GetCamUp());
+    m_view_indicator->Draw(viewW, viewH, m_ogl->GetCamPos(), m_ogl->GetCamCenter(), m_ogl->GetCamUp());
   }
   m_ogl->OnDrawEnd();
 }

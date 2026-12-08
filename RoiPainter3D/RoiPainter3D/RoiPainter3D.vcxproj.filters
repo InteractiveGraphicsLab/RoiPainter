@@ -126,9 +126,6 @@
     <ClInclude Include="mode\ModeInterface.h">
       <Filter>MODE</Filter>
     </ClInclude>
-    <ClInclude Include="ViewAngleCore.h">
-      <Filter>ソース ファイル</Filter>
-    </ClInclude>
     <ClInclude Include="..\..\3rdParty\riken\TMaxFlow_BK4.h">
       <Filter>3rdparty</Filter>
     </ClInclude>
@@ -215,9 +212,6 @@
       <Filter>MODE</Filter>
     </ClCompile>
     <ClCompile Include="CrssecCore.cpp">
-      <Filter>ソース ファイル</Filter>
-    </ClCompile>
-    <ClCompile Include="ViewAngleCore.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
     <ClCompile Include="mode\ModeVisMask.cpp">

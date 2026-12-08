@@ -26,7 +26,6 @@
 #include "ModeCore.h"
 #include "ImageCore.h"
 #include "CrssecCore.h"
-#include "ViewIndiCore.h"
 #include "Mode/ModeVisNormal.h"
 #include "Mode/ModeVisMask.h"
 #include "Mode/ModeSegRGrow.h"
@@ -63,7 +62,6 @@ using namespace RoiPainter4D;
 int main()
 {
   std::cout << "\n\n---------------------main()--------------------------\n";
-
 
   //初期化のタイミングは重要
   //非managed はここで初期化する
@@ -102,6 +100,7 @@ FormMain::FormMain(void)
 
   m_prevKeyID = -1;
   m_ogl = 0;
+  m_view_indicator = new ViewIndicator("./shader/boxTex.bmp");
   InitializeComponent();
   m_ogl = new OglForCLI(GetDC((HWND)FormMainPanel->Handle.ToPointer()));
   InitCameraPosition();
@@ -115,6 +114,7 @@ FormMain::FormMain(void)
 FormMain::~FormMain()
 {
   delete m_ogl;
+  delete m_view_indicator;
 
   if (components)
   {
@@ -300,7 +300,7 @@ void FormMain::RedrawMainPanel()
   ModeCore::GetInst()->DrawScene(cam_pos, cam_cnt);
   if (FormVisParam::GetInst()->bRendIndi())
   {
-    ViewIndiCore::getInst()->DrawIndicator(pw, ph, cam_pos, cam_cnt, cam_up);
+    m_view_indicator->Draw(pw, ph, cam_pos, cam_cnt, cam_up);
   }
   m_ogl->OnDrawEnd();
 }
@@ -364,16 +364,15 @@ bool FormMain::PickViewIndicator(int px, int py)
   EVec3f camC = m_ogl->GetCamCenter();
   EVec3f camY = m_ogl->GetCamUp();
 
-  int flg = ViewIndiCore::getInst()->PickIndicator(m_ogl, curViewW, curViewH,
-    camP, camC, camY, EVec2i(px, py));
+  int flg = m_view_indicator->Pick(*m_ogl, curViewW, curViewH, camP, camC, camY, EVec2i(px, py));
 
   bool tf = false;
-  if (flg == 1) { camP << 0, -1, 0;  camY << 0, 0, 1; tf = true; }
+  if      (flg == 1) { camP << 0,-1, 0;  camY << 0, 0, 1; tf = true; }
   else if (flg == 2) { camP << 1, 0, 0;  camY << 0, 0, 1; tf = true; }
   else if (flg == 3) { camP << 0, 1, 0;  camY << 0, 0, 1; tf = true; }
-  else if (flg == 4) { camP << -1, 0, 0;  camY << 0, 0, 1; tf = true; }
-  else if (flg == 5) { camP << 0, 0, 1;  camY << 0, -1, 0; tf = true; }
-  else if (flg == 6) { camP << 0, 0, -1;  camY << 0, -1, 0; tf = true; }
+  else if (flg == 4) { camP <<-1, 0, 0;  camY << 0, 0, 1; tf = true; }
+  else if (flg == 5) { camP << 0, 0, 1;  camY << 0,-1, 0; tf = true; }
+  else if (flg == 6) { camP << 0, 0,-1;  camY << 0,-1, 0; tf = true; }
 
   if (!tf) return false;
 

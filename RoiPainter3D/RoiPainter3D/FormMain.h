@@ -1,6 +1,7 @@
 #pragma once
 
 class OglForCLI;
+class ViewIndicator;
 
 
 
@@ -20,8 +21,9 @@ namespace RoiPainter3D {
 	{
   private:
 
-    OglForCLI *m_ogl;
-    int        m_prevKeyID;
+    OglForCLI     *m_ogl;
+    ViewIndicator *m_view_indicator;
+    int            m_prevKeyID;
     System::Windows::Forms::Panel^ FormMainPanel;
     System::Windows::Forms::MenuStrip^ menuStrip1;
     System::Windows::Forms::ToolStripMenuItem^  segmentationThreshFieldPaintToolStripMenuItem;
@@ -81,7 +83,8 @@ namespace RoiPainter3D {
     void redrawMainPanel();
     void initCameraPosition();
     void setBkColor(float r, float g, float b);
-    OglForCLI *GetOgl(){ return m_ogl;}
+    OglForCLI     *GetOgl(){ return m_ogl;}
+    ViewIndicator *GetViewIndicator(){ return m_view_indicator; }
 
   private:
     void initializeOtherForms();

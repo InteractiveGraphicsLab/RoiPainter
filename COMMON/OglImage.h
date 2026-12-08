@@ -275,4 +275,38 @@ private:
 
 
 
+// 視線方向のインディケータ
+// 画面左下に、A/R/P/L/T/B の面を持つ立方体を描く
+// テクスチャは各面を 4x3 に並べた画像（面の並びは OglImage.cpp の表を参照）
+class OglForCLI;
+
+class ViewIndicator
+{
+private:
+  OglImage2D m_texture;
+
+public:
+  ViewIndicator(const char* texture_fname);
+
+  // wglMakeCurrent 済みであること
+  void Draw(
+      int screen_width,
+      int screen_height,
+      const EVec3f& camera_pos,
+      const EVec3f& camera_center,
+      const EVec3f& camera_ydir);
+
+  // カーソル位置にある面を返す 0:なし, 1:A, 2:R, 3:P, 4:L, 5:T, 6:B
+  int Pick(
+      const OglForCLI& ogl,
+      int screen_width,
+      int screen_height,
+      const EVec3f& camera_pos,
+      const EVec3f& camera_center,
+      const EVec3f& camera_ydir,
+      const EVec2i& cursor_pos);
+};
+
+
+
 #endif

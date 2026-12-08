@@ -1,5 +1,6 @@
 #pragma unmanaged
 #include "OglImage.h"
+#include "OglForCLI.h"
 #include "timageloader.h"  // 中で #pragma managed に切り替わる
 #pragma unmanaged
 
@@ -225,4 +226,171 @@ void OglImage1D::BindOgl(bool b_interpolate)
   }
 
   SetTextureParams(GL_TEXTURE_1D, b_interpolate);
+}
+
+
+
+//------------------------------------------------------------------
+// ViewIndicator
+//------------------------------------------------------------------
+static const float  INDICATOR_CAMERA_DIST = 5.0f;  // 立方体（[-1,1]^3）からカメラまでの距離
+static const double INDICATOR_VIEW_RATE   = 0.3 ;  // 画面に対するインディケータの大きさ
+
+// 立方体の各面の頂点
+static const EVec3f INDICATOR_VERTS[6][4] =
+{
+  { EVec3f(-1,-1,-1), EVec3f( 1,-1,-1), EVec3f( 1,-1, 1), EVec3f(-1,-1, 1) }, //A
+  { EVec3f( 1,-1,-1), EVec3f( 1, 1,-1), EVec3f( 1, 1, 1), EVec3f( 1,-1, 1) }, //R
+  { EVec3f( 1, 1,-1), EVec3f(-1, 1,-1), EVec3f(-1, 1, 1), EVec3f( 1, 1, 1) }, //P
+  { EVec3f(-1, 1,-1), EVec3f(-1,-1,-1), EVec3f(-1,-1, 1), EVec3f(-1, 1, 1) }, //L
+  { EVec3f( 1, 1, 1), EVec3f(-1, 1, 1), EVec3f(-1,-1, 1), EVec3f( 1,-1, 1) }, //T
+  { EVec3f(-1, 1,-1), EVec3f( 1, 1,-1), EVec3f( 1,-1,-1), EVec3f(-1,-1,-1) }  //B
+};
+
+// 各面のテクスチャ座標（テクスチャは 4x3 に面を並べた画像）
+static const EVec2f INDICATOR_TEXCDS[6][4] =
+{
+  { EVec2f(0 / 4., 1 / 3.), EVec2f(1 / 4., 1 / 3.), EVec2f(1 / 4., 2 / 3.), EVec2f(0 / 4., 2 / 3.) }, //A
+  { EVec2f(1 / 4., 1 / 3.), EVec2f(2 / 4., 1 / 3.), EVec2f(2 / 4., 2 / 3.), EVec2f(1 / 4., 2 / 3.) }, //R
+  { EVec2f(2 / 4., 1 / 3.), EVec2f(3 / 4., 1 / 3.), EVec2f(3 / 4., 2 / 3.), EVec2f(2 / 4., 2 / 3.) }, //P
+  { EVec2f(3 / 4., 1 / 3.), EVec2f(4 / 4., 1 / 3.), EVec2f(4 / 4., 2 / 3.), EVec2f(3 / 4., 2 / 3.) }, //L
+  { EVec2f(0 / 4., 2 / 3.), EVec2f(1 / 4., 2 / 3.), EVec2f(1 / 4., 3 / 3.), EVec2f(0 / 4., 3 / 3.) }, //T
+  { EVec2f(0 / 4., 0 / 3.), EVec2f(1 / 4., 0 / 3.), EVec2f(1 / 4., 1 / 3.), EVec2f(0 / 4., 1 / 3.) }  //B
+};
+
+
+
+// インディケータ用のビューポートとカメラを設定する（PopIndicatorCamera で戻す）
+static void PushIndicatorCamera(
+    int screen_width,
+    int screen_height,
+    const EVec3f& camera_pos,
+    const EVec3f& camera_center,
+    const EVec3f& camera_ydir)
+{
+  const int view_w = (int)(screen_width  * INDICATOR_VIEW_RATE);
+  const int view_h = (int)(screen_height * INDICATOR_VIEW_RATE);
+  glViewport(0, 0, view_w, view_h);
+
+  glMatrixMode(GL_PROJECTION);
+  glPushMatrix();
+  glLoadIdentity();
+  gluPerspective(45.0, view_w / (double)view_h, 0.1, 10.0);
+
+  // 原点（立方体の中心）を、現在の視線方向から見る
+  const EVec3f cam_p = (camera_pos - camera_center).normalized() * INDICATOR_CAMERA_DIST;
+  glMatrixMode(GL_MODELVIEW);
+  glPushMatrix();
+  glLoadIdentity();
+  gluLookAt(cam_p[0], cam_p[1], cam_p[2], 0, 0, 0, camera_ydir[0], camera_ydir[1], camera_ydir[2]);
+}
+
+
+static void PopIndicatorCamera(int screen_width, int screen_height)
+{
+  glMatrixMode(GL_PROJECTION);
+  glPopMatrix();
+  glMatrixMode(GL_MODELVIEW);
+  glPopMatrix();
+  glViewport(0, 0, screen_width, screen_height);
+}
+
+
+static void UnProject(const double cx, const double cy, const double depth, double& x, double& y, double& z)
+{
+  double model_mat[16], proj_mat[16];
+  int viewport[4];
+  glGetDoublev(GL_MODELVIEW_MATRIX, model_mat);
+  glGetDoublev(GL_PROJECTION_MATRIX, proj_mat);
+  glGetIntegerv(GL_VIEWPORT, viewport);
+  gluUnProject(cx, cy, depth, model_mat, proj_mat, viewport, &x, &y, &z);
+}
+
+
+static bool IsInIndicatorCube(const EVec3f& p)
+{
+  return -1.0001 <= p[0] && p[0] <= 1.0001 &&
+         -1.0001 <= p[1] && p[1] <= 1.0001 &&
+         -1.0001 <= p[2] && p[2] <= 1.0001;
+}
+
+
+
+ViewIndicator::ViewIndicator(const char* texture_fname)
+{
+  m_texture.Allocate(texture_fname);
+  m_texture.FlipInY();
+}
+
+
+void ViewIndicator::Draw(
+    int screen_width,
+    int screen_height,
+    const EVec3f& camera_pos,
+    const EVec3f& camera_center,
+    const EVec3f& camera_ydir)
+{
+  PushIndicatorCamera(screen_width, screen_height, camera_pos, camera_center, camera_ydir);
+
+  glActiveTextureARB(GL_TEXTURE0);
+  m_texture.BindOgl(true);
+
+  glEnable  (GL_CULL_FACE);
+  glCullFace(GL_BACK);
+  glDisable (GL_DEPTH_TEST);
+  glEnable  (GL_TEXTURE_2D);
+  glDisable (GL_LIGHTING);
+  glColor3d(1.0, 1.0, 1.0);
+
+  glBegin(GL_QUADS);
+  for (int i = 0; i < 6; ++i)
+  {
+    for (int j = 0; j < 4; ++j)
+    {
+      glTexCoord2fv(INDICATOR_TEXCDS[i][j].data());
+      glVertex3fv  (INDICATOR_VERTS [i][j].data());
+    }
+  }
+  glEnd();
+
+  glEnable (GL_DEPTH_TEST);
+  glDisable(GL_TEXTURE_2D);
+
+  PopIndicatorCamera(screen_width, screen_height);
+}
+
+
+int ViewIndicator::Pick(
+    const OglForCLI& ogl,
+    int screen_width,
+    int screen_height,
+    const EVec3f& camera_pos,
+    const EVec3f& camera_center,
+    const EVec3f& camera_ydir,
+    const EVec2i& cursor_pos)
+{
+  if (!ogl.IsDrawing()) ogl.OglMakeCurrent();
+
+  // カーソル位置を通るレイを求める（OpenGL は下が原点なので y を反転する）
+  PushIndicatorCamera(screen_width, screen_height, camera_pos, camera_center, camera_ydir);
+  const double cx = cursor_pos[0];
+  const double cy = screen_height - cursor_pos[1];
+  double x1, y1, z1, x2, y2, z2;
+  UnProject(cx, cy, 0.01, x1, y1, z1);
+  UnProject(cx, cy, 0.2 , x2, y2, z2);
+  PopIndicatorCamera(screen_width, screen_height);
+
+  if (!ogl.IsDrawing()) wglMakeCurrent(NULL, NULL);
+
+  const EVec3f ray_pos((float)x1, (float)y1, (float)z1);
+  const EVec3f ray_dir = EVec3f((float)(x2 - x1), (float)(y2 - y1), (float)(z2 - z1)).normalized();
+
+  // レイの手前側にある面と交差するかを調べる
+  if (ray_dir[1] > 0 && IsInIndicatorCube(ray_pos + ((-1 - ray_pos[1]) / ray_dir[1]) * ray_dir)) return 1; // A  y = -1
+  if (ray_dir[1] < 0 && IsInIndicatorCube(ray_pos + (( 1 - ray_pos[1]) / ray_dir[1]) * ray_dir)) return 3; // P  y =  1
+  if (ray_dir[0] > 0 && IsInIndicatorCube(ray_pos + ((-1 - ray_pos[0]) / ray_dir[0]) * ray_dir)) return 4; // L  x = -1
+  if (ray_dir[0] < 0 && IsInIndicatorCube(ray_pos + (( 1 - ray_pos[0]) / ray_dir[0]) * ray_dir)) return 2; // R  x =  1
+  if (ray_dir[2] > 0 && IsInIndicatorCube(ray_pos + ((-1 - ray_pos[2]) / ray_dir[2]) * ray_dir)) return 6; // B  z = -1
+  if (ray_dir[2] < 0 && IsInIndicatorCube(ray_pos + (( 1 - ray_pos[2]) / ray_dir[2]) * ray_dir)) return 5; // T  z =  1
+  return 0;
 }

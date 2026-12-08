@@ -1,6 +1,7 @@
 #pragma once
 
 class OglForCLI;
+class ViewIndicator;
 
 namespace RoiPainter4D {
 
@@ -16,7 +17,8 @@ namespace RoiPainter4D {
   /// </summary>
   public ref class FormMain : public System::Windows::Forms::Form
   {
-    OglForCLI *m_ogl;
+    OglForCLI     *m_ogl;
+    ViewIndicator *m_view_indicator;
 
   private:
     System::Windows::Forms::Panel^ FormMainPanel;
