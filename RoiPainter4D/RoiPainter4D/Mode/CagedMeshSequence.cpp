@@ -190,12 +190,11 @@ void CagedMeshSequence::Initialize(
   if (!precompfile_was_available)
   {
     //calc harmonic coordinates
-    //HarmCoord3D hc(cage, mesh.GetNumVerts(), mesh.m_verts.data());
-    HarmCoord3D hc(cage, mesh.GetNumVerts(), mesh.m_verts.data());
+    std::vector<std::vector<float>> hc = CalcHarmonicCoordinates(cage, mesh.m_verts);
 
     for (int i = 0; i < mesh.GetNumVerts(); ++i)
       for (int j = 0; j < cage.GetNumVerts(); ++j)
-        m_harmcoord[i][j] = hc.m_verts_hc[i][j];
+        m_harmcoord[i][j] = hc[i][j];
 
     FILE* fp = fopen(precomp_path.c_str(), "wb");
     int n_mesh = mesh.GetNumVerts();

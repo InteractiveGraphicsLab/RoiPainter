@@ -398,6 +398,34 @@ inline bool IntersectRayYToTriangle(
 
 
 
+// p を三角形 (x0,x1,x2) の平面へ射影した点 h = x0 + s(x1-x0) + t(x2-x0) の s, t と
+// 距離 dist = |h - p| を求める（重心座標は (1-s-t, s, t)）．縮退三角形なら false
+//
+// (h-p) * (x1-x0) = 0  --> d1d1 s + d1d2 t = d1 (p-x0)
+// (h-p) * (x2-x0) = 0  --> d1d2 s + d2d2 t = d2 (p-x0)
+// ただし d1 = (x1-x0), d2 = (x2-x0)
+inline bool CalcBarycentricCoordinate(
+    const EVec3f& p,
+    const EVec3f& x0,
+    const EVec3f& x1,
+    const EVec3f& x2,
+    float& s,
+    float& t,
+    float& dist)
+{
+  const EVec3f d1 = x1 - x0;
+  const EVec3f d2 = x2 - x0;
+  bool tf = SolveLinear2x2( d1.dot(d1), d1.dot(d2),
+                            d1.dot(d2), d2.dot(d2),
+                            d1.dot(p - x0), d2.dot(p - x0), s, t);
+
+  if (!tf) return false;
+  dist = (x0 + s * d1 + t * d2 - p).norm();
+  return true;
+}
+
+
+
 inline bool IntersectRayToPlane(
     const EVec3f& ray_pos,
     const EVec3f& ray_dir,
@@ -634,6 +662,21 @@ inline void CalcBoundingBox(
     T& bb_max)
 {
   CalcBoundingBox((int)verts.size(), verts.data(), bb_min, bb_max);
+}
+
+
+
+// 3点 (三角形など) の bounding box
+template<class T>
+inline void CalcBoundingBox(
+    const T& x0,
+    const T& x1,
+    const T& x2,
+    T& bb_min,
+    T& bb_max)
+{
+  bb_min = x0.cwiseMin(x1).cwiseMin(x2);
+  bb_max = x0.cwiseMax(x1).cwiseMax(x2);
 }
 
 
