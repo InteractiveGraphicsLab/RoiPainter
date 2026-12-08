@@ -7,7 +7,7 @@
 #include "ImageCore.h"
 #include "CrssecCore.h"
 #include "ModeCore.h"
-#include "ViewAngleCore.h"
+#include "OglImage.h"
 
 #pragma managed
 
@@ -94,7 +94,7 @@ void FormSubView::RedrawPanel()
 
   if (FormVisParam::getInst()->bRendIndi())
   {
-    ViewAngleCore::GetInst()->DrawIndicator(viewW, viewH, m_cam->m_pos, m_cam->m_center, m_cam->m_up );
+    FormMain::getInst()->GetViewIndicator()->Draw(viewW, viewH, m_cam->m_pos, m_cam->m_center, m_cam->m_up);
   }
   
   ogl->OnDrawEndByOtherForm( m_dc );

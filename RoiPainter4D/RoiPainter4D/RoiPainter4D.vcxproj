@@ -205,7 +205,6 @@
     <ClCompile Include="Mode\ModeVisMask.cpp" />
     <ClCompile Include="Mode\ModeVisNormal.cpp" />
     <ClCompile Include="SplineCurve3D.cpp" />
-    <ClCompile Include="ViewIndiCore.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\..\3rdParty\dcmtk\tdcmtk.h" />
@@ -307,7 +306,6 @@
     <ClInclude Include="Mode\ModeVisMask.h" />
     <ClInclude Include="Mode\ModeVisNormal.h" />
     <ClInclude Include="SplineCurve3D.h" />
-    <ClInclude Include="ViewIndiCore.h" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="FormRefCurveDeform.resx">
