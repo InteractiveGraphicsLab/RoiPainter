@@ -3,7 +3,7 @@
 #include "ModeCommonTools.h"
 #include "ImageCore.h"
 #include "ModeCore.h"
-#include "CrsSecCore.h"
+#include "CrssecCore.h"
 
 #include "tqueue.h"
 #include "tmath.h"
@@ -275,10 +275,10 @@ void ModeSegRGrow::DrawScene(const EVec3f &cam_pos, const EVec3f &cam_cnt)
   //control points
   const int frame_idx = formVisParam_getframeI();
 
-  glMaterialfv(GL_FRONT_AND_BACK, GL_SPECULAR , COLOR_W     );
-  glMaterialfv(GL_FRONT_AND_BACK, GL_SHININESS, COLOR_SHIN64);
-  glMaterialfv(GL_FRONT_AND_BACK, GL_DIFFUSE  , COLOR_R );
-  glMaterialfv(GL_FRONT_AND_BACK, GL_AMBIENT  , COLOR_R );
+  glMaterialfv(GL_FRONT_AND_BACK, GL_SPECULAR , C_WHITE     );
+  glMaterialfv(GL_FRONT_AND_BACK, GL_SHININESS, C_SHIN64);
+  glMaterialfv(GL_FRONT_AND_BACK, GL_DIFFUSE  , C_RED );
+  glMaterialfv(GL_FRONT_AND_BACK, GL_AMBIENT  , C_RED );
 
   glEnable(GL_LIGHTING);
   for (const auto& it : m_cps) if (frame_idx == it.frameI)

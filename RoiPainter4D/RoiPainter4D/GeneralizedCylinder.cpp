@@ -5,6 +5,7 @@
 #include "OglForCLI.h"
 #include <algorithm>
 #include "tmesh.h"
+#include "tvolumeutil.h"
 
 
 #define NUM_VERTS_AXISSEGM 5
@@ -392,7 +393,7 @@ void GeneralizedCylinder::ParameterModified(bool do_update_axis, bool do_update_
     t_GenerateCurvedCylinder(
         m_axiscurve, m_radius1, m_radius2, m_twist_angle, NUM_VERTS_CIRCLE, 
         verts, polys, m_rotmat_onaxis );
-    m_mesh.Initialize( verts, polys );
+    m_mesh.Init( verts, polys );
   }
 
   m_mesh.GetBoundingBox(m_bbmin, m_bbmax);
@@ -457,9 +458,9 @@ void GeneralizedCylinder::UpdateOrientedBoundinbBox()
     int start_idx =  cp_i      * NUM_VERTS_AXISSEGM     * NUM_VERTS_CIRCLE;
     int end_idx   = (cp_i + 1) * (NUM_VERTS_AXISSEGM +1)* NUM_VERTS_CIRCLE;
     int num_verts = (NUM_VERTS_AXISSEGM +1)* NUM_VERTS_CIRCLE;
-    m_obbs[cp_i].InitializeOBB( &m_mesh.m_vVerts[start_idx], num_verts ); 
+    m_obbs[cp_i].InitializeOBB( &m_mesh.m_verts[start_idx], num_verts ); 
     
-    std::cout << "gen_obb... " << start_idx << " " << end_idx << " " << m_mesh.m_vSize << "\n";    
+    std::cout << "gen_obb... " << start_idx << " " << end_idx << " " << m_mesh.GetNumVerts() << "\n";    
 	}
 }
 
@@ -484,9 +485,9 @@ void GeneralizedCylinder::Draw(bool b_active, bool b_drawobb, float cp_radius, f
   for (int i = 0; i < (int)m_cps.size(); ++i)
   {
     if (i == m_cps.size() - 1)
-      TMesh::DrawSphere(m_cps[i], cp_radius, COLOR_M, COLOR_MH, COLOR_W, COLOR_SHIN64);
+      TMesh::DrawSphere(m_cps[i], cp_radius, C_MAGENTA, C_DARK_MAGENTA, C_WHITE, C_SHIN64);
     else
-      TMesh::DrawSphere(m_cps[i], cp_radius, COLOR_R, COLOR_RH, COLOR_W, COLOR_SHIN64);
+      TMesh::DrawSphere(m_cps[i], cp_radius, C_RED, C_DARK_RED, C_WHITE, C_SHIN64);
   }
   
   //3 Draw Radius Dir
@@ -576,9 +577,8 @@ void GeneralizedCylinder::FillVoxelInCylinder(
   //calc distance transform
   std::vector<EVec4i> dist_tf_seeds;
   
-  std::vector<EVec3f> resample_curve;
-  int   num_sample = int( VertsLength(m_axiscurve, false) / ( (pitch[0]+pitch[1]+pitch[2])/3.0 ) );
-  VertsResampleEqualInterval(num_sample, m_axiscurve, resample_curve);
+  int num_sample = int( VertsLength(m_axiscurve, false) / ( (pitch[0]+pitch[1]+pitch[2])/3.0 ) );
+  std::vector<EVec3f> resample_curve = VertsResample(num_sample, m_axiscurve);
 
   for ( int i=0; i < resample_curve.size(); ++i)
   {
@@ -608,10 +608,10 @@ void GeneralizedCylinder::FillVoxelInCylinder(
   const int num_obb = (int)m_obbs.size();
 
   //prepare polygon (gc/norm/verts)
-  const int num_polys = m_mesh.m_pSize;
-  const EVec3f *verts = m_mesh.m_vVerts;
-  const TPoly  *polys = m_mesh.m_pPolys;
-  const EVec3f *poly_norms = m_mesh.m_pNorms;
+  const int num_polys = m_mesh.GetNumPolys();
+  const EVec3f *verts = m_mesh.m_verts.data();
+  const TPoly  *polys = m_mesh.m_polys.data();
+  const EVec3f *poly_norms = m_mesh.m_poly_norms.data();
 
   float  *poly_areas   = new float [num_polys];
   EVec3f *poly_gcenter = new EVec3f[num_polys];

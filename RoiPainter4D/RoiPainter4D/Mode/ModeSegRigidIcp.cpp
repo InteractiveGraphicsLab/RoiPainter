@@ -1,9 +1,9 @@
 #pragma unmanaged
-#include "ModeSegRigidICP.h"
+#include "ModeSegRigidIcp.h"
 #include "ModeCommonTools.h"
 #include "ModeCore.h"
 #include "ImageCore.h"
-#include "CrsSecCore.h"
+#include "CrssecCore.h"
 
 #pragma managed
 #include "FormMain.h"
@@ -32,26 +32,26 @@ using namespace RoiPainter4D;
 using namespace marchingcubes;
 
 
-ModeSegRigidICP::~ModeSegRigidICP()
+ModeSegRigidIcp::~ModeSegRigidIcp()
 {
 }
 
 
 
-ModeSegRigidICP::ModeSegRigidICP() 
+ModeSegRigidIcp::ModeSegRigidIcp() 
 {
-  std::cout << "ModeSegRigidICP...\n";
+  std::cout << "ModeSegRigidIcp...\n";
 
   m_bL = m_bR = m_bM = false;
   m_b_modified = false;
   m_b_draw_stroke = false;
 
-  std::cout << "ModeSegRigidICP done\n";
+  std::cout << "ModeSegRigidIcp done\n";
 }
 
 
 
-bool ModeSegRigidICP::CanEndMode()
+bool ModeSegRigidIcp::CanEndMode()
 {
   if (!m_b_modified) return true;
   return ShowMsgDlgYesNo(MESSAGE_TRUSH_LEAVE, "Leaving?");
@@ -59,7 +59,7 @@ bool ModeSegRigidICP::CanEndMode()
 
 
 
-void ModeSegRigidICP::FinishSegmentation(const bool b_storeallframes)
+void ModeSegRigidIcp::FinishSegmentation(const bool b_storeallframes)
 {
   const int num_frame = ImageCore::GetInst()->GetNumFrames();
   const int num_voxel = ImageCore::GetInst()->GetNumVoxels();
@@ -102,7 +102,7 @@ void ModeSegRigidICP::FinishSegmentation(const bool b_storeallframes)
 
 
 
-void ModeSegRigidICP::CancelSegmentation()
+void ModeSegRigidIcp::CancelSegmentation()
 {
   if (!m_b_modified || ShowMsgDlgYesNo(MESSAGE_TRUSH_LEAVE, "cancel?"))
   {
@@ -125,7 +125,7 @@ void ModeSegRigidICP::CancelSegmentation()
 // flg4d[f][i] : 0  : 背景（never change）, 
 //               1  : 背景 (変化可能)，
 //               255: 前景 
-void ModeSegRigidICP::StartMode()
+void ModeSegRigidIcp::StartMode()
 {
   //init ui flags
   m_bL = m_bR = m_bM = false;
@@ -148,7 +148,7 @@ void ModeSegRigidICP::StartMode()
   bool prev_isosurf_available = (num_frame == m_isosurfaces.size()) ? true : false;
   for( int i= 0 ; i < m_isosurfaces.size(); ++i)
   {
-    if( m_isosurfaces[i].m_num_triangles == 0 ){
+    if( !m_isosurfaces[i].IsInitialized() ){
       prev_isosurf_available = false;
       break;
     }
@@ -177,7 +177,7 @@ void ModeSegRigidICP::StartMode()
 
 
 
-void ModeSegRigidICP::LBtnDown(const EVec2i &p, OglForCLI *ogl)
+void ModeSegRigidIcp::LBtnDown(const EVec2i &p, OglForCLI *ogl)
 {
   m_bL = true;
 
@@ -202,7 +202,7 @@ void ModeSegRigidICP::LBtnDown(const EVec2i &p, OglForCLI *ogl)
 
 
 
-void ModeSegRigidICP::LBtnUp(const EVec2i &p, OglForCLI *ogl)
+void ModeSegRigidIcp::LBtnUp(const EVec2i &p, OglForCLI *ogl)
 {
   if (m_b_draw_stroke)
   {
@@ -222,13 +222,13 @@ void ModeSegRigidICP::LBtnUp(const EVec2i &p, OglForCLI *ogl)
 
 
 
-void ModeSegRigidICP::RBtnDown(const EVec2i &p, OglForCLI *ogl)
+void ModeSegRigidIcp::RBtnDown(const EVec2i &p, OglForCLI *ogl)
 {
   m_bR = true;
   ogl->BtnDown_Rot(p);
 }
 
-void ModeSegRigidICP::RBtnUp(const EVec2i &p, OglForCLI *ogl)
+void ModeSegRigidIcp::RBtnUp(const EVec2i &p, OglForCLI *ogl)
 {
   m_bR = false;
   ogl->BtnUp();
@@ -237,22 +237,22 @@ void ModeSegRigidICP::RBtnUp(const EVec2i &p, OglForCLI *ogl)
 
 
 
-void ModeSegRigidICP::MBtnDown(const EVec2i &p, OglForCLI *ogl)
+void ModeSegRigidIcp::MBtnDown(const EVec2i &p, OglForCLI *ogl)
 {
   m_bM = true;
   ogl->BtnDown_Zoom(p);
 }
 
-void ModeSegRigidICP::MBtnUp(const EVec2i &p, OglForCLI *ogl)
+void ModeSegRigidIcp::MBtnUp(const EVec2i &p, OglForCLI *ogl)
 {
   m_bM = false;
   ogl->BtnUp();
   formMain_RedrawMainPanel();
 }
 
-void ModeSegRigidICP::LBtnDclk(const EVec2i &p, OglForCLI *ogl) {}
-void ModeSegRigidICP::RBtnDclk(const EVec2i &p, OglForCLI *ogl) {}
-void ModeSegRigidICP::MBtnDclk(const EVec2i &p, OglForCLI *ogl) {}
+void ModeSegRigidIcp::LBtnDclk(const EVec2i &p, OglForCLI *ogl) {}
+void ModeSegRigidIcp::RBtnDclk(const EVec2i &p, OglForCLI *ogl) {}
+void ModeSegRigidIcp::MBtnDclk(const EVec2i &p, OglForCLI *ogl) {}
 
 
 static void SetMat(const EMat3d &rot, const EVec3d &trans, EMat4d &mat)
@@ -263,7 +263,7 @@ static void SetMat(const EMat3d &rot, const EVec3d &trans, EMat4d &mat)
 }
 
 
-void ModeSegRigidICP::MouseMove(const EVec2i &p, OglForCLI *ogl)
+void ModeSegRigidIcp::MouseMove(const EVec2i &p, OglForCLI *ogl)
 {
   if (!m_bL && !m_bR && !m_bM) return;
 
@@ -285,7 +285,7 @@ void ModeSegRigidICP::MouseMove(const EVec2i &p, OglForCLI *ogl)
     EMat4d& mat = m_icpmats[frameI];
 
     EMat3d dR   = CalcObjectRotationMatrixByMouseDrag(ogl, dx, dy, 0.007);
-    EVec3d piv  = Mult( mat, m_handle_pivot).cast<double>();    
+    EVec3d piv  = Mult( mat, m_handle_pivot.cast<double>());
     EMat3d R    = mat.block<3, 3>(0, 0);
     EVec3d t    = mat.block<3, 1>(0, 3);
     SetMat(dR * R, piv + dR * (t - piv), mat);
@@ -305,7 +305,7 @@ void ModeSegRigidICP::MouseMove(const EVec2i &p, OglForCLI *ogl)
     //      = R * (handle_piv + Rinv dt ) * t -->Rinv * dt だけ handle_piv を移動 
     EVec3d t = CalcObjectTransVectorByMouseDrag(ogl, dx, dy, 0.1); 
     EMat4d Minv = m_icpmats[frameI].inverse();
-    m_handle_pivot += MultOnlyRot( Minv, t.cast<float>());
+    m_handle_pivot += MultOnlyRot( Minv, t).cast<float>();
     m_b_modified = true;
   }
   else
@@ -318,7 +318,7 @@ void ModeSegRigidICP::MouseMove(const EVec2i &p, OglForCLI *ogl)
 }
 
 
-void ModeSegRigidICP::MouseWheel(const EVec2i &p, short z_delta, OglForCLI *ogl)
+void ModeSegRigidIcp::MouseWheel(const EVec2i &p, short z_delta, OglForCLI *ogl)
 {
   if(!WheelingCrssec(p, z_delta, ogl) ) 
     ogl->ZoomCamera(z_delta * 0.1f);
@@ -327,9 +327,9 @@ void ModeSegRigidICP::MouseWheel(const EVec2i &p, short z_delta, OglForCLI *ogl)
 }
 
 
-void ModeSegRigidICP::KeyUp(int nChar) {}
+void ModeSegRigidIcp::KeyUp(int nChar) {}
 
-void ModeSegRigidICP::KeyDown(int nChar)
+void ModeSegRigidIcp::KeyDown(int nChar)
 {
   if (nChar == VK_TAB)
     m_b_show_source_and_iso_surface = !m_b_show_source_and_iso_surface;
@@ -342,7 +342,7 @@ void ModeSegRigidICP::KeyDown(int nChar)
 static float COLOR_LG[4] = { 0.2f,0.8f,0.2f,0.3f };
 static float COLOR_PB[4] = { 0.4f,0.1f,0.8f,1.0f };
 
-void ModeSegRigidICP::DrawScene(const EVec3f &cam_pos, const EVec3f &cam_cnt)
+void ModeSegRigidIcp::DrawScene(const EVec3f &cam_pos, const EVec3f &cam_cnt)
 {
   const int    frame_idx = formVisParam_getframeI();
   const EVec3f pitch     = ImageCore::GetPitch();
@@ -360,14 +360,14 @@ void ModeSegRigidICP::DrawScene(const EVec3f &cam_pos, const EVec3f &cam_cnt)
   //draw handle
   if ( IsShiftKeyOn() )
   {
-    EVec3f pivot = Mult( m_icpmats[frame_idx], m_handle_pivot );
+    EVec3f pivot = Mult( m_icpmats[frame_idx], m_handle_pivot.cast<double>()).cast<float>();
 
     TMesh::DrawSphere( pivot, pitch[0] * 3);
     float len = cuboid.norm();
     if (FormSegRigidICPBTrans()) 
-      DrawHandleOrthoArrows( pivot, len*0.2, len*0.01, COLOR_R, COLOR_G, COLOR_B);
+      DrawHandleOrthoArrows( pivot, len*0.2, len*0.01);
     if (FormSegRigidICPBTransPiv()) 
-      DrawHandleOrthoArrows( pivot, len*0.2, len*0.005,COLOR_R, COLOR_R, COLOR_R);
+      DrawHandleOrthoArrows( pivot, len*0.2, len*0.005, C_RED, C_RED, C_RED);
     if (FormSegRigidICPBRot()  )
       DrawHandleOrthoCircles(pivot, len*0.15);
   }
@@ -378,13 +378,13 @@ void ModeSegRigidICP::DrawScene(const EVec3f &cam_pos, const EVec3f &cam_cnt)
   glPushMatrix();
   glMultMatrixd(m_icpmats[frame_idx].data());
   if (m_b_show_source_and_iso_surface)
-    m_source_surface.Draw(COLOR_PB, COLOR_PB, COLOR_W, COLOR_SHIN64);
+    m_source_surface.DrawFlat(COLOR_PB, COLOR_PB, C_WHITE, C_SHIN64);
   glPopMatrix();
 
   glDepthMask( false );
   glEnable( GL_BLEND );
   if (m_b_show_source_and_iso_surface) 
-    m_isosurfaces[frame_idx].Draw(COLOR_LG, COLOR_LG, COLOR_W, COLOR_SHIN64);
+    m_isosurfaces[frame_idx].DrawFlat(COLOR_LG, COLOR_LG, C_WHITE, C_SHIN64);
   glDisable( GL_BLEND );
   glDisable(GL_LIGHTING);
   glDepthMask( true );
@@ -398,7 +398,7 @@ void ModeSegRigidICP::DrawScene(const EVec3f &cam_pos, const EVec3f &cam_cnt)
 
 
 
-void ModeSegRigidICP::GenIsoSurface(
+void ModeSegRigidIcp::GenIsoSurface(
     const int isovalue,
     const bool do_all_frame, 
     const int frame_idx)
@@ -413,16 +413,17 @@ void ModeSegRigidICP::GenIsoSurface(
   const std::vector<short*> &vols = ImageCore::GetInst()->m_img4d;
   if (do_all_frame) //all
   {
+#pragma omp parallel for
     for (int i = 0; i < num_frames; ++i)
     {
-      MarchingCubesPolygonSoup(reso, pitch, vols[i], isovalue, 0, 0, m_isosurfaces[i]);
+      m_isosurfaces[i] = MarchingCubes(reso, pitch, vols[i], isovalue);
       std::cout << "isoSurfGen " << i << "/" << num_frames << "\n";
     }
   }
   else //only frame[frame_idx] 
   {
     int fi = frame_idx;
-    MarchingCubesPolygonSoup(reso, pitch, vols[fi], isovalue, 0, 0, m_isosurfaces[fi]);
+    m_isosurfaces[fi] = MarchingCubes(reso, pitch, vols[fi], isovalue);
     std::cout << "isoSurfGen1Frame " << frame_idx << " / " << num_frames << "\n";
   }
 }
@@ -474,26 +475,26 @@ static EMat4d t_calcRigidTransformation(
 
 
 
+// 三角形ごとに（重心, 法線）を 1 点とする点群を作る
 static void SetOpenCvMatrix(
-    const TTriangleSoup &triangle_soup,
-    cv::Mat &matrix)
+    const TMesh& mesh,
+    cv::Mat& matrix)
 {
-  const int num_tri = triangle_soup.m_num_triangles;
-  matrix = cv::Mat( num_tri, 6, CV_32F);
+  const int num_polys = mesh.GetNumPolys();
+  matrix = cv::Mat(num_polys, 6, CV_32F);
 
-  EVec3f gc; 
-  for (int n = 0; n < num_tri; ++n)
+  EVec3f gc;
+  for (int n = 0; n < num_polys; ++n)
   {
-    gc = triangle_soup.m_triangles[n].m_verts[0] 
-       + triangle_soup.m_triangles[n].m_verts[1] 
-       + triangle_soup.m_triangles[n].m_verts[2];
+    const int* idx = mesh.m_polys[n].idx;
+    gc = mesh.m_verts[idx[0]] + mesh.m_verts[idx[1]] + mesh.m_verts[idx[2]];
     gc /= 3.0;
     matrix.at<float>(n, 0) = gc[0];
     matrix.at<float>(n, 1) = gc[1];
     matrix.at<float>(n, 2) = gc[2];
-    matrix.at<float>(n, 3) = triangle_soup.m_normals[n][0];
-    matrix.at<float>(n, 4) = triangle_soup.m_normals[n][1];
-    matrix.at<float>(n, 5) = triangle_soup.m_normals[n][2];
+    matrix.at<float>(n, 3) = mesh.m_poly_norms[n][0];
+    matrix.at<float>(n, 4) = mesh.m_poly_norms[n][1];
+    matrix.at<float>(n, 5) = mesh.m_poly_norms[n][2];
   }
 }
 
@@ -501,7 +502,7 @@ static void SetOpenCvMatrix(
 
 
 // rigid registrtation for bones in first frame to other frames
-void ModeSegRigidICP::PerformTracking(
+void ModeSegRigidIcp::PerformTracking(
     const float icp_reject_scale,
     const int		icp_number_level,
     const int		start_index,
@@ -509,12 +510,12 @@ void ModeSegRigidICP::PerformTracking(
     const bool  b_parallelTracking
 )
 {
-  if ( m_source_surface.m_num_triangles == 0)
+  if ( !m_source_surface.IsInitialized())
   {
     ShowMsgDlg_OK("位置合わせを行うメッシュデータをロードしてください。", "caution");
     return;
   }
-  if (m_isosurfaces[0].m_num_triangles == 0)
+  if (!m_isosurfaces[0].IsInitialized())
   {
     ShowMsgDlg_OK("isoSurface を生成してください。", "caution");
     return;
@@ -544,7 +545,7 @@ void ModeSegRigidICP::PerformTracking(
     for (int i = 0; i < trgtFrameListSize; ++i)
     {
       const int f = trgtFrameList[i];
-      if (m_isosurfaces[f].m_num_triangles == 0) continue;
+      if (!m_isosurfaces[f].IsInitialized()) continue;
       cv::Mat trgtM;
       SetOpenCvMatrix( m_isosurfaces[f], trgtM);
       int prev_fidx = f;
@@ -556,7 +557,7 @@ void ModeSegRigidICP::PerformTracking(
     int count = 0;
     for (auto f : trgtFrameList)
     {
-      if (m_isosurfaces[f].m_num_triangles == 0) continue;
+      if (!m_isosurfaces[f].IsInitialized()) continue;
       std::cout << "\nstart registration  " << f << "\n";
 
       cv::Mat trgtM;
@@ -586,11 +587,10 @@ void ModeSegRigidICP::PerformTracking(
 
 
 
-void ModeSegRigidICP::LoadSrcSurface(const std::string file_name)
+void ModeSegRigidIcp::LoadSrcSurface(const std::string file_name)
 {
-  //obj or stl
   m_source_surface.Clear();
-  m_source_surface.ImportObj( file_name.c_str() );
+  m_source_surface.Init( file_name.c_str() );
 
   m_handle_pivot = m_source_surface.GetGravityCenter();
 
@@ -601,12 +601,12 @@ void ModeSegRigidICP::LoadSrcSurface(const std::string file_name)
 
 
 
-void ModeSegRigidICP::FillInMesh(
+void ModeSegRigidIcp::FillInMesh(
     int start_idx,
     int	end_idx
 )
 {
-  if (m_source_surface.m_num_triangles == 0)
+  if (!m_source_surface.IsInitialized())
   {
     ShowMsgDlg_OK("ICPが計算されていません\n ICP is not computed yet ", "no mesh");
     return;
@@ -625,11 +625,9 @@ void ModeSegRigidICP::FillInMesh(
   int count = 0;
   for ( int f = start_idx; f <= end_idx; ++f )
   {
-    TTriangleSoup mesh = m_source_surface;
-    EMat4f M = m_icpmats[f].cast<float>();
-    mesh.MultMat( M );
-
-    GenBinaryVolumeFromMeshY(resolution, pitch, mesh, flgInOut);
+    TMesh mesh = m_source_surface;
+    mesh.MultMat( m_icpmats[f].cast<float>() );
+    mesh.GenBinaryVolume(resolution, pitch, flgInOut);
 
     byte* flg3d = flg4d[f];
 #pragma omp parallel for
@@ -657,7 +655,7 @@ void ModeSegRigidICP::FillInMesh(
 
 
 
-void ModeSegRigidICP::ExportMatrixSequence(std::string fname)
+void ModeSegRigidIcp::ExportMatrixSequence(std::string fname)
 {
   
   std::string ext = ".txt";
@@ -694,7 +692,7 @@ void ModeSegRigidICP::ExportMatrixSequence(std::string fname)
 
 
 
-void ModeSegRigidICP::ImportMatrixSequence(std::string fname)
+void ModeSegRigidIcp::ImportMatrixSequence(std::string fname)
 {
   const int &num_frames = ImageCore::GetInst()->GetNumFrames();
   m_icpmats.resize(num_frames);

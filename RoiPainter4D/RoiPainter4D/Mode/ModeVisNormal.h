@@ -12,17 +12,17 @@
 // not used
 //-----------------------------------------------
 
-class ModeVizNormal : public ModeInterface
+class ModeVisNormal : public ModeInterface
 {
   bool m_b_draw_cutstroke;
   std::vector<EVec3f> m_stroke;
 
-  ModeVizNormal();
+  ModeVisNormal();
 public:
-  ~ModeVizNormal();
-  static ModeVizNormal* GetInst() 
+  ~ModeVisNormal();
+  static ModeVisNormal* GetInst() 
   { 
-    static ModeVizNormal p; 
+    static ModeVisNormal p; 
     return &p; 
   }
 

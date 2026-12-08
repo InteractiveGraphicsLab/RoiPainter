@@ -3,7 +3,7 @@
 #include "FormMain.h"
 
 #pragma unmanaged
-#include "Mode/ModePlaceCPs.h"
+#include "Mode/ModePlaceCps.h"
 #pragma managed
 
 using namespace RoiPainter4D;
@@ -19,7 +19,7 @@ System::Void FormPlaceCPs::trackbar_setisoValue__Scroll(System::Object^ sender, 
 System::Void FormPlaceCPs::button_generateisosurfaces__Click(System::Object^ sender, System::EventArgs^ e)
 {
   int value = trackbar_setisoValue_->Value;
-  ModePlaceCPs::GetInst()->GenIsoSurface(value, true);
+  ModePlaceCps::GetInst()->GenIsoSurface(value, true);
 }
 
 
@@ -27,7 +27,7 @@ System::Void FormPlaceCPs::button_generate_test__Click(System::Object^ sender, S
 {
   int value = trackbar_setisoValue_->Value;
   int fidx  = FormVisParam::GetInst()->GetframeI();
-  ModePlaceCPs::GetInst()->GenIsoSurface(value, false, fidx);
+  ModePlaceCps::GetInst()->GenIsoSurface(value, false, fidx);
 }
 
 
@@ -42,7 +42,7 @@ System::Void FormPlaceCPs::button_export_cpinfo__Click(System::Object^ sender, S
 
   IntPtr mptr = Marshal::StringToHGlobalAnsi(dlg->FileName);
   std::string fname = static_cast<const char*>(mptr.ToPointer());
-  ModePlaceCPs::GetInst()->ExportControlPoints(fname);
+  ModePlaceCps::GetInst()->ExportControlPoints(fname);
 }
 
 
@@ -55,14 +55,14 @@ System::Void FormPlaceCPs::button_inport_cpinfo__Click(System::Object^ sender, S
 
   IntPtr mptr = Marshal::StringToHGlobalAnsi(dlg->FileName);
   std::string fname = static_cast<const char*>(mptr.ToPointer());
-  ModePlaceCPs::GetInst()->ImportControlPoints(fname);
+  ModePlaceCps::GetInst()->ImportControlPoints(fname);
 }
 
 
 
 System::Void FormPlaceCPs::button_finish_placement__Click(System::Object^ sender, System::EventArgs^ e)
 {
-  ModePlaceCPs::GetInst()->FinishSegmentation();
+  ModePlaceCps::GetInst()->FinishSegmentation();
 }
 
 
@@ -122,7 +122,7 @@ System::Void FormPlaceCPs::checkbox_vis_fittemplate_CheckedChanged(System::Objec
 System::Void FormPlaceCPs::button_fit_template__Click(System::Object^ sender, System::EventArgs^ e)
 {
   bool tf = this->checkbox_modify_scale_->Checked;
-  ModePlaceCPs::GetInst()->FitTemplateUsingCPs(tf);
+  ModePlaceCps::GetInst()->FitTemplateUsingCPs(tf);
 }
 
 System::Void FormPlaceCPs::button_load_mesh__Click(System::Object^ sender, System::EventArgs^ e)
@@ -134,7 +134,7 @@ System::Void FormPlaceCPs::button_load_mesh__Click(System::Object^ sender, Syste
   IntPtr mptr = Marshal::StringToHGlobalAnsi(dlg->FileName);
   std::string fname = static_cast<const char*>(mptr.ToPointer());
 
-  ModePlaceCPs::GetInst()->LoadTemplateMesh(fname);
+  ModePlaceCps::GetInst()->LoadTemplateMesh(fname);
 
 }
 

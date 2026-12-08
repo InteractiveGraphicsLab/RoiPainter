@@ -48,12 +48,10 @@ namespace DeformByStroke
     const int num_tail = NUM_P - num * (strokes_size - 1);
     for (int i = 0; i < strokes_size - 1; ++i)
     {
-      std::vector<EVec3f> vec;
-      VertsResampleEqualInterval(num - 1, _strokes[i], vec);
+      const std::vector<EVec3f> vec = VertsResample(num - 1, _strokes[i]);
       p0.insert(p0.end(), vec.begin(), vec.end());
     }
-    std::vector<EVec3f> vec;
-    VertsResampleEqualInterval(num_tail - 1, _strokes[strokes_size - 1], vec);
+    const std::vector<EVec3f> vec = VertsResample(num_tail - 1, _strokes[strokes_size - 1]);
     p0.insert(p0.end(), vec.begin(), vec.end());
 
     const int numCageVtx = _meshseq.GetNumCageVertex();
@@ -117,16 +115,16 @@ namespace DeformByStroke
     {
       // find the closest point on the triangle mesh containing p_i
       const int vtxIdx = mesh.GetNearestVertexIdx(_p0[i]);
-      const std::vector<int> vRingPs = mesh.m_vRingPs[vtxIdx];
-      int* pIdx;
+      const std::vector<int> vRingPs = mesh.m_ring_polys[vtxIdx];
+      const int* pIdx;
       bool flag = false;
       std::vector<float> barycentric;
       for (const auto j : vRingPs)
       {
-        pIdx = mesh.m_pPolys[j].idx;
-        const EVec3f& x0 = mesh.m_vVerts[pIdx[0]];
-        const EVec3f& x1 = mesh.m_vVerts[pIdx[1]];
-        const EVec3f& x2 = mesh.m_vVerts[pIdx[2]];
+        pIdx = mesh.m_polys[j].idx;
+        const EVec3f& x0 = mesh.m_verts[pIdx[0]];
+        const EVec3f& x1 = mesh.m_verts[pIdx[1]];
+        const EVec3f& x2 = mesh.m_verts[pIdx[2]];
         flag = CalcClosestPointBetweenPointAndTriangle(_p0[i], x0, x1, x2, barycentric);
         if (flag) break;
       }
@@ -209,7 +207,7 @@ namespace DeformByStroke
     for (int i = 0; i < numCageVtx; ++i)
     {
       // get ring
-      const std::vector<int> vRingVs = cage.m_vRingVs[i];
+      const std::vector<int> vRingVs = cage.m_ring_verts[i];
       const int vRingVsSize = (int)vRingVs.size();
 
       // calc matC and vecC
@@ -217,7 +215,7 @@ namespace DeformByStroke
       for (const auto j : vRingVs)
       {
         _mat(i, j) = -1.0f / vRingVsSize;
-        LapVec -= cage.m_vVerts[j] / static_cast<float>(vRingVsSize);
+        LapVec -= cage.m_verts[j] / static_cast<float>(vRingVsSize);
       }
       _vecx[i] = LapVec[0];
       _vecy[i] = LapVec[1];

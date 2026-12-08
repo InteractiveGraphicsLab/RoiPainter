@@ -1,69 +1,25 @@
-#ifndef COMMON_MARCHINGCUBES_H_
-#define COMMON_MARCHINGCUBES_H_
+#ifndef COMMON_TMARCHINGCUBES_H_
+#define COMMON_TMARCHINGCUBES_H_
 #pragma unmanaged
 
 #include <vector>
 #include "tmesh.h"
-#include "ttrianglesoup.h"
+
 
 
 namespace marchingcubes
 {
-
 //
 // Marching cubes法
-//
-// threshold と 画素値が同じ場合に
-// 複数頂点が一点に縮退する場合がある．
+// threshold と 画素値が同じ場合に複数頂点が一点に縮退する場合がある．
 // この時は一部の面の法線が計算できなくなるので注意
+//
 
-void MarchingCubes(
-    const EVec3i &vRes,
-    const EVec3f &vPitch,
-    const short   *volume,
-    const short   thresh,
-    const int    *minIdx,
-    const int    *maxIdx,
-    std::vector<EVec3f> &Vs, //output vertices
-    std::vector<TPoly > &Ps  //output polygons 
-);
-
-
-void MarchingCubesPolygonSoup(
-    const EVec3i &vRes,
-    const EVec3f &vPitch,
-    const short   *volume,
-    const short   thresh,
-    const int    *minIdx,
-    const int    *maxIdx,
-
-    int     &polygon_verts_num, 
-    EVec3f* &polygon_verts     //v0,v1,v2,  v0,v1,v2, ...
-);
-
-
-void MarchingCubesPolygonSoup(
-    const EVec3i &vRes,
-    const EVec3f &vPitch,
-    const short   *volume,
-    const short   thresh,
-    const int    *minIdx,
-    const int    *maxIdx,
-    
-    TTriangleSoup &triangle_soup
-);
-
-
-void MarchingCubes(
-    const EVec3i &vRes,
-    const EVec3f &vPitch,
-    const short  *volume,
-    const short   thresh,
-    const int    *minIdx,
-    const int    *maxIdx,
-    TMesh &mesh);
+TMesh MarchingCubes(
+    const EVec3i& reso,
+    const EVec3f& pitch,
+    const short* volume,
+    const short thresh);
 };
-
-
 
 #endif

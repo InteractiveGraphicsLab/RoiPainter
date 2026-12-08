@@ -1,6 +1,6 @@
 #pragma unmanaged
 
-#include "CrsSecCore.h"
+#include "CrssecCore.h"
 
 #include <map>
 #include <vector>
@@ -27,11 +27,11 @@ void CrssecCore::DrawCrssec_(bool bXY, bool bYZ, bool bZX, const EVec3f &C)
   glDisable(GL_CULL_FACE);
 
   //draw curved cross section
-  for (int i = 0; i < m_curve_crssec.m_vSize; ++i)
+  for (int i = 0; i < m_curve_crssec.GetNumVerts(); ++i)
   {
-    m_curve_crssec.m_vTexCd[i][0] = m_curve_crssec.m_vVerts[i][0] / C[0];
-    m_curve_crssec.m_vTexCd[i][1] = m_curve_crssec.m_vVerts[i][1] / C[1];
-    m_curve_crssec.m_vTexCd[i][2] = m_curve_crssec.m_vVerts[i][2] / C[2];
+    m_curve_crssec.m_vert_texcd[i][0] = m_curve_crssec.m_verts[i][0] / C[0];
+    m_curve_crssec.m_vert_texcd[i][1] = m_curve_crssec.m_verts[i][1] / C[1];
+    m_curve_crssec.m_vert_texcd[i][2] = m_curve_crssec.m_verts[i][2] / C[2];
   }
   m_curve_crssec.Draw();
 
@@ -104,9 +104,9 @@ void CrssecCore::DrawCrssec_(bool bXY, bool bYZ, bool bZX, const EVec3f &C)
     glDrawElements(GL_LINES, 4 * 2, GL_UNSIGNED_INT, idxF);
   }
 
-  if (m_curve_crssec.m_vSize != 0) 
+  if (m_curve_crssec.IsInitialized()) 
   {
-    glVertexPointer(3, GL_FLOAT, 0, m_curve_crssec.m_vVerts);
+    glVertexPointer(3, GL_FLOAT, 0, m_curve_crssec.m_verts.data());
     glDrawElements(GL_LINES, (int)m_curve_crssec_edge.size() * 2, 
                    GL_UNSIGNED_INT, m_curve_crssec_edge.data());
   }
@@ -467,6 +467,10 @@ bool t_intersectRayToCuboid(
   bool hasNear = false;
   bool hasFar = false;
 
+  // 交点の丸め誤差を吸収するため、少し広げた直方体で判定する
+  const EVec3f bb_min = EVec3f::Constant(-0.001f);
+  const EVec3f bb_max = cube + EVec3f::Constant(0.001f);
+
   for (int xyz = 0; xyz < 3; ++xyz)
   {
     if (rayD[xyz] == 0) continue;
@@ -476,7 +480,7 @@ bool t_intersectRayToCuboid(
     EVec3f tmpP1 = rayP + t1 * rayD;
     EVec3f tmpP2 = rayP + t2 * rayD;
 
-    if (BInWindow3D(EVec3f(0, 0, 0), cube, tmpP1, 0.001f)) {
+    if (IsInCuboid(tmpP1, bb_min, bb_max)) {
       if (rayD[xyz] < 0) {
         nearP = tmpP1;
         hasNear = true;
@@ -486,7 +490,7 @@ bool t_intersectRayToCuboid(
         hasFar = true;
       }
     }
-    if (BInWindow3D(EVec3f(0, 0, 0), cube, tmpP2, 0.001f)) {
+    if (IsInCuboid(tmpP2, bb_min, bb_max)) {
       if (rayD[xyz] > 0) {
         nearP = tmpP2;
         hasNear = true;
@@ -519,17 +523,17 @@ void CrssecCore::CreateCurvedCrssec_(
   if (_stroke.size() <= 5) return;
 
   // smoothing and resampling stroke
-  std::vector<EVec3f> tmp = _stroke, stroke3D;
+  std::vector<EVec3f> tmp = _stroke;
   VertsSmoothing(2, tmp);
 
   int strN = std::min(100, std::max(30, (int)tmp.size()));
-  VertsResampleEqualInterval(strN, tmp, stroke3D);
+  const std::vector<EVec3f> stroke3D = VertsResample(strN, tmp);
 
   //gen surface
   std::vector<EVec3f> Vs;
   std::vector<TPoly > Ps;
 
-  if ( BInWindow3D(EVec3f(0, 0, 0), cuboid, cam_pos))
+  if ( IsInCuboid(cam_pos, EVec3f(0, 0, 0), cuboid))
   {
     Vs.push_back(cam_pos);
 
@@ -586,12 +590,12 @@ void CrssecCore::CreateCurvedCrssec_(
     }
   }
 
-  m_curve_crssec.Initialize(Vs, Ps);
+  m_curve_crssec.Init(Vs, Ps);
 
 
   m_curve_crssec_norm << 0, 0, 0;
-  for (int i = 0; i < m_curve_crssec.m_vSize; ++i) 
-    m_curve_crssec_norm += m_curve_crssec.m_vNorms[i];
+  for (int i = 0; i < m_curve_crssec.GetNumVerts(); ++i) 
+    m_curve_crssec_norm += m_curve_crssec.m_vert_norms[i];
   m_curve_crssec_norm.normalize();
 
 }

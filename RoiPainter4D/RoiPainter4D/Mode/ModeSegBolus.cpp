@@ -1,7 +1,7 @@
 #pragma unmanaged
 #include "ModeSegBolus.h"
 #include "ModeCommonTools.h"
-#include "CrsSecCore.h"
+#include "CrssecCore.h"
 #include "ImageCore.h"
 #include "ModeCore.h"
 
@@ -14,6 +14,7 @@
 #pragma unmanaged
 
 #include "tqueue.h"
+#include "tvolumeutil.h"
 
 using namespace RoiPainter4D;
 #pragma warning(disable : 4996)
@@ -383,7 +384,7 @@ void ModeSegBolus::SaveCylinderInfoAsTextFile(std::string file_path )
 	  fp << "num_of_cp:    " << m_cylinders[ci].GetControlPointNum() << "\n";
 		for (const auto& cp : m_cylinders[ci].GetControlPoints() )
 		{
-			fp << cp.x() << " " << cp.y() << " " << cp.z() << "\n";
+			WriteToFstream(fp, cp);
 		}
 	}
 	fp.close();
@@ -431,7 +432,7 @@ void ModeSegBolus::LoadCylinderInfoFromTextFile(std::string filePath, bool to_pe
     std::cout << ncp;
 
     std::vector<EVec3f> cps(ncp);
-    for( int i = 0; i < ncp; ++i) ifs >> cps[i][0] >> cps[i][1] >> cps[i][2]; 
+    for( int i = 0; i < ncp; ++i) ReadFromFstream(ifs, cps[i]);
 
     m_cylinders.push_back( GeneralizedCylinder(r1,r2,tw,cps));
   }
@@ -568,7 +569,7 @@ void ModeSegBolus::FillInCylinder()
 void ModeSegBolus::AddNewCylinder()
 {
   const EVec3f cam_pos    = formMain_GetOgl()->GetCamPos();
-  const EVec3f cam_center = formMain_GetOgl()->GetCamCnt();
+  const EVec3f cam_center = formMain_GetOgl()->GetCamCenter();
   const EVec3f cam_up     = formMain_GetOgl()->GetCamUp();
 
   EVec3f cp1 = EVec3f( 0,  0,  0);
@@ -702,7 +703,7 @@ void ModeSegBolus::RunDilationOneFrame()
   byte* flg3d  = ImageCore::GetInst()->m_flg4d[frame_idx];
 
   std::cout << "RunDilationOneFrame...\n";
-  Dilate3D(reso[0], reso[1], reso[2], flg3d );
+  Dilate3D(reso, flg3d );
   
   //はみ出しチェック
   for(int i=0; i < num_voxels; ++i) 
@@ -735,7 +736,7 @@ void ModeSegBolus::RunDilationAllFrame()
   for (int fI = 0; fI < num_frames; ++fI)
   {
     byte* flg3d = flg4d[fI];
-    Dilate3D(reso[0], reso[1], reso[2], flg3d );
+    Dilate3D(reso, flg3d );
 
     //はみ出しチェック
     for (int i=0; i < num_voxels; ++i) 

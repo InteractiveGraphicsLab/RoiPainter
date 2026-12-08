@@ -30,7 +30,7 @@ class ModeSegStrokeFfd : public ModeInterface
   CagedMeshSequence m_meshseq;
 
   // Curve Mode
-  std::vector<std::vector<PlanarCurve>> m_curves       ; // [framd_idx][curve_idx]
+  std::vector<std::vector<PlanarCurve>> m_curves       ; // [frame_idx][curve_idx]
   std::vector<SharedCurves>             m_shared_curves; // [curve_idx]
 
   PlanarCurveSelectionInfo m_select_info;
@@ -38,7 +38,7 @@ class ModeSegStrokeFfd : public ModeInterface
   // Cage Mode
   ORTHO_HANDLE_ID m_draghandle_id;
   bool   m_b_draw_selectionrect; 
-  EVec3f m_selectrect[4];
+  std::vector<EVec3f> m_selectrect; // 選択矩形の4隅
 
   typedef struct
   {

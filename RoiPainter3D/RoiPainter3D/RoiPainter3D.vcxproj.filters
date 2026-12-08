@@ -45,25 +45,25 @@
     <ClInclude Include="FormVisParam.h">
       <Filter>Forms</Filter>
     </ClInclude>
-    <ClInclude Include="mode\ModeVizNormal.h">
+    <ClInclude Include="mode\ModeVisNormal.h">
       <Filter>MODE</Filter>
     </ClInclude>
     <ClInclude Include="mode\GlslShader.h">
       <Filter>MODE</Filter>
     </ClInclude>
-    <ClInclude Include="CrsSecCore.h">
+    <ClInclude Include="CrssecCore.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
     <ClInclude Include="FormVisNorm.h">
       <Filter>Forms</Filter>
     </ClInclude>
-    <ClInclude Include="mode\ModeVizMask.h">
+    <ClInclude Include="mode\ModeVisMask.h">
       <Filter>MODE</Filter>
     </ClInclude>
     <ClInclude Include="FormVisMask.h">
       <Filter>Forms</Filter>
     </ClInclude>
-    <ClInclude Include="climessagebox.h">
+    <ClInclude Include="CliMessageBox.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
     <ClInclude Include="FormStackOrder.h">
@@ -168,9 +168,6 @@
     <ClInclude Include="..\..\COMMON\tqueue.h">
       <Filter>COMMON</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\COMMON\ttrianglesoup.h">
-      <Filter>COMMON</Filter>
-    </ClInclude>
     <ClInclude Include="..\..\3rdParty\dcmtk\tdcmtk.h">
       <Filter>3rdparty</Filter>
     </ClInclude>
@@ -186,8 +183,11 @@
     <ClInclude Include="FormMdlPlaceLMKs.h">
       <Filter>Forms</Filter>
     </ClInclude>
-    <ClInclude Include="mode\ModeMdlPlaceLMKs.h">
+    <ClInclude Include="mode\ModeMdlPlaceLandmarks.h">
       <Filter>MODE</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\COMMON\tvolumeutil.h">
+      <Filter>COMMON</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
@@ -208,19 +208,19 @@
     <ClCompile Include="ImageCore.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
-    <ClCompile Include="mode\ModeVizNormal.cpp">
+    <ClCompile Include="mode\ModeVisNormal.cpp">
       <Filter>MODE</Filter>
     </ClCompile>
     <ClCompile Include="mode\GlslShader.cpp">
       <Filter>MODE</Filter>
     </ClCompile>
-    <ClCompile Include="CrsSecCore.cpp">
+    <ClCompile Include="CrssecCore.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
     <ClCompile Include="ViewAngleCore.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
-    <ClCompile Include="mode\ModeVizMask.cpp">
+    <ClCompile Include="mode\ModeVisMask.cpp">
       <Filter>MODE</Filter>
     </ClCompile>
     <ClCompile Include="mode\ModeSegGCut.cpp">
@@ -307,9 +307,6 @@
     <ClCompile Include="..\..\COMMON\tmesh.cpp">
       <Filter>COMMON</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\COMMON\ttrianglesoup.cpp">
-      <Filter>COMMON</Filter>
-    </ClCompile>
     <ClCompile Include="..\..\3rdParty\dcmtk\tdcmtk.cpp">
       <Filter>3rdparty</Filter>
     </ClCompile>
@@ -322,8 +319,11 @@
     <ClCompile Include="FormMdlPlaceLMKs.cpp">
       <Filter>Forms</Filter>
     </ClCompile>
-    <ClCompile Include="mode\ModeMdlPlaceLMKs.cpp">
+    <ClCompile Include="mode\ModeMdlPlaceLandmarks.cpp">
       <Filter>MODE</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\COMMON\tvolumeutil.cpp">
+      <Filter>COMMON</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>

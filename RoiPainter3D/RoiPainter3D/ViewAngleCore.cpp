@@ -143,7 +143,7 @@ int  ViewAngleCore::PickIndicator
     const EVec2i &cursor_pos    // 
 )
 {
-  if (!ogl.IsDrawing()) ogl.oglMakeCurrent();
+  if (!ogl.IsDrawing()) ogl.OglMakeCurrent();
 
   EVec2i point(cursor_pos[0], screen_height - cursor_pos[1]);
 

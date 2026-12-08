@@ -3,7 +3,7 @@
 #pragma unmanaged
 
 #include "ModeInterface.h"
-#include "ttrianglesoup.h"
+#include "tmesh.h"
 #include <vector>
 #include <set>
 
@@ -20,14 +20,14 @@
 //-----------------------------------------------
 
 
-class ModeSegRigidICP : public ModeInterface
+class ModeSegRigidIcp : public ModeInterface
 {
   //iso surfaces 等値面
   int m_isovalue;
-  std::vector<TTriangleSoup> m_isosurfaces;
+  std::vector<TMesh> m_isosurfaces;
 
   //surface for fitting (各frameにfittingする面と行列)
-  TTriangleSoup       m_source_surface;
+  TMesh               m_source_surface;
   std::vector<EMat4d> m_icpmats;
 
   //Cut Stroke
@@ -44,11 +44,11 @@ class ModeSegRigidICP : public ModeInterface
   bool   m_b_show_source_and_iso_surface;
   bool   m_b_modified;
 
-  ModeSegRigidICP();
+  ModeSegRigidIcp();
 public:
-  ~ModeSegRigidICP();
+  ~ModeSegRigidIcp();
 
-  static ModeSegRigidICP* GetInst() { static ModeSegRigidICP p; return &p; }
+  static ModeSegRigidIcp* GetInst() { static ModeSegRigidIcp p; return &p; }
 
   // overload functions ---------------------------------------------
   MODE_ID GetModeID() { return MODE_SEG_RIGIDICP; }

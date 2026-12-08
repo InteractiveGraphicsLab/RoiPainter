@@ -128,7 +128,7 @@ int  ViewIndiCore::PickIndicator(
 {
   if (ogl == nullptr) return 0;
 
-  if (!ogl->IsDrawing()) ogl->oglMakeCurrent();
+  if (!ogl->IsDrawing()) ogl->OglMakeCurrent();
   p[1] = curViewH - p[1];
 
   //set camera

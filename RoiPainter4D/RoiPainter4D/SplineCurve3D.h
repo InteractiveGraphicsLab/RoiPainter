@@ -7,7 +7,7 @@
 
 //0<= t <=N-1  で等間隔パラメトライズ (Nはデータの個数)
 //折れ線で表現
-class SplineCurve_3D
+class SplineCurve3D
 {
 private:
 	int sampling_num_onesegment_;
@@ -15,17 +15,17 @@ private:
 	std::vector<EVec3f> verts_;
 
 public:
-	SplineCurve_3D();
-	SplineCurve_3D(const std::vector<EVec3f>&);
-	SplineCurve_3D(const EVec3f*, int pointNum);
+	SplineCurve3D();
+	SplineCurve3D(const std::vector<EVec3f>&);
+	SplineCurve3D(const EVec3f*, int pointNum);
 
-	SplineCurve_3D(const SplineCurve_3D& curve) { copyCurve(curve); }
-	SplineCurve_3D& operator=(const SplineCurve_3D& curve) { copyCurve(curve); return *this; }
+	SplineCurve3D(const SplineCurve3D& curve) { copyCurve(curve); }
+	SplineCurve3D& operator=(const SplineCurve3D& curve) { copyCurve(curve); return *this; }
 	
-	void copyCurve(const SplineCurve_3D& curve);
+	void copyCurve(const SplineCurve3D& curve);
 
 
-	~SplineCurve_3D();
+	~SplineCurve3D();
 
 
 	void addControlPoint(const EVec3f& point);

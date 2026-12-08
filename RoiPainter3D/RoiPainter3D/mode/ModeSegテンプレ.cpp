@@ -3,7 +3,7 @@
 
 #include "ImageCore.h"
 #include "ModeCore.h"
-#include "CrsSecCore.h"
+#include "CrssecCore.h"
 
 #include "FormMain.h"
 #include "FormVisParam.h"

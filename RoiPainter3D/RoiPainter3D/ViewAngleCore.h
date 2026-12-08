@@ -18,7 +18,7 @@ class OglForCLI;
 
 class ViewAngleCore
 {
-  OGLImage2D4 m_texture;
+  OglImage2D m_texture;
 
   ViewAngleCore();
 public:

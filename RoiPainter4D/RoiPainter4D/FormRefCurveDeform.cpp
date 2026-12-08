@@ -173,9 +173,9 @@ System::Void FormRefCurveDeform::m_btn_import_mha_meshes_Click(System::Object^ s
   dialog.Multiselect = true;
   if (dialog.ShowDialog() != System::Windows::Forms::DialogResult::OK) return;
 
-  std::vector<std::wstring> file_paths;
+  std::vector<std::string> file_paths;
   for each (String^ path in dialog.FileNames)
-    file_paths.push_back(msclr::interop::marshal_as<std::wstring>(path));
+    file_paths.push_back(msclr::interop::marshal_as<std::string>(path));
   std::string error;
   if (!ModeRefCurveDeform::GetInst()->ImportMeshSequenceFromMha(file_paths, error))
     ShowMsgDlg_OK(error.c_str(), "Import MHA meshes");

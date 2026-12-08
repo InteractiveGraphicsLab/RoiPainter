@@ -14,17 +14,17 @@
 #include <vector>
 
 
-class ModeVizMask : public ModeInterface
+class ModeVisMask : public ModeInterface
 {
   bool                m_bDrawStr;
   std::vector<EVec3f> m_stroke;
 
-  ModeVizMask();
+  ModeVisMask();
 public:
-  ~ModeVizMask();
+  ~ModeVisMask();
 
-  static ModeVizMask* getInst() { 
-    static ModeVizMask p; 
+  static ModeVisMask* getInst() { 
+    static ModeVisMask p; 
     return &p; 
   }
 

@@ -5,7 +5,6 @@
 
 #include "ModeInterface.h"
 #include "tmesh.h"
-#include "ttrianglesoup.h"
 #include <vector>
 #include <set>
 
@@ -22,11 +21,11 @@
 //-----------------------------------------------
 
 
-class ModePlaceCPs : public ModeInterface
+class ModePlaceCps : public ModeInterface
 {
   //等値面情報
   int                        m_isovalue;
-  std::vector<TTriangleSoup> m_isosurfaces;
+  std::vector<TMesh> m_isosurfaces;
 
   //Cut Stroke
   bool m_b_draw_stroke;
@@ -45,11 +44,11 @@ class ModePlaceCPs : public ModeInterface
   std::vector<EMat4f> m_template_rottrans;//rigid transform
 
 
-  ModePlaceCPs();
+  ModePlaceCps();
 public:
-  ~ModePlaceCPs();
+  ~ModePlaceCps();
 
-  static ModePlaceCPs* GetInst() { static ModePlaceCPs p; return &p; }
+  static ModePlaceCps* GetInst() { static ModePlaceCps p; return &p; }
 
   // overload functions ---------------------------------------------
   MODE_ID GetModeID() { return MODE_SEG_RIGIDICP; }

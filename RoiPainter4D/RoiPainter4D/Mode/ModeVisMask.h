@@ -11,12 +11,12 @@
 // not used
 //-----------------------------------------------
 
-class ModeVizMask : public ModeInterface
+class ModeVisMask : public ModeInterface
 {
-  ModeVizMask();
+  ModeVisMask();
 public:
-  ~ModeVizMask();
-  static ModeVizMask* GetInst() { static ModeVizMask p; return &p; }
+  ~ModeVisMask();
+  static ModeVisMask* GetInst() { static ModeVisMask p; return &p; }
 
   // overload functions ---------------------------------------------
   MODE_ID GetModeID() { return MODE_VIS_MASK; }

@@ -1,6 +1,6 @@
 #pragma unmanaged
 
-#include "SplineCurve_3D.h"
+#include "SplineCurve3D.h"
 #include "gl/glew.h"
 #include <gl/gl.h> 
 #include <gl/glu.h> 
@@ -11,10 +11,10 @@
 #define DEFAULT_SAMPLING_NUM 6
 
 
-SplineCurve_3D::SplineCurve_3D(){ sampling_num_onesegment_ = DEFAULT_SAMPLING_NUM; }
+SplineCurve3D::SplineCurve3D(){ sampling_num_onesegment_ = DEFAULT_SAMPLING_NUM; }
 
 
-SplineCurve_3D::SplineCurve_3D(const std::vector<EVec3f>& ctrlPoints)
+SplineCurve3D::SplineCurve3D(const std::vector<EVec3f>& ctrlPoints)
 {
 	sampling_num_onesegment_ = DEFAULT_SAMPLING_NUM;
 	
@@ -25,7 +25,7 @@ SplineCurve_3D::SplineCurve_3D(const std::vector<EVec3f>& ctrlPoints)
 }
 
 
-SplineCurve_3D::SplineCurve_3D(const EVec3f* points, int pointNum)
+SplineCurve3D::SplineCurve3D(const EVec3f* points, int pointNum)
 {
 	sampling_num_onesegment_ = DEFAULT_SAMPLING_NUM;
 	
@@ -36,10 +36,10 @@ SplineCurve_3D::SplineCurve_3D(const EVec3f* points, int pointNum)
 }
 
 
-SplineCurve_3D::~SplineCurve_3D(){ }
+SplineCurve3D::~SplineCurve3D(){ }
 
 
-void SplineCurve_3D::copyCurve(const SplineCurve_3D& curve)
+void SplineCurve3D::copyCurve(const SplineCurve3D& curve)
 {
 	this->clear();
 
@@ -49,7 +49,7 @@ void SplineCurve_3D::copyCurve(const SplineCurve_3D& curve)
 }
 
 
-void SplineCurve_3D::addControlPoint(const EVec3f& point)
+void SplineCurve3D::addControlPoint(const EVec3f& point)
 {
 	control_points_.push_back(point);   
   createSpline();
@@ -57,7 +57,7 @@ void SplineCurve_3D::addControlPoint(const EVec3f& point)
 
 
 
-void SplineCurve_3D::moveControlPoint(const EVec3f& coordinate, int pointI)
+void SplineCurve3D::moveControlPoint(const EVec3f& coordinate, int pointI)
 {
 	if ( pointI < 0 || pointI >= (int)control_points_.size() ) return;
 
@@ -65,7 +65,7 @@ void SplineCurve_3D::moveControlPoint(const EVec3f& coordinate, int pointI)
 }
 
 
-void SplineCurve_3D::removeControlPoint(int pointI)
+void SplineCurve3D::removeControlPoint(int pointI)
 {
 	if ( (int)control_points_.size() <= pointI || 0 > pointI ) return;
 
@@ -74,7 +74,7 @@ void SplineCurve_3D::removeControlPoint(int pointI)
 
 
 
-void SplineCurve_3D::createSpline()
+void SplineCurve3D::createSpline()
 {
 	verts_.clear();
 	if (control_points_.size() < 2) return ;
@@ -89,7 +89,7 @@ void SplineCurve_3D::createSpline()
 }
 
 //スプライン曲線を折れ線近似。折れ線の頂点がすべてのcontrol_pointを通り、かつ、頂点の重複が無いようにする
-void SplineCurve_3D::sampling(const EVecXf* const splineCoefficients)
+void SplineCurve3D::sampling(const EVecXf* const splineCoefficients)
 {
 	if (control_points_.size() < 2) return ;
 
@@ -125,7 +125,7 @@ void SplineCurve_3D::sampling(const EVecXf* const splineCoefficients)
 
 
 //Ax = bを解く
-EVecXf SplineCurve_3D::calcSplineCoefficient(const EMatXf& A, const EVecXf& b) const
+EVecXf SplineCurve3D::calcSplineCoefficient(const EMatXf& A, const EVecXf& b) const
 {
 	if ( (int)control_points_.size() < 2 ) return EVecXf();
 
@@ -138,7 +138,7 @@ EVecXf SplineCurve_3D::calcSplineCoefficient(const EMatXf& A, const EVecXf& b) c
 
 
 //Ax = b のAをcontrol_points_から生成
-EMatXf SplineCurve_3D::makeLeftSideMatrix() const
+EMatXf SplineCurve3D::makeLeftSideMatrix() const
 {
 	if ( control_points_.size() < 2 ) EMatXf();
 
@@ -185,7 +185,7 @@ EMatXf SplineCurve_3D::makeLeftSideMatrix() const
 }
 
 // Ax = b のbを1次元分のみ生成。x: 0  y: 1  z: 2 
-EVecXf SplineCurve_3D::makeRightSideVector(int xyz) const
+EVecXf SplineCurve3D::makeRightSideVector(int xyz) const
 {
 	if ( control_points_.size() < 2 ) return EVecXf();
 
@@ -214,19 +214,19 @@ EVecXf SplineCurve_3D::makeRightSideVector(int xyz) const
 }
 
 
-void SplineCurve_3D::rotation(const EMat3f& rotmat)
+void SplineCurve3D::rotation(const EMat3f& rotmat)
 {
 	for (int pointI = 0; pointI < (int)control_points_.size(); ++pointI)
 		moveControlPoint(rotmat * control_points_[pointI], pointI);
 }
 
-void SplineCurve_3D::translation(const EVec3f& translation)
+void SplineCurve3D::translation(const EVec3f& translation)
 {
 	for (int pointI = 0; pointI < (int)control_points_.size(); ++pointI)
 		moveControlPoint(control_points_[pointI] + translation, pointI);
 }
 
-void SplineCurve_3D::convertAffine(
+void SplineCurve3D::convertAffine(
 		const std::vector<EMat3f>& mats, 
 		const std::vector<EVec3f>& translations)
 {
@@ -241,7 +241,7 @@ void SplineCurve_3D::convertAffine(
 	}
 }
 
-void SplineCurve_3D::convertHomography(const EMat4f& mat)
+void SplineCurve3D::convertHomography(const EMat4f& mat)
 {
   for (size_t pointI = 0; pointI < control_points_.size(); ++pointI)
   {
@@ -261,12 +261,12 @@ void SplineCurve_3D::convertHomography(const EMat4f& mat)
 
 
 
-void SplineCurve_3D::drawCurve(const EVec3f& rgb, const float lineWidth) const
+void SplineCurve3D::drawCurve(const EVec3f& rgb, const float lineWidth) const
 {
 	drawCurve(EVec4f(rgb[0], rgb[1], rgb[2], 1.0), lineWidth);
 }
 
-void SplineCurve_3D::drawCurve(const EVec4f& rgba, const float lineWidth) const
+void SplineCurve3D::drawCurve(const EVec4f& rgba, const float lineWidth) const
 {
   if ((int)control_points_.size() < 2) return;
 

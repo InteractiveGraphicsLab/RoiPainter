@@ -12,15 +12,15 @@ class OglForCLI;
 
 enum MODE_ID
 {
-	MODE_VIS_NORMAL    , // ModeVizNormal       
-	MODE_VIS_MASK      , // ModeVizMask         
+	MODE_VIS_NORMAL    , // ModeVisNormal       
+	MODE_VIS_MASK      , // ModeVisMask         
 
 	MODE_REF_STRKTRIM ,  // ModeRefStrkTrim     
 	MODE_REF_CURVEDEFORM,// ModeRefCurveDeform, FormRefCurveDeform (by Yuki Kimura, 2024)
 
 	MODE_SEG_PIXPAINT ,  // ModeSegPixPaint
 	MODE_SEG_REGGROW  ,  // ModeSegRegGrow     
-	MODE_SEG_RIGIDICP ,  // ModeSegRigidICP    (SJTrackerより)
+	MODE_SEG_RIGIDICP ,  // ModeSegRigidIcp    (SJTrackerより)
 	MODE_SEG_LCLRGROW ,  // ModeSegLocalRGrow  (Local Region Growing by Hikaru Shionozaki)
 	MODE_SEG_BOLUS    ,  // ModeSegBolus       (by Shionozaki Thesis )
   MODE_SEG_JTRACKER ,  // ModeJontTracker    (For Hokkaidou Univ)

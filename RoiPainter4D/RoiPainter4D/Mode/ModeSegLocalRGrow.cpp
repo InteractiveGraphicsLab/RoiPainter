@@ -87,7 +87,7 @@ void ModeSegLocalRGrow::StartMode()
   m_seeds.clear();
 
   m_cp_radius = 2.0f * ImageCore::GetInst()->GetPitch().x();
-  m_unitsphere.InitializeAsSphere(1.0, 20, 20);
+  m_unitsphere.InitAsSphere(1.0, 20, 20);
 
   //initialize vFlg 0, 1
   ImageCore::GetInst()->InitializeFlg4dByMask(formMain_SetProgressValue);
@@ -458,9 +458,9 @@ void ModeSegLocalRGrow::DrawScene(
       const EVec3f p = m_seeds[s].GetPosition( frame_idx );
       const float  r = m_cp_radius;
       if ( s == m_active_seed_id ) 
-        TMesh::DrawSphere(p, r, COLOR_R, COLOR_RH, COLOR_W, COLOR_SHIN64);
+        TMesh::DrawSphere(p, r, C_RED, C_DARK_RED, C_WHITE, C_SHIN64);
       else                            
-        TMesh::DrawSphere(p, r, COLOR_G, COLOR_G , COLOR_W, COLOR_SHIN64);
+        TMesh::DrawSphere(p, r, C_GREEN, C_GREEN , C_WHITE, C_SHIN64);
     }
   }
 

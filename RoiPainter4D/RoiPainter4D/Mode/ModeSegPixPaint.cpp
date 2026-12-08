@@ -3,7 +3,7 @@
 #include "ModeCommonTools.h"
 #include "ImageCore.h"
 #include "ModeCore.h"
-#include "CrsSecCore.h"
+#include "CrssecCore.h"
 
 #pragma managed
 #include "FormMain.h"
@@ -169,10 +169,8 @@ static void t_addPixsInsideLasso
 	const int H = reso[1];
 	const int D = reso[2], WH = W*H;
 
-  std::vector<EVec3f> lasso;
   const int new_num = std::max( 10, std::min( (int)lasso_stroke.size(), (int)( VertsLength(lasso_stroke, true)/pitch[0]) ));
-
-  VertsResampleEqualInterval( new_num, lasso_stroke, lasso);
+  const std::vector<EVec3f> lasso = VertsResample(new_num, lasso_stroke);
 
   //compute bounding box
   EVec3f tmp_min, tmp_max;

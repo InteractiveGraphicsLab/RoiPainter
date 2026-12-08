@@ -4,17 +4,16 @@
 #include <vector>
 #include <set>
 #include "tmesh.h"
-#include "ttrianglesoup.h"
 
 #pragma unmanaged
 
 
-class ModeMdlPlaceLMKs : public ModeInterface
+class ModeMdlPlaceLandmarks : public ModeInterface
 {
 private:
 	// 等値面
 	int m_isovalue;
-	TTriangleSoup m_isosurface;
+	TMesh m_isosurface;
 
 	// landmark
 	int m_drag_lmk_ID;
@@ -22,11 +21,11 @@ private:
 	float m_lmk_radius;
 	TMesh m_lmk_mesh;
 
-	ModeMdlPlaceLMKs();
+	ModeMdlPlaceLandmarks();
 public:
-	static ModeMdlPlaceLMKs* GetInst() 
+	static ModeMdlPlaceLandmarks* GetInst() 
 	{
-		static ModeMdlPlaceLMKs p;
+		static ModeMdlPlaceLandmarks p;
 		return &p;
 	}
 
