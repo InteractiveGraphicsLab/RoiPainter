@@ -34,7 +34,6 @@ int main()
     
   ModeCore  ::GetInst();
   ImageCore ::GetInst();
-  CrssecCore::GetInst();
 
   ModeVisMask::getInst();
   ModeVisNormal::getInst();

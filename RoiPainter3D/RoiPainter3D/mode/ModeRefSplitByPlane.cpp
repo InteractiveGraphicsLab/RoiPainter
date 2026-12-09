@@ -210,7 +210,7 @@ void ModeRefSplitByPlane::LBtnUp(const EVec2i& p, OglForCLI* ogl)
   if (m_b_drawstroke)
   {
     EVec3f cuboid = ImageCore::GetInst()->GetCuboid();
-    CrssecCore::GetInst()->GenerateCurvedCrssec(cuboid, ogl->GetCamPos(), m_stroke);
+    CrssecCore::GenerateCurvedCrssec(cuboid, ogl->GetCamPos(), m_stroke);
   }
 
   ogl->BtnUp();

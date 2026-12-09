@@ -93,16 +93,15 @@ void ModeSegParallelWires::StartMode ()
   m_planeyz_idx = W / 2;
   m_planezx_idx = H / 2;
   
-  float xy_pos = (m_planexy_idx + 0.5f) * (1.0f / D);
-  float yz_pos = (m_planeyz_idx + 0.5f) * (1.0f / W);
-  float zx_pos = (m_planezx_idx + 0.5f) * (1.0f / H);
-  CrssecCore::GetInst()->SetPlaneXyPosition( xy_pos );
-  CrssecCore::GetInst()->SetPlaneYzPosition( yz_pos );
-  CrssecCore::GetInst()->SetPlaneZxPosition( zx_pos );
+  //平面をスライスの中心に置く
+  const EVec3f pitch  = ImageCore::GetInst()->GetPitch();
+  const EVec3f cuboid = ImageCore::GetInst()->GetCuboid();
+  CrssecCore::SetPlanePosition(CRSSEC_XY, (m_planexy_idx + 0.5f) * pitch[2], cuboid);
+  CrssecCore::SetPlanePosition(CRSSEC_YZ, (m_planeyz_idx + 0.5f) * pitch[0], cuboid);
+  CrssecCore::SetPlanePosition(CRSSEC_ZX, (m_planezx_idx + 0.5f) * pitch[1], cuboid);
   
-  CrssecCore::GetInst()->ClearCurvedCrossec();
+  CrssecCore::ClearCurvedCrssec();
 
-  EVec3f pitch  = ImageCore::GetInst()->GetPitch();
   float  base_r = (pitch[0] + pitch[1] + pitch[2]) / 3.0f;
   float r = PW_CPSIZE_MIN + (PW_CPSIZE_MAX - PW_CPSIZE_MIN) * 0.5;
   SplineWire::SetCtrlPtRadius(r * base_r);    
@@ -412,30 +411,29 @@ void ModeSegParallelWires::MouseWheel(
 
   int W,H,D;
   std::tie(W,H,D) = ImageCore::GetInst()->GetResolution3();
+  const EVec3f pitch  = ImageCore::GetInst()->GetPitch();
+  const EVec3f cuboid = ImageCore::GetInst()->GetCuboid();
   
   if ( trgt_id == CRSSEC_XY )
   {
     m_planexy_idx += (zDelta>0)?1:-1;
     m_planexy_idx = Crop<int>(0, D-1,m_planexy_idx);
 
-    float xy_pos = (m_planexy_idx + 0.5f) * (1.0f / D);
-    CrssecCore::GetInst()->SetPlaneXyPosition( xy_pos );
+    CrssecCore::SetPlanePosition(CRSSEC_XY, (m_planexy_idx + 0.5f) * pitch[2], cuboid);
   } 
   else if (trgt_id == CRSSEC_YZ) 
   { 
     m_planeyz_idx += (zDelta>0)?1:-1;
     m_planeyz_idx = Crop<int>(0, W-1,m_planeyz_idx);
 
-    float yz_pos = (m_planeyz_idx + 0.5f) * (1.0f / W);
-    CrssecCore::GetInst()->SetPlaneYzPosition( yz_pos );
+    CrssecCore::SetPlanePosition(CRSSEC_YZ, (m_planeyz_idx + 0.5f) * pitch[0], cuboid);
   } 
   else if (trgt_id == CRSSEC_ZX)
   {
     m_planezx_idx += (zDelta>0)?1:-1;
     m_planezx_idx = Crop<int>(0, H-1,m_planezx_idx);
 
-    float zx_pos = (m_planezx_idx + 0.5f) * (1.0f / H);
-    CrssecCore::GetInst()->SetPlaneZxPosition( zx_pos );
+    CrssecCore::SetPlanePosition(CRSSEC_ZX, (m_planezx_idx + 0.5f) * pitch[1], cuboid);
   } 
 
   RedrawScene();
@@ -457,30 +455,29 @@ void ModeSegParallelWires::KeyDown(int nChar)
  
     int W,H,D;
     std::tie(W,H,D) = ImageCore::GetInst()->GetResolution3();
+    const EVec3f pitch  = ImageCore::GetInst()->GetPitch();
+    const EVec3f cuboid = ImageCore::GetInst()->GetCuboid();
   
     if ( FormParallelWires_bPlaneXY() )
     {
       m_planexy_idx += step;
       m_planexy_idx = Crop<int>(0, D-1,m_planexy_idx);
 
-      float xy_pos = (m_planexy_idx + 0.5f) * (1.0f / D);
-      CrssecCore::GetInst()->SetPlaneXyPosition( xy_pos );
+      CrssecCore::SetPlanePosition(CRSSEC_XY, (m_planexy_idx + 0.5f) * pitch[2], cuboid);
     } 
     else if ( FormParallelWires_bPlaneYZ() ) 
     { 
       m_planeyz_idx += step;
       m_planeyz_idx = Crop<int>(0, W-1,m_planeyz_idx);
 
-      float yz_pos = (m_planeyz_idx + 0.5f) * (1.0f / W);
-      CrssecCore::GetInst()->SetPlaneYzPosition( yz_pos );
+      CrssecCore::SetPlanePosition(CRSSEC_YZ, (m_planeyz_idx + 0.5f) * pitch[0], cuboid);
     } 
     else if ( FormParallelWires_bPlaneZX() )
     {
       m_planezx_idx += step;
       m_planezx_idx = Crop<int>(0, H-1,m_planezx_idx);
 
-      float zx_pos = (m_planezx_idx + 0.5f) * (1.0f / H);
-      CrssecCore::GetInst()->SetPlaneZxPosition( zx_pos );
+      CrssecCore::SetPlanePosition(CRSSEC_ZX, (m_planezx_idx + 0.5f) * pitch[1], cuboid);
     } 
     RedrawScene();
   }

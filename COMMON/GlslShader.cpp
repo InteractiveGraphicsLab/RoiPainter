@@ -405,5 +405,4 @@ void DrawCuboidSlices(
 
   glDisable(GL_DEPTH_TEST);
   glDepthMask(true);
-
 }

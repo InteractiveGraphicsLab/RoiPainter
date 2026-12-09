@@ -135,7 +135,7 @@ void ModeRefStrokeTrim::LBtnUp(const EVec2i &p, OglForCLI *ogl)
   if (m_b_draw_cutstroke)
   {
     EVec3f cube = ImageCore::GetInst()->GetCuboidF();
-    CrssecCore::CreateCurvedCrssec(cube, ogl->GetCamPos(), m_stroke3d);
+    CrssecCore::GenerateCurvedCrssec(cube, ogl->GetCamPos(), m_stroke3d);
   }
 
 	if(m_b_draw_trimstroke)

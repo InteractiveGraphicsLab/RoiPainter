@@ -86,7 +86,7 @@ void ModeSegVoxelPaint::StartMode()
     return;
   }
 
-  CrssecCore::GetInst()->ClearCurvedCrossec();
+  CrssecCore::ClearCurvedCrssec();
 
   //Lock/Unlock pitch box 
   formVisParam_UnlockPitchBox();

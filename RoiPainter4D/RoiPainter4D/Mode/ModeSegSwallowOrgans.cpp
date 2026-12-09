@@ -329,7 +329,7 @@ void ModeSegSwallowOrgans::LBtnUp(const EVec2i& p, OglForCLI* ogl)
   if (m_b_draw_cutstroke)
   {
     EVec3f c = ImageCore::GetCuboid();
-    CrssecCore::CreateCurvedCrssec(c, ogl->GetCamPos(), m_stroke);
+    CrssecCore::GenerateCurvedCrssec(c, ogl->GetCamPos(), m_stroke);
   }
 
   if (m_draghandle_id != OHDL_NON)
@@ -603,17 +603,18 @@ void ModeSegSwallowOrgans::DrawScene(
     glDepthMask(false);
     glEnable(GL_BLEND);
 
-    float planexy = b_xy ? CrssecCore::GetInst()->GetPlanePosXY() : -1;
-    float planeyz = b_yz ? CrssecCore::GetInst()->GetPlanePosYZ() : -1;
-    float planezx = b_zx ? CrssecCore::GetInst()->GetPlanePosZX() : -1;
+    //シェーダには [0,1] で渡す（平面を表示しないときは -1）
+    float crssec_x_01 = b_yz ? CrssecCore::GetPlanePosition(CRSSEC_YZ, cuboid) / cuboid[0] : -1;
+    float crssec_y_01 = b_zx ? CrssecCore::GetPlanePosition(CRSSEC_ZX, cuboid) / cuboid[1] : -1;
+    float crssec_z_01 = b_xy ? CrssecCore::GetPlanePosition(CRSSEC_XY, cuboid) / cuboid[2] : -1;
     if (!draw_bound)
     {
-      planexy = planeyz = planezx = -1;
+      crssec_x_01 = crssec_y_01 = crssec_z_01 = -1;
     }
 
     float opacity = draw_surf_trans ? (float)0.4 : (float)0;
     const auto &m = m_meshseq.GetMesh(frame_idx);
-    DrawMeshWithCrossecHL(m, planeyz, planezx, planexy, opacity, cuboid);
+    DrawMeshWithCrossecHL(m, crssec_x_01, crssec_y_01, crssec_z_01, opacity, cuboid);
 
     glDepthMask(true);
     glDisable(GL_BLEND);
@@ -633,9 +634,10 @@ void ModeSegSwallowOrgans::DrawScene(
   {
     glEnable(GL_LIGHTING);
     glDisable(GL_CULL_FACE);
-    float planexy = b_xy ? CrssecCore::GetInst()->GetPlanePosXY() : -1;
-    float planeyz = b_yz ? CrssecCore::GetInst()->GetPlanePosYZ() : -1;
-    float planezx = b_zx ? CrssecCore::GetInst()->GetPlanePosZX() : -1;
+    //シェーダには [0,1] で渡す（平面を表示しないときは -1）
+    float crssec_x_01 = b_yz ? CrssecCore::GetPlanePosition(CRSSEC_YZ, cuboid) / cuboid[0] : -1;
+    float crssec_y_01 = b_zx ? CrssecCore::GetPlanePosition(CRSSEC_ZX, cuboid) / cuboid[1] : -1;
+    float crssec_z_01 = b_xy ? CrssecCore::GetPlanePosition(CRSSEC_XY, cuboid) / cuboid[2] : -1;
 
     for (int i = 0; i < m_vismeshes.size(); ++i)
     {
@@ -651,7 +653,7 @@ void ModeSegSwallowOrgans::DrawScene(
       {
         glDepthMask(false);
         glEnable(GL_BLEND);
-        DrawMeshWithCrossecHL(m, planeyz, planezx, planexy, 0.4f, cuboid);
+        DrawMeshWithCrossecHL(m, crssec_x_01, crssec_y_01, crssec_z_01, 0.4f, cuboid);
         glDepthMask(true);
       }
     }
@@ -846,12 +848,9 @@ void ModeSegSwallowOrgans::FitCrssecToSelectedCageVtx()
   if (m_meshseq.GetNumSelectedVtx() <= 0) return;
 
   const int    frame_idx = formVisParam_getframeI();
-  const EVec3i reso = ImageCore::GetInst()->GetReso();
-  const EVec3f pitch = ImageCore::GetInst()->GetPitch();
+  const EVec3f cuboid = ImageCore::GetInst()->GetCuboidF();
   const EVec3f gc = m_meshseq.GetSelectedVtxCentroid(frame_idx);
-  CrssecCore::FitCrssecToPosition(reso, pitch, gc, CRSSEC_XY);
-  CrssecCore::FitCrssecToPosition(reso, pitch, gc, CRSSEC_YZ);
-  CrssecCore::FitCrssecToPosition(reso, pitch, gc, CRSSEC_ZX);
+  CrssecCore::FitCrssecToPosition(cuboid, gc, CRSSEC_NON); //3枚とも動かす
 }
 
 

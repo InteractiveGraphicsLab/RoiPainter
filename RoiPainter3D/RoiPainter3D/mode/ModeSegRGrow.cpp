@@ -96,7 +96,7 @@ void ModeSegRGrow::LBtnUp(const EVec2i &p, OglForCLI *ogl)
   {
     EVec3f cube = ImageCore::GetInst()->GetCuboid();
     EVec3f cpos = ogl->GetCamPos();
-    CrssecCore::GetInst()->GenerateCurvedCrssec(cube, cpos, m_stroke);
+    CrssecCore::GenerateCurvedCrssec(cube, cpos, m_stroke);
   }
 
   m_bL = m_b_drawstroke = false;

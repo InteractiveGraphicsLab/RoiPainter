@@ -134,7 +134,7 @@ void ModeSegBolus::LBtnUp(const EVec2i &p, OglForCLI *ogl)
   if (m_b_draw_cutstroke)
   {
     EVec3f cuboid = ImageCore::GetCuboid();
-    CrssecCore::CreateCurvedCrssec( cuboid, ogl->GetCamPos(), m_stroke);
+    CrssecCore::GenerateCurvedCrssec( cuboid, ogl->GetCamPos(), m_stroke);
   }
   m_bL = false;
   m_drag_cpid = -1;

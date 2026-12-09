@@ -51,8 +51,8 @@
     <ClInclude Include="..\..\COMMON\GlslShader.h">
       <Filter>COMMON</Filter>
     </ClInclude>
-    <ClInclude Include="CrssecCore.h">
-      <Filter>ヘッダー ファイル</Filter>
+    <ClInclude Include="..\..\COMMON\CrssecCore.h">
+      <Filter>COMMON</Filter>
     </ClInclude>
     <ClInclude Include="FormVisNorm.h">
       <Filter>Forms</Filter>
@@ -211,8 +211,8 @@
     <ClCompile Include="..\..\COMMON\GlslShader.cpp">
       <Filter>COMMON</Filter>
     </ClCompile>
-    <ClCompile Include="CrssecCore.cpp">
-      <Filter>ソース ファイル</Filter>
+    <ClCompile Include="..\..\COMMON\CrssecCore.cpp">
+      <Filter>COMMON</Filter>
     </ClCompile>
     <ClCompile Include="mode\ModeVisMask.cpp">
       <Filter>MODE</Filter>

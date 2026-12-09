@@ -69,7 +69,7 @@ void ModeVisMask::LBtnUp(const EVec2i &p, OglForCLI *ogl)
   if (m_bDrawStr)
   {
     EVec3f cube = ImageCore::GetInst()->GetCuboid();
-    CrssecCore::GetInst()->GenerateCurvedCrssec(cube, ogl->GetCamPos(), m_stroke);
+    CrssecCore::GenerateCurvedCrssec(cube, ogl->GetCamPos(), m_stroke);
   }
   m_bL = false;
   m_bDrawStr = false;
