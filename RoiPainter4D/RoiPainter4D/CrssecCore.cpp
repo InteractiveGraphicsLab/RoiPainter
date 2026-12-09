@@ -236,35 +236,6 @@ void t_drawAxis()
 
 
 
-void t_drawFrame(const EVec3f &cuboid)
-{
-  float x = cuboid[0];
-  float y = cuboid[1];
-  float z = cuboid[2];
-
-  float vtx[8][3] = {
-    {0,0,0},{x,0,0}, {x,y,0}, {0,y,0},
-    {0,0,z},{x,0,z}, {x,y,z}, {0,y,z}
-  };
-
-  static const int idx[12][2] = {
-    { 0,1 },{ 1,2 },{ 2,3 },{ 3,0 },
-    { 0,4 },{ 1,5 },{ 2,6 },{ 3,7 },
-    { 4,5 },{ 5,6 },{ 6,7 },{ 7,4 },
-  };
-
-  glDisable(GL_LIGHTING);
-  glColor3d(1, 1, 0.2);
-  glLineWidth(4);
-
-  glEnableClientState(GL_VERTEX_ARRAY);
-  glVertexPointer(3, GL_FLOAT, 0, vtx);
-  glDrawElements(GL_LINES, 12 * 2, GL_UNSIGNED_INT, idx);
-  glDisableClientState(GL_VERTEX_ARRAY);
-}
-
-
-
 class SortLessEq
 {
 public:
@@ -275,241 +246,6 @@ public:
     return rsLeft.first >= rsRight.first;
   }
 };
-
-
-
-void t_drawSlices(
-    const int sliceNum, 
-    const EVec3f &camP, 
-    const EVec3f &camF,
-    const EVec3f &cuboid)
-{
-  EVec3f camRay = (camF - camP).normalized();
-  const float  cx = (float)cuboid[0];
-  const float  cy = (float)cuboid[1];
-  const float  cz = (float)cuboid[2];
-
-
-  static int oneRing[8][3] = {
-    { 3,4,1 },{ 0,5,2 },{ 1,6,3 },{ 2,7,0 },
-    { 5,0,7 },{ 6,1,4 },{ 7,2,5 },{ 4,3,6 }
-  };
-
-  const EVec3f p[8] = {
-    EVec3f(0,0,0), EVec3f(cx,0,0), EVec3f(cx,cy, 0), EVec3f(0,cy,0),
-    EVec3f(0,0,cz), EVec3f(cx,0,cz), EVec3f(cx,cy,cz), EVec3f(0,cy,cz)
-  };
-
-  const float pDepth[8] = {
-    camRay.dot(p[0] - camP), camRay.dot(p[1] - camP), 
-    camRay.dot(p[2] - camP), camRay.dot(p[3] - camP),
-    camRay.dot(p[4] - camP), camRay.dot(p[5] - camP), 
-    camRay.dot(p[6] - camP), camRay.dot(p[7] - camP)
-  };
-
-  //sort 8 points by distance from camP --> verts
-  std::multimap<float, int> tmp_verts;
-  for (auto i = 0; i < 8; ++i) tmp_verts.insert(std::make_pair(pDepth[i], i));
-
-  std::vector<std::pair<float, int>> verts;
-  for (auto it = tmp_verts.rbegin(); it != tmp_verts.rend(); ++it) verts.push_back(*it);
-
-  //gen edges for rendering
-  std::vector< std::vector<EVec2i> > TargetEdges(7);
-  std::vector< byte > vtxUsed(8, false);
-
-  for (int i = 0; i < 7; ++i) {
-    int  pivIdx = verts[i].second;
-    int  *ringI = oneRing[pivIdx];
-
-    vtxUsed[pivIdx] = true;
-
-    std::vector<EVec2i> &edgesI = TargetEdges[i];
-
-    if (i == 0) {
-      edgesI.push_back(EVec2i(pivIdx, ringI[0]));
-      edgesI.push_back(EVec2i(pivIdx, ringI[1]));
-      edgesI.push_back(EVec2i(pivIdx, ringI[2]));
-      continue;
-    }
-
-    bool vertexAlreadyComputed = false;
-    for (const auto it : TargetEdges[i - 1]) {
-
-      if (it[0] != pivIdx && it[1] != pivIdx) {
-        edgesI.push_back(it);
-      }
-      else if (!vertexAlreadyComputed) {
-        vertexAlreadyComputed = true;
-        if (ringI[0] == it[0] || ringI[0] == it[1]) {
-          if (!vtxUsed[ringI[1]]) edgesI.push_back(EVec2i(pivIdx, ringI[1]));
-          if (!vtxUsed[ringI[2]]) edgesI.push_back(EVec2i(pivIdx, ringI[2]));
-        }
-        else if (ringI[1] == it[0] || ringI[1] == it[1]) {
-          if (!vtxUsed[ringI[2]]) edgesI.push_back(EVec2i(pivIdx, ringI[2]));
-          if (!vtxUsed[ringI[0]]) edgesI.push_back(EVec2i(pivIdx, ringI[0]));
-        }
-        else {
-          if (!vtxUsed[ringI[0]]) edgesI.push_back(EVec2i(pivIdx, ringI[0]));
-          if (!vtxUsed[ringI[1]]) edgesI.push_back(EVec2i(pivIdx, ringI[1]));
-        }
-      }
-    }
-  }
-
-
-  struct Poly {
-    unsigned int p[3];
-    Poly(unsigned int i0, unsigned int i1, unsigned int i2)
-    {
-      p[0] = i0;
-      p[1] = i1;
-      p[2] = i2;
-    }
-  };
-
-  std::vector<EVec3f> vtx;
-  std::vector<EVec3f> tex;
-  std::vector<Poly>   ids;
-  vtx.reserve(sliceNum * 6);
-  tex.reserve(sliceNum * 6);
-  ids.reserve(sliceNum * 4);
-
-  const float  depthStart = verts.front().first;
-  const float  depthEnd = std::max(.0f, verts.back().first);
-  const float  SliceInterval = (depthStart - depthEnd) / sliceNum;
-
-  for (float depth = depthStart; depth > depthEnd; depth -= SliceInterval) {
-    int pivIdx = 0;
-    for (int kk = 0; kk < verts.size() - 1; ++kk) 
-      if (verts[kk].first >= depth && depth > verts[kk + 1].first)
-      {
-        pivIdx = kk;
-        break;
-      }
-
-    if (pivIdx < 0 || pivIdx >= 7)
-    {
-      std::cout << "strange error -------------------- \n";
-      break;
-    }
-
-    const int I = (int)vtx.size();
-
-    for (int kk = 0; kk < (int)TargetEdges[pivIdx].size(); ++kk)
-    {
-      const int idx_0 = TargetEdges[pivIdx][kk][0];
-      const int idx_1 = TargetEdges[pivIdx][kk][1];
-      const float d0 = pDepth[idx_0];
-      const float d1 = pDepth[idx_1];
-
-      if (fabs(d0 - d1) < 0.00001) break;
-
-      const EVec3f &pos = p[idx_0] + (p[idx_1] - p[idx_0]) * (depth - d0) / (d1 - d0);
-      vtx.push_back(pos);
-      tex.push_back(EVec3f(pos[0] / cx, pos[1] / cy, pos[2] / cz));
-      if (kk > 1) ids.push_back(Poly(I, I + kk - 1, I + kk));
-    }
-  }
-
-
-  glDisable(GL_CULL_FACE);
-
-  glDisable(GL_LIGHTING);
-  glEnable(GL_BLEND);
-  glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-  glEnable(GL_DEPTH_TEST);
-  glDepthMask(false);
-
-  glEnableClientState(GL_VERTEX_ARRAY);
-  glEnableClientState(GL_TEXTURE_COORD_ARRAY);
-  glVertexPointer(3, GL_FLOAT, 0, vtx.data());
-  glTexCoordPointer(3, GL_FLOAT, 0, tex.data());
-  glDrawElements(GL_TRIANGLES, 3 * (int)ids.size(), GL_UNSIGNED_INT, ids.data());
-  glDisableClientState(GL_VERTEX_ARRAY);
-  glDisableClientState(GL_TEXTURE_COORD_ARRAY);
-
-  glDisable(GL_DEPTH_TEST);
-  glDepthMask(true);
-
-}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-/*-----------------------------------------------------------------------------
-bool t_intersectRayToCuboid
-const EVec3f &rayP　: input ray point
-const EVec3f &rayD  : input ray direction
-EVec3f &nearP : output intersection point (close to rayP)
-EVec3f &farP  : output intersection point (far from rayP)
------------------------------------------------------------------------------*/
-bool t_intersectRayToCuboid(
-  const EVec3f &cube,
-  const EVec3f &rayP,
-  const EVec3f &rayD,
-  EVec3f &nearP,
-  EVec3f &farP)
-{
-  bool hasNear = false;
-  bool hasFar = false;
-
-  // 交点の丸め誤差を吸収するため、少し広げた直方体で判定する
-  const EVec3f bb_min = EVec3f::Constant(-0.001f);
-  const EVec3f bb_max = cube + EVec3f::Constant(0.001f);
-
-  for (int xyz = 0; xyz < 3; ++xyz)
-  {
-    if (rayD[xyz] == 0) continue;
-
-    float t1 = (cube[xyz] - rayP[xyz]) / rayD[xyz];
-    float t2 = (0 - rayP[xyz]) / rayD[xyz];
-    EVec3f tmpP1 = rayP + t1 * rayD;
-    EVec3f tmpP2 = rayP + t2 * rayD;
-
-    if (IsInCuboid(tmpP1, bb_min, bb_max)) {
-      if (rayD[xyz] < 0) {
-        nearP = tmpP1;
-        hasNear = true;
-      }
-      else {
-        farP = tmpP1;
-        hasFar = true;
-      }
-    }
-    if (IsInCuboid(tmpP2, bb_min, bb_max)) {
-      if (rayD[xyz] > 0) {
-        nearP = tmpP2;
-        hasNear = true;
-      }
-      else {
-        farP = tmpP2;
-        hasFar = true;
-      }
-    }
-  }
-
-  return hasNear && hasFar;
-}
-
-
-
-
-
-
 
 
 void CrssecCore::CreateCurvedCrssec_(
@@ -543,7 +279,7 @@ void CrssecCore::CreateCurvedCrssec_(
     {
       EVec3f p0, p1, dir = (p - cam_pos).normalized();
 
-      if (t_intersectRayToCuboid(cuboid, cam_pos, dir, p0, p1)) {
+      if (IntersectRayToCuboid(cuboid, cam_pos, dir, p0, p1)) {
         Vs.push_back(p1);
         if (isTherePreVerts) {
           const int piv = (int)Vs.size() - 1;
@@ -569,7 +305,7 @@ void CrssecCore::CreateCurvedCrssec_(
 
       EVec3f p0, p1, dir = (p - cam_pos).normalized();
 
-      if (t_intersectRayToCuboid(cuboid, cam_pos, dir, p0, p1)) {
+      if (IntersectRayToCuboid(cuboid, cam_pos, dir, p0, p1)) {
         Vs.push_back(p0);
         Vs.push_back(p1);
 

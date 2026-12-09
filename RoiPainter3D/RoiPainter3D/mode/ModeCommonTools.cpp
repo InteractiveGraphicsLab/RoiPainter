@@ -113,8 +113,8 @@ void DrawVolume(
 
   glDisable(GL_DEPTH_TEST);
   glEnable(GL_BLEND);
-  shader.Bind(0, 1, 2, 3, 4, 5, 6, alpha, reso, cam_pos, b_pse, b_roi);
-  t_DrawCuboidSlices(n_slice, cam_pos, cam_cnt, cuboid);
+  shader.Bind(0, 1, 2, 3, 4, 5, 6, alpha, reso, cam_pos, b_pse, b_roi, false);
+  DrawCuboidSlices(n_slice, cam_pos, cam_cnt, cuboid);
   shader.Unbind();
   glDisable(GL_BLEND);
   glEnable(GL_DEPTH_TEST);

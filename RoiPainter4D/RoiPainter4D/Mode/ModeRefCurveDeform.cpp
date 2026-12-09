@@ -8,7 +8,7 @@
 #include "CrssecCore.h"  
 #include <fstream>
 #include <queue>
-#include "./Mode/GlslShader.h"
+#include "GlslShader.h"
 #include "./ModeCore.h"
 
 #pragma managed
@@ -411,7 +411,7 @@ void ModeRefCurveDeform::DrawScene(
 {
   if (gl2Program == 0)
   {
-    t_InitializeShader(vtxshader_fname.c_str(),  
+    InitializeShader(vtxshader_fname.c_str(),  
                        frgshader_fname.c_str(), gl2Program);
   }
 

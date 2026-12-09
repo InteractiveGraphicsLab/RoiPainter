@@ -371,6 +371,46 @@ private:
 
 
 
+// 直方体 [0, cuboid] の外枠（黄色）と、原点の座標軸（x:赤, y:緑, z:青）を描く
+inline void DrawCuboidFrame(const EVec3f& cuboid)
+{
+  const float x = cuboid[0];
+  const float y = cuboid[1];
+  const float z = cuboid[2];
+  const EVec3f verts[8] = {
+    EVec3f(0, 0, 0), EVec3f(x, 0, 0), EVec3f(x, y, 0), EVec3f(0, y, 0),
+    EVec3f(0, 0, z), EVec3f(x, 0, z), EVec3f(x, y, z), EVec3f(0, y, z)
+  };
+  static const int edges[12][2] = {
+    { 0, 1 }, { 1, 2 }, { 2, 3 }, { 3, 0 },  // 底面
+    { 4, 5 }, { 5, 6 }, { 6, 7 }, { 7, 4 },  // 上面
+    { 0, 4 }, { 1, 5 }, { 2, 6 }, { 3, 7 }   // 縦の辺
+  };
+
+  glDisable(GL_LIGHTING);
+  glLineWidth(2);
+  glColor3d(1, 1, 0);
+  glBegin(GL_LINES);
+  for (int i = 0; i < 12; ++i)
+  {
+    glVertex3fv(verts[edges[i][0]].data());
+    glVertex3fv(verts[edges[i][1]].data());
+  }
+  glEnd();
+
+  // 座標軸は外枠の辺と重ならないよう、少しずらして描く
+  glPushMatrix();
+  glTranslated(-0.1, -0.1, -0.1);
+  glBegin(GL_LINES);
+  glColor3d(1, 0, 0); glVertex3d(0, 0, 0); glVertex3d(10,  0,  0);
+  glColor3d(0, 1, 0); glVertex3d(0, 0, 0); glVertex3d( 0, 10,  0);
+  glColor3d(0, 0, 1); glVertex3d(0, 0, 0); glVertex3d( 0,  0, 10);
+  glEnd();
+  glPopMatrix();
+}
+
+
+
 // points を順に結ぶ折れ線を描く（b_closed なら最後の点と最初の点も結ぶ）
 inline void DrawPolyLine(
     const EVec3f& color,

@@ -1003,7 +1003,7 @@ void DrawMeshWithCrossecHL(
 
   if (gl2Program == -1)
   {
-    t_InitializeShader(vtxshader_fname, frgshader_fname, gl2Program);
+    InitializeShader(vtxshader_fname, frgshader_fname, gl2Program);
   }
 
   //bind shader

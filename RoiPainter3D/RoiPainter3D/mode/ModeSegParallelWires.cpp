@@ -3,6 +3,7 @@
 #include "ModeCommonTools.h"
 #include "ImageCore.h"
 #include "CrssecCore.h"
+#include "tvolumeutil.h"
 #include "kcurves.h"
 #include "tcolor.h"
 #include <fstream>
@@ -184,15 +185,15 @@ void ModeSegParallelWires::FinishSegmentation()
 
   for ( const auto&w : m_wires_xy ) {
     if ( w.GetNumCtrlPts() >= 3 && w.GetCurve().size() > 0 ) 
-      t_AddPixsInsideLasso(CRSSEC_XY, reso, pitch, w.GetCurve(), true, vol_flg);
+      AddVoxelsInsideLasso(CRSSEC_XY, reso, pitch, w.GetCurve(), true, vol_flg);
   }
   for ( const auto&w : m_wires_yz ) { 
     if ( w.GetNumCtrlPts() >= 3 && w.GetCurve().size() > 0 ) 
-      t_AddPixsInsideLasso(CRSSEC_YZ, reso, pitch, w.GetCurve(), true, vol_flg);
+      AddVoxelsInsideLasso(CRSSEC_YZ, reso, pitch, w.GetCurve(), true, vol_flg);
   }
   for ( const auto&w : m_wires_zx ) { 
     if ( w.GetNumCtrlPts() >= 3 && w.GetCurve().size() > 0 ) 
-      t_AddPixsInsideLasso(CRSSEC_ZX, reso, pitch, w.GetCurve(), true, vol_flg);
+      AddVoxelsInsideLasso(CRSSEC_ZX, reso, pitch, w.GetCurve(), true, vol_flg);
   }
 
 

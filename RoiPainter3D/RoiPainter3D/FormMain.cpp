@@ -21,6 +21,7 @@
 #include "ImageCore.h"
 #include "ModeCore.h"
 #include "CrssecCore.h"
+#include "OglForCLI.h"
 #include "OglImage.h"
 #include <iostream>
 
@@ -300,7 +301,7 @@ void FormMain::redrawMainPanel()
   glLightfv(GL_LIGHT2, GL_DIFFUSE, ldiff[2]);
 
 
-  if (FormVisParam::getInst()->bRendFrame()) t_DrawCuboidFrame(cuboid);
+  if (FormVisParam::getInst()->bRendFrame()) DrawCuboidFrame(cuboid);
 
   ModeCore::GetInst()->DrawScene(m_ogl->GetCamPos(), m_ogl->GetCamCenter());
 

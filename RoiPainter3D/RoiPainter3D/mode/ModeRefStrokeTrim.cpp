@@ -4,8 +4,6 @@
 #include "ImageCore.h"
 #include "ModeCore.h"
 #include "CrssecCore.h"
-#include "time.h"
-#include "LogCore.h"
 
 #pragma managed
 #include "FormMain.h"
@@ -117,7 +115,7 @@ void ModeRefStrokeTrim::StartMode()
   //Lock/Unlock pitch box
   formVisParam_UnlockPitchBox();
 
-  LogCore::GetInst()->StartLogger();
+  m_logger.Open(OperationLogger::GetTimeStamp() + "_trimming_log.txt");
 }
 
 
@@ -125,6 +123,9 @@ void ModeRefStrokeTrim::StartMode()
 
 void ModeRefStrokeTrim::cancelSegmentation()
 {
+  m_logger.Add("Cancel");
+  m_logger.Close();
+
   if( m_undo_vol ) delete[] m_undo_vol;
   m_undo_vol = 0;
 
@@ -137,20 +138,8 @@ void ModeRefStrokeTrim::cancelSegmentation()
 
 void ModeRefStrokeTrim::finishSegmentation()
 {
-  //export log
-  time_t currenttime = time(NULL);
-  struct tm t;
-  errno_t err;
-  err = localtime_s(&t, &currenttime);
-  std::string fname = 
-      std::to_string( t.tm_year+1900 )
-    + std::to_string( t.tm_mon + 1   )
-    + std::string((t.tm_mday < 10 ) ? "0" : "") + std::to_string( t.tm_mday )
-    + std::string((t.tm_hour < 10 ) ? "0" : "") + std::to_string( t.tm_hour )
-    + std::string((t.tm_min  < 10 ) ? "0" : "") + std::to_string( t.tm_min  )
-    + std::string((t.tm_sec  < 10 ) ? "0" : "") + std::to_string( t.tm_sec  )
-    + std::string("_trimming_log.txt");
-  LogCore::GetInst()->CloseLogger(fname);
+  m_logger.Add("Finish");
+  m_logger.Close();
 
 
 
@@ -200,7 +189,7 @@ void ModeRefStrokeTrim::MBtnDclk(const EVec2i &p, OglForCLI *ogl) {}
 
 void ModeRefStrokeTrim::LBtnDown(const EVec2i &p, OglForCLI *ogl)
 {
-  LogCore::GetInst()->Add("LBtnDown");
+  m_logger.Add("LBtnDown");
 
   m_bL = true;
 	m_stroke2d.clear();
@@ -226,7 +215,7 @@ void ModeRefStrokeTrim::LBtnUp(const EVec2i &p, OglForCLI *ogl)
 {
   if( m_b_drawingstroke ) {
     UpdateVolFlgByStroke(ogl);
-    LogCore::GetInst()->Add("DRAW_TRIMSTROKE");
+    m_logger.Add("DRAW_TRIMSTROKE");
   }
 
 	ogl->BtnUp();
@@ -240,7 +229,7 @@ void ModeRefStrokeTrim::LBtnUp(const EVec2i &p, OglForCLI *ogl)
 
 void ModeRefStrokeTrim::RBtnDown(const EVec2i &p, OglForCLI *ogl)
 {
-  LogCore::GetInst()->Add("RBtnDown");
+  m_logger.Add("RBtnDown");
 
 
   if (m_bL && m_b_drawingstroke)
@@ -268,7 +257,7 @@ void ModeRefStrokeTrim::RBtnUp(const EVec2i &p, OglForCLI *ogl)
 
 void ModeRefStrokeTrim::MBtnDown(const EVec2i &p, OglForCLI *ogl)
 {
-  LogCore::GetInst()->Add("MBtnDown");
+  m_logger.Add("MBtnDown");
 
   ogl->BtnDown_Zoom(p); 
   m_bM = true ; 
@@ -305,11 +294,11 @@ void ModeRefStrokeTrim::MouseWheel(const EVec2i &p, short zDelta, OglForCLI *ogl
 {
   if( PickToMoveCrossSecByWheeling(p, ogl, zDelta ) )
   {
-    LogCore::GetInst()->Add("WHEELCRSSEC"); 
+    m_logger.Add("WHEELCRSSEC"); 
   }
   else
   {
-    LogCore::GetInst()->Add("WHEELZOOM"); 
+    m_logger.Add("WHEELZOOM"); 
     ogl->ZoomCamera(zDelta * 0.1f);
   }
   RedrawScene();
@@ -319,7 +308,7 @@ void ModeRefStrokeTrim::MouseWheel(const EVec2i &p, short zDelta, OglForCLI *ogl
 
 void ModeRefStrokeTrim::KeyDown(int nChar) 
 {
-  LogCore::GetInst()->Add("KeyDown");
+  m_logger.Add("KeyDown");
 
   if ( nChar != 'Z' && nChar != 'Y' ) return;
 
@@ -330,7 +319,7 @@ void ModeRefStrokeTrim::KeyDown(int nChar)
   if (nChar == 'Z' && m_undo_idx > 0)
 	{
     std::cout<< "undo!!\n";
-    LogCore::GetInst()->Add("UNDO");
+    m_logger.Add("UNDO");
 
 #pragma omp parallel for 
     for ( int i=0; i < num_voxels; ++i )
@@ -341,7 +330,7 @@ void ModeRefStrokeTrim::KeyDown(int nChar)
   else if (nChar == 'Y' && m_undo_idx < m_redo_max)
   {
     std::cout<< "Redo!!\n";
-    LogCore::GetInst()->Add("REDO");
+    m_logger.Add("REDO");
 
     m_undo_idx++;    
 #pragma omp parallel for 

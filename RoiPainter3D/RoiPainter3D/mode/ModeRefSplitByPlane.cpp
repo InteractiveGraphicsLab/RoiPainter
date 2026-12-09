@@ -6,7 +6,6 @@
 #include "CrssecCore.h"
 #include "time.h"
 #include "tcolor.h"
-#include "LogCore.h"
 #include "OglImage.h"
 
 #pragma managed

@@ -4,6 +4,7 @@
 #include "ImageCore.h"
 #include "ModeCore.h"
 #include "CrssecCore.h"
+#include "tvolumeutil.h"
 #include <algorithm>
 
 #pragma managed 
@@ -238,7 +239,7 @@ void ModeSegVoxelPaint::LBtnUp(const EVec2i &p, OglForCLI *ogl)
     const EVec3f pitch = ImageCore::GetInst()->GetPitch();
     const EVec3f cube  = ImageCore::GetInst()->GetCuboid();
 
-		t_AddPixsInsideLasso( m_trgt_crssecid, reso, pitch, m_lasso, m_bL, vol_flg);
+		AddVoxelsInsideLasso( m_trgt_crssecid, reso, pitch, m_lasso, m_bL, vol_flg);
 		ImageCore::GetInst()->m_vol_flag.SetUpdated();
 	}
 
@@ -266,7 +267,7 @@ void ModeSegVoxelPaint::RBtnUp(const EVec2i &p, OglForCLI *ogl)
     const EVec3f pitch = ImageCore::GetInst()->GetPitch();
     const EVec3f cube  = ImageCore::GetInst()->GetCuboid();
 
-		t_AddPixsInsideLasso(m_trgt_crssecid, reso, pitch, m_lasso, m_bL, vol_flg);
+		AddVoxelsInsideLasso(m_trgt_crssecid, reso, pitch, m_lasso, m_bL, vol_flg);
 		ImageCore::GetInst()->m_vol_flag.SetUpdated();
 	}
 

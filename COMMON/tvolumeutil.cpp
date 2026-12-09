@@ -1123,3 +1123,122 @@ void Sobel3D(const EVec3i& reso, const short* vol, float* res)
     // if (res[i] > 40000) std::cout << x << " " << y << " " << z << "\n";
   }
 }
+
+
+
+//------------------------------------------------------------------
+// 投げ縄の内側のボクセル
+//------------------------------------------------------------------
+
+// pos が投げ縄 lasso の内側にあるか判定する
+// 断面の法線（axis）まわりに、pos から見た投げ縄の頂点の角度を足し合わせ、
+// 一周（2π）していれば内側とする
+static bool IsInsideLasso(
+    const EVec3f& pos,
+    const std::vector<EVec3f>& lasso,
+    const CRSSEC_ID id)
+{
+  const int num_verts = (int)lasso.size();
+  const EVec3f axis = (id == CRSSEC_XY) ? EVec3f(0, 0, 1) :
+                      (id == CRSSEC_YZ) ? EVec3f(1, 0, 0) : EVec3f(0, 1, 0);
+
+  double sum = 0;
+  for (int i = 0; i < num_verts; ++i)
+  {
+    const int next = (i == num_verts - 1) ? 0 : i + 1;
+    sum += CalcAngle(lasso[i] - pos, lasso[next] - pos, axis);
+  }
+  return fabs(2 * M_PI - fabs(sum)) < M_PI * 0.5;
+}
+
+
+
+void AddVoxelsInsideLasso(
+    const CRSSEC_ID id,
+    const EVec3i& reso,
+    const EVec3f& pitch,
+    const std::vector<EVec3f>& lasso_stroke,
+    const bool b_fore,
+    byte* vol_flg)
+{
+  const int W = reso[0];
+  const int H = reso[1];
+  const int D = reso[2];
+  const int WH = W * H;
+
+  // 頂点の間隔がおよそ 1 ボクセルになるようにリサンプルする
+  const int num_verts = std::max(10, std::min((int)lasso_stroke.size(), (int)(VertsLength(lasso_stroke, true) / pitch[0])));
+  const std::vector<EVec3f> lasso = VertsResample(num_verts, lasso_stroke);
+
+  // 投げ縄のバウンディングボックス（ボクセル単位、1 ボクセル広げる）
+  EVec3f bb_min_pos, bb_max_pos;
+  CalcBoundingBox(lasso, bb_min_pos, bb_max_pos);
+  EVec3i bb_min((int)(bb_min_pos[0] / pitch[0]), (int)(bb_min_pos[1] / pitch[1]), (int)(bb_min_pos[2] / pitch[2]));
+  EVec3i bb_max((int)(bb_max_pos[0] / pitch[0]), (int)(bb_max_pos[1] / pitch[1]), (int)(bb_max_pos[2] / pitch[2]));
+  bb_min[0] = std::max(0, bb_min[0] - 1);
+  bb_min[1] = std::max(0, bb_min[1] - 1);
+  bb_min[2] = std::max(0, bb_min[2] - 1);
+  bb_max[0] = std::min(W - 1, bb_max[0] + 1);
+  bb_max[1] = std::min(H - 1, bb_max[1] + 1);
+  bb_max[2] = std::min(D - 1, bb_max[2] + 1);
+
+  // 書き込む値（すでにこの値のボクセルと、0 のボクセルは変更しない）
+  const byte target = b_fore ? 255 : 1;
+
+  if (id == CRSSEC_XY)
+  {
+    const float zpos = lasso.front()[2];
+    const int   zi   = Crop(0, D - 1, (int)(zpos / pitch[2]));
+
+#pragma omp parallel for
+    for (int yi = bb_min[1]; yi < bb_max[1]; ++yi)
+    {
+      for (int xi = bb_min[0]; xi < bb_max[0]; ++xi)
+      {
+        const int idx = xi + yi * W + zi * WH;
+        if (vol_flg[idx] == 0 || vol_flg[idx] == target) continue;
+
+        const EVec3f p((xi + 0.5f) * pitch[0], (yi + 0.5f) * pitch[1], zpos);
+        if (IsInsideLasso(p, lasso, id)) vol_flg[idx] = target;
+      }
+    }
+  }
+
+  if (id == CRSSEC_YZ)
+  {
+    const float xpos = lasso.front()[0];
+    const int   xi   = Crop(0, W - 1, (int)(xpos / pitch[0]));
+
+#pragma omp parallel for
+    for (int zi = bb_min[2]; zi < bb_max[2]; ++zi)
+    {
+      for (int yi = bb_min[1]; yi < bb_max[1]; ++yi)
+      {
+        const int idx = xi + yi * W + zi * WH;
+        if (vol_flg[idx] == 0 || vol_flg[idx] == target) continue;
+
+        const EVec3f p(xpos, (yi + 0.5f) * pitch[1], (zi + 0.5f) * pitch[2]);
+        if (IsInsideLasso(p, lasso, id)) vol_flg[idx] = target;
+      }
+    }
+  }
+
+  if (id == CRSSEC_ZX)
+  {
+    const float ypos = lasso.front()[1];
+    const int   yi   = Crop(0, H - 1, (int)(ypos / pitch[1]));
+
+#pragma omp parallel for
+    for (int zi = bb_min[2]; zi < bb_max[2]; ++zi)
+    {
+      for (int xi = bb_min[0]; xi < bb_max[0]; ++xi)
+      {
+        const int idx = xi + yi * W + zi * WH;
+        if (vol_flg[idx] == 0 || vol_flg[idx] == target) continue;
+
+        const EVec3f p((xi + 0.5f) * pitch[0], ypos, (zi + 0.5f) * pitch[2]);
+        if (IsInsideLasso(p, lasso, id)) vol_flg[idx] = target;
+      }
+    }
+  }
+}

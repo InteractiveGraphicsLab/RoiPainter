@@ -3,6 +3,7 @@
 #pragma unmanaged
 
 #include "ModeInterface.h"
+#include "OperationLogger.h"
 #include <vector>
 
 class ModeRefStrokeTrim : public ModeInterface
@@ -16,6 +17,9 @@ class ModeRefStrokeTrim : public ModeInterface
 
 	std::vector<EVec2i> m_stroke2d;
 	std::vector<EVec3f> m_stroke3d;
+
+  //only for user study
+  OperationLogger m_logger;
 
   ModeRefStrokeTrim();
 public:

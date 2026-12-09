@@ -7,6 +7,7 @@
 #include "ImageCore.h"
 #include "CrssecCore.h"
 #include "ModeCore.h"
+#include "OglForCLI.h"
 #include "OglImage.h"
 
 #pragma managed
@@ -88,7 +89,7 @@ void FormSubView::RedrawPanel()
   glLightfv(GL_LIGHT1, GL_POSITION, p1);
   glLightfv(GL_LIGHT2, GL_POSITION, p2);
 
-  if (FormVisParam::getInst()->bRendFrame()) t_DrawCuboidFrame(cuboid);
+  if (FormVisParam::getInst()->bRendFrame()) DrawCuboidFrame(cuboid);
 
   ModeCore::GetInst()->DrawScene(m_cam->m_pos, m_cam->m_center);
 

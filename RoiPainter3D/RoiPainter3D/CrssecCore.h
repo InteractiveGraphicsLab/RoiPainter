@@ -77,24 +77,6 @@ public:
 
 
 void t_DrawCoordinateAxis();
-void t_DrawCuboidFrame(const EVec3f &cuboid);
-void t_DrawCuboidSlices(const int num_slice, const EVec3f &cam_pos, const EVec3f &cam_center, const EVec3f &cuboid);
-
-
-
-//lassoの内側にあるvoxelを fore/backに変更
-//b_fore = true  --> vFlg 1   --> 255に
-//b_fore = false --> vFlg 255 --> 1に
-void t_AddPixsInsideLasso
-(
-	const CRSSEC_ID id   ,
-	const EVec3i    reso ,
-	const EVec3f    pitch,
-	const std::vector<EVec3f> &lasso_stroke,
-	const bool      b_fore,
-
-   		  byte*  vFlg
-);
 
 
 #endif

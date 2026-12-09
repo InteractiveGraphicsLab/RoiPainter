@@ -4,6 +4,7 @@
 #include "ImageCore.h"
 #include "ModeCore.h"
 #include "CrssecCore.h"
+#include "tvolumeutil.h"
 
 #pragma managed
 #include "FormMain.h"
@@ -124,133 +125,6 @@ static void c_DrawCubes
 
 
 
-///////////////////////////////////////////////////////////////////////////////
-//Functions for Lasso /////////////////////////////////////////////////////////
-///////////////////////////////////////////////////////////////////////////////
-
-//注目している点が lasso の内側であるか判定
-static bool t_IsInsideLasso
-(
-	const EVec3f         &pos, 
-	const std::vector<EVec3f> &lasso_stroke,
-	const CRSSEC_ID      &id
-) 
-{ 
-  const int N = (int)lasso_stroke.size();
-
-	EVec3f axis = (id == CRSSEC_XY) ? EVec3f(0, 0, 1) :
-		            (id == CRSSEC_YZ) ? EVec3f(1, 0, 0) : EVec3f(0, 1, 0);
-
-	double sum = 0;
-  for( int i=0; i < N; ++i)
-  {
-		sum += CalcAngle(lasso_stroke[ i ]-pos, lasso_stroke[ (i==N-1)?0:i+1 ]-pos, axis);
-  }
-
-	return fabs(2 * M_PI - fabs(sum)) < M_PI * 0.5;
-}
-
-
-
-//lassoの内側にあるvoxelを fore/backに変更
-//b_fore = true  --> vFlg 1   --> 255に
-//b_fore = false --> vFlg 255 --> 1に
-static void t_addPixsInsideLasso
-(
-	const CRSSEC_ID       id   ,
-	const EVec3i          reso ,
-	const EVec3f          pitch,
-	const std::vector<EVec3f> &lasso_stroke,
-	const bool            b_fore,
-   		  byte* vol_flg
-)
-{
-	const int W = reso[0];
-	const int H = reso[1];
-	const int D = reso[2], WH = W*H;
-
-  const int new_num = std::max( 10, std::min( (int)lasso_stroke.size(), (int)( VertsLength(lasso_stroke, true)/pitch[0]) ));
-  const std::vector<EVec3f> lasso = VertsResample(new_num, lasso_stroke);
-
-  //compute bounding box
-  EVec3f tmp_min, tmp_max;
-  CalcBoundingBox( lasso, tmp_min, tmp_max);
-  EVec3i bb_min ( (int) (tmp_min[0]/pitch[0] ), (int) (tmp_min[1]/pitch[1] ), (int) (tmp_min[2]/pitch[2] ) );
-  EVec3i bb_max ( (int) (tmp_max[0]/pitch[0] ), (int) (tmp_max[1]/pitch[1] ), (int) (tmp_max[2]/pitch[2] ) );
-  bb_min[0] = std::max( 0 ,bb_min[0] - 1);
-  bb_min[1] = std::max( 0 ,bb_min[1] - 1);
-  bb_min[2] = std::max( 0 ,bb_min[2] - 1);
-  bb_max[0] = std::min(W-1,bb_max[0] + 1);
-  bb_max[1] = std::min(H-1,bb_max[1] + 1);
-  bb_max[2] = std::min(D-1,bb_max[2] + 1);
-  
-	if (id == CRSSEC_XY) 
-  {
-		const float zpos = lasso.front()[2];
-		const int   zi   = (int)(zpos / pitch[2]);
-
-#pragma omp parallel for
-		for (int yi = bb_min[1]; yi < bb_max[1]; ++yi)
-    {
-		  for (int xi = bb_min[0]; xi < bb_max[0]; ++xi)
-		  {
-        int idx = xi + yi * W + zi * WH;
-        if( vol_flg[idx] == 0 ) continue;
-			  if (  b_fore && vol_flg[idx] ==255 ) continue;
-			  if ( !b_fore && vol_flg[idx] ==1   ) continue;
-      
-			  EVec3f p((xi + 0.5f) * pitch[0], (yi + 0.5f) * pitch[1], zpos);
-        if ( t_IsInsideLasso(p, lasso, id) ) vol_flg[idx] = b_fore ? 255 : 1;
-		  }
-    }
-	}
-	
-	if (id == CRSSEC_YZ) 
-  {
-		const float xpos = lasso.front()[0];
-		const int   xi   = (int)(xpos / pitch[0]);
-
-#pragma omp parallel for
-		for (int zi = bb_min[2]; zi < bb_max[2]; ++zi)
-    {
-		  for (int yi = bb_min[1]; yi < bb_max[1]; ++yi)
-		  {
-        int idx = xi + yi * W + zi * WH;
-        if( vol_flg[idx] == 0 ) continue;
-        if (  b_fore && vol_flg[idx] ==255 ) continue;
-			  if ( !b_fore && vol_flg[idx] ==1   ) continue;
-
-			  EVec3f p(xpos, (yi + 0.5f) * pitch[1], (zi + 0.5f) * pitch[2]);
-        if ( t_IsInsideLasso(p, lasso, id) ) vol_flg[idx] = b_fore ? 255 : 1;
-	    }
-    }
-  }
-
-	if (id == CRSSEC_ZX) 
-  {
-		const float ypos = lasso.front()[1];
-		const int   yi   = (int)(ypos / pitch[1]);
-
-#pragma omp parallel for
-		for (int zi = bb_min[2]; zi < bb_max[2]; ++zi)
-    {
-		  for (int xi = bb_min[0]; xi < bb_max[0]; ++xi)
-		  {
-        int idx = xi + yi * W + zi * WH;
-        if( vol_flg[idx] == 0 ) continue;
-        if (  b_fore && vol_flg[idx] ==255 ) continue;
-			  if ( !b_fore && vol_flg[idx] ==1   ) continue;
-      
-			  EVec3f p((xi + 0.5f) * pitch[0], ypos, (zi + 0.5f) * pitch[2]);
-        if ( t_IsInsideLasso(p, lasso, id) ) vol_flg[idx] = b_fore ? 255 : 1;
-		  }
-    }
-	}
-}
-
-
-
-
 ////////////////////////////////////////////////////////////////////////////
 //MouseListener/////////////////////////////////////////////////////////////
 
@@ -331,14 +205,14 @@ void ModeSegPixPaint::LBtnUp(const EVec2i &p, OglForCLI *ogl)
   }
   else if ( m_b_drawlasso && formSegPixPaint_bLassoMode())
   {
-    t_addPixsInsideLasso(m_trgt_crssecid, reso, pitch, m_lasso, m_bL, flg4d[frame_idx] );
+    AddVoxelsInsideLasso(m_trgt_crssecid, reso, pitch, m_lasso, m_bL, flg4d[frame_idx] );
     m_b_modified = true;
     UpdateImageCoreVisVolumes();
   }
   else if ( m_b_drawlasso && formSegPixPaint_bLassoAllMode())
   {
     for (int i = 0; i < num_frames; i++) {
-      t_addPixsInsideLasso(m_trgt_crssecid, reso, pitch, m_lasso, m_bL, flg4d[i]);
+      AddVoxelsInsideLasso(m_trgt_crssecid, reso, pitch, m_lasso, m_bL, flg4d[i]);
       m_b_modified = true;
       UpdateImageCoreVisVolumes();
     }
@@ -377,14 +251,14 @@ void ModeSegPixPaint::RBtnUp(const EVec2i &p, OglForCLI *ogl)
   }
   else if (m_b_drawlasso && formSegPixPaint_bLassoMode())
   {
-    t_addPixsInsideLasso(m_trgt_crssecid, reso, pitch, m_lasso, m_bL, flg4d[frame_idx] );
+    AddVoxelsInsideLasso(m_trgt_crssecid, reso, pitch, m_lasso, m_bL, flg4d[frame_idx] );
     UpdateImageCoreVisVolumes();
     m_b_modified = true;
   }
   else if (m_b_drawlasso && formSegPixPaint_bLassoAllMode())
   {
     for (int i = 0; i < num_frames; i++) {
-      t_addPixsInsideLasso(m_trgt_crssecid, reso, pitch, m_lasso, m_bL, flg4d[i]);
+      AddVoxelsInsideLasso(m_trgt_crssecid, reso, pitch, m_lasso, m_bL, flg4d[i]);
       UpdateImageCoreVisVolumes();
       m_b_modified = true;
     }
