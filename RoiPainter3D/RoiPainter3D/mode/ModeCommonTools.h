@@ -3,7 +3,7 @@
 #pragma unmanaged
 
 #include "tmath.h"
-#include "Mode/GlslShader.h"
+#include "GlslShader.h"
 
 class OglForCLI;
 class TMesh;

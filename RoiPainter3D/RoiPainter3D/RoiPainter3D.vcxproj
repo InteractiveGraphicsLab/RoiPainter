@@ -168,6 +168,7 @@
     <ClInclude Include="..\..\COMMON\kcurves.h" />
     <ClInclude Include="..\..\COMMON\OglForCLI.h" />
     <ClInclude Include="..\..\COMMON\OglImage.h" />
+    <ClInclude Include="..\..\COMMON\OperationLogger.h" />
     <ClInclude Include="..\..\COMMON\tcolor.h" />
     <ClInclude Include="..\..\COMMON\thandle3d.h" />
     <ClInclude Include="..\..\COMMON\timageloader.h" />
@@ -227,10 +228,9 @@
       <FileType>CppForm</FileType>
     </ClInclude>
     <ClInclude Include="ImageCore.h" />
-    <ClInclude Include="LogCore.h" />
     <ClInclude Include="MaskData.h" />
     <ClInclude Include="ModeCore.h" />
-    <ClInclude Include="mode\GlslShader.h" />
+    <ClInclude Include="..\..\COMMON\GlslShader.h" />
     <ClInclude Include="mode\ModeCommonTools.h" />
     <ClInclude Include="mode\ModeInterface.h" />
     <ClInclude Include="mode\ModeMdlPlaceLandmarks.h" />
@@ -275,9 +275,8 @@
     <ClCompile Include="FormVisNorm.cpp" />
     <ClCompile Include="FormVisParam.cpp" />
     <ClCompile Include="ImageCore.cpp" />
-    <ClCompile Include="LogCore.cpp" />
     <ClCompile Include="ModeCore.cpp" />
-    <ClCompile Include="mode\GlslShader.cpp" />
+    <ClCompile Include="..\..\COMMON\GlslShader.cpp" />
     <ClCompile Include="mode\ModeCommonTools.cpp" />
     <ClCompile Include="mode\ModeInterface.cpp" />
     <ClCompile Include="mode\ModeMdlPlaceLandmarks.cpp" />

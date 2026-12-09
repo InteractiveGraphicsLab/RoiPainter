@@ -460,6 +460,47 @@ inline bool IsInCuboid(
 
 
 
+// レイと直方体 [0, cuboid] の交点を求める（スラブ法）
+//   near_pos : レイが直方体に入る点
+//   far_pos  : レイが直方体から出る点
+// 交わるときに true を返す
+// ※ レイを直線として扱うので、始点より後ろの交点も返す
+inline bool IntersectRayToCuboid(
+    const EVec3f& cuboid,
+    const EVec3f& ray_pos,
+    const EVec3f& ray_dir,
+    EVec3f& near_pos,
+    EVec3f& far_pos)
+{
+  if (ray_dir.norm() == 0) return false;
+
+  // 各軸の2枚の面（座標 0 と cuboid）の間にいる区間 [t0, t1] の共通部分を求める
+  float t_near = -FLT_MAX;
+  float t_far  =  FLT_MAX;
+  for (int xyz = 0; xyz < 3; ++xyz)
+  {
+    if (ray_dir[xyz] == 0)
+    {
+      // この軸の面と平行：2枚の面の間を通らなければ交わらない
+      if (ray_pos[xyz] < 0 || cuboid[xyz] < ray_pos[xyz]) return false;
+      continue;
+    }
+    const float t0 = (0           - ray_pos[xyz]) / ray_dir[xyz];
+    const float t1 = (cuboid[xyz] - ray_pos[xyz]) / ray_dir[xyz];
+    t_near = std::max(t_near, std::min(t0, t1));
+    t_far  = std::min(t_far , std::max(t0, t1));
+  }
+
+  // ある軸の区間から出た後に別の軸の区間に入る（共通部分が空）なら交わらない
+  if (t_near > t_far) return false;
+
+  near_pos = ray_pos + t_near * ray_dir;
+  far_pos  = ray_pos + t_far  * ray_dir;
+  return true;
+}
+
+
+
 // cp_idx = -1 if no control point is picked
 inline bool PickControlPoints(
     const  EVec3f& cam_pos,

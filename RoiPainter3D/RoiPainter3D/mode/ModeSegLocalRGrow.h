@@ -3,6 +3,7 @@
 #pragma unmanaged
 
 #include "ModeInterface.h"
+//#include "OperationLogger.h" //only for user study
 #include <vector>
 
 class LRGSeed
@@ -79,6 +80,9 @@ private:
 	//cut stroke
 	bool m_b_drawstroke;
 	std::vector<EVec3f> m_stroke;
+
+  //only for user study
+  //OperationLogger m_logger;
 
 public:
   // seeds and index of activated Seed (when -1 all seeds are non-activated)

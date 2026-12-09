@@ -192,6 +192,18 @@ void GenBinaryVolume(
 // 3D Sobel フィルタで勾配の大きさを求める（res には vol と同じ数の要素を確保しておく）
 void Sobel3D(const EVec3i& reso, const short* vol, float* res);
 
+// 断面 id 上に描いた投げ縄 lasso_stroke の内側にあるボクセルのフラグを書き換える
+//   b_fore = true  : 1   --> 255
+//   b_fore = false : 255 --> 1
+//   0 のボクセルは変更しない
+void AddVoxelsInsideLasso(
+    const CRSSEC_ID id,
+    const EVec3i& reso,
+    const EVec3f& pitch,
+    const std::vector<EVec3f>& lasso_stroke,
+    const bool b_fore,
+    byte* vol_flg);
+
 
 
 #endif

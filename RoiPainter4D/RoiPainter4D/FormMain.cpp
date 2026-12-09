@@ -193,35 +193,6 @@ void FormMain::InitializeSingletons()
 }
 
 
-static void t_DrawFrame(const EVec3f &c)
-{
-  glDisable(GL_LIGHTING);
-  glLineWidth(2);
-  glColor3d(1, 1, 0);
-  glBegin(GL_LINES);
-  glVertex3d(0, 0, 0); glVertex3d(c[0], 0, 0);
-  glVertex3d(c[0], 0, 0); glVertex3d(c[0], c[1], 0);
-  glVertex3d(c[0], c[1], 0); glVertex3d(0, c[1], 0);
-  glVertex3d(0, c[1], 0); glVertex3d(0, 0, 0);
-  glVertex3d(0, 0, c[2]); glVertex3d(c[0], 0, c[2]);
-  glVertex3d(c[0], 0, c[2]); glVertex3d(c[0], c[1], c[2]);
-  glVertex3d(c[0], c[1], c[2]); glVertex3d(0, c[1], c[2]);
-  glVertex3d(0, c[1], c[2]); glVertex3d(0, 0, c[2]);
-  glVertex3d(0, 0, 0); glVertex3d(0, 0, c[2]);
-  glVertex3d(c[0], 0, 0); glVertex3d(c[0], 0, c[2]);
-  glVertex3d(c[0], c[1], 0); glVertex3d(c[0], c[1], c[2]);
-  glVertex3d(0, c[1], 0); glVertex3d(0, c[1], c[2]);
-  glEnd();
-
-
-  glDisable(GL_LIGHTING);
-  glBegin(GL_LINES);
-  glColor3d(1, 0, 0); glVertex3d(0, 0, 0); glVertex3d(10, 0, 0);
-  glColor3d(0, 1, 0); glVertex3d(0, 0, 0); glVertex3d(0, 10, 0);
-  glColor3d(0, 0, 1); glVertex3d(0, 0, 0); glVertex3d(0, 0, 10);
-  glEnd();
-
-}
 
 
 static void InitializeLights()
@@ -296,7 +267,7 @@ void FormMain::RedrawMainPanel()
   m_ogl->OnDrawBegin(pw, ph, 45.0, nearDist, farDist);
 
   InitializeLights();
-  if (FormVisParam::GetInst()->bRendFrame()) t_DrawFrame(cuboid);
+  if (FormVisParam::GetInst()->bRendFrame()) DrawCuboidFrame(cuboid);
   ModeCore::GetInst()->DrawScene(cam_pos, cam_cnt);
   if (FormVisParam::GetInst()->bRendIndi())
   {

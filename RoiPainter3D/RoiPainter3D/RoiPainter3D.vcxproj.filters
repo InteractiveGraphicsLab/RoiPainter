@@ -48,8 +48,8 @@
     <ClInclude Include="mode\ModeVisNormal.h">
       <Filter>MODE</Filter>
     </ClInclude>
-    <ClInclude Include="mode\GlslShader.h">
-      <Filter>MODE</Filter>
+    <ClInclude Include="..\..\COMMON\GlslShader.h">
+      <Filter>COMMON</Filter>
     </ClInclude>
     <ClInclude Include="CrssecCore.h">
       <Filter>ヘッダー ファイル</Filter>
@@ -117,9 +117,6 @@
     <ClInclude Include="FormSubView.h">
       <Filter>Forms</Filter>
     </ClInclude>
-    <ClInclude Include="LogCore.h">
-      <Filter>ヘッダー ファイル</Filter>
-    </ClInclude>
     <ClInclude Include="mode\ModeCommonTools.h">
       <Filter>MODE</Filter>
     </ClInclude>
@@ -177,6 +174,9 @@
     <ClInclude Include="..\..\COMMON\tcolor.h">
       <Filter>COMMON</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\COMMON\OperationLogger.h">
+      <Filter>COMMON</Filter>
+    </ClInclude>
     <ClInclude Include="FormMdlPlaceLMKs.h">
       <Filter>Forms</Filter>
     </ClInclude>
@@ -208,8 +208,8 @@
     <ClCompile Include="mode\ModeVisNormal.cpp">
       <Filter>MODE</Filter>
     </ClCompile>
-    <ClCompile Include="mode\GlslShader.cpp">
-      <Filter>MODE</Filter>
+    <ClCompile Include="..\..\COMMON\GlslShader.cpp">
+      <Filter>COMMON</Filter>
     </ClCompile>
     <ClCompile Include="CrssecCore.cpp">
       <Filter>ソース ファイル</Filter>
@@ -234,9 +234,6 @@
     </ClCompile>
     <ClCompile Include="mode\ModeSegParallelWires.cpp">
       <Filter>MODE</Filter>
-    </ClCompile>
-    <ClCompile Include="LogCore.cpp">
-      <Filter>ソース ファイル</Filter>
     </ClCompile>
     <ClCompile Include="mode\ModeCommonTools.cpp">
       <Filter>MODE</Filter>

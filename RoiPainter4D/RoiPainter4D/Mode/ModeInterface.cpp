@@ -22,12 +22,12 @@ using namespace RoiPainter4D;
 static void DrawCrossSections(GlslShaderCrsSec &shader, bool do_hilight)
 {
   glColor3d(1, 1, 1);
-  shader.bind(0, 1, 2, 3, 6, ImageCore::GetReso(), false, do_hilight);
+  shader.Bind(0, 1, 2, 3, 6, ImageCore::GetReso(), false, do_hilight);
   CrssecCore::DrawCrssec(formVisParam_bPlaneXY(),
                          formVisParam_bPlaneYZ(),
                          formVisParam_bPlaneZX(),
                          ImageCore::GetCuboid());
-  shader.unbind();
+  shader.Unbind();
 }
 
 
@@ -77,13 +77,13 @@ static void DrawVolumeSlices(
   glDisable(GL_DEPTH_TEST);
   glEnable(GL_BLEND);
 
-  shader.bind(0, 1, 2, 3, 4, 5, 6, alpha, 
+  shader.Bind(0, 1, 2, 3, 4, 5, 6, alpha, 
               ImageCore::GetReso(), 
-              cam_pos, b_pseudo, !IsSpaceKeyOn());
+              cam_pos, b_pseudo, false, !IsSpaceKeyOn());
 
-  t_drawSlices(num_slice, cam_pos, cam_cnt, ImageCore::GetCuboid());
+  DrawCuboidSlices(num_slice, cam_pos, cam_cnt, ImageCore::GetCuboid());
 
-  shader.unbind();
+  shader.Unbind();
 
   glDisable(GL_BLEND);
   glEnable(GL_DEPTH_TEST);
