@@ -178,7 +178,7 @@
     <ClInclude Include="..\..\COMMON\tqueue.h" />
     <ClInclude Include="..\..\COMMON\tvolumeutil.h" />
     <ClInclude Include="CliMessageBox.h" />
-    <ClInclude Include="CrssecCore.h" />
+    <ClInclude Include="..\..\COMMON\CrssecCore.h" />
     <ClInclude Include="FormIntegerSelection.h">
       <FileType>CppForm</FileType>
     </ClInclude>
@@ -257,7 +257,7 @@
     <ClCompile Include="..\..\COMMON\tmesh.cpp" />
     <ClCompile Include="..\..\COMMON\tvolumeutil.cpp" />
     <ClCompile Include="AssemblyInfo.cpp" />
-    <ClCompile Include="CrssecCore.cpp" />
+    <ClCompile Include="..\..\COMMON\CrssecCore.cpp" />
     <ClCompile Include="FormIntegerSelection.cpp" />
     <ClCompile Include="FormMain.cpp" />
     <ClCompile Include="FormMaskIDselection.cpp" />

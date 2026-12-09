@@ -23,6 +23,7 @@ CRSSEC_ID PickCrssec(const EVec3f& ray_pos, const EVec3f& ray_dir, EVec3f& pos)
     formVisParam_bPlaneXY(),
     formVisParam_bPlaneYZ(),
     formVisParam_bPlaneZX(),
+    true,
     ImageCore::GetInst()->GetCuboidF(), ray_pos, ray_dir, pos);
 }
 
@@ -42,7 +43,7 @@ CRSSEC_ID PickCrssec(
   else if (trgt_id == CRSSEC_ZX) bzx = true;
   else return CRSSEC_NON;
 
-  return CrssecCore::PickCrssec(bxy, byz, bzx, c, ray_pos, ray_dir, pos);
+  return CrssecCore::PickCrssec(bxy, byz, bzx, false, c, ray_pos, ray_dir, pos);
 }
 
 

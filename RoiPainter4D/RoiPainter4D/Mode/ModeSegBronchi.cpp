@@ -265,7 +265,7 @@ void ModeSegBronchi::LBtnUp(const EVec2i &p, OglForCLI *ogl)
   if ( m_b_draw_cutstroke )
   {
     EVec3f cuboid = ImageCore::GetInst()->GetCuboidF();
-    CrssecCore::CreateCurvedCrssec(cuboid, ogl->GetCamPos(), m_stroke);
+    CrssecCore::GenerateCurvedCrssec(cuboid, ogl->GetCamPos(), m_stroke);
   }
 
   if (m_pick_cp != nullptr)

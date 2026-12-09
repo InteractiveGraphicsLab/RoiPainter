@@ -67,7 +67,6 @@ int main()
   //非managed はここで初期化する
   //だたしこのタイミングでは、Formを生成しshowしてはだめ．
   ImageCore::GetInst();
-  CrssecCore::GetInst();
   ModeCore::GetInst();
   ModeVisMask::GetInst();
   ModeVisNormal::GetInst();

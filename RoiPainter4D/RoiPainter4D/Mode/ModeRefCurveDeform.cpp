@@ -204,7 +204,7 @@ void ModeRefCurveDeform::LBtnDown(const EVec2i& p, OglForCLI* ogl)
     {
       //picking成功 - このcurve/CPを選択状態に(位置に平面を移動)
       m_select_info = info;
-      CrssecCore::GetInst()->SetPlanePos(info.crssec_id, info.crssec_pos, cuboid);
+      CrssecCore::SetPlanePosition(info.crssec_id, info.crssec_pos, cuboid);
     }
     else
     {

@@ -94,7 +94,7 @@ void ModeRefStrokeTrim::StartMode()
   }
 
   formRefStrokeTrim_Show();
-  CrssecCore::GetInst()->ClearCurvedCrossec();
+  CrssecCore::ClearCurvedCrssec();
 
 	const int  nun_voxels = ImageCore::GetInst()->GetNumVoxels();
   const byte *msk3d     = ImageCore::GetInst()->m_vol_mask.GetVolumePtr()  ;

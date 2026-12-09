@@ -270,18 +270,15 @@ void ModeSegLocalRGrow::AddNewSeed(bool b_foreseed)
   EVec3f cp_position;
   if ( formVisParam_bPlaneXY() )
   {
-    const float plane_xy = CrssecCore::GetInst()->GetPlaneXyPosition();
-    cp_position << cuboid[0]/2, cuboid[1]/2, plane_xy * cuboid[2];
+    cp_position << cuboid[0]/2, cuboid[1]/2, CrssecCore::GetPlanePosition(CRSSEC_XY, cuboid);
   }
   else if ( formVisParam_bPlaneYZ() )
   {
-    const float plane_yz = CrssecCore::GetInst()->GetPlaneYzPosition();
-    cp_position << plane_yz * cuboid[0], cuboid[1]/2, cuboid[2]/2;
+    cp_position << CrssecCore::GetPlanePosition(CRSSEC_YZ, cuboid), cuboid[1]/2, cuboid[2]/2;
   }
   else if ( FormVisParam_bPlaneZX() )
   {
-    const float plane_zx = CrssecCore::GetInst()->GetPlaneZxPosition();
-    cp_position << cuboid[0]/2, plane_zx * cuboid[1], cuboid[2]/2;
+    cp_position << cuboid[0]/2, CrssecCore::GetPlanePosition(CRSSEC_ZX, cuboid), cuboid[2]/2;
   }
   else
   {
@@ -440,7 +437,7 @@ void ModeSegLocalRGrow::LBtnUp(const EVec2i &p, OglForCLI *ogl)
 	{
     EVec3f cuboid  = ImageCore::GetInst()->GetCuboid();
     EVec3f cam_pos = ogl->GetCamPos();
-		CrssecCore::GetInst()->GenerateCurvedCrssec( cuboid, cam_pos, m_stroke );
+		CrssecCore::GenerateCurvedCrssec( cuboid, cam_pos, m_stroke );
 	}
 
 	m_b_drawstroke = false;

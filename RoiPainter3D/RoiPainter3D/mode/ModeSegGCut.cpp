@@ -205,7 +205,7 @@ void ModeSegGCut::LBtnUp(const EVec2i &p, OglForCLI *ogl)
   if (m_b_draw_cutsrtoke) 
   {
     const EVec3f cuboid = ImageCore::GetInst()->GetCuboid();
-    CrssecCore::GetInst()->GenerateCurvedCrssec( cuboid, ogl->GetCamPos(), m_stroke );
+    CrssecCore::GenerateCurvedCrssec( cuboid, ogl->GetCamPos(), m_stroke );
   }
   m_bL = false;
 	m_b_placing_cps = false;

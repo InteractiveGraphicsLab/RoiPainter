@@ -207,7 +207,7 @@ void ModeSegRigidIcp::LBtnUp(const EVec2i &p, OglForCLI *ogl)
   if (m_b_draw_stroke)
   {
     EVec3f cuboid = ImageCore::GetInst()->GetCuboidF();
-    CrssecCore::CreateCurvedCrssec(cuboid, ogl->GetCamPos(), m_stroke);
+    CrssecCore::GenerateCurvedCrssec(cuboid, ogl->GetCamPos(), m_stroke);
   }
 
   m_bL = false;

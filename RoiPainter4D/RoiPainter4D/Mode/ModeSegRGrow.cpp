@@ -137,7 +137,7 @@ void ModeSegRGrow::LBtnUp(const EVec2i &p, OglForCLI *ogl)
   if (m_b_draw_cutstroke)
   {
     EVec3f cube = ImageCore::GetInst()->GetCuboidF();
-    CrssecCore::CreateCurvedCrssec(cube, ogl->GetCamPos(), m_stroke);
+    CrssecCore::GenerateCurvedCrssec(cube, ogl->GetCamPos(), m_stroke);
   }
 
   m_drag_cpid = -1;

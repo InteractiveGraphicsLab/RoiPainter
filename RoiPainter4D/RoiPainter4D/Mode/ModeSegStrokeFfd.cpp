@@ -184,7 +184,7 @@ void ModeSegStrokeFfd::LBtnDown(const EVec2i& p, OglForCLI* ogl)
       {
         //picking成功 - このcurve/CPを選択状態に
         m_select_info = info;
-        CrssecCore::GetInst()->SetPlanePos(info.crssec_id, info.crssec_pos, cube);
+        CrssecCore::SetPlanePosition(info.crssec_id, info.crssec_pos, cube);
       }
       else if(crssec_id != CRSSEC_NON)
       {
@@ -562,13 +562,14 @@ void ModeSegStrokeFfd::DrawScene(
     const bool b_xy = formVisParam_bPlaneXY();
     const bool b_yz = formVisParam_bPlaneYZ();
     const bool b_zx = formVisParam_bPlaneZX();
-    float planexy = b_xy ? CrssecCore::GetInst()->GetPlanePosXY() : -1;
-    float planeyz = b_yz ? CrssecCore::GetInst()->GetPlanePosYZ() : -1;
-    float planezx = b_zx ? CrssecCore::GetInst()->GetPlanePosZX() : -1;
+    //シェーダには [0,1] で渡す（平面を表示しないときは -1）
+    float crssec_x_01 = b_yz ? CrssecCore::GetPlanePosition(CRSSEC_YZ, cuboid) / cuboid[0] : -1;
+    float crssec_y_01 = b_zx ? CrssecCore::GetPlanePosition(CRSSEC_ZX, cuboid) / cuboid[1] : -1;
+    float crssec_z_01 = b_xy ? CrssecCore::GetPlanePosition(CRSSEC_XY, cuboid) / cuboid[2] : -1;
 
     float opacity = IsSKeyOn() ? (float)1 : (float)0.4;
     const auto &m = m_meshseq.GetMesh(frame_idx);
-    DrawMeshWithCrossecHL(m, planeyz, planezx, planexy, opacity, cuboid);
+    DrawMeshWithCrossecHL(m, crssec_x_01, crssec_y_01, crssec_z_01, opacity, cuboid);
   }
 
   glDepthMask(true);

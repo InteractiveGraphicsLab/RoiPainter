@@ -42,8 +42,8 @@
     <ClCompile Include="ImageCore.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
-    <ClCompile Include="CrssecCore.cpp">
-      <Filter>ソース ファイル</Filter>
+    <ClCompile Include="..\..\COMMON\CrssecCore.cpp">
+      <Filter>COMMON</Filter>
     </ClCompile>
     <ClCompile Include="FormVisParam.cpp">
       <Filter>ソース ファイル</Filter>
@@ -197,8 +197,8 @@
     <ClInclude Include="ImageCore.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="CrssecCore.h">
-      <Filter>ヘッダー ファイル</Filter>
+    <ClInclude Include="..\..\COMMON\CrssecCore.h">
+      <Filter>COMMON</Filter>
     </ClInclude>
     <ClInclude Include="FormVisParam.h">
       <Filter>ヘッダー ファイル</Filter>
