@@ -54,6 +54,13 @@ double getValueInsideKakko(const std::string s)
 
 Tdcmtk::Tdcmtk( const char *fname )
 {    
+  // ファイルを開けない・タグがない場合に備えて初期化しておく
+  m_dataSet = 0;
+  m_W = m_H = m_fNum = 0;
+  m_pitch[0] = m_pitch[1] = -1;
+  m_pos[0] = m_pos[1] = m_pos[2] = -1;
+  m_slice_thickness = -1;
+
   m_FileFormat = new DcmFileFormat;
   OFCondition status = m_FileFormat->loadFile(fname);
 

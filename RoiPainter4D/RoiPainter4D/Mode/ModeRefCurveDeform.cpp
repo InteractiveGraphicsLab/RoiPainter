@@ -608,7 +608,7 @@ void ModeRefCurveDeform::FinishSegmentation()
   byte mask_locked[256] = {};
   for (int i = 0; i < (int)mask_data.size(); ++i)
   {
-    mask_locked[i] = mask_data[i].lock ? 1 : 0;
+    mask_locked[i] = mask_data[i].m_b_locked ? 1 : 0;
   }
   mask_locked[m_target_mask_id] = 0;
 

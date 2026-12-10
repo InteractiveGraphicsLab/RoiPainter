@@ -124,7 +124,7 @@ void ModeSegVoxelPaint::FinishSegmentation()
   else 
   {
     //segmentation mode
-    if (!ImageCore::GetInst()->bForeVoxelsExistInVolFlg()) 
+    if (!ImageCore::GetInst()->IsForeVoxelExistInVolFlg()) 
     {
       CLI_MessageBox_OK_Show("No foreground pixel exist", "caution");
       return;
