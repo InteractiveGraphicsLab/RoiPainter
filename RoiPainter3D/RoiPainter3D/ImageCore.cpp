@@ -4,7 +4,7 @@
 #include "tmarchingcubes.h"
 #include "tdcmtk.h"
 #include "tvolumeutil.h"
-#include "ddsbase.h"
+#include "tcolor.h"
 #include "./Mode/ModeSegGCut.h"
 #include <iostream>
 
@@ -18,461 +18,133 @@
 
 using namespace RoiPainter3D;
 
+
+
 ImageCore::ImageCore()
 {
   std::cout << "CONSTRUCTOR ImageCore ...\n";
 
-	m_vol_orig = 0;
-	LoadVolume("init","init");
-	m_img_maskcolor.Allocate(256);
+  m_vol_orig = 0;
+  LoadVolume("init","init");
+  m_img_maskcolor.Allocate(256);
   m_active_maskid = -1;
- 
+
   std::cout << "CONSTRUCTOR ImageCore ...DONE\n";
 }
 
 
 
-
-
-//////////////////////////////////////////////////////////////////////////////////////////////////////////
-//////////////////////////////////////////////////////////////////////////////////////////////////////////
-//VOLUME LOADER///////////////////////////////////////////////////////////////////////////////////////////
-
-static bool t_LoadTRawSS(
-	const char* fname,
-	EVec3i &reso ,
-	EVec3f &pitch,
-	short* &vol
-	)
+bool ImageCore::LoadVolume(std::string fname, std::string fext)
 {
-	FILE *fp = fopen(fname, "rb");
-	if (fp == 0) return false;
-
-	fread(&reso [0], sizeof(int), 1, fp);
-	fread(&reso [1], sizeof(int), 1, fp);
-	fread(&reso [2], sizeof(int), 1, fp);
-	
-	double px, py, pz;
-	fread(&px, sizeof(double), 1, fp);
-	fread(&py, sizeof(double), 1, fp);
-	fread(&pz, sizeof(double), 1, fp);
-	pitch << (float) px, (float) py, (float) pz;
-
-	const int WHD = reso[0] * reso[1] * reso[2];
-
-
-	if (WHD> 1024 * 1024 * 1024 )
-	{
-		CLI_MessageBox_OK_Show( "volume size is too big (2Gbyte voxels)", "caution");
-		return false;
-	}
-
-	//read signed short array
-	vol = new short[WHD];
-  size_t num = fread(vol, sizeof(short), WHD, fp);
-	fclose(fp);
-
-	if (num != WHD){
-		delete[] vol;
-    vol = 0;
-		return false;
-	}
-
-	return true;
+  std::vector<std::string> fnames;
+  fnames.push_back( fname );
+  return LoadVolume( fnames, fext );
 }
 
 
 
-//気象データ用のレガシーコード
-static bool t_LoadTxt(
-	const char* fname,
-	EVec3i &reso     ,
-	EVec3f &pitch    ,
-	short* &vol )
+bool ImageCore::LoadVolume(std::vector<std::string> fnames, std::string fext)
 {
-	reso  << 600, 300, 110;
-	pitch << 1,1,1;
+  if (fnames.size() == 0) return false;
 
-	vol = new short[600 * 300 * 110];
+  const int L = (int)fext.length();
 
-	double d;
+  int trgtId =
+    (fnames.size() == 1 && (fext == "traw3D_ss"                     )) ? 0 :
+    (fnames.size() == 1 && (fext == "dcm" || fext == "DCM" || L == 0)) ? 1 :
+    (fnames.size() == 1 && (fext == "fav" || fext == "FAV"          )) ? 2 :
+    (fnames.size() >  1 && (fext == "dcm" || fext == "DCM" || L == 0)) ? 3 :
+    (fnames.size() >  1 && (fext == "bmp" || fext == "BMP"          )) ? 4 :
+    (fnames.size() >  1 && (fext == "tif" || fext == "TIF"          )) ? 4 : -1;
 
-	FILE *fp = fopen(fname, "r");
+  if ( m_vol_orig  ) delete[] m_vol_orig  ;
+  if ( m_vol_origgm) delete[] m_vol_origgm;
+  m_vol_orig   = 0;
+  m_vol_origgm = 0;
 
-	for (int r = 0; r < 600; ++r)
-	{
-		for (int p = 0; p < 110; ++p)
-		{
-			for (int t = 0; t < 300; ++t)
-			{
-				fscanf( fp, "%lf", &d );
-				vol[ p * 300 * 600 + t * 600 + r] = (short)d;
-				fscanf( fp, ",");
-			}
-		}
-	}
+  bool success = false;
+  //3D
+  if ( trgtId == 0 && LoadTraw3d<short>(fnames[0], m_reso, m_pitch, m_vol_orig) ) success = true;
+  if ( trgtId == 1 && LoadDcm3d        (fnames[0], m_reso, m_pitch, m_vol_orig) ) success = true;
+  if ( trgtId == 3 && LoadDcm3dSlices  (fnames   , m_reso, m_pitch, m_vol_orig) ) success = true;
+  if ( trgtId == 4 && LoadImageSlices  (fnames   , m_reso, m_pitch, m_vol_orig) ) success = true;
+  if ( trgtId == 2) CLI_MessageBox_OK_Show("fav loader is under construction.", "message");
 
-	return true;
-}
+  bool strangePitch = m_pitch[0] <= 0 || m_pitch[1] <= 0 || m_pitch[2] <= 0;
 
-
-/*
-////////////////////////////////////////////////////////////////////////////////////
-static bool t_LoadFAV(
-	const  string fname,
-	EVec3i &reso     ,
-	EVec3f &pitch    ,
-	short* &vol)
-{
-
-	std::cout << "t_LoadFAV";
-	
-	FavLibrary::Fav fav;
-	fav.read( fname.c_str() );
-
-	if (fav.getNumObjects() == 0) return false;
-	
-	int id = fav.getObjects().begin()->first;
-	FavLibrary::Object     &obj       = fav.getObjects().begin()->second;
-	FavLibrary::Structure  &structure = obj.structure;		;
-	FavLibrary::Grid       &grid      = obj.grid     ;
-	FavLibrary::BitPerVoxel bitPerVox = structure.getBitPerVoxel();
-	std::cout << fav.getObjects().size() << " " << id << " " << bitPerVox << "\n";
-
-	FavLibrary::ColorMode cMode = structure.getColorMode();
-	std::cout << "mode " << structure.getColorMode() << "\n";
-
-	const int W = (int)structure.getDimensionX();
-	const int H = (int)structure.getDimensionY();
-	const int D = (int)structure.getDimensionZ();
-	
-	
-	reso  << W, H, D;
-	pitch << 1, 1, 1;
-	vol = new short[W*H*D];
-
-	std::cout << "dimension << W << " " << H << " " << D << "\n";
-	std::cout << structure.get_voxel_map()      ->size() << "\n";
-	std::cout << structure.get_voxel_map_16bit()->size() << "\n";
-	std::cout << structure.get_alpha_map()      ->size() << "\n";
-	std::cout << structure.get_color_map()      ->size() << "\n";
-	std::cout << structure.get_color_map_16bit()->size() << "\n";
-
-  
-	for( int z = 0; z < D; ++z)
+  if( success && strangePitch )
   {
-	  for( int y = 0; y < H; ++y)
-    {
-	    for( int x = 0; x < W; ++x)
-	    {
-		    //int r = structure.getColorRed  (x, y, z);
-		    //int g = structure.getColorGreen(x, y, z);
-		    //int b = structure.getColorBlue (x, y, z);
-		    //std::cout << r << " " << g << " " << b << "--" ;
-		    //vol[x + y * W + z * W*H] = r+g+b;
-	    }
-    }
+    m_pitch[0] = m_pitch[1] = m_pitch[2] = 1;
+    CLI_MessageBox_OK_Show("Pitch情報を読み込めませんでした。\n正しい値をダイアログより指定してください.", "message");
   }
 
-
-    return true;
-}
-*/
-
-
-static bool t_LoadBMP_TIFs
-(
-	const vector<string> &fnames,
-	EVec3i &reso     ,
-	EVec3f &pitch    ,
-	short* &vol 
-)
-{
-	OglImage2D img;
-	img.Allocate( fnames.front().c_str() );
-
-	const int W = reso[0] = img.GetW();
-	const int H = reso[1] = img.GetH();
-	const int D = reso[2] = (int)fnames.size();
-	const int WH = W*H;
-
-	if( W == 0 || H == 0 || D == 0) return false;
-
-	vol = new short[W * H* D ];
-
-	for(int z=0; z < (int)fnames.size(); ++z)
-	{
-		OglImage2D slice;
-		slice.Allocate( fnames[z].c_str() );
-
-		if( slice.GetW() != W || slice.GetH() != H )
-		{
-			delete[] vol;
-			vol = 0;
-			return false;
-		}
-
-		//copy
-		for(int y=0; y < H; ++y)
-		{
-			for(int x=0; x < W; ++x)
-			{
-				const int I = 4 * (x + y * W);
-				vol[ x + y * W + z * WH ] = (short) ( (slice[ I ] + slice[ I+1 ] + slice[ I+2 ]) / 3) ;
-			}
-		}
-		if( z % 50 ==0 ) std::cout << z << " / " << fnames.size() << "done\n";
-	}
-
-	pitch << 1,1,1;	
-	return true;
-}
-
-
-
-static bool t_LoadDCMs
-(
-	const vector<string> &fnames,
-	EVec3i &reso     ,
-	EVec3f &pitch    ,
-	short* &vol 
-)
-{
-
-	//read initial frame to get size info
-	Tdcmtk tdcm(fnames.front().c_str());
-	int fNum;
-	tdcm.getSize(reso[0], reso[1], fNum);
-
-	const int W = reso[0];
-	const int H = reso[1];
-	const int D = reso[2] = (int)fnames.size();
-
-	pitch[0] = (float) tdcm.getPitchX();
-	pitch[1] = (float) tdcm.getPitchY();
-	double zPos0 = tdcm.getZPos();
-
-	vol = new short[W*H*D];
-
-	//load all dicom file
-	for (int z = 0; z < D; ++z)
-	{
-		Tdcmtk tdcm( fnames[z].c_str() );
-		std::cout << tdcm.getZPos() << "\n";
-
-		int tW, tH, tfNum;
-		tdcm.getSize(tW, tH, tfNum);
-
-		if (tfNum > 1 || W != tW || H != tH )
-		{
-			CLI_MessageBox_OK_Show("error strange input", "error");
-      delete[] vol;
-      vol = 0;
-      return false;
-		}
-
-		if (z == 1) pitch[2] = (float)( tdcm.getZPos() - zPos0 );
-
-		tdcm.getPixelsAs<short>( &vol[z*W*H] );
-
-		std::cout << "(" << z << "/" << D << ")\n";
-	}
-
-	if( pitch[2] < 0)
-	{
-		std::cout << "flip in z\n";
-		pitch[2] *= -1.0;
-    //t_FlipVolumeInZ<short>(W,H,D, vol);
-    FlipVolumeInZ<short>(W,H,D, vol);
-	}
-
-	return true;
-}
-
-
-
-
-
-static bool t_LoadDCM3D(
-	const  string fname,
-	EVec3i &reso     ,
-	EVec3f &pitch    ,
-	short* &vol)
-{
-	Tdcmtk tdcm( fname.c_str() );
-
-	tdcm.getSize(reso[0], reso[1], reso[2]);
-	if( reso[2] <= 1 ) return false;
-	
-	pitch[0] = 1;
-	pitch[1] = 1;
-	pitch[2] = 1;
-  CLI_MessageBox_OK_Show( "pitch情報は読み込んでいません。正しい値をダイアログより指定してしてください", "message");
-
-	std::cout << "resolution " << reso[0] << " " << reso[1]  << " " << reso[2] << "\n";
-
-	vol = new short[ reso[0] * reso[1] * reso[2] ];
-	tdcm.getPixels3DAs<short>( vol );
-
-	return true;
-}
-
-
-
-
-static bool t_LoadPVM3D(
-	const  string fname,
-	EVec3i &reso     ,
-	EVec3f &pitch    ,
-	short* &vol)
-{
-	unsigned int W,H,D,components;
-	float  px,py,pz;
-
-	byte *buf = readPVMvolume(fname.c_str(), &W, &H, &D,&components, &px,&py,&pz );
-  std::cout << "load pvm " << W << " " << H << " " << D << " " << components << "\n";
-
-	reso  << W , H , D ;
-	pitch << px, py, pz;
-	vol = new short[W*H*D];
-
-	for ( int i=0, s = W*H*D; i < s; ++i)
-	{
-		if ( components == 1)
-    {
-      vol[i] = buf[i];
-    }
-    else if ( components == 2) 
-    {
-			vol[i] = (short) ( buf[2*i] * 256 + buf[2*i+1] );
-		}
-	}
-	return true;
-}
-
-
-
-bool ImageCore::LoadVolume(string fname, string fext)
-{
-	vector<string> fnames;
-	fnames.push_back( fname );
-	return LoadVolume( fnames, fext );
-}
-
-
-bool ImageCore::LoadVolume(vector<string> fnames, string fext)
-{
-	if (fnames.size() == 0) return false;
-	
-	const int L = (int)fext.length();
-
-	int trgtId = 
-    (fnames.size() == 1 && ( fext == "traw3D_ss"                     ) ) ? 0 : 
-		(fnames.size() == 1 && ( fext == "mat" || fext == "MAT"          ) ) ? 1 :
-		(fnames.size() == 1 && ( fext == "txt" || fext == "TXT"          ) ) ? 2 :
-		(fnames.size() == 1 && ( fext == "dcm" || fext == "DCM" || L == 0) ) ? 3 :
-		(fnames.size() == 1 && ( fext == "pvm" || fext == "PVM"          ) ) ? 4 :
-		(fnames.size() == 1 && ( fext == "fav" || fext == "FAV"          ) ) ? 5 :
-		(fnames.size() == 1 && ( fext == "sph" || fext == "SPH"          ) ) ? 6 :
-		(fnames.size() >  1 && ( fext == "dcm" || fext == "DCM" || L == 0) ) ? 10 :	
-		(fnames.size() >  1 && ( fext == "bmp" || fext == "BMP"	         ) ) ? 11 :
-		(fnames.size() >  1 && ( fext == "tif" || fext == "TIF"	         ) ) ? 11 : -1;
-	
-	if ( m_vol_orig  ) delete[] m_vol_orig  ;
-	if ( m_vol_origgm) delete[] m_vol_origgm;
-	m_vol_orig   = 0;
-	m_vol_origgm = 0;
-
-	bool success = false;
-	//3D
-  if ( trgtId == 0 && t_LoadTRawSS   (fnames[0].c_str(), m_reso, m_pitch, m_vol_orig) ) success = true;
-	if ( trgtId == 2 && t_LoadTxt      (fnames[0].c_str(), m_reso, m_pitch, m_vol_orig) ) success = true;
-	if ( trgtId == 3 && t_LoadDCM3D    (fnames[0].c_str(), m_reso, m_pitch, m_vol_orig) ) success = true;
-	if ( trgtId == 4 && t_LoadPVM3D    (fnames[0].c_str(), m_reso, m_pitch, m_vol_orig) ) success = true;
-	
-  //if ( trgtId == 5 && t_LoadFAV      (fnames[0].c_str(), m_Reso, m_Pitch, m_volOrig) ) success = true;
-  if ( trgtId == 5 ) CLI_MessageBox_OK_Show("fav loader is under construction.", "message");
-  if ( trgtId == 6 ) CLI_MessageBox_OK_Show("sph loader is under construction.", "message");
-
-  //2D slices
-	if ( trgtId ==10 && t_LoadDCMs     (fnames           , m_reso, m_pitch, m_vol_orig) ) success = true;
-	if ( trgtId ==11 && t_LoadBMP_TIFs (fnames           , m_reso, m_pitch, m_vol_orig) ) success = true;
-
-
-	bool strangePitch = m_pitch[0] <= 0 || m_pitch[1] <= 0 || m_pitch[2] <= 0;
-
-	if( success && strangePitch )
+  if (success)
   {
-		m_pitch[0] = m_pitch[1] = m_pitch[2] = 1;
-		CLI_MessageBox_OK_Show("Pitch情報を読み込めませんでした。\n正しい値をダイアログより指定してください.", "message");
-	}
+    m_filepath = fnames[0];
 
-	if (success)
-	{
-		m_filepath = fnames[0];
-
-		if( trgtId == 10 && !strangePitch)
-		{
-			CLI_MessageBox_OK_Show("Dicom Sliceを読み込みました。\n dcm属性値より画像のスタック方向を自動決定しました。\n（念のため左右反転の有無を確認してください。）", "message");
-		}
-		else
-		{
+    if( trgtId == 3 && !strangePitch)
+    {
+      CLI_MessageBox_OK_Show("Dicom Sliceを読み込みました。\n dcm属性値より画像のスタック方向を自動決定しました。\n（念のため左右反転の有無を確認してください。）", "message");
+    }
+    else
+    {
       int flg = RoiPainter3D::formStackOrder_showModalDialog();
       //if (flg == 1) t_FlipVolumeInZ<short>(m_resolution[0], m_resolution[1], m_resolution[2], m_vol_orig);
       if (flg == 1) FlipVolumeInZ<short>( m_reso[0], m_reso[1], m_reso[2], m_vol_orig);
-		}
-	}
-	else 
-	{
-		m_filepath = "";
-		GenDefaultVolume(0, 0, m_reso, m_pitch, m_vol_orig);
-	}
+    }
+  }
+  else
+  {
+    m_filepath = "";
+    GenDefaultVolume(0, 0, m_reso, m_pitch, m_vol_orig);
+  }
 
-	// post loading 
-	short minV, maxV;
-	GetMaxMinOfArray<short>( m_reso[0]* m_reso[1] * m_reso[2], m_vol_orig, minV, maxV);
+  // post loading
+  short minV, maxV;
+  GetMaxMinOfArray<short>( m_reso[0]* m_reso[1] * m_reso[2], m_vol_orig, minV, maxV);
 
-	m_vol_origgm = new float[m_reso[0]* m_reso[1] * m_reso[2]];
-	m_vol      .Allocate( m_reso );
-	m_vol_flag .Allocate( m_reso );
-	m_vol_mask .Allocate( m_reso );
-	m_vol_gm   .Allocate( m_reso );
+  m_vol_origgm = new float[m_reso[0]* m_reso[1] * m_reso[2]];
+  m_vol      .Allocate( m_reso );
+  m_vol_flag .Allocate( m_reso );
+  m_vol_mask .Allocate( m_reso );
+  m_vol_gm   .Allocate( m_reso );
 
-	m_vol     .SetValue(m_vol_orig, minV, maxV);
-	m_vol_flag.SetAllZero();
-	m_vol_mask.SetAllZero();
+  m_vol     .SetValue(m_vol_orig, minV, maxV);
+  m_vol_flag.SetAllZero();
+  m_vol_mask.SetAllZero();
 
-	m_mask_data.clear();
-	m_mask_data.push_back( MaskData("bckGrnd", EVec3i(0,0,0), 0, 0 ) );
+  m_mask_data.clear();
+  m_mask_data.push_back( MaskData("bckGrnd", EVec3i(0,0,0), 0, 0 ) );
 
   m_vol_minmax  << minV, maxV;
 
-	UpdateGradMagnituteVolume();
+  UpdateGradMagnituteVolume();
 
-	ModeSegGCut::getInst()->NewVolLoaded();
+  ModeSegGCut::getInst()->NewVolLoaded();
 
   return true;
 }
 
 
+
 void ImageCore::UpdateGradMagnituteVolume()
 {
-	const int N = m_reso[0] * m_reso[1] * m_reso[2];
+  const int N = m_reso[0] * m_reso[1] * m_reso[2];
 
-	memset( m_vol_origgm, 0, sizeof(float) * N);
-	Sobel3D(m_reso, m_vol_orig, m_vol_origgm);
+  memset( m_vol_origgm, 0, sizeof(float) * N);
+  Sobel3D(m_reso, m_vol_orig, m_vol_origgm);
 
-	float minV, maxV;
-	GetMaxMinOfArray<float>( N, m_vol_origgm, minV, maxV);
+  float minV, maxV;
+  GetMaxMinOfArray<float>( N, m_vol_origgm, minV, maxV);
 
-	const float c = 255.0f;
-	for (int i = 0; i < N; ++i)
-	{
-		m_vol_origgm[i] = (m_vol_origgm[i] - minV) / (maxV - minV);
-		m_vol_gm[i] = (byte)( 255 * m_vol_origgm[i] ) ;
-	}
+  const float c = 255.0f;
+  for (int i = 0; i < N; ++i)
+  {
+    m_vol_origgm[i] = (m_vol_origgm[i] - minV) / (maxV - minV);
+    m_vol_gm[i] = (byte)( 255 * m_vol_origgm[i] ) ;
+  }
 
-	m_vol_gm.SetUpdated();
+  m_vol_gm.SetUpdated();
 }
 
 
@@ -495,7 +167,7 @@ void ImageCore::UpdateOGLMaskColorImg()
     m_img_maskcolor[4 * i + 2] = m_mask_data[i].m_color[2];
     m_img_maskcolor[4 * i + 3] = (int)(m_mask_data[i].m_alpha * 255);
 
-    if (m_mask_data[i].m_b_drawsurface) ImageCore::GetInst()->m_img_maskcolor[4 * i + 3] = 0;
+    if (m_mask_data[i].m_b_drawsurface) m_img_maskcolor[4 * i + 3] = 0;
   }
   m_img_maskcolor.SetUpdated();
 }
@@ -504,8 +176,7 @@ void ImageCore::UpdateOGLMaskColorImg()
 
 void  ImageCore::DrawMaskSurfaces()
 {
-
-  for (int i = 0; i < (int)ImageCore::GetInst()->m_mask_data.size(); ++i)
+  for (int i = 0; i < (int)m_mask_data.size(); ++i)
   {
     glEnable( GL_LIGHTING );
     glEnable( GL_LIGHT0 );
@@ -514,19 +185,13 @@ void  ImageCore::DrawMaskSurfaces()
     glDisable(GL_CULL_FACE);
     glEnable( GL_BLEND );
 
-    if( ImageCore::GetInst()->m_mask_data[i].m_b_drawsurface )
+    if( m_mask_data[i].m_b_drawsurface )
     {
-      float  a  = (float)ImageCore::GetInst()->m_mask_data[i].m_alpha;
-      EVec3i cd = ImageCore::GetInst()->m_mask_data[i].m_color;
+      float  a  = (float)m_mask_data[i].m_alpha;
+      EVec3i cd = m_mask_data[i].m_color;
       EVec4f c( cd[0]/500.0f, cd[1]/500.0f, cd[2]/500.0f, a);
       static float spec[4] = {0.5f,0.5f,0.5f, 1};
-      static float s[1]    = {64.0f};
-
-      glMaterialfv(GL_FRONT_AND_BACK, GL_AMBIENT  , c.data() );
-      glMaterialfv(GL_FRONT_AND_BACK, GL_DIFFUSE  , c.data() );
-      glMaterialfv(GL_FRONT_AND_BACK, GL_SPECULAR , spec     );
-      glMaterialfv(GL_FRONT_AND_BACK, GL_SHININESS, s        );
-      ImageCore::GetInst()->m_mask_data[i].m_surface.Draw();
+      m_mask_data[i].m_surface.Draw(c.data(), c.data(), spec, C_SHIN64);
     }
     glDisable( GL_BLEND );
   }
@@ -538,57 +203,56 @@ void  ImageCore::DrawMaskSurfaces()
 //MASK IO////////////////////////////////////////////////////
 void ImageCore::LoadMask(const char *fname)
 {
-	FILE* fp = fopen(fname, "rb");
-	
-	//save mask image
-	int version, W,H,D;
-	fread(&version, sizeof(int), 1, fp);
-	fread(&W      , sizeof(int), 1, fp);
-	fread(&H      , sizeof(int), 1, fp);
-	fread(&D      , sizeof(int), 1, fp);
+  FILE* fp = fopen(fname, "rb");
 
-	if(W != m_reso[0] || H != m_reso[1] || D != m_reso[2] )
-	{
-		RoiPainter3D::CLI_MessageBox_OK_Show( "strange volume size\n", "caution");
-		fclose( fp );
-		return;
-	}
+  //save mask image
+  int version, W,H,D;
+  fread(&version, sizeof(int), 1, fp);
+  fread(&W      , sizeof(int), 1, fp);
+  fread(&H      , sizeof(int), 1, fp);
+  fread(&D      , sizeof(int), 1, fp);
+
+  if(W != m_reso[0] || H != m_reso[1] || D != m_reso[2] )
+  {
+    RoiPainter3D::CLI_MessageBox_OK_Show( "strange volume size\n", "caution");
+    fclose( fp );
+    return;
+  }
 
   //read mask voxels
-	fread( &m_vol_mask[0], sizeof(byte), W * H * D, fp);
-
+  fread( &m_vol_mask[0], sizeof(byte), W * H * D, fp);
 
   int flg = RoiPainter3D::formStackOrder_showModalDialog();
   if (flg == 1) m_vol_mask.FlipInZ();
 
-	m_vol_mask.SetUpdated();
+  m_vol_mask.SetUpdated();
 
   //read mask status
-	int maskN;
-	fread(&maskN, sizeof(int), 1, fp);
+  int maskN;
+  fread(&maskN, sizeof(int), 1, fp);
 
-	m_mask_data.clear();
+  m_mask_data.clear();
 
-	for (int i=0; i < maskN; ++i)
-	{
-		int lock, nLen;
-		int col[3];
-		double alpha;
-		fread(&alpha, sizeof(double), 1, fp);
-		fread(col   , sizeof(int   ), 3, fp);
-		fread(&lock , sizeof(int   ), 1, fp);
+  for (int i=0; i < maskN; ++i)
+  {
+    int lock, nLen;
+    int col[3];
+    double alpha;
+    fread(&alpha, sizeof(double), 1, fp);
+    fread(col   , sizeof(int   ), 3, fp);
+    fread(&lock , sizeof(int   ), 1, fp);
 
-		fread(&nLen , sizeof(int   ), 1, fp);
-		char *name = new char[nLen + 1];
-		fread(name, sizeof(char), nLen + 1, fp);
+    fread(&nLen , sizeof(int   ), 1, fp);
+    char *name = new char[nLen + 1];
+    fread(name, sizeof(char), nLen + 1, fp);
 
-		std::cout << nLen << " " << name << "\n";
+    std::cout << nLen << " " << name << "\n";
 
-		m_mask_data.push_back( MaskData(string(name), EVec3i(col[0],col[1],col[2]), alpha, 0, lock?true:false) );
+    m_mask_data.push_back( MaskData(std::string(name), EVec3i(col[0],col[1],col[2]), alpha, 0, lock?true:false) );
 
-		delete[] name; 
-	}
-	fclose(fp);
+    delete[] name;
+  }
+  fclose(fp);
 }
 
 
@@ -605,26 +269,24 @@ void ImageCore::SaveMask( const char* fname) const
   fwrite(&m_reso[2], sizeof(int), 1, fp);
   fwrite(m_vol_mask.GetVolumePtr(), sizeof(byte), m_reso[0] * m_reso[1] * m_reso[2], fp);
 
-	int maskN = (int)m_mask_data.size();
-	fwrite(&maskN, sizeof(int), 1, fp);
+  int maskN = (int)m_mask_data.size();
+  fwrite(&maskN, sizeof(int), 1, fp);
 
-	for( const auto &it : m_mask_data )
-	{
-		int iLock = it.m_b_locked;
-		fwrite(&it.m_alpha      , sizeof(double), 1, fp);
-		fwrite(it.m_color.data(), sizeof(int)   , 3, fp);
-		fwrite(&iLock, sizeof(int), 1, fp);
+  for( const auto &it : m_mask_data )
+  {
+    int iLock = it.m_b_locked;
+    fwrite(&it.m_alpha      , sizeof(double), 1, fp);
+    fwrite(it.m_color.data(), sizeof(int)   , 3, fp);
+    fwrite(&iLock, sizeof(int), 1, fp);
 
-		int nLen = (int)it.m_name.length();
-		fwrite(&nLen          , sizeof(int ),  1    , fp);
-		fwrite(it.m_name.c_str(), sizeof(char), nLen+1, fp);
+    int nLen = (int)it.m_name.length();
+    fwrite(&nLen          , sizeof(int ),  1    , fp);
+    fwrite(it.m_name.c_str(), sizeof(char), nLen+1, fp);
 
-		std::cout << nLen << " " << it.m_name.c_str() << "\n";
-	}
-	fclose(fp);
+    std::cout << nLen << " " << it.m_name.c_str() << "\n";
+  }
+  fclose(fp);
 }
-
-
 
 
 
@@ -647,13 +309,12 @@ void ImageCore::GetFlgVolByMask_0_1_255(
     mask_locked[i] = m_mask_data[i].m_b_locked ? 1 : 0;
   }
 
-#pragma omp parallel for 
-  for (int i = 0; i < N; ++i) 
+#pragma omp parallel for
+  for (int i = 0; i < N; ++i)
   {
     flgvol[i] = (m_vol_mask[i] == trgt_maskid) ? 255 :
                 (mask_locked[m_vol_mask[i]]  ) ? 0 : 1;
   }
-
 
   delete[] mask_locked;
 }
@@ -672,7 +333,6 @@ void ImageCore::ActiveMask_Delete  ()
 
   if (CLI_MessageBox_YESNO_Show("Do you want to DELETE the selected mask?", "caution") == false) return;
 
-
   const int N = m_reso[0] * m_reso[1] * m_reso[2];
 
   byte* mask3d = m_vol_mask.GetVolumePtr();
@@ -686,8 +346,9 @@ void ImageCore::ActiveMask_Delete  ()
   m_mask_data.erase( m_mask_data.begin() + m_active_maskid );
   m_active_maskid = 0;
   m_vol_mask.SetUpdated();
-
 }
+
+
 
 // map_old2new_id は 旧IDから新IDへの対応
 // example 旧ID  0,1,2,3,4,5,6,7   (2,3,5がマージ対象)
@@ -698,9 +359,9 @@ void ImageCore::MargeMaskIDs (std::set<int> &ids)
 {
   m_active_maskid = 0;
 
-  //check zero 
+  //check zero
   bool b_zero_exist = false;
-  for ( auto i : ids ) 
+  for ( auto i : ids )
     if( i == 0 ) b_zero_exist = true;
 
   if (b_zero_exist)
@@ -711,7 +372,7 @@ void ImageCore::MargeMaskIDs (std::set<int> &ids)
   }
 
   const int num_mask_id = (int)m_mask_data.size();
-  
+
   //calc mapping and new_mask_data
   int *map_old2new_id = new int[ num_mask_id ];
 
@@ -719,7 +380,7 @@ void ImageCore::MargeMaskIDs (std::set<int> &ids)
   for ( int i = 0; i < num_mask_id; ++i)
   {
     if( ids.find(i) != ids.end() )
-    { 
+    {
       map_old2new_id[i] = num_mask_id - (int) ids.size();
     }
     else
@@ -755,23 +416,22 @@ void ImageCore::MargeMaskIDs (std::set<int> &ids)
 
 
 
-
 void ImageCore::ActiveMask_Erode()
 {
   std::cout << "mask erode...\n";
   if ( m_active_maskid <= 0 || m_mask_data.size() <= m_active_maskid) return;
 
   const int N = m_reso[0] * m_reso[1] * m_reso[2];
-  
+
   byte* flgs = new byte[N];
   GetFlgVolByMask_0_1_255( m_active_maskid, flgs);
 
   Erode3D( m_reso, flgs);
 
-#pragma omp parallel for 
-  for (int i = 0; i < N; ++i) 
+#pragma omp parallel for
+  for (int i = 0; i < N; ++i)
   {
-    if (m_vol_mask[i] == m_active_maskid && flgs[i] == 1) 
+    if (m_vol_mask[i] == m_active_maskid && flgs[i] == 1)
     {
       m_vol_mask[i] = 0;
     }
@@ -794,13 +454,13 @@ void ImageCore::ActiveMask_Dilate  ()
 
   byte* flgs = new byte[N];
   GetFlgVolByMask_0_1_255( m_active_maskid, flgs);
-  
+
   Dilate3D( m_reso, flgs);
 
-#pragma omp parallel for 
-  for (int i = 0; i < N; ++i) 
+#pragma omp parallel for
+  for (int i = 0; i < N; ++i)
   {
-    if (flgs[i] == 255) 
+    if (flgs[i] == 255)
     {
       m_vol_mask[i] = m_active_maskid;
     }
@@ -811,10 +471,12 @@ void ImageCore::ActiveMask_Dilate  ()
   std::cout << "mask dilate...DONE\n";
 }
 
+
+
 // --------------------------------------------
-// Fill Hole 
+// Fill Hole
 // idsで指定されたマスク領域の中空領域を埋める
-// 
+//
 // dilation_size != 0の場合
 // (i)ids領域に dilation_size回の膨張を実施
 // (ii)内部を埋める
@@ -847,7 +509,7 @@ void ImageCore::FillHole(std::set<int>& ids, int dilation_size)
   memset(is_trgt, 0, sizeof(byte) * num_masks);
   for (auto it : ids) is_trgt[it] = 1;
 
-#pragma omp parallel for 
+#pragma omp parallel for
   for (int i = 0; i < num_voxels; ++i)
   {
     vol_orig[i] = is_trgt[m_vol_mask[i]] ? 255 : 1;
@@ -860,7 +522,7 @@ void ImageCore::FillHole(std::set<int>& ids, int dilation_size)
     Dilate3D(m_reso, vol_dilate);
   }
 
-#pragma omp parallel for 
+#pragma omp parallel for
   for (int i = 0; i < num_voxels; ++i)
   {
     vol_fill[i] = (vol_dilate[i] == 255) ? 255 : 0;
@@ -868,7 +530,7 @@ void ImageCore::FillHole(std::set<int>& ids, int dilation_size)
 
   FillHole3D(m_reso, vol_fill);
 
-#pragma omp parallel for 
+#pragma omp parallel for
   for (int i = 0; i < num_voxels; ++i)
   {
     vol_fill[i] = (vol_fill[i] == 255 && vol_dilate[i] != 255) ? 255 : 1;
@@ -876,7 +538,6 @@ void ImageCore::FillHole(std::set<int>& ids, int dilation_size)
 
   for (int i = 0; i < dilation_size; ++i)
     Dilate3D(m_reso, vol_fill);
-
 
   //store hole area
   bool b_foreexist = false;
@@ -889,7 +550,7 @@ void ImageCore::FillHole(std::set<int>& ids, int dilation_size)
   {
     m_vol_flag.SetAllZero();
 
-#pragma omp parallel for     
+#pragma omp parallel for
     for (int i = 0; i < num_voxels; ++i)
     {
       int maskid = m_vol_mask[i];
@@ -911,7 +572,7 @@ void ImageCore::FillHole(std::set<int>& ids, int dilation_size)
 
 
 
-void ImageCore::ActiveMask_ExportObj  (const string &fname)
+void ImageCore::ActiveMask_ExportObj  (const std::string &fname)
 {
   if ( m_active_maskid <= 0 || m_mask_data.size() <= m_active_maskid) return;
 
@@ -919,11 +580,10 @@ void ImageCore::ActiveMask_ExportObj  (const string &fname)
   int smoothing_n;
   FormIntegerSelection_doModal( 2, 0, 100, message, smoothing_n );
 
-
   const int N = GetNumVoxels();
 
   short *v = new short[N];
-  for (int i = 0; i < N; ++i) 
+  for (int i = 0; i < N; ++i)
   {
     v[i] = (m_vol_mask[i] == m_active_maskid) ? 255 : 0;
   }
@@ -946,12 +606,12 @@ void ImageCore::ExportMaskIDsAsOneMesh   ( std::set<int> mask_ids, const char *f
   //vector[]のアクセスが遅いので配列を作成
   byte mask_b_trgt[256] = {0};
   for( auto id : mask_ids ) mask_b_trgt[id] = 1;
-  
+
   //generate binary volume
   const int N = GetNumVoxels();
   short *v = new short[N];
 
-  for (int i = 0; i < N; ++i) 
+  for (int i = 0; i < N; ++i)
   {
     v[i] = ( mask_b_trgt[ m_vol_mask[i] ] ) ? 255 : 0;
   }
@@ -960,23 +620,25 @@ void ImageCore::ExportMaskIDsAsOneMesh   ( std::set<int> mask_ids, const char *f
   mesh.Smoothing(smoothing_n);
   mesh.ExportObjNoTexCd( fname );
 
-  delete[] v; 
+  delete[] v;
 }
+
 
 
 static std::string GenBmpSliceName(std::string base, int idx )
 {
-  string fname = string(base);                     
-  if      ( idx < 10  ) fname += string("000");
-  else if ( idx < 100 ) fname += string("00") ;
-  else if ( idx < 1000) fname += string("0")  ;
-  fname += std::to_string( idx ) + string(".bmp");
+  std::string fname = std::string(base);
+  if      ( idx < 10  ) fname += std::string("000");
+  else if ( idx < 100 ) fname += std::string("00") ;
+  else if ( idx < 1000) fname += std::string("0")  ;
+  fname += std::to_string( idx ) + std::string(".bmp");
   return fname;
 }
 
 
+
 void ImageCore::ExportAllMaskIdAsBmpSlice( const char *fname )
-{ 
+{
   int W, H, D, WH, WHD;
   std::tie(W,H,D,WH,WHD) = GetResolution5();
 
@@ -1001,8 +663,8 @@ void ImageCore::ExportAllMaskIdAsBmpSlice( const char *fname )
 
 
 
-void ImageCore::ExportVolumeAsBmpSlice( 
-    const char* fname, 
+void ImageCore::ExportVolumeAsBmpSlice(
+    const char* fname,
     int xy_yz_zx )
 {
   int W, H, D, WH, WHD;
@@ -1054,14 +716,8 @@ void ImageCore::ExportVolumeAsBmpSlice(
       }
       img.SaveAs( GenBmpSliceName( fname, y).c_str() );
     }
-
   }
 }
-
-
-
-
-
 
 
 
@@ -1078,121 +734,101 @@ void ImageCore::ExportOneMaskIdAsBmpSlice( int mask_id, const char *fname)
     {
       for ( int x = 0; x < W; ++x )
       {
-        if ( m_vol_mask[x + y*W + z*WH] == mask_id ) 
+        if ( m_vol_mask[x + y*W + z*WH] == mask_id )
           img[x + y*W ] = 255;
-        else 
+        else
           img[x + y*W ] = 0;
       }
     }
-    string bmp_name = string(fname);                     
+    std::string bmp_name = std::string(fname);
 
-    if      ( z < 10  ) bmp_name += string("000");
-    else if ( z < 100 ) bmp_name += string("00") ;
-    else if ( z < 1000) bmp_name += string("0")  ;
-    bmp_name += std::to_string(z) + string(".bmp");
-    
+    if      ( z < 10  ) bmp_name += std::string("000");
+    else if ( z < 100 ) bmp_name += std::string("00") ;
+    else if ( z < 1000) bmp_name += std::string("0")  ;
+    bmp_name += std::to_string(z) + std::string(".bmp");
+
     SaveImageGray(bmp_name, W, H, img.data());
   }
 }
 
 
 
-
-
-
-static const int ColPalletN = 14;
-static const EVec3i ColPallet[ColPalletN] = {
-	EVec3i(255,0  ,0) ,
-  EVec3i(0  ,0,255), 
-	EVec3i(0,255,255 ), 
-  EVec3i(255,0,255), 
-  EVec3i(255,255,0 ),
-	EVec3i(0, 100,100), 
-  EVec3i(100,0,100), 
-  EVec3i(100,100, 0), 
-	EVec3i(255,100,0) ,
-  EVec3i(0,255,100), 
-  EVec3i(100,0,255 ), 
-	EVec3i(100,255,0) , 
-  EVec3i(0,100,255),
-  EVec3i(255, 0, 100), 
-};
-
-
-
 void ImageCore::StoreForegroundAsNewMask()
 {
-	const int id = (int) m_mask_data.size();
-	const int N = m_reso[0] * m_reso[1] * m_reso[2];
+  const int id = (int) m_mask_data.size();
+  const int N = m_reso[0] * m_reso[1] * m_reso[2];
 
 #pragma omp parallel for
-	for (int i = 0; i < N; ++i)
+  for (int i = 0; i < N; ++i)
   {
-    if( m_vol_flag[i] == 255 )  
+    if( m_vol_flag[i] == 255 )
       m_vol_mask[i] = id;
   }
-	m_vol_mask.SetUpdated();
+  m_vol_mask.SetUpdated();
 
-	//initial color
-	static int c = 1;
-	c++;
-	//store new region
-	m_mask_data.push_back( 
-    MaskData("region", ColPallet[c%ColPalletN], 0.1, false, true)
+  //initial color
+  static int c = 1;
+  c++;
+  //store new region
+  m_mask_data.push_back(
+    MaskData("region", MASK_COLORS[c%NUM_MASK_COLORS], 0.1, false, true)
   );
 }
 
 
+
 void ImageCore::ActiveMask_SetLocked(const bool tf)
 {
-	if( m_active_maskid < 0 || m_mask_data.size() <= m_active_maskid ) return;
-	m_mask_data[m_active_maskid].m_b_locked = tf;
+  if( m_active_maskid < 0 || m_mask_data.size() <= m_active_maskid ) return;
+  m_mask_data[m_active_maskid].m_b_locked = tf;
 }
+
 
 
 void ImageCore::ActiveMask_SetAlpha(const double alpha)
 {
-	if( m_active_maskid < 0 || m_mask_data.size() <= m_active_maskid ) return;
-	m_mask_data[m_active_maskid].m_alpha = alpha;
+  if( m_active_maskid < 0 || m_mask_data.size() <= m_active_maskid ) return;
+  m_mask_data[m_active_maskid].m_alpha = alpha;
 }
+
 
 
 void ImageCore::ActiveMask_SetColor(const EVec3i &c)
 {
-	if( m_active_maskid < 0 || m_mask_data.size() <= m_active_maskid ) return;
-	m_mask_data[m_active_maskid].m_color = c;
+  if( m_active_maskid < 0 || m_mask_data.size() <= m_active_maskid ) return;
+  m_mask_data[m_active_maskid].m_color = c;
 }
 
 
 
 void ImageCore::ActiveMask_SetRendSurf(const bool tf)
 {
-	if( m_active_maskid < 0 || m_mask_data.size() <= m_active_maskid ) return;
-	MaskData &trgtMsk = m_mask_data[m_active_maskid];
+  if( m_active_maskid < 0 || m_mask_data.size() <= m_active_maskid ) return;
+  MaskData &trgtMsk = m_mask_data[m_active_maskid];
 
-	trgtMsk.m_b_drawsurface = tf;
-	
-	if( tf == true && !trgtMsk.m_surface.IsInitialized())
-	{
-		const int N = GetNumVoxels();
+  trgtMsk.m_b_drawsurface = tf;
 
-		short *v = new short[N];
+  if( tf == true && !trgtMsk.m_surface.IsInitialized())
+  {
+    const int N = GetNumVoxels();
 
-		for( int i=0; i < N; ++i )
+    short *v = new short[N];
+
+    for( int i=0; i < N; ++i )
     {
       v[i] = ( m_vol_mask[i] == m_active_maskid ) ? 255 : 0;
     }
 
     trgtMsk.m_surface = marchingcubes::MarchingCubes(m_reso, m_pitch, v, 128);
-		trgtMsk.m_surface.Smoothing(2);
+    trgtMsk.m_surface.Smoothing(2);
 
-		delete[] v;
-	}
+    delete[] v;
+  }
 }
 
 
 
-void  ImageCore::ClearMaskSurface(int trgtid) 
+void  ImageCore::ClearMaskSurface(int trgtid)
 {
   if( trgtid < 0 || m_mask_data.size() <= trgtid ) return;
   MaskData &trgtMsk = m_mask_data[trgtid];
@@ -1203,49 +839,17 @@ void  ImageCore::ClearMaskSurface(int trgtid)
 
 
 
-
-
 void ImageCore::SaveVolumeAsTraw3dss(const char *fname) const
 {
-  string f = string(fname);
-  if(f.length() < 9 || f.substr(f.length()-9, 9) != "traw3D_ss" ){
-    f += ".traw3D_ss";
-  }
-    
-  EVec3i res = m_reso;
-  EVec3f pit = m_pitch;
-  short *vol = m_vol_orig;
-
-	const int     W = res[0];
-	const int     H = res[1];
-	const int     D = res[2];
-	const int WHD = W*H*D;
-	const double px = pit[0];
-	const double py = pit[1];
-	const double pz = pit[2];
-
-  FILE *fp = fopen( fname, "wb" );
-  if( fp == 0 ) return;
-
-  fwrite( &W , sizeof(int   ), 1, fp ); 
-  fwrite( &H , sizeof(int   ), 1, fp ); 
-  fwrite( &D , sizeof(int   ), 1, fp );
-  fwrite( &px, sizeof(double), 1, fp ); 
-  fwrite( &py, sizeof(double), 1, fp ); 
-  fwrite( &pz, sizeof(double), 1, fp );
-  for (int i = 0; i < WHD; ++i)
-  {
-    short v = (short)vol[i];
-    fwrite( &v, sizeof(short), 1, fp );
-  }
-  fclose(fp);
-
+  std::string f = std::string(fname);
+  if (f.length() < 9 || f.substr(f.length() - 9, 9) != "traw3D_ss") f += ".traw3D_ss";
+  SaveTraw3d<short>(f, m_reso, m_pitch, m_vol_orig);
 }
 
 
 
 // m_vol_flagを初期化
-// voxel at locked mask --> 0 
+// voxel at locked mask --> 0
 // otherwise --> 1
 void ImageCore::InitializeVolFlgByLockedMask(int fore_maskid )
 {
@@ -1253,36 +857,29 @@ void ImageCore::InitializeVolFlgByLockedMask(int fore_maskid )
 
   //vector[]のアクセスが遅いので配列を作成
   byte masklocked[256] = {};
-  for( int i=0; i < (int)m_mask_data.size(); ++i ) 
+  for( int i=0; i < (int)m_mask_data.size(); ++i )
     masklocked[i] = m_mask_data[i].m_b_locked ? 255 : 0;
 
 #pragma omp parallel for
-  for (int i = 0; i < num_voxels; ++i) 
+  for (int i = 0; i < num_voxels; ++i)
   {
     m_vol_flag[i] = ( m_vol_mask[i]==fore_maskid ) ? 255 :
                     ( masklocked[m_vol_mask[i]]  ) ? 0   : 1;
   }
 
-	m_vol_flag.SetUpdated();
+  m_vol_flag.SetUpdated();
 }
 
 
 
-bool ImageCore::bForeVoxelsExistInVolFlg()
+bool ImageCore::IsForeVoxelExistInVolFlg() const
 {
-	const int num_voxels = GetNumVoxels();
-
-	bool bForeExist = false;
-	for (int i = 0; i < num_voxels; ++i)
-	{
-		if ( ImageCore::GetInst()->m_vol_flag[i] == 255)
-		{
-			bForeExist = true;
-			break;
-		}
-	}
-  return bForeExist;
-
+  const int num_voxels = GetNumVoxels();
+  for (int i = 0; i < num_voxels; ++i)
+  {
+    if (m_vol_flag[i] == 255) return true;
+  }
+  return false;
 }
 
 

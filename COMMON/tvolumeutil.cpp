@@ -254,11 +254,20 @@ bool LoadTraw3d(
   reso << W, H, D;
   pitch << (float)px, (float)py, (float)pz;
 
+  // int で W*H*D を計算するので、桁あふれする大きさは読まない
+  if ((long long)W * H * D > 1024LL * 1024 * 1024)
+  {
+    std::cout << "volume size is too big (over 1G voxels)\n";
+    fclose(fp);
+    return false;
+  }
+
   img = new T[W * H * D];
   if (fread(img, sizeof(T), W * H * D, fp) != W * H * D)
   {
     fclose(fp);
     delete[] img;
+    img = nullptr;
     return false;
   }
 
@@ -349,6 +358,10 @@ bool LoadDcm3d(
   const double px = (dcmtk.getPitchX() < 0.0) ? 1.0 : dcmtk.getPitchX();
   const double py = (dcmtk.getPitchY() < 0.0) ? 1.0 : dcmtk.getPitchY();
   const double pz = (dcmtk.getSliceThickness() < 0.0) ? 1.0 : dcmtk.getSliceThickness();
+  if (dcmtk.getPitchX() < 0.0 || dcmtk.getPitchY() < 0.0 || dcmtk.getSliceThickness() < 0.0)
+  {
+    std::cout << "pitch is not found in dicom, set to 1\n";
+  }
   reso << W, H, D;
   pitch << (float)px, (float)py, (float)pz;
 
@@ -384,6 +397,10 @@ bool LoadDcm3dSlices(
   reso << W, H, num_slices;
   pitch[0] = (first.getPitchX() == -1.0) ? 1.0f : (float)first.getPitchX();
   pitch[1] = (first.getPitchY() == -1.0) ? 1.0f : (float)first.getPitchY();
+  if (first.getPitchX() == -1.0 || first.getPitchY() == -1.0)
+  {
+    std::cout << "pitch x/y is not found in dicom, set to 1\n";
+  }
 
   // N枚読んで、volumeを作りつつ、z方向のpitchを計算
   img = new short[W * H * num_slices];
@@ -393,8 +410,9 @@ bool LoadDcm3dSlices(
     Tdcmtk slice(fnames[z].c_str());
     int w = 0, h = 0, f = 0;
     slice.getSize(w, h, f);
-    if (w != W || h != H)
+    if (w != W || h != H || f > 1)
     {
+      std::cout << "strange input (size differs or multi-frame) : " << fnames[z] << "\n";
       delete[] img;
       img = nullptr;
       return false;

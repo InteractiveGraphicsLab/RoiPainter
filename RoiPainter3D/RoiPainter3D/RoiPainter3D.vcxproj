@@ -127,7 +127,7 @@
       <WarningLevel>Level3</WarningLevel>
       <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
-      <AdditionalIncludeDirectories>./;../../3rdparty/glew/include;../../3rdparty/Eigen;../../3rdparty/dcmtk/include;../../COMMON;../../3rdparty/dcmtk;../../3rdparty/vvv;../../3rdParty/zlib/include</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>./;../../3rdparty/glew/include;../../3rdparty/Eigen;../../3rdparty/dcmtk/include;../../COMMON;../../3rdparty/dcmtk;../../3rdParty/zlib/include</AdditionalIncludeDirectories>
       <OpenMPSupport>true</OpenMPSupport>
       <InlineFunctionExpansion>AnySuitable</InlineFunctionExpansion>
       <IntrinsicFunctions>true</IntrinsicFunctions>
@@ -163,7 +163,6 @@
     <ClInclude Include="..\..\3rdParty\dcmtk\tdcmtk.h" />
     <ClInclude Include="..\..\3rdParty\riken\TMaxFlow_BK4.h" />
     <ClInclude Include="..\..\3rdParty\riken\TWatershedEx.h" />
-    <ClInclude Include="..\..\3rdParty\vvv\ddsbase.h" />
     <ClInclude Include="..\..\COMMON\HarmCoord3D.h" />
     <ClInclude Include="..\..\COMMON\kcurves.h" />
     <ClInclude Include="..\..\COMMON\OglForCLI.h" />
@@ -228,7 +227,6 @@
       <FileType>CppForm</FileType>
     </ClInclude>
     <ClInclude Include="ImageCore.h" />
-    <ClInclude Include="MaskData.h" />
     <ClInclude Include="ModeCore.h" />
     <ClInclude Include="..\..\COMMON\GlslShader.h" />
     <ClInclude Include="mode\ModeCommonTools.h" />
@@ -250,7 +248,6 @@
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="..\..\3rdParty\dcmtk\tdcmtk.cpp" />
-    <ClCompile Include="..\..\3rdParty\vvv\ddsbase.cpp" />
     <ClCompile Include="..\..\COMMON\HarmCoord3D.cpp" />
     <ClCompile Include="..\..\COMMON\OglImage.cpp" />
     <ClCompile Include="..\..\COMMON\tmarchingcubes.cpp" />

@@ -64,7 +64,7 @@ void ModeRefStrokeTrim::StartMode ()
 	}
 
 	const auto &maskdata = ImageCore::GetInst()->GetMaskData();
-	if ( maskdata[maskID].lock )
+	if ( maskdata[maskID].m_b_locked )
 	{
 		ShowMsgDlg_OK("Lockのかかったmask IDを変更しようとしています", "caution");
 	}

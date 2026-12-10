@@ -138,7 +138,7 @@ void ModeSegGCut::StartMode()
 
 void ModeSegGCut::FinishSegmemntation ()
 {
-	if ( !ImageCore::GetInst()->bForeVoxelsExistInVolFlg () ) 
+	if ( !ImageCore::GetInst()->IsForeVoxelExistInVolFlg() ) 
 	{
 		CLI_MessageBox_OK_Show("No foreground pixel exist\n", "caution");
 		return;

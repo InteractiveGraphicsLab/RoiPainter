@@ -33,16 +33,16 @@ void FormVisMask::updateList()
   for (int i = 0; i < maskData.size(); ++i)
   {
     std::string regionName = std::to_string(i);
-    regionName.append(" : " + maskData[i].name);
+    regionName.append(" : " + maskData[i].m_name);
 
     maskList[0, i]->Value = gcnew String(regionName.c_str());
     maskList[0, i]->Style->BackColor = Color::FromArgb(255, 255, 255);
-    maskList[1, i]->Style->BackColor = Color::FromArgb(maskData[i].color[0], maskData[i].color[1], maskData[i].color[2]);
+    maskList[1, i]->Style->BackColor = Color::FromArgb(maskData[i].m_color[0], maskData[i].m_color[1], maskData[i].m_color[2]);
 
     if (i == maskSelectedId) 
     {
-      checkbox_lock->CheckState = maskData[i].lock ? CheckState::Checked : CheckState::Unchecked;
-      trackbar_alpha->Value = (int)(100 * maskData[i].alpha);
+      checkbox_lock->CheckState = maskData[i].m_b_locked ? CheckState::Checked : CheckState::Unchecked;
+      trackbar_alpha->Value = (int)(100 * maskData[i].m_alpha);
     }
   }
 

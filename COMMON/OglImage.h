@@ -275,6 +275,16 @@ private:
 
 
 
+// 2D 画像の束（1スライス1ファイル、bmp/tif など）を読み、short のボリュームとして返す
+// 各画素の値は RGB の平均。ピッチは (1,1,1)
+bool LoadImageSlices(
+  const std::vector<std::string>& fnames,
+  EVec3i& reso,
+  EVec3f& pitch,
+  short*& vol);
+
+
+
 // 視線方向のインディケータ
 // 画面左下に、A/R/P/L/T/B の面を持つ立方体を描く
 // テクスチャは各面を 4x3 に並べた画像（面の並びは OglImage.cpp の表を参照）

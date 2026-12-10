@@ -102,9 +102,6 @@
     <ClInclude Include="FormSegVoxelPaint.h">
       <Filter>Forms</Filter>
     </ClInclude>
-    <ClInclude Include="MaskData.h">
-      <Filter>ヘッダー ファイル</Filter>
-    </ClInclude>
     <ClInclude Include="FormIntegerSelection.h">
       <Filter>Forms</Filter>
     </ClInclude>
@@ -127,9 +124,6 @@
       <Filter>3rdparty</Filter>
     </ClInclude>
     <ClInclude Include="..\..\3rdParty\riken\TWatershedEx.h">
-      <Filter>3rdparty</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\3rdParty\vvv\ddsbase.h">
       <Filter>3rdparty</Filter>
     </ClInclude>
     <ClInclude Include="..\..\COMMON\HarmCoord3D.h">
@@ -282,9 +276,6 @@
     </ClCompile>
     <ClCompile Include="FormVisParam.cpp">
       <Filter>Forms</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\3rdParty\vvv\ddsbase.cpp">
-      <Filter>3rdparty</Filter>
     </ClCompile>
     <ClCompile Include="..\..\COMMON\HarmCoord3D.cpp">
       <Filter>COMMON</Filter>

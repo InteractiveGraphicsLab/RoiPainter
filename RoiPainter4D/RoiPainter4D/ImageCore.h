@@ -19,6 +19,7 @@
 #include <tuple>
 
 
+
 enum LOAD_FILE_TYPE {
   FT_NON,
   FT_TRAW3D,
@@ -29,50 +30,24 @@ enum LOAD_FILE_TYPE {
 };
 
 
+
+// マスク（領域）1つ分の情報（マスク ID は ImageCore::m_mask_data の添字）
 class MaskData
 {
 public:
-  std::string name;
-  TMesh  surf;
-  EVec3i color;
-  double alpha;
-  bool   bRendSurf;
-  bool   lock;
+  std::string m_name;
+  EVec3i m_color;
+  double m_alpha;
+  bool   m_b_locked;
 
-  MaskData(std::string _name, EVec3i _color, double _alpha, bool _bRendSurf, bool _lock = false)
+  MaskData(std::string name, EVec3i color, double alpha, bool b_locked = false)
   {
-    name = _name;
-    color = _color;
-    alpha = _alpha;
-    bRendSurf = _bRendSurf;
-    lock = _lock;
-  }
-
-  void Set(const MaskData& v)
-  {
-    name = v.name;
-    surf = v.surf;
-    color = v.color;
-    alpha = v.alpha;
-    bRendSurf = v.bRendSurf;
-    lock = v.lock;
-  }
-
-  MaskData(const MaskData& v)
-  {
-    //std::cout << "for debug, MaskData copy const\n";
-    Set(v);
-  }
-
-  MaskData& operator=(const MaskData& v)
-  {
-    //std::cout << "for debug, MaskData operator =\n";
-    Set(v);
-    return *this;
+    m_name     = name;
+    m_color    = color;
+    m_alpha    = alpha;
+    m_b_locked = b_locked;
   }
 };
-
-
 
 
 
@@ -97,7 +72,6 @@ public:
   std::vector< byte*  > m_flg4d ; //flag volume (典型例 0:locked, 1:背景,  255前景)
   std::vector< byte*  > m_mask4d; //mask volume (mask id)
   std::vector< short* > m_img4d ; //orig volume
-
 
 private:
   ImageCore();
@@ -148,9 +122,9 @@ public:
   int   GetSelectMaskIdx() { return m_active_maskid; }
 
   // 4D Image Get Info -------------------------
-  EVec2i GetVolumeMinMax() { 
-    if (m_volume_minmax[0] < -2500) m_volume_minmax[0] = -2500; 
-    return m_volume_minmax; 
+  EVec2i GetVolumeMinMax() {
+    if (m_volume_minmax[0] < -2500) m_volume_minmax[0] = -2500;
+    return m_volume_minmax;
   }
   static EVec3i GetReso() { return GetInst()->m_reso; }
   static EVec3f GetPitch(){ return GetInst()->m_pitch; }
@@ -201,8 +175,8 @@ public:
   void UpdateImgMaskColor();
 
   // m_flg4d Operation ----------------------
- 
-  // mask[f][i] is locked     --> flg4d[f][i] =  0 
+
+  // mask[f][i] is locked     --> flg4d[f][i] =  0
   // mask[f][i] is not locked --> flg4d[f][i] =  1
   void InitializeFlg4dByMask(void (*progressfunc)(float));
 
@@ -211,7 +185,8 @@ public:
 
   void BindAllVolumes();
   std::vector<float> Calc8bitHistogram_visvol();
- };
+};
+
 
 
 #endif

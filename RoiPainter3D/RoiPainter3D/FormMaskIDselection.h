@@ -2,7 +2,7 @@
 
 #pragma unmanaged
 #include <vector>
-#include "MaskData.h"
+#include "ImageCore.h"
 #pragma managed
 
 namespace RoiPainter3D {

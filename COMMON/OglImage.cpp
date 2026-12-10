@@ -129,6 +129,57 @@ void OglImage1D::AllocateHueImg(const int N)
 
 
 //------------------------------------------------------------------
+// LoadImageSlices
+//------------------------------------------------------------------
+bool LoadImageSlices(
+  const std::vector<std::string>& fnames,
+  EVec3i& reso,
+  EVec3f& pitch,
+  short*& vol)
+{
+  OglImage2D img;
+  img.Allocate(fnames.front().c_str());
+
+  const int W = reso[0] = img.GetW();
+  const int H = reso[1] = img.GetH();
+  const int D = reso[2] = (int)fnames.size();
+  const int WH = W * H;
+
+  if (W == 0 || H == 0 || D == 0) return false;
+
+  vol = new short[W * H * D];
+
+  for (int z = 0; z < (int)fnames.size(); ++z)
+  {
+    OglImage2D slice;
+    slice.Allocate(fnames[z].c_str());
+
+    if (slice.GetW() != W || slice.GetH() != H)
+    {
+      delete[] vol;
+      vol = 0;
+      return false;
+    }
+
+    //copy
+    for (int y = 0; y < H; ++y)
+    {
+      for (int x = 0; x < W; ++x)
+      {
+        const int I = 4 * (x + y * W);
+        vol[x + y * W + z * WH] = (short)((slice[I] + slice[I + 1] + slice[I + 2]) / 3);
+      }
+    }
+    if (z % 50 == 0) std::cout << z << " / " << fnames.size() << "done\n";
+  }
+
+  pitch << 1, 1, 1;
+  return true;
+}
+
+
+
+//------------------------------------------------------------------
 // BindOgl（3D / 2D / 1D）
 //------------------------------------------------------------------
 // bind 中のテクスチャのパラメータ（範囲外の扱い・補間）を設定する

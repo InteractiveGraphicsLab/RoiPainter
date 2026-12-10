@@ -197,7 +197,7 @@ void ModeSegParallelWires::FinishSegmentation()
 
 
   //precheck the foreground pixel
-	if ( !ImageCore::GetInst()->bForeVoxelsExistInVolFlg() ) 
+	if ( !ImageCore::GetInst()->IsForeVoxelExistInVolFlg() ) 
 	{
 		CLI_MessageBox_OK_Show("No foreground region exist", "message");
 		return;
