@@ -61,7 +61,7 @@ void ModeSegSwallowOrgans::StartMode()
   m_cp_radi    = c[0] * 0.0015f * cprate;
 
   //initialize vFlg
-  ImageCore::GetInst()->InitializeFlg4dByMask(formMain_SetProgressValue);
+  ImageCore::GetInst()->InitializeFlg4dByMask();
   UpdateImageCoreVisVolumes();
 
   //initialize cage point growp
@@ -102,7 +102,7 @@ void ModeSegSwallowOrgans::FinishSegmentation()
     ShowMsgDlg_OK(MESSAGE_NO_FOREGROUND, "no foreground");
     return;
   }
-  ImageCore::GetInst()->mask_storeCurrentForeGround();
+  ImageCore::GetInst()->SetForegroundAsNewMask();
 
   m_meshseq.Clear();
 

@@ -148,7 +148,7 @@ void ModeSegGCut::FinishSegmemntation ()
 	m_cps_fore.clear();
 	m_cps_back.clear();
 
-	ImageCore::GetInst()->StoreForegroundAsNewMask();
+	ImageCore::GetInst()->SetForegroundAsNewMask();
 	ModeCore ::GetInst()->ModeSwitch( MODE_VIS_MASK );
 	RedrawScene();	
 }

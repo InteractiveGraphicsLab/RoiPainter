@@ -52,7 +52,7 @@ void ModePlaceCps::StartMode()
   FormPlaceCPs_Show();
   
   //initialize vFlg & 4D volume (cpu) --> vis volume (gpu)
-  ImageCore::GetInst()->InitializeFlg4dByMask(formMain_SetProgressValue);
+  ImageCore::GetInst()->InitializeFlg4dByMask();
   UpdateImageCoreVisVolumes();
 
   m_cp_rad = ImageCore::GetInst()->GetPitch()[0] * 2;
@@ -100,7 +100,7 @@ void ModePlaceCps::FinishSegmentation()
   delete[] flgInOut;
   formMain_SetProgressValue(0);
 
-  ImageCore::GetInst()->mask_storeCurrentForeGround();
+  ImageCore::GetInst()->SetForegroundAsNewMask();
 
   ModeCore::GetInst()->ModeSwitch(MODE_VIS_MASK);
   formMain_RedrawMainPanel();

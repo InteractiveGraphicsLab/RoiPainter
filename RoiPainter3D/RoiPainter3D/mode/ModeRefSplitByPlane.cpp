@@ -123,7 +123,7 @@ void ModeRefSplitByPlane::finishSegmentation()
     flg3d[i] = (flg3d[i] == 1) ? 255 : 0;
   }
   if (bTrimRegionExist)
-    ImageCore::GetInst()->StoreForegroundAsNewMask();
+    ImageCore::GetInst()->SetForegroundAsNewMask();
 
   m_is_updated = false;
   ImageCore::GetInst()->m_vol_mask.SetUpdated();

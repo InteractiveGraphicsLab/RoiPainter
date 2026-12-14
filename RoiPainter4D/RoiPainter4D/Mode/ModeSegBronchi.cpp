@@ -74,7 +74,7 @@ void ModeSegBronchi::StartMode()
   const EVec3i reso  = ImageCore::GetInst()->GetReso();
   const EVec3f pitch = ImageCore::GetInst()->GetPitch();
   //initialize vFlg
-  ImageCore::GetInst()->InitializeFlg4dByMask(formMain_SetProgressValue);
+  ImageCore::GetInst()->InitializeFlg4dByMask();
 
 
   IntializeVarState(num_frames, num_voxels);
@@ -131,7 +131,7 @@ void ModeSegBronchi::FinishSegmentation()
   ChangeImg(num_frames, num_voxels);
 
 
-  ImageCore::GetInst()->mask_storeCurrentForeGround();
+  ImageCore::GetInst()->SetForegroundAsNewMask();
   ModeCore::GetInst()->ModeSwitch(MODE_VIS_MASK);
   UpdateImageCoreVisVolumes();
   formMain_RedrawMainPanel();

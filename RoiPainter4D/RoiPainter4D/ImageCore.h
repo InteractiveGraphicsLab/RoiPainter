@@ -119,15 +119,20 @@ public:
   void SetSelectMaskId(const int    idx);
 
   const std::vector<MaskData>& GetMaskData() { return m_mask_data; }
+
+  // マスク ID ごとのロックの表（ロックされていれば 1。256 個）
+  std::vector<byte> GetLockedMaskIdTable() const
+  {
+    std::vector<byte> table(256, 0);
+    for (int i = 0; i < (int)m_mask_data.size(); ++i) table[i] = m_mask_data[i].m_b_locked ? 1 : 0;
+    return table;
+  }
   int   GetSelectMaskIdx() { return m_active_maskid; }
 
   // 4D Image Get Info -------------------------
-  EVec2i GetVolumeMinMax() {
-    if (m_volume_minmax[0] < -2500) m_volume_minmax[0] = -2500;
-    return m_volume_minmax;
-  }
-  static EVec3i GetReso() { return GetInst()->m_reso; }
-  static EVec3f GetPitch(){ return GetInst()->m_pitch; }
+  EVec2i GetVolumeMinMax() { return m_volume_minmax;}
+  static EVec3i GetReso()  { return GetInst()->m_reso; }
+  static EVec3f GetPitch() { return GetInst()->m_pitch; }
   int    GetNumVoxels() { return m_reso[0] * m_reso[1] * m_reso[2]; }
   int    GetNumFrames() { return (int)m_img4d.size(); }
 
@@ -178,10 +183,10 @@ public:
 
   // mask[f][i] is locked     --> flg4d[f][i] =  0
   // mask[f][i] is not locked --> flg4d[f][i] =  1
-  void InitializeFlg4dByMask(void (*progressfunc)(float));
+  void InitializeFlg4dByMask(const int trgt_maskid = -1);
 
   // m_flg4d[i]==255 --> m_mask4d[i] = new_mask_id
-  void mask_storeCurrentForeGround();
+  void SetForegroundAsNewMask();
 
   void BindAllVolumes();
   std::vector<float> Calc8bitHistogram_visvol();

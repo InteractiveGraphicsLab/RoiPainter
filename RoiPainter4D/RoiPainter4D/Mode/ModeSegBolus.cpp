@@ -53,7 +53,7 @@ void ModeSegBolus::StartMode()
 	const EVec3i reso  = ImageCore::GetInst()->GetReso ();
   
   //init flg
-  ImageCore::GetInst()->InitializeFlg4dByMask( formMain_SetProgressValue );
+  ImageCore::GetInst()->InitializeFlg4dByMask();
 
   float rad_max   = float( max3(reso[0], reso[1], reso[2]) * max3(pitch[0], pitch[1], pitch[2]) );
 
@@ -106,7 +106,7 @@ void ModeSegBolus::FinishSegmentation()
 	//シリンダー情報をファイルに記録
   SaveCylinderInfoAsTextFile("");
 
-	ImageCore::GetInst()->mask_storeCurrentForeGround( );
+	ImageCore::GetInst()->SetForegroundAsNewMask();
 
   if( m_vol_cyl != 0 ) delete[] m_vol_cyl;
   m_vol_cyl = 0;

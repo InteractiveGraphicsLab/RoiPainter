@@ -283,6 +283,13 @@ bool LoadImageSlices(
   EVec3f& pitch,
   short*& vol);
 
+// 連番のファイル名を num 個作る（base + 4桁の0埋めの番号 + suffix）
+// 例：GenSerialFileNames(3, "slice", ".bmp") → slice0000.bmp, slice0001.bmp, slice0002.bmp
+std::vector<std::string> GenSerialFileNames(
+  const int num,
+  const std::string& base,
+  const std::string& suffix);
+
 
 
 // 視線方向のインディケータ

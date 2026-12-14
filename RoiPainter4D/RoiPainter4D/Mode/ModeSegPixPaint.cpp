@@ -51,7 +51,7 @@ void ModeSegPixPaint::FinishSegmentation()
     return;
   }
 
-  ImageCore::GetInst()->mask_storeCurrentForeGround();
+  ImageCore::GetInst()->SetForegroundAsNewMask();
 
   //このタイミングでisModified = false (しないとcanEndModeでダイアログが表示される)
   m_b_modified = false;
@@ -83,7 +83,7 @@ void ModeSegPixPaint::StartMode()
   formSegPixPaint_Show();
 
   //initialzie vFlg
-  ImageCore::GetInst()->InitializeFlg4dByMask( formMain_SetProgressValue );
+  ImageCore::GetInst()->InitializeFlg4dByMask();
 
   //4D volume (cpu) --> vis volume (gpu)
   UpdateImageCoreVisVolumes();

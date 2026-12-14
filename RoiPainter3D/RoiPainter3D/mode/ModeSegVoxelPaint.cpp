@@ -129,7 +129,7 @@ void ModeSegVoxelPaint::FinishSegmentation()
       CLI_MessageBox_OK_Show("No foreground pixel exist", "caution");
       return;
     }
-    ImageCore::GetInst()->StoreForegroundAsNewMask();
+    ImageCore::GetInst()->SetForegroundAsNewMask();
     ModeCore::GetInst()->ModeSwitch( MODE_VIS_MASK );
   }
 

@@ -64,7 +64,7 @@ void ModeSegStrokeFfd::StartMode()
   m_history = std::stack<SnapShot>();
 
 
-  ImageCore::GetInst()->InitializeFlg4dByMask(formMain_SetProgressValue);
+  ImageCore::GetInst()->InitializeFlg4dByMask();
 
   FormSegStrokeFfd_InitAllItems();
   FormSegStrokeFfd_Show();
@@ -109,7 +109,7 @@ void ModeSegStrokeFfd::FinishSegmentation()
     return;
   }
 
-  ImageCore::GetInst()->mask_storeCurrentForeGround();
+  ImageCore::GetInst()->SetForegroundAsNewMask();
   ModeCore::GetInst()->ModeSwitch(MODE_VIS_MASK);
   formMain_RedrawMainPanel();
   b_in_FinishAndStore = false;

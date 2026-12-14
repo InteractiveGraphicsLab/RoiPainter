@@ -50,7 +50,7 @@ void ModeSegLocalRGrow::FinishSegmentation()
   m_is_modified = false;
 
   //SaveSeedInfo("");
-  ImageCore::GetInst()->mask_storeCurrentForeGround();
+  ImageCore::GetInst()->SetForegroundAsNewMask();
   ModeCore::GetInst()->ModeSwitch(MODE_VIS_MASK);
 
   m_seeds.clear();
@@ -90,7 +90,7 @@ void ModeSegLocalRGrow::StartMode()
   m_unitsphere.InitAsSphere(1.0, 20, 20);
 
   //initialize vFlg 0, 1
-  ImageCore::GetInst()->InitializeFlg4dByMask(formMain_SetProgressValue);
+  ImageCore::GetInst()->InitializeFlg4dByMask();
 
   //show dialog
   EVec2i minmax = ImageCore::GetInst()->GetVolumeMinMax();

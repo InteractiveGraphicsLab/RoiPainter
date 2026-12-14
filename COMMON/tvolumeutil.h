@@ -169,6 +169,18 @@ void Erode3D(const EVec3i& reso, byte* vol);
 // 255 : foreground
 void Dilate3D(const EVec3i& reso, byte* vol);
 
+// マスクから Erode3D / Dilate3D 用のフラグのボリュームを作る
+//   vol_mask[i] == trgt_mask_id      --> 255（対象）
+//   maskid_locked[vol_mask[i]] != 0  --> 0  （ロックされた領域）
+//   それ以外                          --> 1  （背景）
+// maskid_locked は 256 個（マスク ID ごとに、ロックされていれば 1）
+void GenVolFlgFromMask(
+    const EVec3i& reso,
+    const byte* vol_mask,
+    const byte* maskid_locked,
+    const int trgt_mask_id,
+    byte* vol_flg);
+
 // voxel value (input/output)
 //   0 : background
 // 255 : foreground

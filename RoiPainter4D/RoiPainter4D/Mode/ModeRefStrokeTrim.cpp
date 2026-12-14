@@ -431,7 +431,7 @@ void ModeRefStrokeTrim::finishTrim()
   }
   formMain_SetProgressValue(0);
 
-	ImageCore::GetInst()->mask_storeCurrentForeGround();
+	ImageCore::GetInst()->SetForegroundAsNewMask();
 	ModeCore::GetInst()->ModeSwitch(MODE_VIS_MASK);
 	formMain_RedrawMainPanel();
 }

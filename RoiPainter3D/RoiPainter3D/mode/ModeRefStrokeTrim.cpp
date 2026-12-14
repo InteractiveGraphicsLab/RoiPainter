@@ -164,7 +164,7 @@ void ModeRefStrokeTrim::finishSegmentation()
     flg3d[i] = ( flg3d[i] == 1 ) ? 255 : 0;
   }
   if(bTrimRegionExist)
-	  ImageCore::GetInst()->StoreForegroundAsNewMask();
+	  ImageCore::GetInst()->SetForegroundAsNewMask();
 
 	ImageCore::GetInst()->m_vol_mask.SetUpdated();
 	ImageCore::GetInst()->m_vol_flag.SetUpdated();

@@ -581,4 +581,46 @@ TMesh marchingcubes::MarchingCubes(
   return mesh;
 }
 
+
+
+TMesh marchingcubes::GenSurfaceFromMask(
+    const EVec3i& reso,
+    const EVec3f& pitch,
+    const byte* mask,
+    const byte mask_id)
+{
+  const int num_voxels = reso[0] * reso[1] * reso[2];
+  std::vector<short> volume(num_voxels);
+  short* v = volume.data();
+  for (int i = 0; i < num_voxels; ++i)
+  {
+    v[i] = (mask[i] == mask_id) ? 255 : 0;
+  }
+  return MarchingCubes(reso, pitch, v, 128);
+}
+
+
+
+TMesh marchingcubes::GenSurfaceFromMask(
+    const EVec3i& reso,
+    const EVec3f& pitch,
+    const byte* mask,
+    const std::set<int>& mask_ids)
+{
+  byte is_target[256] = {};
+  for (int id : mask_ids)
+  {
+    if (0 <= id && id < 256) is_target[id] = 1;
+  }
+
+  const int num_voxels = reso[0] * reso[1] * reso[2];
+  std::vector<short> volume(num_voxels);
+  short* v = volume.data();
+  for (int i = 0; i < num_voxels; ++i)
+  {
+    v[i] = is_target[mask[i]] ? 255 : 0;
+  }
+  return MarchingCubes(reso, pitch, v, 128);
+}
+
 #pragma managed

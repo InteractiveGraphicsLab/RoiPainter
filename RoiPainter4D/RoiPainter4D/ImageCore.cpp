@@ -91,9 +91,9 @@ void ImageCore::load4DCT(
   LOAD_FILE_TYPE type)
 {
   //clear 4d ct volume
-  for (int i = 0; i < m_img4d.size(); ++i) delete m_img4d[i];
-  for (int i = 0; i < m_flg4d.size(); ++i) delete m_flg4d[i];
-  for (int i = 0; i < m_mask4d.size(); ++i) delete m_mask4d[i];
+  for (int i = 0; i < m_img4d.size(); ++i) delete[] m_img4d[i];
+  for (int i = 0; i < m_flg4d.size(); ++i) delete[] m_flg4d[i];
+  for (int i = 0; i < m_mask4d.size(); ++i) delete[] m_mask4d[i];
   m_img4d.clear();
   m_mask4d.clear();
   m_flg4d.clear();
@@ -263,19 +263,20 @@ void ImageCore::SelectedMsk_marge(const int &trgtMaskID) {
 
   std::cout << "active " << m_active_maskid << " trgt " << trgtMaskID << "\n";
 
-  const int num_frames = GetNumVoxels();
+  const int num_voxels = GetNumVoxels();
+  const int num_frames = GetNumFrames();
 
-  for (int fi = 0; fi < m_mask4d.size(); ++fi)
+  for (int fi = 0; fi < num_frames; ++fi)
   {
     byte *msk3d = m_mask4d[fi];
 
 #pragma omp parallel for
-    for (int i = 0; i < num_frames; ++i)
+    for (int i = 0; i < num_voxels; ++i)
       if (msk3d[i] == trgtMaskID)
         msk3d[i] = m_active_maskid;
 
 #pragma omp parallel for
-    for (int i = 0; i < num_frames; ++i)
+    for (int i = 0; i < num_voxels; ++i)
       if (msk3d[i] > trgtMaskID)
         --msk3d[i];
 
@@ -294,16 +295,12 @@ void ImageCore::SelectedMsk_marge(const int &trgtMaskID) {
 static void t_ErodeTargetMask(
   const EVec3i resolution,
   const int    trgtmaskid,
+  const byte* mask_locked,
   byte* mask3d
 ){
   const int num_voxels = resolution[0] * resolution[1] * resolution[2];
   byte* flgs = new byte[num_voxels];
-
-#pragma omp parallel for
-  for (int i = 0; i < num_voxels; ++i)
-  {
-    flgs[i] = (mask3d[i] == trgtmaskid) ? 255 : 1;
-  }
+  GenVolFlgFromMask(resolution, mask3d, mask_locked, trgtmaskid, flgs);
 
   Erode3D(resolution, flgs);
 
@@ -321,24 +318,14 @@ static void t_ErodeTargetMask(
 static void t_DilateTargetMask(
   const EVec3i resolution,
   const int    trgtmaskid,
-  const std::vector<MaskData> &maskdata,
+  const byte* mask_locked,
   byte* mask3d
 )
 {
   const int num_voxels = resolution[0] * resolution[1] * resolution[2];
 
-  //maskへのアクセスが遅いので配列を利用して高速化
-  byte mask_locked[256] ={};//0初期化
-  for( int i=0; i < (int)maskdata.size(); ++i) mask_locked[i] = maskdata[i].m_b_locked ? 1:0;
-
   byte* flgs = new byte[num_voxels];
-
-#pragma omp parallel for
-  for (int i = 0; i < num_voxels; ++i)
-  {
-    flgs[i] = (mask3d[i] == trgtmaskid  ) ? 255 :
-              (mask_locked[mask3d[i]]   ) ? 0   : 1;
-  }
+  GenVolFlgFromMask(resolution, mask3d, mask_locked, trgtmaskid, flgs);
 
   Dilate3D(resolution, flgs);
 
@@ -355,14 +342,10 @@ static void t_DilateTargetMask(
 static void t_FillHoleTargetMask(
   const EVec3i resolution,
   const int    trgtmaskid,
-  const std::vector<MaskData> &maskdata,
+  const byte* mask_locked,
   byte* mask3d
 )
 {
-  //maskへのアクセスが遅いので配列を利用して高速化
-  byte mask_locked[256] ={};//0初期化
-  for( int i=0; i < (int)maskdata.size(); ++i) mask_locked[i] = maskdata[i].m_b_locked ? 1:0;
-
   const int num_voxels = resolution[0] * resolution[1] * resolution[2];
   byte* flgs = new byte[num_voxels];
 
@@ -390,7 +373,7 @@ void ImageCore::SelectedMsk_erodeOne(const int frame_idx)
   if (m_active_maskid == 0 && !ShowMsgDlgYesNo("mask0番にこの処理を行ないますか？", "message") ) return;
   if (m_active_maskid < 0 || m_mask_data.size() <= m_active_maskid) return;
 
-  t_ErodeTargetMask( m_reso, m_active_maskid, m_mask4d[frame_idx]);
+  t_ErodeTargetMask( m_reso, m_active_maskid, GetLockedMaskIdTable().data(), m_mask4d[frame_idx]);
 }
 
 
@@ -400,7 +383,7 @@ void ImageCore::SelectedMsk_dilateOne(const int frame_idx)
   if (m_active_maskid == 0 && !ShowMsgDlgYesNo("mask0番にこの処理を行ないますか？", "message") ) return;
   if (m_active_maskid < 0 || m_mask_data.size() <= m_active_maskid) return;
 
-  t_DilateTargetMask( m_reso, m_active_maskid, m_mask_data, m_mask4d[frame_idx] );
+  t_DilateTargetMask( m_reso, m_active_maskid, GetLockedMaskIdTable().data(), m_mask4d[frame_idx] );
 }
 
 
@@ -410,7 +393,7 @@ void ImageCore::SelectedMsk_fillHoleOne(const int frame_idx)
   if (m_active_maskid == 0 && !ShowMsgDlgYesNo("mask0番にこの処理を行ないますか？", "message") ) return;
   if (m_active_maskid < 0 || m_mask_data.size() <= m_active_maskid) return;
 
-  t_FillHoleTargetMask( m_reso, m_active_maskid, m_mask_data, m_mask4d[frame_idx]);
+  t_FillHoleTargetMask( m_reso, m_active_maskid, GetLockedMaskIdTable().data(), m_mask4d[frame_idx]);
 }
 
 
@@ -422,7 +405,7 @@ void ImageCore::SelectedMsk_erodeAll()
 
   const int num_frames = GetNumFrames();
   for (int i = 0; i < num_frames; ++i){
-    t_ErodeTargetMask( m_reso, m_active_maskid, m_mask4d[i]);
+    t_ErodeTargetMask( m_reso, m_active_maskid, GetLockedMaskIdTable().data(), m_mask4d[i]);
     formMain_SetProgressValue(i/(float)num_frames);
   }
   formMain_SetProgressValue(0);
@@ -437,7 +420,7 @@ void ImageCore::SelectedMsk_dilateAll()
 
   const int num_frames = GetNumFrames();
   for (int i = 0; i < num_frames; ++i){
-    t_DilateTargetMask( m_reso, m_active_maskid, m_mask_data, m_mask4d[i] );
+    t_DilateTargetMask( m_reso, m_active_maskid, GetLockedMaskIdTable().data(), m_mask4d[i] );
     formMain_SetProgressValue(i/(float)num_frames);
   }
   formMain_SetProgressValue(0);
@@ -452,7 +435,7 @@ void ImageCore::SelectedMsk_fillHoleAll()
 
   const int num_frames = GetNumFrames();
   for (int fI = 0; fI < num_frames; ++fI){
-    t_FillHoleTargetMask( m_reso, m_active_maskid, m_mask_data, m_mask4d[fI]);
+    t_FillHoleTargetMask( m_reso, m_active_maskid, GetLockedMaskIdTable().data(), m_mask4d[fI]);
     formMain_SetProgressValue(fI/(float)num_frames);
   }
   formMain_SetProgressValue(0);
@@ -466,16 +449,9 @@ void ImageCore::SelectedMsk_expObjOne(
 {
   if (m_active_maskid < 0 || m_mask_data.size() <= m_active_maskid) return;
 
-  const int num_voxels = GetNumVoxels();
-
-  short *v = new short[num_voxels];
-  for (int i = 0; i < num_voxels; ++i) v[i] = (m_mask4d[frame_idx][i] == m_active_maskid) ? 255 : 0;
-
-  TMesh mesh = marchingcubes::MarchingCubes(m_reso, m_pitch, v, 128);
+  TMesh mesh = marchingcubes::GenSurfaceFromMask(m_reso, m_pitch, m_mask4d[frame_idx], (byte)m_active_maskid);
   mesh.Smoothing(10);
   mesh.ExportObjNoTexCd(fname.c_str());
-
-  delete[] v;
 };
 
 
@@ -485,15 +461,10 @@ void ImageCore::SelectedMsk_expObjAll(const std::string &fname)
   if (m_active_maskid < 0 || m_mask_data.size() <= m_active_maskid) return;
 
   const int num_frames = GetNumFrames();
-  const int num_voxels = GetNumVoxels();
-
-  short *v = new short[num_voxels];
 
   for (int fi = 0; fi < num_frames; fi++)
   {
-    for (int vi = 0; vi < num_voxels; ++vi) v[vi] = (m_mask4d[fi][vi] == m_active_maskid) ? 255 : 0;
-
-    TMesh mesh = marchingcubes::MarchingCubes(m_reso, m_pitch, v, 128);
+    TMesh mesh = marchingcubes::GenSurfaceFromMask(m_reso, m_pitch, m_mask4d[fi], (byte)m_active_maskid);
     //mesh.Smoothing(2);
 
     std::string nameStr = fname.substr(0, fname.find_last_of("."));
@@ -505,8 +476,6 @@ void ImageCore::SelectedMsk_expObjAll(const std::string &fname)
     mesh.ExportObjNoTexCd(nameStr.c_str());
 #endif
   }
-
-  delete[] v;
 };
 
 
@@ -535,20 +504,17 @@ void ImageCore::importObjOne(const std::string& fname, const int frameI)
   }
 
   // get locked mask
-  const std::vector<MaskData>& mask_data = ImageCore::GetInst()->GetMaskData();
-  byte mask_locked[256] = {};
-  for (int i = 0; i < (int)mask_data.size(); ++i)
-  {
-    mask_locked[i] = mask_data[i].m_b_locked ? 1 : 0;
-  }
+  const std::vector<byte> mask_locked = GetLockedMaskIdTable();
+  const byte* locked = mask_locked.data();
 
   // convert mesh to mask
   std::unique_ptr<byte[]> img = std::make_unique<byte[]>(num_voxel);
   mesh.GenBinaryVolume(m_reso, m_pitch, img.get());
   byte* flg3d = m_flg4d[frameI];
+  const byte* msk3d = m_mask4d[frameI];
   for (int i = 0; i < num_voxel; ++i)
   {
-    if (img[i] && !mask_locked[flg3d[i]])
+    if (img[i] && !locked[msk3d[i]])
       flg3d[i] = 255;
     else
       flg3d[i] = 0;
@@ -556,7 +522,7 @@ void ImageCore::importObjOne(const std::string& fname, const int frameI)
   img.reset();
 
   // store mask
-  ImageCore::GetInst()->mask_storeCurrentForeGround();
+  SetForegroundAsNewMask();
 }
 
 
@@ -576,12 +542,8 @@ void ImageCore::importObjAll(const std::vector<std::string>& fnames)
   }
 
   // get locked mask
-  const std::vector<MaskData>& mask_data = ImageCore::GetInst()->GetMaskData();
-  byte mask_locked[256] = {};
-  for (int i = 0; i < (int)mask_data.size(); ++i)
-  {
-    mask_locked[i] = mask_data[i].m_b_locked ? 1 : 0;
-  }
+  const std::vector<byte> mask_locked = GetLockedMaskIdTable();
+  const byte* locked = mask_locked.data();
 
   const int num_files = static_cast<int>(fnames.size());
   for (int frame = 0; frame < num_files; ++frame)
@@ -597,13 +559,14 @@ void ImageCore::importObjAll(const std::vector<std::string>& fnames)
       return;
     }
     byte* flg3d = m_flg4d[frame];
+    const byte* msk3d = m_mask4d[frame];
 
     // convert mesh to mask
     std::unique_ptr<byte[]> img = std::make_unique<byte[]>(num_voxel);
     mesh.GenBinaryVolume(m_reso, m_pitch, img.get());
     for (int i = 0; i < num_voxel; ++i)
     {
-      if (img[i] && !mask_locked[flg3d[i]])
+      if (img[i] && !locked[msk3d[i]])
         flg3d[i] = 255;
       else
         flg3d[i] = 0;
@@ -612,7 +575,7 @@ void ImageCore::importObjAll(const std::vector<std::string>& fnames)
   }
 
   // store mask
-  ImageCore::GetInst()->mask_storeCurrentForeGround();
+  SetForegroundAsNewMask();
 }
 
 
@@ -855,33 +818,13 @@ void ImageCore::SaveMask_Msk4(std::string fname)
 
 
 
-static std::vector<std::string> GenFileNames(
-    const int N,
-    const std::string &path,
-    const std::string &suffix)
-{
-  std::vector<std::string> fnames;
-
-  for (int i = 0; i < N; ++i)
-  {
-    std::string f = (i < 10) ? std::string("0") + std::to_string(i) :
-                                                  std::to_string(i);
-    fnames.push_back( path + f + suffix);
-  }
-  return fnames;
-}
-
-
-
 void ImageCore::SaveMask_Trawub(std::string fname)
 {
   const int F = (int)m_img4d.size();
-  auto fnames = GenFileNames(F, fname, ".traw3D_ub");
+  auto fnames = GenSerialFileNames(F, fname, ".traw3D_ub");
 
   for (int i = 0; i < F; ++i)
-  {
     SaveTraw3d<byte>(fnames[i], m_reso, m_pitch, m_mask4d[i]);
-  }
 }
 
 
@@ -889,12 +832,10 @@ void ImageCore::SaveMask_Trawub(std::string fname)
 void ImageCore::SaveMask_Mha(std::string fname)
 {
   const int F = (int)m_img4d.size();
-  auto fnames = GenFileNames(F, fname, ".mha");
+  auto fnames = GenSerialFileNames(F, fname, ".mha");
 
   for(int i = 0; i < F; ++i)
-  {
     SaveMha3d(fnames[i], m_reso, m_pitch, m_mask4d[i], 0);
-  }
 }
 
 
@@ -902,12 +843,10 @@ void ImageCore::SaveMask_Mha(std::string fname)
 void ImageCore::SaveImg4D_traw3dss(std::string fname)
 {
   const int F = (int)m_img4d.size();
-  auto fnames = GenFileNames(F, fname, ".traw3D_ss");
+  auto fnames = GenSerialFileNames(F, fname, ".traw3D_ss");
 
   for (int i = 0; i < F; ++i)
-  {
     SaveTraw3d<short>(fnames[i], m_reso, m_pitch, m_img4d[i]);
-  }
 }
 
 
@@ -915,11 +854,10 @@ void ImageCore::SaveImg4D_traw3dss(std::string fname)
 void ImageCore::SaveImg4D_mha(std::string fname)
 {
   const int F = (int)m_img4d.size();
-  auto fnames = GenFileNames(F, fname, ".mha");
+  auto fnames = GenSerialFileNames(F, fname, ".mha");
+
   for (int i = 0; i < F; ++i)
-  {
     SaveMha3d(fnames[i], m_reso, m_pitch, 0, m_img4d[i]);
-  }
 }
 
 
@@ -929,6 +867,7 @@ void ImageCore::LoadMask_Msk4(std::string fname, int timeI)
   FILE* fp;
   errno_t err;
   err = fopen_s(&fp, fname.c_str(), "rb");
+  if (err != 0 || fp == nullptr) return;
 
   int version, W, H, D, F;
 
@@ -946,7 +885,7 @@ void ImageCore::LoadMask_Msk4(std::string fname, int timeI)
     std::cout << m_reso.transpose() << "\n";
     std::cout << W << " " << H << " " << D << " " << F << "\n";
 
-    ShowMsgDlg_OK("caution", "strange volume size");
+    ShowMsgDlg_OK("strange volume size", "caution");
     fclose(fp);
     return;
   }
@@ -1056,6 +995,29 @@ void ImageCore::LoadMask_Trawub(
   const int  num_frames = (int)m_img4d.size();
   const byte num_masks  = (byte)m_mask_data.size();
 
+  if ((int)fnames.size() > num_frames)
+  {
+    ShowMsgDlg_OK("strange frame count", "caution");
+    return;
+  }
+
+  // 途中で失敗して一部のフレームだけ書き込まれないよう、先に全ファイルの解像度を確認する
+  for (const auto& f : fnames)
+  {
+    int reso[3] = {};
+    FILE* fp = fopen(f.c_str(), "rb");
+    if (fp != nullptr)
+    {
+      fread(reso, sizeof(int), 3, fp);
+      fclose(fp);
+    }
+    if (reso[0] != m_reso[0] || reso[1] != m_reso[1] || reso[2] != m_reso[2])
+    {
+      ShowMsgDlg_OK("strange resolution", "caution");
+      return;
+    }
+  }
+
   int num_new_mask = 0;
 
   for(int fi=0; fi < fnames.size(); ++fi)
@@ -1122,7 +1084,7 @@ void ImageCore::UpdateImgMaskColor()
 // 現在の m_img4D_mask の 前景領域（255）をマスクとして登録
 // IDは現在の登録マスク数
 //------------------------------------------------------------------------
-void ImageCore::mask_storeCurrentForeGround()
+void ImageCore::SetForegroundAsNewMask()
 {
   const int newid     = (int)m_mask_data.size();
   const int num_frame = GetNumFrames();
@@ -1149,30 +1111,19 @@ void ImageCore::mask_storeCurrentForeGround()
 
 
 
-void ImageCore::InitializeFlg4dByMask( void (*progressfunc)(float) )
+// m_flg4d を初期化（全フレーム）
+// voxel of trgt_maskid --> 255
+// voxel at locked mask --> 0
+// otherwise --> 1
+void ImageCore::InitializeFlg4dByMask(const int trgt_maskid)
 {
-  //maskへのアクセスが遅いので配列を利用して高速化
-  byte mask_locked[256] ={};
-  for( int i=0; i < (int)m_mask_data.size(); ++i) mask_locked[i] = m_mask_data[i].m_b_locked ? 1:0;
+  const std::vector<byte> mask_locked = GetLockedMaskIdTable();
 
   const int num_frames = GetNumFrames();
-  const int num_voxels = GetNumVoxels();
-
   for (int f = 0; f < num_frames; ++f)
   {
-    byte* flg3d = m_flg4d [f];
-    byte* msk3d = m_mask4d[f];
-
-#pragma omp parallel for
-    for (int i = 0; i < num_voxels; ++i)
-    {
-      flg3d[i] = (mask_locked[msk3d[i]] ) ? 0 : 1;
-    }
-
-    if( progressfunc != 0) progressfunc(f/float(num_frames));
+    GenVolFlgFromMask(m_reso, m_mask4d[f], mask_locked.data(), trgt_maskid, m_flg4d[f]);
   }
-
-  if( progressfunc != 0) progressfunc(0);
 }
 
 

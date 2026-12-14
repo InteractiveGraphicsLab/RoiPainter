@@ -180,6 +180,26 @@ bool LoadImageSlices(
 
 
 //------------------------------------------------------------------
+// GenSerialFileNames
+//------------------------------------------------------------------
+std::vector<std::string> GenSerialFileNames(
+  const int num,
+  const std::string& base,
+  const std::string& suffix)
+{
+  std::vector<std::string> fnames;
+  for (int i = 0; i < num; ++i)
+  {
+    std::string idx = std::to_string(i);
+    if (idx.size() < 4) idx = std::string(4 - idx.size(), '0') + idx;
+    fnames.push_back(base + idx + suffix);
+  }
+  return fnames;
+}
+
+
+
+//------------------------------------------------------------------
 // BindOgl（3D / 2D / 1D）
 //------------------------------------------------------------------
 // bind 中のテクスチャのパラメータ（範囲外の扱い・補間）を設定する

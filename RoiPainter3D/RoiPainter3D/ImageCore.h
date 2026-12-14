@@ -137,13 +137,21 @@ public:
   }
 
   //generate new region by using all voxels with (m_volFlg[i] == 255)
-  void StoreForegroundAsNewMask();
+  void SetForegroundAsNewMask();
 
   ///////////////////////////////////////////////////////
   //mask manipuration
   int  GetActiveMaskID() const{ return m_active_maskid; }
   void SetActiveMaskID(int maskid) { m_active_maskid = maskid; }
   const std::vector<MaskData> &GetMaskData(){ return m_mask_data; }
+
+  // マスク ID ごとのロックの表（ロックされていれば 1。256 個）
+  std::vector<byte> GetLockedMaskIdTable() const
+  {
+    std::vector<byte> table(256, 0);
+    for (int i = 0; i < (int)m_mask_data.size(); ++i) table[i] = m_mask_data[i].m_b_locked ? 1 : 0;
+    return table;
+  }
   void ClearMaskSurface(int trgtid);
   void DrawMaskSurfaces();
 
@@ -169,7 +177,6 @@ public:
 
 private:
   void UpdateGradMagnituteVolume();
-  void GetFlgVolByMask_0_1_255(const int trgt_maskid, byte* flgvol);
 };
 
 

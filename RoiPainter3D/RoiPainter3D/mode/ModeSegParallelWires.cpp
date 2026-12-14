@@ -207,7 +207,7 @@ void ModeSegParallelWires::FinishSegmentation()
   m_wires_yz.clear();
   m_wires_zx.clear();
   
-  ImageCore::GetInst()->StoreForegroundAsNewMask();
+  ImageCore::GetInst()->SetForegroundAsNewMask();
   ModeCore::GetInst()->ModeSwitch( MODE_VIS_MASK );
 	RedrawScene();	
 }

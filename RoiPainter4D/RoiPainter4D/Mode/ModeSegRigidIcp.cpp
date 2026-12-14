@@ -85,7 +85,7 @@ void ModeSegRigidIcp::FinishSegmentation(const bool b_storeallframes)
     return;
   }
 
-  ImageCore::GetInst()->mask_storeCurrentForeGround();
+  ImageCore::GetInst()->SetForegroundAsNewMask();
 
   //clear rigid tranformation results 
   m_icpmats.clear();
@@ -140,7 +140,7 @@ void ModeSegRigidIcp::StartMode()
   FormSegRigidICPInitializeParameters();
 
   //initialize vFlg
-  ImageCore::GetInst()->InitializeFlg4dByMask( formMain_SetProgressValue );
+  ImageCore::GetInst()->InitializeFlg4dByMask();
 
   //recycle previous iso surface?????
   const int num_frame = ImageCore::GetInst()->GetNumFrames();

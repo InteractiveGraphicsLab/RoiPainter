@@ -3,6 +3,7 @@
 #pragma unmanaged
 
 #include <vector>
+#include <set>
 #include "tmesh.h"
 
 
@@ -20,6 +21,20 @@ TMesh MarchingCubes(
     const EVec3f& pitch,
     const short* volume,
     const short thresh);
+
+// マスクのボリュームのうち、値が mask_id の領域の表面メッシュを作る
+TMesh GenSurfaceFromMask(
+    const EVec3i& reso,
+    const EVec3f& pitch,
+    const byte* mask,
+    const byte mask_id);
+
+// マスクのボリュームのうち、値が mask_ids のどれかである領域をまとめて、1つの表面メッシュを作る
+TMesh GenSurfaceFromMask(
+    const EVec3i& reso,
+    const EVec3f& pitch,
+    const byte* mask,
+    const std::set<int>& mask_ids);
 };
 
 #endif

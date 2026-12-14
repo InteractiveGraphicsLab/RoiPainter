@@ -447,7 +447,7 @@ void ModeSegRGrow::FinishSegmentation()
 		return;
 	}
 
-	ImageCore::GetInst()->StoreForegroundAsNewMask();
+	ImageCore::GetInst()->SetForegroundAsNewMask();
 	m_b_roi_update = false;
 	ModeCore::GetInst()->ModeSwitch( MODE_VIS_MASK );
   RedrawScene();

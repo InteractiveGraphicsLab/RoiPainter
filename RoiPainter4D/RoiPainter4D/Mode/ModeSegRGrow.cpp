@@ -53,7 +53,7 @@ void ModeSegRGrow::FinishSegmentation()
   //このタイミングでfalseにしないとcanEndModeでダイアログが表示される
   m_b_modified = false;
 
-  ImageCore::GetInst()->mask_storeCurrentForeGround(  );
+  ImageCore::GetInst()->SetForegroundAsNewMask();
   ModeCore::GetInst()->ModeSwitch(MODE_VIS_MASK);
   formMain_RedrawMainPanel();
 }
@@ -81,7 +81,7 @@ void ModeSegRGrow::StartMode()
   m_cp_radius = 2 * ImageCore::GetInst()->GetPitch().x();
 
   //initialize vFlg
-  ImageCore::GetInst()->InitializeFlg4dByMask( formMain_SetProgressValue );
+  ImageCore::GetInst()->InitializeFlg4dByMask();
   
   //show dialog
   formSegRGrow_Show();

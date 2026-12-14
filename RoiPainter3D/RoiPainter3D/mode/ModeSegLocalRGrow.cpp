@@ -100,7 +100,7 @@ void ModeSegLocalRGrow::FinishSegmentation()
 
 
   m_seeds.clear();
-	ImageCore::GetInst()->StoreForegroundAsNewMask();
+	ImageCore::GetInst()->SetForegroundAsNewMask();
 	ModeCore::GetInst()->ModeSwitch( MODE_VIS_MASK );
   RedrawScene();
 }

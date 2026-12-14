@@ -25,6 +25,7 @@ ImageCore::ImageCore()
   std::cout << "CONSTRUCTOR ImageCore ...\n";
 
   m_vol_orig = 0;
+  m_vol_origgm = 0;
   LoadVolume("init","init");
   m_img_maskcolor.Allocate(256);
   m_active_maskid = -1;
@@ -137,6 +138,13 @@ void ImageCore::UpdateGradMagnituteVolume()
   float minV, maxV;
   GetMaxMinOfArray<float>( N, m_vol_origgm, minV, maxV);
 
+  // 一様なボリューム（勾配がすべて同じ値）なら正規化できない
+  if (maxV - minV == 0)
+  {
+    m_vol_gm.SetAllZero();
+    return;
+  }
+
   const float c = 255.0f;
   for (int i = 0; i < N; ++i)
   {
@@ -204,6 +212,7 @@ void  ImageCore::DrawMaskSurfaces()
 void ImageCore::LoadMask(const char *fname)
 {
   FILE* fp = fopen(fname, "rb");
+  if (fp == 0) return;
 
   //save mask image
   int version, W,H,D;
@@ -293,34 +302,6 @@ void ImageCore::SaveMask( const char* fname) const
 //////////////////////////////////////////////////////////
 //Mask Manipulation///////////////////////////////////////
 
-//todo unique pointerを利用する
-//
-// 0: locked mask id, 1: unlocked non-target, 255:target mask id
-void ImageCore::GetFlgVolByMask_0_1_255(
-    const int trgt_maskid,
-    byte* flgvol //allocated
-  )
-{
-  const int N = GetNumVoxels();
-
-  byte *mask_locked = new byte[m_mask_data.size()];
-  for( int i=0; i < m_mask_data.size(); ++i )
-  {
-    mask_locked[i] = m_mask_data[i].m_b_locked ? 1 : 0;
-  }
-
-#pragma omp parallel for
-  for (int i = 0; i < N; ++i)
-  {
-    flgvol[i] = (m_vol_mask[i] == trgt_maskid) ? 255 :
-                (mask_locked[m_vol_mask[i]]  ) ? 0 : 1;
-  }
-
-  delete[] mask_locked;
-}
-
-
-
 void ImageCore::ActiveMask_Delete  ()
 {
   if (m_active_maskid < 0 || m_mask_data.size() <= m_active_maskid) return;
@@ -353,10 +334,10 @@ void ImageCore::ActiveMask_Delete  ()
 // map_old2new_id は 旧IDから新IDへの対応
 // example 旧ID  0,1,2,3,4,5,6,7   (2,3,5がマージ対象)
 //         新ID  0,1,x,x,2,x,3,4  x=5
-//
-//
 void ImageCore::MargeMaskIDs (std::set<int> &ids)
 {
+  if (ids.empty()) return;
+
   m_active_maskid = 0;
 
   //check zero
@@ -423,8 +404,10 @@ void ImageCore::ActiveMask_Erode()
 
   const int N = m_reso[0] * m_reso[1] * m_reso[2];
 
+  const std::vector<byte> maskid_locked = GetLockedMaskIdTable();
+
   byte* flgs = new byte[N];
-  GetFlgVolByMask_0_1_255( m_active_maskid, flgs);
+  GenVolFlgFromMask(m_reso, m_vol_mask.GetVolumePtr(), maskid_locked.data(), m_active_maskid, flgs);
 
   Erode3D( m_reso, flgs);
 
@@ -452,8 +435,10 @@ void ImageCore::ActiveMask_Dilate  ()
   std::cout << "mask dilate...\n";
   const int N = m_reso[0] * m_reso[1] * m_reso[2];
 
+  const std::vector<byte> maskid_locked = GetLockedMaskIdTable();
+
   byte* flgs = new byte[N];
-  GetFlgVolByMask_0_1_255( m_active_maskid, flgs);
+  GenVolFlgFromMask(m_reso, m_vol_mask.GetVolumePtr(), maskid_locked.data(), m_active_maskid, flgs);
 
   Dilate3D( m_reso, flgs);
 
@@ -561,7 +546,7 @@ void ImageCore::FillHole(std::set<int>& ids, int dilation_size)
       }
     }
 
-    StoreForegroundAsNewMask();
+    SetForegroundAsNewMask();
   }
 
   delete[] is_trgt;
@@ -580,19 +565,9 @@ void ImageCore::ActiveMask_ExportObj  (const std::string &fname)
   int smoothing_n;
   FormIntegerSelection_doModal( 2, 0, 100, message, smoothing_n );
 
-  const int N = GetNumVoxels();
-
-  short *v = new short[N];
-  for (int i = 0; i < N; ++i)
-  {
-    v[i] = (m_vol_mask[i] == m_active_maskid) ? 255 : 0;
-  }
-
-  TMesh mesh = marchingcubes::MarchingCubes(m_reso, m_pitch, v, 128);
+  TMesh mesh = marchingcubes::GenSurfaceFromMask(m_reso, m_pitch, m_vol_mask.GetVolumePtr(), (byte)m_active_maskid);
   mesh.Smoothing(smoothing_n);
   mesh.ExportObjNoTexCd(fname.c_str());
-
-  delete[] v;
 }
 
 
@@ -603,36 +578,9 @@ void ImageCore::ExportMaskIDsAsOneMesh   ( std::set<int> mask_ids, const char *f
   int smoothing_n;
   FormIntegerSelection_doModal( 2, 0, 100, message, smoothing_n );
 
-  //vector[]のアクセスが遅いので配列を作成
-  byte mask_b_trgt[256] = {0};
-  for( auto id : mask_ids ) mask_b_trgt[id] = 1;
-
-  //generate binary volume
-  const int N = GetNumVoxels();
-  short *v = new short[N];
-
-  for (int i = 0; i < N; ++i)
-  {
-    v[i] = ( mask_b_trgt[ m_vol_mask[i] ] ) ? 255 : 0;
-  }
-
-  TMesh mesh = marchingcubes::MarchingCubes(m_reso, m_pitch, v, 128);
+  TMesh mesh = marchingcubes::GenSurfaceFromMask(m_reso, m_pitch, m_vol_mask.GetVolumePtr(), mask_ids);
   mesh.Smoothing(smoothing_n);
   mesh.ExportObjNoTexCd( fname );
-
-  delete[] v;
-}
-
-
-
-static std::string GenBmpSliceName(std::string base, int idx )
-{
-  std::string fname = std::string(base);
-  if      ( idx < 10  ) fname += std::string("000");
-  else if ( idx < 100 ) fname += std::string("00") ;
-  else if ( idx < 1000) fname += std::string("0")  ;
-  fname += std::to_string( idx ) + std::string(".bmp");
-  return fname;
 }
 
 
@@ -644,6 +592,7 @@ void ImageCore::ExportAllMaskIdAsBmpSlice( const char *fname )
 
   OglImage2D img;
   img.Allocate(W,H);
+  const std::vector<std::string> fnames = GenSerialFileNames(D, fname, ".bmp");
 
   for ( int z = 0; z < D; ++z )
   {
@@ -657,7 +606,7 @@ void ImageCore::ExportAllMaskIdAsBmpSlice( const char *fname )
         img[4*(x + y*W) + 2] = c[2];
       }
     }
-    img.SaveAs( GenBmpSliceName( fname, z).c_str() );
+    img.SaveAs( fnames[z].c_str() );
   }
 }
 
@@ -675,6 +624,7 @@ void ImageCore::ExportVolumeAsBmpSlice(
   if ( xy_yz_zx == 0 )
   {
     img.Allocate(W,H);
+    const std::vector<std::string> fnames = GenSerialFileNames(D, fname, ".bmp");
     for ( int z = 0; z < D; ++z )
     {
       for ( int y = 0; y < H; ++y )
@@ -684,12 +634,13 @@ void ImageCore::ExportVolumeAsBmpSlice(
           img.SetIntensity(x,y, m_vol[x + y*W + z*WH]);
         }
       }
-      img.SaveAs( GenBmpSliceName( fname, z).c_str() );
+      img.SaveAs( fnames[z].c_str() );
     }
   }
   else if ( xy_yz_zx == 1 )
   {
     img.Allocate(D,H);
+    const std::vector<std::string> fnames = GenSerialFileNames(W, fname, ".bmp");
     for ( int x = 0; x < W; ++x )
     {
       for ( int z = 0; z < D; ++z )
@@ -699,12 +650,13 @@ void ImageCore::ExportVolumeAsBmpSlice(
           img.SetIntensity(z,y, m_vol[x + y*W + z*WH]);
         }
       }
-      img.SaveAs( GenBmpSliceName( fname, x).c_str() );
+      img.SaveAs( fnames[x].c_str() );
     }
   }
   else
   {
     img.Allocate(D,W);
+    const std::vector<std::string> fnames = GenSerialFileNames(H, fname, ".bmp");
     for ( int y = 0; y < H; ++y )
     {
       for ( int z = 0; z < D; ++z )
@@ -714,7 +666,7 @@ void ImageCore::ExportVolumeAsBmpSlice(
           img.SetIntensity(z,x, m_vol[x + y*W + z*WH]);
         }
       }
-      img.SaveAs( GenBmpSliceName( fname, y).c_str() );
+      img.SaveAs( fnames[y].c_str() );
     }
   }
 }
@@ -727,6 +679,7 @@ void ImageCore::ExportOneMaskIdAsBmpSlice( int mask_id, const char *fname)
   std::tie(W,H,D,WH,WHD) = GetResolution5();
 
   std::vector<byte> img(W * H);
+  const std::vector<std::string> fnames = GenSerialFileNames(D, fname, ".bmp");
 
   for ( int z = 0; z < D; ++z )
   {
@@ -740,20 +693,13 @@ void ImageCore::ExportOneMaskIdAsBmpSlice( int mask_id, const char *fname)
           img[x + y*W ] = 0;
       }
     }
-    std::string bmp_name = std::string(fname);
-
-    if      ( z < 10  ) bmp_name += std::string("000");
-    else if ( z < 100 ) bmp_name += std::string("00") ;
-    else if ( z < 1000) bmp_name += std::string("0")  ;
-    bmp_name += std::to_string(z) + std::string(".bmp");
-
-    SaveImageGray(bmp_name, W, H, img.data());
+    SaveImageGray(fnames[z], W, H, img.data());
   }
 }
 
 
 
-void ImageCore::StoreForegroundAsNewMask()
+void ImageCore::SetForegroundAsNewMask()
 {
   const int id = (int) m_mask_data.size();
   const int N = m_reso[0] * m_reso[1] * m_reso[2];
@@ -810,19 +756,8 @@ void ImageCore::ActiveMask_SetRendSurf(const bool tf)
 
   if( tf == true && !trgtMsk.m_surface.IsInitialized())
   {
-    const int N = GetNumVoxels();
-
-    short *v = new short[N];
-
-    for( int i=0; i < N; ++i )
-    {
-      v[i] = ( m_vol_mask[i] == m_active_maskid ) ? 255 : 0;
-    }
-
-    trgtMsk.m_surface = marchingcubes::MarchingCubes(m_reso, m_pitch, v, 128);
+    trgtMsk.m_surface = marchingcubes::GenSurfaceFromMask(m_reso, m_pitch, m_vol_mask.GetVolumePtr(), (byte)m_active_maskid);
     trgtMsk.m_surface.Smoothing(2);
-
-    delete[] v;
   }
 }
 
@@ -849,24 +784,14 @@ void ImageCore::SaveVolumeAsTraw3dss(const char *fname) const
 
 
 // m_vol_flagを初期化
+// voxel of fore_maskid --> 255
 // voxel at locked mask --> 0
 // otherwise --> 1
 void ImageCore::InitializeVolFlgByLockedMask(int fore_maskid )
 {
-  const int num_voxels = GetNumVoxels();
+  const std::vector<byte> maskid_locked = GetLockedMaskIdTable();
 
-  //vector[]のアクセスが遅いので配列を作成
-  byte masklocked[256] = {};
-  for( int i=0; i < (int)m_mask_data.size(); ++i )
-    masklocked[i] = m_mask_data[i].m_b_locked ? 255 : 0;
-
-#pragma omp parallel for
-  for (int i = 0; i < num_voxels; ++i)
-  {
-    m_vol_flag[i] = ( m_vol_mask[i]==fore_maskid ) ? 255 :
-                    ( masklocked[m_vol_mask[i]]  ) ? 0   : 1;
-  }
-
+  GenVolFlgFromMask(m_reso, m_vol_mask.GetVolumePtr(), maskid_locked.data(), fore_maskid, m_vol_flag.GetVolumePtr());
   m_vol_flag.SetUpdated();
 }
 

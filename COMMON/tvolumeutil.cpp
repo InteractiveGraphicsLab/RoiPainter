@@ -765,6 +765,25 @@ void Dilate3D(const EVec3i& reso, byte* vol)
 
 
 
+void GenVolFlgFromMask(
+    const EVec3i& reso,
+    const byte* vol_mask,
+    const byte* lockedid_table,
+    const int trgt_mask_id,
+    byte* vol_flg)
+{
+  const int num_voxels = reso[0] * reso[1] * reso[2];
+
+#pragma omp parallel for
+  for (int i = 0; i < num_voxels; ++i)
+  {
+    vol_flg[i] = (vol_mask[i] == trgt_mask_id      ) ? 255 :
+                 (lockedid_table[vol_mask[i]] ) ?   0 : 1;
+  }
+}
+
+
+
 void FillHole3D(const EVec3i& reso, byte* vol)
 {
   const int W = reso[0];
