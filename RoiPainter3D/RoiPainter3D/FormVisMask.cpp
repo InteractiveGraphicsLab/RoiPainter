@@ -130,6 +130,7 @@ System::Void FormVisMask::btnDelete_Click(
     System::Object^  sender, 
     System::EventArgs^  e) 
 {
+  if (CLI_MessageBox_YESNO_Show("Do you want to DELETE the selected mask?", "caution") == false) return;
   ImageCore::GetInst()->ActiveMask_Delete();
   updateList();
   RedrawScene();
@@ -226,7 +227,10 @@ System::Void FormVisMask::btnExpObj_Click(
   IntPtr mptr  = Marshal::StringToHGlobalAnsi(dlg->FileName);
   std::string fname = static_cast<const char*>(mptr.ToPointer());
 
-  ImageCore::GetInst()->ActiveMask_ExportObj(fname);
+  int smoothing_n;
+  if (!FormIntegerSelection_doModal(2, 0, 100, "Smoothing Time? (平滑化回数を指定)", smoothing_n)) return;
+
+  ImageCore::GetInst()->ActiveMask_ExportObj(fname, smoothing_n);
 }
 
 

@@ -3,6 +3,7 @@
 #include "FormMain.h"
 #include "FormVisParam.h"
 #include "FormSelectMskId.h"
+#include "CliMessageBox.h"
 
 #pragma unmanaged
 #include "ImageCore.h"
@@ -106,8 +107,17 @@ static void updateImageCoreVisVolumes()
 }
 
 
+// 背景（mask0）が選ばれていたら、処理してよいか確認する
+static bool ConfirmIfMask0Selected()
+{
+  if (ImageCore::GetInst()->GetSelectMaskIdx() != 0) return true;
+  return ShowMsgDlgYesNo("mask0番にこの処理を行ないますか？", "message");
+}
+
+
 System::Void FormVisMask::btnDelete_Click(System::Object^  sender, System::EventArgs^  e)
 {
+  if (ShowMsgDlgYesNo("Do you want to DELETE the selected mask?", "caution") == false) return;
   ImageCore::GetInst()->SelectedMsk_delete();
   updateList();
 
@@ -133,6 +143,7 @@ System::Void FormVisMask::btnMargeTo_Click(System::Object^  sender, System::Even
 
 
 System::Void FormVisMask::btnThisErode_Click(System::Object^  sender, System::EventArgs^  e) {
+  if (!ConfirmIfMask0Selected()) return;
   ImageCore::GetInst()->SelectedMsk_erodeOne(formVisParam_getframeI());
 
   updateImageCoreVisVolumes();
@@ -141,6 +152,7 @@ System::Void FormVisMask::btnThisErode_Click(System::Object^  sender, System::Ev
 
 
 System::Void FormVisMask::btnThisDilate_Click(System::Object^  sender, System::EventArgs^  e) {
+  if (!ConfirmIfMask0Selected()) return;
   ImageCore::GetInst()->SelectedMsk_dilateOne(formVisParam_getframeI());
 
   updateImageCoreVisVolumes();
@@ -149,6 +161,7 @@ System::Void FormVisMask::btnThisDilate_Click(System::Object^  sender, System::E
 
 
 System::Void FormVisMask::btnThisFill_Click(System::Object^  sender, System::EventArgs^  e) {
+  if (!ConfirmIfMask0Selected()) return;
   ImageCore::GetInst()->SelectedMsk_fillHoleOne(formVisParam_getframeI());
 
   updateImageCoreVisVolumes();
@@ -190,6 +203,7 @@ System::Void FormVisMask::btnThisImpObj_Click(System::Object^ sender, System::Ev
 
 
 System::Void FormVisMask::btnAllErode_Click(System::Object^  sender, System::EventArgs^  e) {
+  if (!ConfirmIfMask0Selected()) return;
   ImageCore::GetInst()->SelectedMsk_erodeAll();
 
   updateImageCoreVisVolumes();
@@ -198,6 +212,7 @@ System::Void FormVisMask::btnAllErode_Click(System::Object^  sender, System::Eve
 
 
 System::Void FormVisMask::btnAllDilate_Click(System::Object^  sender, System::EventArgs^  e) {
+  if (!ConfirmIfMask0Selected()) return;
   ImageCore::GetInst()->SelectedMsk_dilateAll();
 
   updateImageCoreVisVolumes();
@@ -206,6 +221,7 @@ System::Void FormVisMask::btnAllDilate_Click(System::Object^  sender, System::Ev
 
 
 System::Void FormVisMask::btnAllFill_Click(System::Object^  sender, System::EventArgs^  e) {
+  if (!ConfirmIfMask0Selected()) return;
   ImageCore::GetInst()->SelectedMsk_fillHoleAll();
 
   updateImageCoreVisVolumes();

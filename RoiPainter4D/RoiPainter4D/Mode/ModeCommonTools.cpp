@@ -76,6 +76,18 @@ void UpdateImageCoreVisVolumes()
 
 
 
+void BindAllVolumes()
+{
+  glActiveTextureARB(GL_TEXTURE4);
+  formVisParam_bindTfImg();
+  glActiveTextureARB(GL_TEXTURE5);
+  formVisParam_bindPsuImg();
+
+  ImageCore::GetInst()->BindVolumes();  // TEXTURE0, 2, 3, 6
+}
+
+
+
 //Compute erosion for ImageCore::m_flg4
 //m_flg4: 0:background (neverchange), 
 //        1:background, 

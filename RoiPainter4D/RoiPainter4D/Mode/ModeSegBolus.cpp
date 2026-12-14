@@ -449,7 +449,7 @@ void ModeSegBolus::LoadCylinderInfoFromTextFile(std::string filePath, bool to_pe
 //////////////////////////////draw scene//////////////////////////////////////
 void ModeSegBolus::DrawScene(const EVec3f &cam_pos, const EVec3f &cam_cnt) 
 {
-  ImageCore::GetInst()->BindAllVolumes();
+  BindAllVolumes();
   DrawCrossSectionsVisFore(!IsSpaceKeyOn());
   
   //cut stroke

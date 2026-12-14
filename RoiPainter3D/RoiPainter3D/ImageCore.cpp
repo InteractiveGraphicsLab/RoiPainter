@@ -5,13 +5,10 @@
 #include "tdcmtk.h"
 #include "tvolumeutil.h"
 #include "tcolor.h"
-#include "./Mode/ModeSegGCut.h"
 #include <iostream>
 
 #pragma managed
 #include "timageloader.h"
-#include "FormStackOrder.h"
-#include "FormIntegerSelection.h"
 #include "CliMessageBox.h"
 
 #pragma unmanaged
@@ -26,7 +23,8 @@ ImageCore::ImageCore()
 
   m_vol_orig = 0;
   m_vol_origgm = 0;
-  LoadVolume("init","init");
+  bool b_stack_order_known;
+  LoadVolume("init", "init", b_stack_order_known);
   m_img_maskcolor.Allocate(256);
   m_active_maskid = -1;
 
@@ -35,17 +33,18 @@ ImageCore::ImageCore()
 
 
 
-bool ImageCore::LoadVolume(std::string fname, std::string fext)
+bool ImageCore::LoadVolume(std::string fname, std::string fext, bool& b_stack_order_known)
 {
   std::vector<std::string> fnames;
   fnames.push_back( fname );
-  return LoadVolume( fnames, fext );
+  return LoadVolume( fnames, fext, b_stack_order_known );
 }
 
 
 
-bool ImageCore::LoadVolume(std::vector<std::string> fnames, std::string fext)
+bool ImageCore::LoadVolume(std::vector<std::string> fnames, std::string fext, bool& b_stack_order_known)
 {
+  b_stack_order_known = false;
   if (fnames.size() == 0) return false;
 
   const int L = (int)fext.length();
@@ -85,13 +84,8 @@ bool ImageCore::LoadVolume(std::vector<std::string> fnames, std::string fext)
 
     if( trgtId == 3 && !strangePitch)
     {
+      b_stack_order_known = true;
       CLI_MessageBox_OK_Show("Dicom Sliceを読み込みました。\n dcm属性値より画像のスタック方向を自動決定しました。\n（念のため左右反転の有無を確認してください。）", "message");
-    }
-    else
-    {
-      int flg = RoiPainter3D::formStackOrder_showModalDialog();
-      //if (flg == 1) t_FlipVolumeInZ<short>(m_resolution[0], m_resolution[1], m_resolution[2], m_vol_orig);
-      if (flg == 1) FlipVolumeInZ<short>( m_reso[0], m_reso[1], m_reso[2], m_vol_orig);
     }
   }
   else
@@ -121,9 +115,17 @@ bool ImageCore::LoadVolume(std::vector<std::string> fnames, std::string fext)
 
   UpdateGradMagnituteVolume();
 
-  ModeSegGCut::getInst()->NewVolLoaded();
+  return success;
+}
 
-  return true;
+
+
+// 読み込んだボリュームを z 方向に反転する（表示用・勾配のボリュームも作り直す）
+void ImageCore::FlipOrigVolumeInZ()
+{
+  FlipVolumeInZ<short>(m_reso, m_vol_orig);
+  m_vol.SetValue(m_vol_orig, (short)m_vol_minmax[0], (short)m_vol_minmax[1]);
+  UpdateGradMagnituteVolume();
 }
 
 
@@ -209,10 +211,10 @@ void  ImageCore::DrawMaskSurfaces()
 
 /////////////////////////////////////////////////////////////
 //MASK IO////////////////////////////////////////////////////
-void ImageCore::LoadMask(const char *fname)
+bool ImageCore::LoadMask(const char *fname)
 {
   FILE* fp = fopen(fname, "rb");
-  if (fp == 0) return;
+  if (fp == 0) return false;
 
   //save mask image
   int version, W,H,D;
@@ -225,14 +227,11 @@ void ImageCore::LoadMask(const char *fname)
   {
     RoiPainter3D::CLI_MessageBox_OK_Show( "strange volume size\n", "caution");
     fclose( fp );
-    return;
+    return false;
   }
 
   //read mask voxels
   fread( &m_vol_mask[0], sizeof(byte), W * H * D, fp);
-
-  int flg = RoiPainter3D::formStackOrder_showModalDialog();
-  if (flg == 1) m_vol_mask.FlipInZ();
 
   m_vol_mask.SetUpdated();
 
@@ -262,6 +261,15 @@ void ImageCore::LoadMask(const char *fname)
     delete[] name;
   }
   fclose(fp);
+  return true;
+}
+
+
+
+void ImageCore::FlipMaskInZ()
+{
+  m_vol_mask.FlipInZ();
+  m_vol_mask.SetUpdated();
 }
 
 
@@ -312,17 +320,14 @@ void ImageCore::ActiveMask_Delete  ()
     return;
   }
 
-  if (CLI_MessageBox_YESNO_Show("Do you want to DELETE the selected mask?", "caution") == false) return;
-
-  const int N = m_reso[0] * m_reso[1] * m_reso[2];
-
-  byte* mask3d = m_vol_mask.GetVolumePtr();
-#pragma omp parallel for
-  for (int i = 0; i < N; ++i)
+  // 削除する ID --> 0、それより大きい ID --> 1 つ詰める
+  std::vector<byte> old2new_id(256);
+  for (int i = 0; i < 256; ++i)
   {
-    if (     mask3d[i] >  m_active_maskid) mask3d[i]--;
-    else if (mask3d[i] == m_active_maskid) mask3d[i] = 0;
+    old2new_id[i] = (i <  m_active_maskid) ? i :
+                    (i == m_active_maskid) ? 0 : i - 1;
   }
+  RelabelMask(m_reso, old2new_id.data(), m_vol_mask.GetVolumePtr());
 
   m_mask_data.erase( m_mask_data.begin() + m_active_maskid );
   m_active_maskid = 0;
@@ -337,32 +342,27 @@ void ImageCore::ActiveMask_Delete  ()
 void ImageCore::MargeMaskIDs (std::set<int> &ids)
 {
   if (ids.empty()) return;
-
-  m_active_maskid = 0;
+  if (*ids.begin() < 0 || *ids.rbegin() >= (int)m_mask_data.size()) return;  // 存在しない ID が入っている
 
   //check zero
-  bool b_zero_exist = false;
-  for ( auto i : ids )
-    if( i == 0 ) b_zero_exist = true;
-
-  if (b_zero_exist)
+  for ( auto i : ids ) if( i == 0 ) 
   {
     const char *message = "0th region (background) cannot be marged";
     CLI_MessageBox_OK_Show( message, "CAUTION");
     return;
   }
 
-  const int num_mask_id = (int)m_mask_data.size();
+  m_active_maskid = 0;
+  const int new_mask_id = (int)m_mask_data.size() - (int)ids.size();
 
-  //calc mapping and new_mask_data
-  int *map_old2new_id = new int[ num_mask_id ];
+  std::vector<byte> map_old2new_id(256, 0); //table for oldID --> newID
 
   int tmp_id = 0;
-  for ( int i = 0; i < num_mask_id; ++i)
+  for ( int i = 0; i < (int)m_mask_data.size(); ++i)
   {
-    if( ids.find(i) != ids.end() )
+    if( ids.find(i) != ids.end() ) // マージ対象
     {
-      map_old2new_id[i] = num_mask_id - (int) ids.size();
+      map_old2new_id[i] = new_mask_id;
     }
     else
     {
@@ -372,13 +372,7 @@ void ImageCore::MargeMaskIDs (std::set<int> &ids)
   }
 
   //modify vol mask
-  const int N = GetNumVoxels();
-
-#pragma omp parallel for
-  for (int i = 0; i < N; ++i)
-  {
-    m_vol_mask[i] = map_old2new_id[m_vol_mask[i]];
-  }
+  RelabelMask(m_reso, map_old2new_id.data(), m_vol_mask.GetVolumePtr());
   m_vol_mask.SetUpdated();
 
   //modify mask data
@@ -391,8 +385,6 @@ void ImageCore::MargeMaskIDs (std::set<int> &ids)
   marge_maskdata.m_surface.Clear();
   marge_maskdata.m_b_drawsurface = false;
   m_mask_data.push_back( marge_maskdata );
-
-  delete[] map_old2new_id;
 }
 
 
@@ -557,13 +549,9 @@ void ImageCore::FillHole(std::set<int>& ids, int dilation_size)
 
 
 
-void ImageCore::ActiveMask_ExportObj  (const std::string &fname)
+void ImageCore::ActiveMask_ExportObj  (const std::string &fname, const int smoothing_n)
 {
   if ( m_active_maskid <= 0 || m_mask_data.size() <= m_active_maskid) return;
-
-  const char* message = "Smoothing Time? (平滑化回数を指定)";
-  int smoothing_n;
-  FormIntegerSelection_doModal( 2, 0, 100, message, smoothing_n );
 
   TMesh mesh = marchingcubes::GenSurfaceFromMask(m_reso, m_pitch, m_vol_mask.GetVolumePtr(), (byte)m_active_maskid);
   mesh.Smoothing(smoothing_n);
@@ -572,12 +560,8 @@ void ImageCore::ActiveMask_ExportObj  (const std::string &fname)
 
 
 
-void ImageCore::ExportMaskIDsAsOneMesh   ( std::set<int> mask_ids, const char *fname )
+void ImageCore::ExportMaskIDsAsOneMesh   ( std::set<int> mask_ids, const char *fname, const int smoothing_n )
 {
-  const char* message = "Smoothing Time? (平滑化回数を指定)";
-  int smoothing_n;
-  FormIntegerSelection_doModal( 2, 0, 100, message, smoothing_n );
-
   TMesh mesh = marchingcubes::GenSurfaceFromMask(m_reso, m_pitch, m_vol_mask.GetVolumePtr(), mask_ids);
   mesh.Smoothing(smoothing_n);
   mesh.ExportObjNoTexCd( fname );

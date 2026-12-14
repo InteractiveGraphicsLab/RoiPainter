@@ -151,7 +151,7 @@ void ModeVisNormal::KeyUp(int nChar) {}
 
 void ModeVisNormal::DrawScene(const EVec3f &cam_pos, const EVec3f &cam_cnt)
 {
-  ImageCore::GetInst()->BindAllVolumes();
+  BindAllVolumes();
   DrawCrossSectionsNormal();
 
   if ( m_b_draw_cutstroke )

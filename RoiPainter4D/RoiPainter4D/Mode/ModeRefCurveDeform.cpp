@@ -420,7 +420,7 @@ void ModeRefCurveDeform::DrawScene(
   ValidateSelectionForFrame(frame_idx);
   //ImageCore::GetInst()->UpdateImgMaskColor();
 
-  ImageCore::GetInst()->BindAllVolumes();
+  BindAllVolumes();
   DrawCrossSectionsNormal();
 
   if (IsMKeyOn())

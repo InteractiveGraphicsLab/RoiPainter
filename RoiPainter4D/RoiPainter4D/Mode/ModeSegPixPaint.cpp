@@ -341,7 +341,7 @@ void ModeSegPixPaint::KeyUp(int nChar) {}
 
 void ModeSegPixPaint::DrawScene(const EVec3f &cam_pos, const EVec3f &cam_cnt)
 {
-  ImageCore::GetInst()->BindAllVolumes();
+  BindAllVolumes();
   DrawCrossSectionsVisFore(!IsSpaceKeyOn());
 
   if (formVisParam_bRendVol())

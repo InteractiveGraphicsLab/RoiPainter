@@ -388,7 +388,7 @@ void ModePlaceCps::DrawScene(const EVec3f& cam_pos, const EVec3f& cam_cnt)
     return;
   }
 
-  ImageCore::GetInst()->BindAllVolumes();
+  BindAllVolumes();
   DrawCrossSectionsNormal();
   
   if (m_b_draw_stroke)

@@ -116,7 +116,7 @@ void ModeVisMask::DrawScene(const EVec3f &cam_pos, const EVec3f &cam_cnt)
 {
   ImageCore::GetInst()->UpdateImgMaskColor();
 
-  ImageCore::GetInst()->BindAllVolumes();
+  BindAllVolumes();
   DrawCrossSectionsVisMask(!IsShiftKeyOn());
 
   if ( formVisParam_bRendVol() )

@@ -19,6 +19,7 @@
 #include "FormPlaceCPs.h"
 #include "FormRefCurveDeform.h"
 #include "FormSelectMskId.h"
+#include "CliMessageBox.h"
 
 #pragma unmanaged
 #include "OglForCLI.h"
@@ -38,6 +39,7 @@
 #include "Mode/ModeSegStrokeFfd.h"
 #include "Mode/ModePlaceCps.h"
 #include "Mode/ModeRefCurveDeform.h"
+#include "Mode/ModeCommonTools.h"
 #include <string>
 #include <vector>
 #pragma managed
@@ -107,6 +109,7 @@ FormMain::FormMain(void)
 
   m_progressbar->Minimum = 0;
   m_progressbar->Maximum = 100;
+  ImageCore::GetInst()->SetProgressFunc(formMain_SetProgressValue);
 
 }
 
@@ -775,9 +778,8 @@ System::Void FormMain::file_loadMask_Click(System::Object^  sender, System::Even
   IntPtr mptr = Marshal::StringToHGlobalAnsi(dlg->FileName);
   std::string fname = static_cast<const char*>(mptr.ToPointer());
 
-  const int frameI = FormVisParam::GetInst()->GetframeI();
-
-  ImageCore::GetInst()->LoadMask_Msk4(fname, frameI);
+  ImageCore::GetInst()->LoadMask_Msk4(fname);
+  UpdateImageCoreVisVolumes();
   ModeCore::GetInst()->ModeSwitch(MODE_VIS_MASK);
   RedrawMainPanel();
 }
@@ -789,8 +791,11 @@ System::Void FormMain::file_loadMaskMha_Click(System::Object^ sender, System::Ev
   std::vector<std::string> fnames, fdates;
   if (!OpenDlgMulti(filter, fnames, fdates)) return;
 
-  const int frameI = FormVisParam::GetInst()->GetframeI();
-  ImageCore::GetInst()->LoadMask_Mha(fnames, frameI);
+  if (ImageCore::GetInst()->LoadMask_MhaTrawub(fnames))
+  {
+    if (ShowMsgDlgYesNo("Flip in Z? スタック方向を逆転しますか?", "Flip in Z axis?")) ImageCore::GetInst()->FlipMask4dInZ();
+  }
+  UpdateImageCoreVisVolumes();
   ModeCore::GetInst()->ModeSwitch(MODE_VIS_MASK);
   RedrawMainPanel();
 }
@@ -804,8 +809,11 @@ System::Void FormMain::file_loadMasktrawub_Click(
   std::vector<std::string> fnames, fdates;
   if (!OpenDlgMulti(filter, fnames, fdates)) return;
 
-  const int frameI = FormVisParam::GetInst()->GetframeI();
-  ImageCore::GetInst()->LoadMask_Trawub(fnames, frameI);
+  if (ImageCore::GetInst()->LoadMask_MhaTrawub(fnames))
+  {
+    if (ShowMsgDlgYesNo("Flip in Z? スタック方向を逆転しますか?", "Flip in Z axis?")) ImageCore::GetInst()->FlipMask4dInZ();
+  }
+  UpdateImageCoreVisVolumes();
   ModeCore::GetInst()->ModeSwitch(MODE_VIS_MASK);
   RedrawMainPanel();
 

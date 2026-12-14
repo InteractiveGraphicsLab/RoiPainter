@@ -784,6 +784,22 @@ void GenVolFlgFromMask(
 
 
 
+void RelabelMask(
+    const EVec3i& reso,
+    const byte* old2new_id,
+    byte* vol_mask)
+{
+  const int num_voxels = reso[0] * reso[1] * reso[2];
+
+#pragma omp parallel for
+  for (int i = 0; i < num_voxels; ++i)
+  {
+    vol_mask[i] = old2new_id[vol_mask[i]];
+  }
+}
+
+
+
 void FillHole3D(const EVec3i& reso, byte* vol)
 {
   const int W = reso[0];

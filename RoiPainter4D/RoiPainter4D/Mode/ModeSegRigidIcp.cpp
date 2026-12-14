@@ -349,7 +349,7 @@ void ModeSegRigidIcp::DrawScene(const EVec3f &cam_pos, const EVec3f &cam_cnt)
   const EVec3f cuboid    = ImageCore::GetCuboid();
 
   //bind volumes
-  ImageCore::GetInst()->BindAllVolumes();
+  BindAllVolumes();
   DrawCrossSectionsVisFore(!IsSpaceKeyOn());
 
   if (m_b_draw_stroke)

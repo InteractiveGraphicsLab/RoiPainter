@@ -18,6 +18,9 @@ CRSSEC_ID PickCrssec(const CRSSEC_ID trgt_id,
 bool WheelingCrssec(const EVec2i& p, short z_delta, OglForCLI* ogl);
 void UpdateImageCoreVisVolumes();
 
+// 描画に使うボリュームと伝達関数の画像をすべて bind する
+void BindAllVolumes();
+
 
 inline EMat3f CalcObjectRotationMatrixByMouseDragF(
   OglForCLI* ogl,

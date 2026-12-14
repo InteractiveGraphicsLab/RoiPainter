@@ -555,7 +555,7 @@ void ModeSegSwallowOrgans::DrawScene(
   const int    frame_idx = formVisParam_getframeI();
   const EVec3f cuboid    = ImageCore::GetCuboid();
 
-  ImageCore::GetInst()->BindAllVolumes();
+  BindAllVolumes();
   
   DrawCrossSectionsNormal();
 

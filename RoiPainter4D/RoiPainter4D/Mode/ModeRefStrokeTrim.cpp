@@ -257,7 +257,7 @@ void ModeRefStrokeTrim::KeyUp(int nChar)
 
 void ModeRefStrokeTrim::DrawScene(const EVec3f &cam_pos, const EVec3f &cam_cnt)
 {	
-	ImageCore::GetInst()->BindAllVolumes();
+	BindAllVolumes();
 
 	if (m_b_draw_crssec)
     DrawCrossSectionsVisFore(!IsSKeyOn());

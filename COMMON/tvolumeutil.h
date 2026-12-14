@@ -181,6 +181,10 @@ void GenVolFlgFromMask(
     const int trgt_mask_id,
     byte* vol_flg);
 
+// 表に従ってマスクの ID を書き換える（vol_mask[i] = old2new_id[vol_mask[i]]）
+// old2new_id は 256 個
+void RelabelMask( const EVec3i& reso, const byte* old2new_id, byte* vol_mask);
+
 // voxel value (input/output)
 //   0 : background
 // 255 : foreground

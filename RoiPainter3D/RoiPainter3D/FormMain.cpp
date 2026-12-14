@@ -13,6 +13,7 @@
 #include "FormRefSplitByPlane.h"
 #include "formMaskIdSelection.h"
 #include "FormIntegerSelection.h"
+#include "FormStackOrder.h"
 #include "CliMessageBox.h"
 #include "FormMdlPlaceLMKs.h"
 
@@ -20,6 +21,7 @@
 #pragma unmanaged
 #include "ImageCore.h"
 #include "ModeCore.h"
+#include "./Mode/ModeSegGCut.h"
 #include "CrssecCore.h"
 #include "OglForCLI.h"
 #include "OglImage.h"
@@ -424,6 +426,18 @@ static bool t_showSaveFileDlg
 
 
 
+// ボリュームを読み込み、スタック方向が決まっていなければユーザに選んでもらう
+static void LoadVolumeAndSetStackOrder(const std::vector<std::string>& fnames, const std::string& fext)
+{
+  bool b_stack_order_known = false;
+  if (!ImageCore::GetInst()->LoadVolume(fnames, fext, b_stack_order_known)) return;
+  if (b_stack_order_known) return;
+
+  if (formStackOrder_showModalDialog() == 1) ImageCore::GetInst()->FlipOrigVolumeInZ();
+}
+
+
+
 // bmp/tif slices
 System::Void FormMain::open2DSlicesToolStripMenuItem_Click      (System::Object^  sender, System::EventArgs^  e) 
 {
@@ -436,7 +450,8 @@ System::Void FormMain::open2DSlicesToolStripMenuItem_Click      (System::Object^
   std::cout << fext.c_str() << "!!!!!!!!!!!!!!!!\n";
 
   //load volume / update visParam / init camera / redraw 
-  ImageCore   ::GetInst()->LoadVolume(fNames,fext);
+  LoadVolumeAndSetStackOrder(fNames, fext);
+  ModeSegGCut ::getInst()->NewVolLoaded();
   FormVisParam::getInst()->initAllItemsForNewImg();
   initCameraPosition();
   redrawMainPanel();
@@ -452,7 +467,8 @@ System::Void FormMain::open2DSlicesdcmToolStripMenuItem_Click   (System::Object^
   if( fNames.size() == 0 || fNames.front().length() < 3) return;
 
   //load volume / update visParam / init camera / redraw 
-  ImageCore   ::GetInst()->LoadVolume(fNames, std::string("dcm"));
+  LoadVolumeAndSetStackOrder(fNames, "dcm");
+  ModeSegGCut ::getInst()->NewVolLoaded();
   FormVisParam::getInst()->initAllItemsForNewImg();
   initCameraPosition();
   redrawMainPanel();
@@ -469,7 +485,8 @@ System::Void FormMain::open3DVolumetraw3DToolStripMenuItem_Click(System::Object^
   std::cout << fext.c_str() << "!!!!!!!!!!!!!!!!\n";
 
   //load volume / update visParam / init camera / redraw 
-  ImageCore   ::GetInst()->LoadVolume(fname,fext);
+  LoadVolumeAndSetStackOrder({fname}, fext);
+  ModeSegGCut ::getInst()->NewVolLoaded();
   FormVisParam::getInst()->initAllItemsForNewImg();
   initCameraPosition();
   redrawMainPanel();
@@ -483,7 +500,8 @@ System::Void FormMain::open3DColumedcmToolStripMenuItem_Click   (System::Object^
   if( fname.length() < 3) return;
 
   //load volume / update visParam / init camera / redraw 
-  ImageCore   ::GetInst()->LoadVolume(fname, std::string("dcm"));
+  LoadVolumeAndSetStackOrder({fname}, "dcm");
+  ModeSegGCut ::getInst()->NewVolLoaded();
   FormVisParam::getInst()->initAllItemsForNewImg();
   initCameraPosition();
   redrawMainPanel();
@@ -500,7 +518,8 @@ System::Void FormMain::open3DVolumefavToolStripMenuItem_Click   (System::Object^
   std::cout << fext.c_str() << "!!!!!!!!!!!!!!!!\n";
 
   //load volume / update visParam / init camera / redraw 
-  ImageCore   ::GetInst()->LoadVolume(fname,fext);
+  LoadVolumeAndSetStackOrder({fname}, fext);
+  ModeSegGCut ::getInst()->NewVolLoaded();
   FormVisParam::getInst()->initAllItemsForNewImg();
   initCameraPosition();
   redrawMainPanel();
@@ -517,7 +536,8 @@ System::Void FormMain::open3DVolumepvmSphToolStripMenuItem_Click(System::Object^
   std::cout << fext.c_str() << "!!!!!!!!!!!!!!!!\n";
 
   //load volume / update visParam / init camera / redraw 
-  ImageCore   ::GetInst()->LoadVolume(fname,fext);
+  LoadVolumeAndSetStackOrder({fname}, fext);
+  ModeSegGCut ::getInst()->NewVolLoaded();
   FormVisParam::getInst()->initAllItemsForNewImg();
   initCameraPosition();
   redrawMainPanel();
@@ -538,7 +558,10 @@ System::Void FormMain::loadMaskmskToolStripMenuItem_Click(System::Object^  sende
 {
   std::string fname;
   if( !t_showOpenFileDlg_single("RoiPainter Mask data (*.msk)|*.msk", fname) ) return;
-	ImageCore::GetInst()->LoadMask( fname.c_str() );
+  if (ImageCore::GetInst()->LoadMask( fname.c_str() ))
+  {
+    if (formStackOrder_showModalDialog() == 1) ImageCore::GetInst()->FlipMaskInZ();
+  }
 	ModeCore::GetInst()->ModeSwitch( MODE_VIS_MASK);
   redrawMainPanel();
 }
@@ -572,7 +595,10 @@ System::Void FormMain::exportROIsAsMesh_Click(
   if( !t_showSaveFileDlg( filter.c_str(), fname) ) return;
 
 
-  ImageCore::GetInst()->ExportMaskIDsAsOneMesh( mask_ids, fname.c_str() );
+  int smoothing_n;
+  if (!FormIntegerSelection_doModal(2, 0, 100, "Smoothing Time? (平滑化回数を指定)", smoothing_n)) return;
+
+  ImageCore::GetInst()->ExportMaskIDsAsOneMesh( mask_ids, fname.c_str(), smoothing_n );
   
 
 }

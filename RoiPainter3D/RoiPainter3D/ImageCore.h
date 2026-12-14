@@ -79,9 +79,12 @@ public:
   OglImage1D m_img_maskcolor ; // func: maskID    --> color
 
   //I/O Loaders volume
-  bool  LoadVolume(std::vector<std::string> fnames, std::string fext);
-  bool  LoadVolume(std::string fname, std::string fext);
-  void  LoadMask(const char* fname);
+  // 読み込みに成功したら true。b_stack_order_known：スタック方向（z の向き）が dcm の属性値から決まったか
+  bool  LoadVolume(std::vector<std::string> fnames, std::string fext, bool& b_stack_order_known);
+  bool  LoadVolume(std::string fname, std::string fext, bool& b_stack_order_known);
+  void  FlipOrigVolumeInZ();
+  bool  LoadMask(const char* fname);
+  void  FlipMaskInZ();
   void  SaveMask(const char* fname) const ;
   void  SaveVolumeAsTraw3dss(const char* fname) const;
 
@@ -163,14 +166,14 @@ public:
   void ActiveMask_Delete   ( );
   void ActiveMask_Erode    ( );
   void ActiveMask_Dilate   ( );
-  void ActiveMask_ExportObj(const std::string &fname);
+  void ActiveMask_ExportObj(const std::string &fname, const int smoothing_n);
 
   void FillHole( std::set<int> &ids, int dilation_size);
   void MargeMaskIDs ( std::set<int> &ids );
 
   void InitializeVolFlgByLockedMask(int fore_maskid = -1);
   bool IsForeVoxelExistInVolFlg() const;
-  void ExportMaskIDsAsOneMesh   ( std::set<int> mask_ids, const char *fname );
+  void ExportMaskIDsAsOneMesh   ( std::set<int> mask_ids, const char *fname, const int smoothing_n );
   void ExportAllMaskIdAsBmpSlice( const char *fname );
   void ExportOneMaskIdAsBmpSlice( int mask_id, const char *fname);
   void ExportVolumeAsBmpSlice   ( const char* fname, int xy_yz_zx /*0,1,2*/ );

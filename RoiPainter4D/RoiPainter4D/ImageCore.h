@@ -62,10 +62,13 @@ private:
   std::vector<MaskData>  m_mask_data    ;
 
   //3D volume to send GPU
-  OglImage3D  m_vol;
-  OglImage3D  m_vol_flg;
-  OglImage3D  m_vol_mask;
+  OglImage3D m_vol;
+  OglImage3D m_vol_flg;
+  OglImage3D m_vol_mask;
   OglImage1D m_img_maskcolor; // func: maskID  --> color
+
+  // 進捗を知らせる関数（Form 側からセットしてもらう。）
+  void (*m_progress_func)(float);
 
 public:
   //4D volumes (CPUに保持)
@@ -78,6 +81,8 @@ private:
 public:
   ~ImageCore();
 
+  void SetProgressFunc(void (*progress_func)(float)) { m_progress_func = progress_func; }
+
   static ImageCore* GetInst() {
     static ImageCore p;
     return &p;
@@ -89,9 +94,9 @@ public:
   void SaveImg4D_mha     (std::string fname);
 
   //MASK IO -----------------------
-  void LoadMask_Msk4  (std::string fname, int timeI);
-  void LoadMask_Mha   (std::vector<std::string> fname, int timeI);
-  void LoadMask_Trawub(std::vector<std::string> fnames, int frameI);
+  void LoadMask_Msk4  (std::string fname);
+  bool LoadMask_MhaTrawub(std::vector<std::string> fnames);
+  void FlipMask4dInZ();
   void SaveMask_Msk4  (std::string fname);
   void SaveMask_Trawub(std::string fname);
   void SaveMask_Mha   (std::string fname);
@@ -130,7 +135,7 @@ public:
   int   GetSelectMaskIdx() { return m_active_maskid; }
 
   // 4D Image Get Info -------------------------
-  EVec2i GetVolumeMinMax() { return m_volume_minmax;}
+  EVec2i GetVolumeMinMax() const { return m_volume_minmax;}
   static EVec3i GetReso()  { return GetInst()->m_reso; }
   static EVec3f GetPitch() { return GetInst()->m_pitch; }
   int    GetNumVoxels() { return m_reso[0] * m_reso[1] * m_reso[2]; }
@@ -188,8 +193,12 @@ public:
   // m_flg4d[i]==255 --> m_mask4d[i] = new_mask_id
   void SetForegroundAsNewMask();
 
-  void BindAllVolumes();
+  void BindVolumes();
+
   std::vector<float> Calc8bitHistogram_visvol();
+
+private:
+  void ReportProgress(float rate) const { if (m_progress_func != nullptr) m_progress_func(rate); }
 };
 
 

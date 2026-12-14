@@ -543,7 +543,7 @@ void ModeSegStrokeFfd::DrawScene(
   const float CP_RAD = m_cp_rate * FormSegStrokeFfd_CpSize();
 
   // bind volumes 
-  ImageCore::GetInst()->BindAllVolumes();
+  BindAllVolumes();
   DrawCrossSectionsNormal();
 
   if (formVisParam_bRendVol())
