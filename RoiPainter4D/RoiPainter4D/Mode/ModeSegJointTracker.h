@@ -8,60 +8,59 @@
 #include <vector>
 #include <map>
 
+
+
 //-----------------------------------------------
-// (*) User Interface 
-// step1 
+// (*) User Interface
+// step1
 //   閾値指定 --> iso surface 生成
-// step2 tracking  
+// step2 tracking
 //  step 2-1. shift - double click --> iso surface の一部をハイライト
-//  step 2-2. double click --> cp 配置 
+//  step 2-2. double click --> cp 配置
 //  step 2-3 run tracking ボタン --> ICPにより，2個の関節の位置あわせ
 //  2-1, 2-2は frameidx == 0 に限定
-// step3 
+// step3
 //   step3-1 外部からobj読み込み
 //   step3-2 ドラッグにより位置あわせ
 //   step3-3 位置あわせと距離計算
 // manipuration mode
-//   - cp placement bone 1 
+//   - cp placement bone 1
 //   - cp placement bone 2
 //   - rot / trans bone 1
 //   - rot / trans bone 2
-//   - rot / trans fitting surface 
+//   - rot / trans fitting surface
 //
 // (*) vol_flg[i]
-// flg volume is not used for this 
+// flg volume is not used for this
 //-----------------------------------------------
 
 class TVtxDistInfo
 {
 public:
-	int     m_idx ; // 元surface上の頂点id
-	double  m_dist; // 対応先surfaceへの最小距離
-	EVec3f  m_pSrc; // 対応元の頂点位置
-	EVec3f  m_pTgt; // 対応先surface上の位置
+  int     m_idx ; // 元surface上の頂点id
+  double  m_dist; // 対応先surfaceへの最小距離
+  EVec3f  m_pSrc; // 対応元の頂点位置
+  EVec3f  m_pTgt; // 対応先surface上の位置
 
-	~TVtxDistInfo(){}
-	TVtxDistInfo(){}
-	void Copy ( const TVtxDistInfo &src){
-		m_idx  = src.m_idx;
-		m_dist = src.m_dist;
-		m_pSrc  = src.m_pSrc;
-		m_pTgt  = src.m_pTgt;
-	}
+  ~TVtxDistInfo(){}
+  TVtxDistInfo(){}
+  void Copy ( const TVtxDistInfo &src){
+    m_idx  = src.m_idx;
+    m_dist = src.m_dist;
+    m_pSrc  = src.m_pSrc;
+    m_pTgt  = src.m_pTgt;
+  }
 
-	TVtxDistInfo( const TVtxDistInfo &src){ Copy(src); } 
-	TVtxDistInfo& operator=(const TVtxDistInfo& src){ Copy(src); return *this;}
+  TVtxDistInfo( const TVtxDistInfo &src){ Copy(src); }
+  TVtxDistInfo& operator=(const TVtxDistInfo& src){ Copy(src); return *this;}
 
-	TVtxDistInfo( int idx, double dist, EVec3f pSrc, EVec3f pTgt){
-		m_idx  = idx;
-		m_dist = dist;
-		m_pSrc = pSrc;
-		m_pTgt = pTgt;
-	}
-
+  TVtxDistInfo( int idx, double dist, EVec3f pSrc, EVec3f pTgt){
+    m_idx  = idx;
+    m_dist = dist;
+    m_pSrc = pSrc;
+    m_pTgt = pTgt;
+  }
 };
-
-
 
 
 
@@ -73,30 +72,28 @@ class ModeSegJointTracker : public ModeInterface
   std::vector<byte*> m_isosurf_pflg; //polygon flg 0:non, 1:bone1, 2:bone2
 
   //CPs / fitting surface / fitting matrix (by step2)
-  std::vector<EVec3f>   m_cps_bone1 , m_cps_bone2 ; 
+  std::vector<EVec3f>   m_cps_bone1 , m_cps_bone2 ;
   std::vector<std::pair<EVec3f,EVec3f>> m_srcbone1, m_srcbone2;
   std::vector<int> m_srcbone1_ids, m_srcbone2_ids;
   std::vector<EMat4d>   m_mats_bone1, m_mats_bone2; //fnum
 
-  //for error evaluation 
+  //for error evaluation
   TMesh m_evalobj;
-  std::vector<EMat4d> m_mats_evalobj;  
-  std::vector<std::vector<TVtxDistInfo>> m_evalinfo; // evalinfo[framidx][vtxidx] 
+  std::vector<EMat4d> m_mats_evalobj;
+  std::vector<std::vector<TVtxDistInfo>> m_evalinfo; // evalinfo[framidx][vtxidx]
 
-
-  //mouse manipulation 
+  //mouse manipulation
   bool   m_b_transrot;
   EVec2i m_prevpoint ;
-  EVec2i m_dragcp    ; // (cp1/cp2, cpidx) 
+  EVec2i m_dragcp    ; // (cp1/cp2, cpidx)
   EMat3f m_handle_rot;
-
 
   ModeSegJointTracker();
 public:
   ~ModeSegJointTracker();
 
-  static ModeSegJointTracker* GetInst() { 
-    static ModeSegJointTracker p; return &p; 
+  static ModeSegJointTracker* GetInst() {
+    static ModeSegJointTracker p; return &p;
   }
 
   // overload functions ---------------------------------------------
@@ -125,7 +122,6 @@ public:
   void FinishSegmentation();
   void CancelSegmentation();
 
-
 public:
   void RunICP_all(int icplevel, float icpreject);
   void RunICP_currenrt(int icplevel, float icpreject);
@@ -133,7 +129,7 @@ public:
   void ImportCPsInfo(std::string fname);
 
   //evaluation (evaluate the quality of 4DCT)
-public: 
+public:
   void EvalObj_Load(std::string fname);
   void EvalObj_RunAnalysis( std::string fname, int icplv, float icpreject);
 private:
@@ -142,8 +138,7 @@ private:
   void EvalObj_DrawDiff (int frameidx );
   void EvalObj_DrawSurf (int frameidx );
 
-
-private: 
+private:
   void   CPs_Draw  (int frameidx );
 
   //only for frameidx == 0
@@ -166,5 +161,7 @@ private:
   void DrawRegistSurfaces(int frameidx);
   void DrawCpTrajectory(int frameidx, int cpidx);
 };
+
+
 
 #endif

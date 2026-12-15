@@ -9,22 +9,23 @@
 #include "DeformationStrokes.h"
 #include "tmesh.h"
 
+
+
 //-----------------------------------------------
-// (*) User Interface 
-// + Shift drag --> place cps for new curve 
+// (*) User Interface
+// + Shift drag --> place cps for new curve
 // + see paper for detail
-//  
+//
 // (*) vol_flg[i]
 // not used
-// 
+//
 // Refacored by Takashi At 2025/12
-// 
+//
 //-----------------------------------------------
 
-
 class ModeRefCurveDeform : public ModeInterface
-  {
-  // Curves 
+{
+  // Curves
   std::vector<std::vector<PlanarCurve>> m_curves; // [frame_idx][curve_idx]
   std::vector<SharedCurves> m_shared_curves; // [curve_idx]
 
@@ -35,8 +36,7 @@ class ModeRefCurveDeform : public ModeInterface
     std::vector<SharedCurves> shared_curves;
   } SnapShot;
 
-  std::stack<SnapShot> m_history; 
-
+  std::stack<SnapShot> m_history;
 
   PlanarCurveSelectionInfo m_select_info;
   int m_current_frame_idx = -1;
@@ -82,7 +82,7 @@ public:
   void OnFrameChanged(int frame_idx);
   void DrawScene(const EVec3f& cam_pos, const EVec3f& cam_cnt);
   // -----------------------------------------------------------------
-  
+
   void FinishSegmentation();
   void CancelSegmentation();
 
@@ -119,7 +119,6 @@ private:
   //void FindClosestPointFromStroke(const int, std::vector<int>&, std::vector<EVec3f>&, std::vector<EVec3f>&);
 
   PlanarCurveSelectionInfo PickCpAtCurrentFrame(const EVec3f& ray_pos, const EVec3f& ray_dir);
-
 };
 
 

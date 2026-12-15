@@ -13,26 +13,27 @@
 #include "FormSegParallelWires.h"
 #include "FormMain.h"
 #include "FormVisParam.h"
-#include "CliMessageBox.h"
+#include "formutil.h"
 
 #pragma unmanaged
 
 
-// 0. render volume and planes OK 
+
+// 0. render volume and planes OK
 // 1. camera rotation          OK
 // 2. mouse wheel and key to move target plane OK
 // 3. render cps and wires OK
-// 4. place/move/delete control point OK  
+// 4. place/move/delete control point OK
 // 5. insert cp OK
 // 6. fill inside (Finish seg) OK
-// 7. save / load wires  OK 
+// 7. save / load wires  OK
 // 8. show all wires / modify the size of cps OK
 // 9. Lock Pitch Modification OK
 //10. show the other mask     OK
-//11. test 
+//11. test
 //12. manual         TODO ---------
 
-//TODO 
+//TODO
 // File Export a ROI as OBJ
 // File Export a ROI as Binary Bmp
 // File Export a MASK as BMP
@@ -43,7 +44,8 @@ using namespace RoiPainter3D;
 #define PW_CPSIZE_MAX 6.0f
 
 
-ModeSegParallelWires::ModeSegParallelWires() 
+
+ModeSegParallelWires::ModeSegParallelWires()
 {
   std::cout << "ModeSegParallelWires constructure...\n";
 
@@ -61,11 +63,11 @@ ModeSegParallelWires::~ModeSegParallelWires()
 
 
 
-// このモードでは plane をちょうど画素中心を通る位置に配置したい 
+// このモードでは plane をちょうど画素中心を通る位置に配置したい
 //
 // D = 5なら
 // plane_xyは，0.1, 0.3, 0.5, 0.7, 0.9 に配置したい
-// position = 
+// position =
 
 void ModeSegParallelWires::StartMode ()
 {
@@ -80,38 +82,39 @@ void ModeSegParallelWires::StartMode ()
   //initialize wires
   int W, H, D;
   std::tie(W,H,D) =ImageCore::GetInst()->GetResolution3();
-  
+
   m_wires_xy.clear();
   m_wires_yz.clear();
   m_wires_zx.clear();
   m_wires_xy.resize(D, SplineWire(SplineWire::PLANE_XY) );
   m_wires_yz.resize(W, SplineWire(SplineWire::PLANE_YZ) );
   m_wires_zx.resize(H, SplineWire(SplineWire::PLANE_ZX) );
-  
+
   //x
   m_planexy_idx = D / 2;
   m_planeyz_idx = W / 2;
   m_planezx_idx = H / 2;
-  
+
   //平面をスライスの中心に置く
   const EVec3f pitch  = ImageCore::GetInst()->GetPitch();
   const EVec3f cuboid = ImageCore::GetInst()->GetCuboid();
   CrssecCore::SetPlanePosition(CRSSEC_XY, (m_planexy_idx + 0.5f) * pitch[2], cuboid);
   CrssecCore::SetPlanePosition(CRSSEC_YZ, (m_planeyz_idx + 0.5f) * pitch[0], cuboid);
   CrssecCore::SetPlanePosition(CRSSEC_ZX, (m_planezx_idx + 0.5f) * pitch[1], cuboid);
-  
+
   CrssecCore::ClearCurvedCrssec();
 
   float  base_r = (pitch[0] + pitch[1] + pitch[2]) / 3.0f;
   float r = PW_CPSIZE_MIN + (PW_CPSIZE_MAX - PW_CPSIZE_MIN) * 0.5;
-  SplineWire::SetCtrlPtRadius(r * base_r);    
+  SplineWire::SetCtrlPtRadius(r * base_r);
 
   //Lock/Unlock pitch box
-  formVisParam_LockPitchBox();
-  formVisParam_SetPlanesCheck(false, false, false);
+  FormVisParam_LockPitchBox();
+  FormVisParam_SetPlanesCheck(false, false, false);
 
   std::cout << "ModeSegParallelWires...startMode DONE-----\n";
 }
+
 
 
 void ModeSegParallelWires::SetControlPointSize(float size_01)
@@ -119,12 +122,8 @@ void ModeSegParallelWires::SetControlPointSize(float size_01)
   EVec3f pitch  = ImageCore::GetInst()->GetPitch();
   float  base_r = (pitch[0] + pitch[1] + pitch[2]) / 3.0f;
   float r = PW_CPSIZE_MIN + (PW_CPSIZE_MAX - PW_CPSIZE_MIN) * size_01;
-  SplineWire::SetCtrlPtRadius(r * base_r);    
+  SplineWire::SetCtrlPtRadius(r * base_r);
 }
-
-
-
-
 
 
 
@@ -146,25 +145,24 @@ bool ModeSegParallelWires::CanLeaveMode()
   {
     if ( wire.GetNumCtrlPts() != 0 ) is_wire_exist = true;
     if ( is_wire_exist ) break;
-  }  
-  
-  if ( !is_wire_exist ) return true;	
+  }
 
-  if (CLI_MessageBox_YESNO_Show("Current Wires will be trushed. Do you want to leave?", "message") )
-	{
-		return true;
-	}
+  if ( !is_wire_exist ) return true;
 
-	return false;
+  if (ShowMsgDlg_YesNo("Current Wires will be trushed. Do you want to leave?", "message") )
+  {
+    return true;
+  }
+
+  return false;
 }
-
 
 
 
 CRSSEC_ID ModeSegParallelWires::GetCurrentTrgtPlane()
 {
-  return FormParallelWires_bPlaneXY() ? CRSSEC_XY : 
-         FormParallelWires_bPlaneYZ() ? CRSSEC_YZ : CRSSEC_ZX; 
+  return FormParallelWires_bPlaneXY() ? CRSSEC_XY :
+         FormParallelWires_bPlaneYZ() ? CRSSEC_YZ : CRSSEC_ZX;
 }
 
 
@@ -175,7 +173,6 @@ void ModeSegParallelWires::FinishSegmentation()
   const EVec3i reso  = ImageCore::GetInst()->GetResolution();
   const EVec3f pitch = ImageCore::GetInst()->GetPitch();
   const EVec3f cube  = ImageCore::GetInst()->GetCuboid();
-  
 
   //initialize ImageCore::m_vol_flg
   ImageCore::GetInst()->InitializeVolFlgByLockedMask();
@@ -183,77 +180,71 @@ void ModeSegParallelWires::FinishSegmentation()
   byte *vol_flg = ImageCore::GetInst()->m_vol_flag.GetVolumePtr();
 
   for ( const auto&w : m_wires_xy ) {
-    if ( w.GetNumCtrlPts() >= 3 && w.GetCurve().size() > 0 ) 
+    if ( w.GetNumCtrlPts() >= 3 && w.GetCurve().size() > 0 )
       AddVoxelsInsideLasso(CRSSEC_XY, reso, pitch, w.GetCurve(), true, vol_flg);
   }
-  for ( const auto&w : m_wires_yz ) { 
-    if ( w.GetNumCtrlPts() >= 3 && w.GetCurve().size() > 0 ) 
+  for ( const auto&w : m_wires_yz ) {
+    if ( w.GetNumCtrlPts() >= 3 && w.GetCurve().size() > 0 )
       AddVoxelsInsideLasso(CRSSEC_YZ, reso, pitch, w.GetCurve(), true, vol_flg);
   }
-  for ( const auto&w : m_wires_zx ) { 
-    if ( w.GetNumCtrlPts() >= 3 && w.GetCurve().size() > 0 ) 
+  for ( const auto&w : m_wires_zx ) {
+    if ( w.GetNumCtrlPts() >= 3 && w.GetCurve().size() > 0 )
       AddVoxelsInsideLasso(CRSSEC_ZX, reso, pitch, w.GetCurve(), true, vol_flg);
   }
 
-
   //precheck the foreground pixel
-	if ( !ImageCore::GetInst()->IsForeVoxelExistInVolFlg() ) 
-	{
-		CLI_MessageBox_OK_Show("No foreground region exist", "message");
-		return;
-	}
+  if ( !ImageCore::GetInst()->IsForeVoxelExistInVolFlg() )
+  {
+    ShowMsgDlg_OK("No foreground region exist", "message");
+    return;
+  }
 
   m_wires_xy.clear();
   m_wires_yz.clear();
   m_wires_zx.clear();
-  
+
   ImageCore::GetInst()->SetForegroundAsNewMask();
   ModeCore::GetInst()->ModeSwitch( MODE_VIS_MASK );
-	RedrawScene();	
+  RedrawScene();
 }
-
 
 
 
 void ModeSegParallelWires::CancelSegmentation()
 {
-  if ( !CLI_MessageBox_YESNO_Show("Do you want leave this mode?", "dlg.") )
-    return; 
+  if ( !ShowMsgDlg_YesNo("Do you want leave this mode?", "dlg.") )
+    return;
 
   //wireを削除（しないと、canEndModeでダイアログが表示される)
   m_wires_xy.clear();
   m_wires_yz.clear();
   m_wires_zx.clear();
 
-	ModeCore::GetInst()->ModeSwitch( MODE_VIS_MASK );
-	RedrawScene();	
+  ModeCore::GetInst()->ModeSwitch( MODE_VIS_MASK );
+  RedrawScene();
 }
 
 
 
-
-
-
-//-------------------------------------------------------------  
+//-------------------------------------------------------------
 // Mouse Listener ---------------------------------------------
 void ModeSegParallelWires::LBtnDclk  (const EVec2i &p, OglForCLI *ogl){}
 void ModeSegParallelWires::RBtnDclk  (const EVec2i &p, OglForCLI *ogl){}
 void ModeSegParallelWires::MBtnDclk  (const EVec2i &p, OglForCLI *ogl){}
 
-
 void ModeSegParallelWires::LBtnDown  (const EVec2i &p, OglForCLI *ogl)
 {
   m_bL = true;
-    
+
   if ( IsShiftKeyOn() )
   {
     EVec3f rayp, rayd, pos;
     ogl->GetCursorRay( p, rayp, rayd);
-    
+
     bool bxy = FormParallelWires_bPlaneXY();
     bool byz = FormParallelWires_bPlaneYZ();
     bool bzx = FormParallelWires_bPlaneZX();
-    auto &wires    = bxy ? m_wires_xy    : byz ? m_wires_yz    : m_wires_zx   ; 
+    auto &wires    = bxy ? m_wires_xy    : byz ? m_wires_yz    : m_wires_zx   ;
     auto  wireidx  = bxy ? m_planexy_idx : byz ? m_planeyz_idx : m_planezx_idx;
     auto  crssecid = bxy ? CRSSEC_XY     : byz ? CRSSEC_YZ     : CRSSEC_ZX    ;
 
@@ -275,28 +266,28 @@ void ModeSegParallelWires::LBtnDown  (const EVec2i &p, OglForCLI *ogl)
   {
     ogl->BtnDown_Trans(p);
   }
-  
 }
+
 
 
 void ModeSegParallelWires::RBtnDown  (const EVec2i &p, OglForCLI *ogl)
 {
   m_bR = true;
-    
+
   if ( IsShiftKeyOn() )
   {
     EVec3f rayp, rayd, pos;
     ogl->GetCursorRay( p, rayp, rayd );
-    
-    if ( FormParallelWires_bPlaneXY() ) 
+
+    if ( FormParallelWires_bPlaneXY() )
     {
       m_wires_xy[ m_planexy_idx ].PickToEraseCP( rayp, rayd );
     }
-    if ( FormParallelWires_bPlaneYZ() ) 
+    if ( FormParallelWires_bPlaneYZ() )
     {
       m_wires_yz[ m_planeyz_idx ].PickToEraseCP( rayp, rayd );
     }
-    if ( FormParallelWires_bPlaneZX() ) 
+    if ( FormParallelWires_bPlaneZX() )
     {
       m_wires_zx[ m_planezx_idx ].PickToEraseCP( rayp, rayd );
     }
@@ -313,27 +304,26 @@ void ModeSegParallelWires::RBtnDown  (const EVec2i &p, OglForCLI *ogl)
 void ModeSegParallelWires::MBtnDown  (const EVec2i &p, OglForCLI *ogl)
 {
   m_bM = true;
-    
+
   if ( IsShiftKeyOn() )
   {
     EVec3f rayp, rayd, pos;
     ogl->GetCursorRay( p, rayp, rayd );
-    
-    if ( FormParallelWires_bPlaneXY() ) 
+
+    if ( FormParallelWires_bPlaneXY() )
     {
       m_wires_xy[ m_planexy_idx ].PickToEraseCP( rayp, rayd );
     }
-    if ( FormParallelWires_bPlaneYZ() ) 
+    if ( FormParallelWires_bPlaneYZ() )
     {
       m_wires_yz[ m_planeyz_idx ].PickToEraseCP( rayp, rayd );
     }
-    if ( FormParallelWires_bPlaneZX() ) 
+    if ( FormParallelWires_bPlaneZX() )
     {
       m_wires_zx[ m_planezx_idx ].PickToEraseCP( rayp, rayd );
     }
 
     RedrawScene();
-
   }
   else
   {
@@ -351,11 +341,14 @@ void ModeSegParallelWires::LBtnUp    (const EVec2i &p, OglForCLI *ogl)
 }
 
 
+
 void ModeSegParallelWires::RBtnUp    (const EVec2i &p, OglForCLI *ogl)
 {
   m_bR = false;
   ogl->BtnUp();
 }
+
+
 
 void ModeSegParallelWires::MBtnUp    (const EVec2i &p, OglForCLI *ogl)
 {
@@ -364,20 +357,21 @@ void ModeSegParallelWires::MBtnUp    (const EVec2i &p, OglForCLI *ogl)
 }
 
 
+
 void ModeSegParallelWires::MouseMove (const EVec2i &p, OglForCLI *ogl)
 {
   if ( !m_bL && !m_bR && !m_bM)  return;
 
   if ( m_draging_cpid[0] != -1 )
-  {    
-    auto crssec_id = FormParallelWires_bPlaneXY() ? CRSSEC_XY : 
+  {
+    auto crssec_id = FormParallelWires_bPlaneXY() ? CRSSEC_XY :
                      FormParallelWires_bPlaneYZ() ? CRSSEC_YZ : CRSSEC_ZX;
 
-    auto &wires    = FormParallelWires_bPlaneXY() ? m_wires_xy : 
+    auto &wires    = FormParallelWires_bPlaneXY() ? m_wires_xy :
                      FormParallelWires_bPlaneYZ() ? m_wires_yz : m_wires_zx;
 
-	  EVec3f rayp, rayd, pos;
-	  ogl->GetCursorRay( p, rayp, rayd);
+    EVec3f rayp, rayd, pos;
+    ogl->GetCursorRay( p, rayp, rayd);
 
     if ( PickCrsSec( crssec_id, rayp, rayd, &pos ) != CRSSEC_NON )
     {
@@ -386,26 +380,24 @@ void ModeSegParallelWires::MouseMove (const EVec2i &p, OglForCLI *ogl)
   }
   else
   {
-		ogl->MouseMove(p);
+    ogl->MouseMove(p);
   }
 
   RedrawScene(false);
-
 }
 
 
 
-
 void ModeSegParallelWires::MouseWheel(
-    const EVec2i &p, 
-    short zDelta, 
+    const EVec2i &p,
+    short zDelta,
     OglForCLI *ogl)
 {
-	EVec3f ray_pos, ray_dir, pos;
-	ogl->GetCursorRay( p, ray_pos, ray_dir);
-  
-  const bool b_xy = formVisParam_bPlaneXY() || FormParallelWires_bPlaneXY();
-  const bool b_yz = formVisParam_bPlaneYZ() || FormParallelWires_bPlaneYZ();
+  EVec3f ray_pos, ray_dir, pos;
+  ogl->GetCursorRay( p, ray_pos, ray_dir);
+
+  const bool b_xy = FormVisParam_bPlaneXY() || FormParallelWires_bPlaneXY();
+  const bool b_yz = FormVisParam_bPlaneYZ() || FormParallelWires_bPlaneYZ();
   const bool b_zx = FormVisParam_bPlaneZX() || FormParallelWires_bPlaneZX();
   CRSSEC_ID trgt_id = PickCrsSec(ray_pos, ray_dir, &pos, b_xy, b_yz, b_zx);
 
@@ -413,84 +405,79 @@ void ModeSegParallelWires::MouseWheel(
   std::tie(W,H,D) = ImageCore::GetInst()->GetResolution3();
   const EVec3f pitch  = ImageCore::GetInst()->GetPitch();
   const EVec3f cuboid = ImageCore::GetInst()->GetCuboid();
-  
+
   if ( trgt_id == CRSSEC_XY )
   {
     m_planexy_idx += (zDelta>0)?1:-1;
     m_planexy_idx = Crop<int>(0, D-1,m_planexy_idx);
 
     CrssecCore::SetPlanePosition(CRSSEC_XY, (m_planexy_idx + 0.5f) * pitch[2], cuboid);
-  } 
-  else if (trgt_id == CRSSEC_YZ) 
-  { 
+  }
+  else if (trgt_id == CRSSEC_YZ)
+  {
     m_planeyz_idx += (zDelta>0)?1:-1;
     m_planeyz_idx = Crop<int>(0, W-1,m_planeyz_idx);
 
     CrssecCore::SetPlanePosition(CRSSEC_YZ, (m_planeyz_idx + 0.5f) * pitch[0], cuboid);
-  } 
+  }
   else if (trgt_id == CRSSEC_ZX)
   {
     m_planezx_idx += (zDelta>0)?1:-1;
     m_planezx_idx = Crop<int>(0, H-1,m_planezx_idx);
 
     CrssecCore::SetPlanePosition(CRSSEC_ZX, (m_planezx_idx + 0.5f) * pitch[1], cuboid);
-  } 
+  }
 
   RedrawScene();
 }
 
 
+
 // Mouse Listener ---------------------------------------------
-//-------------------------------------------------------------  
-
-
-
-
+//-------------------------------------------------------------
 
 void ModeSegParallelWires::KeyDown(int nChar)
 {
-  if ( nChar == 38 /* up */ || nChar == 40 /* down */) 
+  if ( nChar == 38 /* up */ || nChar == 40 /* down */)
   {
     int step = (nChar == 38) ? + 1: -1;
- 
+
     int W,H,D;
     std::tie(W,H,D) = ImageCore::GetInst()->GetResolution3();
     const EVec3f pitch  = ImageCore::GetInst()->GetPitch();
     const EVec3f cuboid = ImageCore::GetInst()->GetCuboid();
-  
+
     if ( FormParallelWires_bPlaneXY() )
     {
       m_planexy_idx += step;
       m_planexy_idx = Crop<int>(0, D-1,m_planexy_idx);
 
       CrssecCore::SetPlanePosition(CRSSEC_XY, (m_planexy_idx + 0.5f) * pitch[2], cuboid);
-    } 
-    else if ( FormParallelWires_bPlaneYZ() ) 
-    { 
+    }
+    else if ( FormParallelWires_bPlaneYZ() )
+    {
       m_planeyz_idx += step;
       m_planeyz_idx = Crop<int>(0, W-1,m_planeyz_idx);
 
       CrssecCore::SetPlanePosition(CRSSEC_YZ, (m_planeyz_idx + 0.5f) * pitch[0], cuboid);
-    } 
+    }
     else if ( FormParallelWires_bPlaneZX() )
     {
       m_planezx_idx += step;
       m_planezx_idx = Crop<int>(0, H-1,m_planezx_idx);
 
       CrssecCore::SetPlanePosition(CRSSEC_ZX, (m_planezx_idx + 0.5f) * pitch[1], cuboid);
-    } 
+    }
     RedrawScene();
   }
-
 }
+
+
 
 void ModeSegParallelWires::KeyUp  (int nChar){}
 
-
-
-
 void ModeSegParallelWires::DrawScene(
-    const EVec3f &cam_pos, 
+    const EVec3f &cam_pos,
     const EVec3f &cam_center)
 {
   //bind volumes ---------------------------------------
@@ -507,35 +494,34 @@ void ModeSegParallelWires::DrawScene(
   if ( ray_dir[0] < 0 ) ofst[0] *= -1;
   if ( ray_dir[1] < 0 ) ofst[1] *= -1;
   if ( ray_dir[2] < 0 ) ofst[2] *= -1;
-  
+
   if ( FormParallelWires_bDrawAllWires() && !IsSpaceKeyOn() )
   {
     for ( const auto& w : m_wires_xy) w.DrawWire( EVec3f(0, 0, 0), cyan, 2);
     for ( const auto& w : m_wires_yz) w.DrawWire( EVec3f(0, 0, 0), cyan, 2 );
     for ( const auto& w : m_wires_zx) w.DrawWire( EVec3f(0, 0, 0), cyan, 2 );
   }
-  
+
   //draw current target wire
   glCullFace( GL_BACK );
   if ( FormParallelWires_bPlaneXY() && !IsSpaceKeyOn() ) {
     m_wires_xy[m_planexy_idx].DrawWire  ( EVec3f(0, 0, ofst[2]), red, 5);
-    m_wires_xy[m_planexy_idx].DrawCPs( );  
-  }  
+    m_wires_xy[m_planexy_idx].DrawCPs( );
+  }
   if ( FormParallelWires_bPlaneYZ() && !IsSpaceKeyOn() ){
     m_wires_yz[m_planeyz_idx].DrawWire  ( EVec3f(ofst[0], 0, 0), red, 5 );
-    m_wires_yz[m_planeyz_idx].DrawCPs( );  
-  }  
+    m_wires_yz[m_planeyz_idx].DrawCPs( );
+  }
   if ( FormParallelWires_bPlaneZX() && !IsSpaceKeyOn() ){
     m_wires_zx[m_planezx_idx].DrawWire  ( EVec3f(0, ofst[1], 0), red, 5 );
-    m_wires_zx[m_planezx_idx].DrawCPs( );  
-  }  
-  
+    m_wires_zx[m_planezx_idx].DrawCPs( );
+  }
 
   DrawCrsSec_Segmentation();
 
-  if (formVisParam_bRendVol() && !IsShiftKeyOn() )
+  if (FormVisParam_bRendVol() && !IsShiftKeyOn() )
   {
-    const bool  b_manip = formVisParam_bOnManip() || m_bL || m_bR || m_bM;
+    const bool  b_manip = FormVisParam_bOnManip() || m_bL || m_bR || m_bM;
     DrawVolume_Segmentation(cam_pos, cam_center, b_manip);
   }
 }
@@ -547,12 +533,12 @@ void ModeSegParallelWires::DrawScene(
 void ModeSegParallelWires::ImportWireInfo(std::string fname)
 {
   std::ifstream ifs( fname.c_str() );
- 
+
   if (!ifs)
   {
     std::cout << "failed to open the file " << fname << "\n";
   }
- 
+
   EVec3i reso  = ImageCore::GetInst()->GetResolution();
   EVec3f pitch = ImageCore::GetInst()->GetPitch();
 
@@ -563,7 +549,7 @@ void ModeSegParallelWires::ImportWireInfo(std::string fname)
   ifs >> r[0] >> r[1] >> r[2];
   ReadFromFstream(ifs, p);
 
-  if ( r[0] != reso[0] || r[1] != reso[1] || r[2] != reso[2])  
+  if ( r[0] != reso[0] || r[1] != reso[1] || r[2] != reso[2])
   {
     std::cout << "image size does not coincide... error ...";
     return ;
@@ -575,11 +561,11 @@ void ModeSegParallelWires::ImportWireInfo(std::string fname)
   for ( auto& wire : m_wires_yz ) wire.importCpInfo( ifs );
   for ( auto& wire : m_wires_zx ) wire.importCpInfo( ifs );
 
-  ifs >> buf; 
+  ifs >> buf;
   std::cout << buf << "\n";
   ifs.close();
-  
-  formVisParam_initAllItemsForNewImg();
+
+  FormVisParam_initAllItemsForNewImg();
 }
 
 
@@ -587,24 +573,24 @@ void ModeSegParallelWires::ImportWireInfo(std::string fname)
 void ModeSegParallelWires::ExportWireInfo(std::string fname)
 {
   std::ofstream ofs( fname.c_str() );
- 
+
   if (!ofs)
   {
     std::cout << "failed to open the file " << fname << "\n";
   }
- 
+
   EVec3i reso  = ImageCore::GetInst()->GetResolution();
   EVec3f pitch = ImageCore::GetInst()->GetPitch();
-  
+
   ofs << "wire_info\n";
   ofs << reso[0]  << " " << reso[1]  << " " << reso[2]  << "\n";
   WriteToFstream(ofs, pitch);
-  
-  //xy 
+
+  //xy
   for ( const auto& wire : m_wires_xy ) wire.exportCpInfo( ofs );
   for ( const auto& wire : m_wires_yz ) wire.exportCpInfo( ofs );
   for ( const auto& wire : m_wires_zx ) wire.exportCpInfo( ofs );
-  
+
   ofs << "wire_info_fin\n";
 
   ofs.close();
@@ -612,13 +598,11 @@ void ModeSegParallelWires::ExportWireInfo(std::string fname)
 
 
 
-
 //---------------------------------------------------------------------------//
 //--------SplineWire---------------------------------------------------------//
 float SplineWire::m_cp_radius = 1.0f;
 
-
-SplineWire::SplineWire( PLANE_ID plane_id ) : 
+SplineWire::SplineWire( PLANE_ID plane_id ) :
   m_plane_id( plane_id )
 {
   m_cps.clear();
@@ -626,29 +610,30 @@ SplineWire::SplineWire( PLANE_ID plane_id ) :
 }
 
 
+
 //retern idx where the point was inserted
 int SplineWire::AddCP (const EVec3f &p)
 {
-  //find insert position 
+  //find insert position
   int   found_idx = -1;
   float found_dist = FLT_MAX;
   for ( int i = 1; i < (int)m_cps.size(); ++i )
-  { 
-    //中心 : 0.5 * ( m_cp[i-1] + m_cp[i] ) 
+  {
+    //中心 : 0.5 * ( m_cp[i-1] + m_cp[i] )
     //半径 : 0.5 * | m_cp[i-1] - m_cp[i] |
     //の円に入っていれば i-1 ～ i の間に挿入
     //複数の円に入るのであれば最も近い線分に挿入
-    
+
     EVec3f c = 0.5f * (m_cps[i-1] + m_cps[i]);
-    float  r = 0.5f * (m_cps[i-1] - m_cps[i]).norm(); 
+    float  r = 0.5f * (m_cps[i-1] - m_cps[i]).norm();
     float dist = (p - c).norm();
-    if ( dist < r && dist < found_dist) 
+    if ( dist < r && dist < found_dist)
     {
       found_dist = dist;
       found_idx = i;
     }
-  }  
-  
+  }
+
   if ( found_idx == -1 )
   {
     m_cps.push_back(p);
@@ -661,8 +646,8 @@ int SplineWire::AddCP (const EVec3f &p)
     UpdateCurveFromCPs();
     return found_idx;
   }
-
 }
+
 
 
 void SplineWire::MoveCP(const int idx, const EVec3f &p)
@@ -673,6 +658,7 @@ void SplineWire::MoveCP(const int idx, const EVec3f &p)
 }
 
 
+
 int SplineWire::PickCP( const EVec3f &ray_pos, const EVec3f &ray_dir)
 {
   int idx = -1;
@@ -681,12 +667,13 @@ int SplineWire::PickCP( const EVec3f &ray_pos, const EVec3f &ray_dir)
 }
 
 
+
 void SplineWire::PickToEraseCP( const EVec3f &ray_pos, const EVec3f &ray_dir)
 {
   int idx = PickCP(ray_pos, ray_dir);
-  if ( idx != -1 ) 
+  if ( idx != -1 )
   {
-    m_cps.erase( m_cps.begin() + idx );  
+    m_cps.erase( m_cps.begin() + idx );
   }
   UpdateCurveFromCPs();
 }
@@ -697,20 +684,20 @@ void SplineWire::UpdateCurveFromCPs()
 {
   m_curve.clear();
   if( m_cps.size() < 3 ) return;
-  
-  //convert point 3D --> 2D 
+
+  //convert point 3D --> 2D
   std::vector<EVec2f> cps_2d ( m_cps.size() ) ;
-  if ( m_plane_id == PLANE_ID::PLANE_XY ) 
+  if ( m_plane_id == PLANE_ID::PLANE_XY )
   {
     for ( int i = 0; i < (int) m_cps.size(); ++i)
-      cps_2d[i] << m_cps[i][0], m_cps[i][1];   
+      cps_2d[i] << m_cps[i][0], m_cps[i][1];
   }
-  else if ( m_plane_id == PLANE_ID::PLANE_YZ ) 
+  else if ( m_plane_id == PLANE_ID::PLANE_YZ )
   {
     for ( int i = 0; i < (int) m_cps.size(); ++i)
-      cps_2d[i] << m_cps[i][1], m_cps[i][2];   
+      cps_2d[i] << m_cps[i][1], m_cps[i][2];
   }
-  else 
+  else
   {
     for ( int i = 0; i < (int) m_cps.size(); ++i)
       cps_2d[i] << m_cps[i][2], m_cps[i][0];
@@ -720,21 +707,21 @@ void SplineWire::UpdateCurveFromCPs()
   std::vector<EVec2f> curve_2d, new_cps;
   KCurves::ComputeKCurves(cps_2d, 30, new_cps, curve_2d);
 
-  //convert curve 3D --> 2D 
+  //convert curve 3D --> 2D
   m_curve.resize( curve_2d.size() );
-  if ( m_plane_id == PLANE_ID::PLANE_XY ) 
+  if ( m_plane_id == PLANE_ID::PLANE_XY )
   {
     float z = m_cps.front()[2];
     for ( int i = 0; i < (int) curve_2d.size(); ++i)
       m_curve[i] << (float)curve_2d[i][0], (float)curve_2d[i][1], z;
   }
-  else if ( m_plane_id == PLANE_ID::PLANE_YZ ) 
+  else if ( m_plane_id == PLANE_ID::PLANE_YZ )
   {
     float x = m_cps.front()[0];
     for ( int i = 0; i < (int) curve_2d.size(); ++i)
       m_curve[i] << x, (float)curve_2d[i][0], (float)curve_2d[i][1];
   }
-  else 
+  else
   {
     float y = m_cps.front()[1];
     for ( int i = 0; i < (int) curve_2d.size(); ++i)
@@ -743,26 +730,27 @@ void SplineWire::UpdateCurveFromCPs()
 }
 
 
+
 void SplineWire::DrawCPs( ) const
 {
   glEnable( GL_LIGHTING );
   for ( int i=0; i < (int)m_cps.size(); ++i)
-  { 
+  {
     const float *c = (i == 0 || i == m_cps.size() - 1) ? C_GREEN : C_RED;
     TMesh::DrawSphere(m_cps[i], m_cp_radius, c, c, C_WHITE, C_SHIN64);
   }
   glDisable( GL_LIGHTING );
-
 }
 
 
+
 void SplineWire::DrawWire(
-    const EVec3f &offset, 
-    const EVec3f &color, 
+    const EVec3f &offset,
+    const EVec3f &color,
     float width) const
 {
   if ( m_curve.size() < 2 ) return ;
-  
+
   glDisable( GL_LIGHTING );
   glTranslated( offset[0], offset[1], offset[2]);
   DrawPolyLine ( color, width, m_curve, true );
@@ -779,7 +767,8 @@ void SplineWire::exportCpInfo(std::ofstream &ofs) const
 }
 
 
-void SplineWire::importCpInfo(std::ifstream &ifs) 
+
+void SplineWire::importCpInfo(std::ifstream &ifs)
 {
   m_curve.clear();
   m_cps.clear();
@@ -790,6 +779,6 @@ void SplineWire::importCpInfo(std::ifstream &ifs)
 
   for ( int i=0; i < (int) m_cps.size(); ++i)
     ReadFromFstream(ifs, m_cps[i]);
-  
+
   UpdateCurveFromCPs();
 }

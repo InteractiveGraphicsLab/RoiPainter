@@ -3,10 +3,12 @@
 
 #include "ModeInterface.h"
 
+
+
 //-----------------------------------------------
-// (*) User Interface 
+// (*) User Interface
 // + Standard Camera Rot/Trans/Zoom
-// 
+//
 // (*) vol_flg[i]
 // not used
 //-----------------------------------------------
@@ -37,5 +39,7 @@ public:
   void StartMode();
   void DrawScene(const EVec3f &cam_pos, const EVec3f &cam_cnt);
 };
+
+
 
 #endif

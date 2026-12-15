@@ -65,9 +65,9 @@ void ModeCore::ModeSwitch(MODE_ID m)
   else if (m == MODE_SEG_PIXPAINT)  m_mode = ModeSegPixPaint::GetInst();
   else if (m == MODE_SEG_RIGIDICP)  m_mode = ModeSegRigidIcp::GetInst();
   //else if (m == MODE_SEG_PARACONT) 
-  //  m_mode = ModeSegParaConts::getInst();
+  //  m_mode = ModeSegParaConts::GetInst();
   else if (m == MODE_SEG_LCLRGROW)   m_mode = ModeSegLocalRGrow::GetInst();
-  else if (m == MODE_SEG_BOLUS)      m_mode = ModeSegBolus::getInst();
+  else if (m == MODE_SEG_BOLUS)      m_mode = ModeSegBolus::GetInst();
   else if (m == MODE_SEG_SWALLOW)    m_mode = ModeSegSwallowOrgans::GetInst();
   else if (m == MODE_REF_STRKTRIM)   m_mode = ModeRefStrokeTrim::GetInst();
   else if (m == MODE_SEG_JTRACKER)   m_mode = ModeSegJointTracker::GetInst();
@@ -79,18 +79,18 @@ void ModeCore::ModeSwitch(MODE_ID m)
     m_mode = ModeVisNormal ::GetInst();
 
   // Hide all Forms
-  formVisMask_Hide();
-  formVisNorm_Hide();
-  formSegPixPaint_Hide();
-  formSegRGrow_Hide();
+  FormVisMask_Hide();
+  FormVisNorm_Hide();
+  FormSegPixPaint_Hide();
+  FormSegRGrow_Hide();
   FormSegRigidICPHide();
   FormSegLocalRGrow_Hide();
   FormSegSwallowOrgans_Hide();
-  formRefStrokeTrim_Hide();
-	formSegBolus_Hide();
+  FormRefStrokeTrim_Hide();
+	FormSegBolus_Hide();
   FormSegJointTracker_Hide();
   FormSegSwallowTimeline_Hide();
-  formSegBronchi_Hide();
+  FormSegBronchi_Hide();
   FormSegStrokeFfd_Hide();
   FormPlaceCPs_Hide();
   FormRefCurveDeform_Hide();

@@ -10,16 +10,17 @@
 
 #include "DeformationStrokes.h"
 
+
+
 //-----------------------------------------------
-// By YUKI KIMURA published in PLoS ONE 
+// By YUKI KIMURA published in PLoS ONE
 // Refactored by Takashi (かなり大幅に変更を実施 : 2026 Jan)
-// (*) User Interface 
+// (*) User Interface
 //
 // (*) vol_flg[i]
 // not used
-// 
+//
 //-----------------------------------------------
-
 
 class ModeSegStrokeFfd : public ModeInterface
 {
@@ -37,7 +38,7 @@ class ModeSegStrokeFfd : public ModeInterface
 
   // Cage Mode
   ORTHO_HANDLE_ID m_draghandle_id;
-  bool   m_b_draw_selectionrect; 
+  bool   m_b_draw_selectionrect;
   std::vector<EVec3f> m_selectrect; // 選択矩形の4隅
 
   typedef struct
@@ -49,10 +50,9 @@ class ModeSegStrokeFfd : public ModeInterface
   } SnapShot;
 
   std::stack<SnapShot> m_history;
-  
+
   EVec2i m_initpt; //drag開始位置
   EVec2i m_prevpt; //dragの直前位置
-
 
   ModeSegStrokeFfd();
 
@@ -104,15 +104,15 @@ public:
   void Do_RecordSnapShot();
   void Undo_LoadSnapShot();
 
-  private:
-    PlanarCurveSelectionInfo PickCpAtCurrentFrame(const EVec3f& ray_pos, const EVec3f& ray_dir);
+private:
+  PlanarCurveSelectionInfo PickCpAtCurrentFrame(const EVec3f& ray_pos, const EVec3f& ray_dir);
 };
+
 
 
 //void LockSelectedStroke();
 //void UnlockSelectedStroke();
 //void UpdateSharedStroke();
-
 
 #endif
 

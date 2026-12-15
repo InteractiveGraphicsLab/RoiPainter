@@ -6,25 +6,22 @@
 
 using namespace::std;
 
-
-
-
-
 #pragma unmanaged
+
+
 
 class ModeSegGCut : public ModeInterface
 {
   GlslShaderVolume m_volumeShader;
   GlslShaderCrsSec m_crssecShader;
 
-
   ModeSegGCut();
 public:
   ~ModeSegGCut();
 
-  static ModeSegGCut* getInst() { 
-    static ModeSegGCut p; 
-    return &p; 
+  static ModeSegGCut* getInst() {
+    static ModeSegGCut p;
+    return &p;
   }
 
   // overload functions ---------------------------------------------
@@ -48,8 +45,9 @@ public:
   bool canEndMode();
   void startMode ();
   void drawScene(const EVec3f &cuboid, const EVec3f &camP, const EVec3f &camF);
-
 };
+
+
 
 #pragma managed
 

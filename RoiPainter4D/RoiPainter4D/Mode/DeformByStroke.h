@@ -9,12 +9,12 @@
 #define NUM_P (int)100
 
 
+
 namespace DeformByStroke
 {
   typedef Eigen::Vector3f EVec3f;
   typedef Eigen::VectorXf EVecXf;
   typedef Eigen::MatrixXf EMatXf;
-
 
   // prototype declaration
   inline void Deform(CagedMeshSequence&, const std::vector<std::vector<EVec3f>>&, const int&, const float& _alpha = 1.0f, const float& _beta = 1.0f, const float& _gamma = 5.0f);
@@ -23,7 +23,6 @@ namespace DeformByStroke
   inline void CalcC(CagedMeshSequence&, const int&, EMatXf&, EVecXf&, EVecXf&, EVecXf&);
   inline bool CalcClosestPointBetweenPointAndTriangle(const EVec3f&, const EVec3f&, const EVec3f&, const EVec3f&, std::vector<float>&);
   inline EMatXf CalcPro(const EMatXf&, const EMatXf&);
-
 
   // deform by stroke
   inline void Deform(
@@ -34,7 +33,6 @@ namespace DeformByStroke
     const float& _beta,
     const float& _gamma)
   {
-
     std::vector<EVec3f> p0;
     const int strokes_size = static_cast<const int>(_strokes.size());
 
@@ -90,6 +88,7 @@ namespace DeformByStroke
     }
     _meshseq.SetCageVertices(_frame_idx, verts, true);
   }
+
 
 
   // calc matA and set vecA
@@ -161,6 +160,7 @@ namespace DeformByStroke
   }
 
 
+
   // calc matB and vecB
   inline void CalcB(
     CagedMeshSequence& _meshseq,
@@ -183,6 +183,7 @@ namespace DeformByStroke
       _vecz[i] = cageVertices[i][2];
     }
   }
+
 
 
   // calc matC and vecC
@@ -222,6 +223,7 @@ namespace DeformByStroke
       _vecz[i] = LapVec[2];
     }
   }
+
 
 
   // calc the closest point between point to triangle
@@ -271,6 +273,7 @@ namespace DeformByStroke
   }
 
 
+
   // calc Matrix product
   inline EMatXf CalcPro(const EMatXf& _a, const EMatXf& _b)
   {
@@ -282,7 +285,7 @@ namespace DeformByStroke
     if (a_cols != b_rows) exit(1);
 
     EMatXf c = EMatXf(a_rows, b_cols).setZero();
-#pragma omp parallel for 
+#pragma omp parallel for
     for (int i = 0; i < a_rows; ++i)
     {
       for (int j = 0; j < b_cols; ++j)

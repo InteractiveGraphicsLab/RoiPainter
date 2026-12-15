@@ -6,6 +6,8 @@
 //#include "OperationLogger.h" //only for user study
 #include <vector>
 
+
+
 class LRGSeed
 {
 private:
@@ -15,26 +17,26 @@ public:
   static float GetCpRadius( );
 
 public:
-  //m_pos.size() == 1: sphere, > 1: cylinder 
-	std::vector < EVec3f > m_cps;
-	short  m_min_v, m_max_v;
+  //m_pos.size() == 1: sphere, > 1: cylinder
+  std::vector < EVec3f > m_cps;
+  short  m_min_v, m_max_v;
   float  m_radius;
-	int    m_flg_fore;
+  int    m_flg_fore;
 
-	LRGSeed(
-    EVec3f position  = EVec3f(0,0,0), 
-    short  min_val = 0, 
-    short  max_val = 0, 
-    int    b_fore = 0, 
+  LRGSeed(
+    EVec3f position  = EVec3f(0,0,0),
+    short  min_val = 0,
+    short  max_val = 0,
+    int    b_fore = 0,
     float radius = 0)
-	{
+  {
     m_cps.clear();
-		m_cps.push_back(position);
-		m_min_v     = min_val;
-		m_max_v     = max_val;
-		m_flg_fore  = b_fore;
-		m_radius    = radius;
-	}
+    m_cps.push_back(position);
+    m_min_v     = min_val;
+    m_max_v     = max_val;
+    m_flg_fore  = b_fore;
+    m_radius    = radius;
+  }
 
   //copy constructure and =operator
   LRGSeed(const LRGSeed &src)
@@ -51,23 +53,20 @@ public:
   void Set(const LRGSeed &src)
   {
     m_cps = src.m_cps;
-		m_min_v    = src.m_min_v;
-		m_max_v    = src.m_max_v;
-		m_flg_fore = src.m_flg_fore;
-		m_radius   = src.m_radius;
+    m_min_v    = src.m_min_v;
+    m_max_v    = src.m_max_v;
+    m_flg_fore = src.m_flg_fore;
+    m_radius   = src.m_radius;
   }
 
   void ModifyRadius(float delta){
     m_radius += delta;
-    if( m_radius < 0.1 ) m_radius  = 0.1f; 
+    if( m_radius < 0.1 ) m_radius  = 0.1f;
   }
 
-	void Draw        () const;
-	void DrawAsActive() const;
+  void Draw        () const;
+  void DrawAsActive() const;
 };
-
-
-
 
 
 
@@ -75,28 +74,28 @@ class ModeSegLocalRGrow : public ModeInterface
 {
 private:
   //seed id for moving (seed_id, cp_id)
-	EVec2i m_drag_seedcp_id;
+  EVec2i m_drag_seedcp_id;
 
-	//cut stroke
-	bool m_b_drawstroke;
-	std::vector<EVec3f> m_stroke;
+  //cut stroke
+  bool m_b_drawstroke;
+  std::vector<EVec3f> m_stroke;
 
   //only for user study
   //OperationLogger m_logger;
 
 public:
   // seeds and index of activated Seed (when -1 all seeds are non-activated)
-  int m_activeseed_idx; 
-	std::vector<LRGSeed> m_seeds;
+  int m_activeseed_idx;
+  std::vector<LRGSeed> m_seeds;
 
 private:
   ModeSegLocalRGrow();
 public:
   ~ModeSegLocalRGrow();
 
-  static ModeSegLocalRGrow* GetInst() { 
-    static ModeSegLocalRGrow p; 
-    return &p; 
+  static ModeSegLocalRGrow* GetInst() {
+    static ModeSegLocalRGrow p;
+    return &p;
   }
 
   // overload functions ---------------------------------------------
@@ -135,9 +134,9 @@ private:
   bool   PickToRemoveSeedCP(const EVec3f &rayP, const EVec3f &rayD);
   bool   PickCrssecToaddCP (const EVec3f &rayP, const EVec3f &rayD, const bool b_fore);
 
-
   int   GetLatestAddedSeedIdx(bool tf);
 };
+
 
 
 #endif

@@ -1,16 +1,16 @@
-#pragma unmanaged 
+#pragma unmanaged
 #include "ModeVisMask.h"
 #include "ImageCore.h"
 #include "ModeCommonTools.h"
 
-#pragma managed 
+#pragma managed
 #include "FormMain.h"
 #include "FormVisParam.h"
 #include "FormVisMask.h"
-#pragma unmanaged 
-
+#pragma unmanaged
 
 using namespace RoiPainter4D;
+
 
 
 ModeVisMask::ModeVisMask()
@@ -21,9 +21,11 @@ ModeVisMask::ModeVisMask()
 }
 
 
+
 ModeVisMask::~ModeVisMask()
 {
 }
+
 
 
 bool ModeVisMask::CanEndMode()
@@ -32,14 +34,16 @@ bool ModeVisMask::CanEndMode()
 }
 
 
+
 void ModeVisMask::StartMode()
 {
   m_bL = m_bR = m_bM = false;
-  
+
   UpdateImageCoreVisVolumes();
-  formVisMask_Show();
-  formVisMask_updateList();
+  FormVisMask_Show();
+  FormVisMask_updateList();
 }
+
 
 
 ////////////////////////////////////////////////////////////////////////////
@@ -50,12 +54,15 @@ void ModeVisMask::LBtnDown(const EVec2i &p, OglForCLI *ogl)
   ogl->BtnDown_Trans(p);
 }
 
+
+
 void ModeVisMask::LBtnUp(const EVec2i &p, OglForCLI *ogl)
 {
   m_bL = false;
   ogl->BtnUp();
-  formMain_RedrawMainPanel();
+  FormMain_RedrawMainPanel();
 }
+
 
 
 void ModeVisMask::RBtnDown(const EVec2i &p, OglForCLI *ogl)
@@ -64,12 +71,15 @@ void ModeVisMask::RBtnDown(const EVec2i &p, OglForCLI *ogl)
   ogl->BtnDown_Rot(p);
 }
 
+
+
 void ModeVisMask::RBtnUp(const EVec2i &p, OglForCLI *ogl)
 {
   m_bR = false;
   ogl->BtnUp();
-  formMain_RedrawMainPanel();
+  FormMain_RedrawMainPanel();
 }
+
 
 
 void ModeVisMask::MBtnDown(const EVec2i &p, OglForCLI *ogl)
@@ -78,12 +88,15 @@ void ModeVisMask::MBtnDown(const EVec2i &p, OglForCLI *ogl)
   ogl->BtnDown_Zoom(p);
 }
 
+
+
 void ModeVisMask::MBtnUp(const EVec2i &p, OglForCLI *ogl)
 {
   m_bM = false;
   ogl->BtnUp();
-  formMain_RedrawMainPanel();
+  FormMain_RedrawMainPanel();
 }
+
 
 
 void ModeVisMask::LBtnDclk(const EVec2i &p, OglForCLI *ogl) {}
@@ -92,24 +105,25 @@ void ModeVisMask::MBtnDclk(const EVec2i &p, OglForCLI *ogl) {}
 void ModeVisMask::KeyDown(int nChar) {}
 void ModeVisMask::KeyUp(int nChar) {}
 
-
 void ModeVisMask::MouseMove(const EVec2i &p, OglForCLI *ogl)
 {
   if (!m_bL && !m_bR && !m_bM) return;
 
   ogl->MouseMove(p);
-  formMain_RedrawMainPanel();
+  FormMain_RedrawMainPanel();
 }
+
 
 
 void ModeVisMask::MouseWheel(const EVec2i &p, short z_delta, OglForCLI *ogl)
 {
-  if(!WheelingCrssec(p, z_delta, ogl) ) 
+  if(!WheelingCrssec(p, z_delta, ogl) )
   {
     ogl->ZoomCamera(z_delta * 0.1f);
   }
-  formMain_RedrawMainPanel();
+  FormMain_RedrawMainPanel();
 }
+
 
 
 void ModeVisMask::DrawScene(const EVec3f &cam_pos, const EVec3f &cam_cnt)
@@ -119,10 +133,9 @@ void ModeVisMask::DrawScene(const EVec3f &cam_pos, const EVec3f &cam_cnt)
   BindAllVolumes();
   DrawCrossSectionsVisMask(!IsShiftKeyOn());
 
-  if ( formVisParam_bRendVol() )
+  if ( FormVisParam_bRendVol() )
   {
     DrawVolumeVisMask(!IsShiftKeyOn(), cam_pos, cam_cnt);
   }
-  
 }
 

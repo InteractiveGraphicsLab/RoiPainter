@@ -1,5 +1,6 @@
 #pragma managed
 #include "FormSegStrokeFfd.h"
+#include "formutil.h"
 #include "FormMain.h"
 //#include "CliMessageBox.h"
 
@@ -10,6 +11,7 @@
 
 using namespace System::Runtime::InteropServices;
 using namespace RoiPainter4D;
+
 
 
 void FormSegStrokeFfd::InitAllItems()
@@ -24,78 +26,54 @@ void FormSegStrokeFfd::InitAllItems()
 }
 
 
+
 System::Void FormSegStrokeFfd::m_btn_loadmeshandcage_Click(System::Object^ sender, System::EventArgs^ e)
 {
   std::string fpath_mesh;
   std::string fpath_cage;
 
-  OpenFileDialog^ dlg = gcnew OpenFileDialog();
-  dlg->Title = "select mesh (メッシュモデルを選択してください)";
-  dlg->Filter = "mesh obj (*.obj;)|*.obj;";
-  dlg->Multiselect = false;
-  if (dlg->ShowDialog() == System::Windows::Forms::DialogResult::Cancel) return;
-  IntPtr mptr = Marshal::StringToHGlobalAnsi(dlg->FileName);
-  fpath_mesh = static_cast<const char*>(mptr.ToPointer());
+  if (!ShowOpenFileDlg("mesh obj (*.obj;)|*.obj;", fpath_mesh, "select mesh (メッシュモデルを選択してください)")) return;
 
-  dlg->Title = "select cage (ケージモデルを選択してください)";
-  dlg->Filter = "cage obj (*.obj;)|*.obj;";
-  dlg->Multiselect = false;
-  if (dlg->ShowDialog() != System::Windows::Forms::DialogResult::Cancel) {
-    IntPtr mptr = Marshal::StringToHGlobalAnsi(dlg->FileName);
-    fpath_cage = static_cast<const char*>(mptr.ToPointer());
-    ModeSegStrokeFfd::GetInst()->LoadMeshAndCage(fpath_mesh, fpath_cage);
-  }
+  if (!ShowOpenFileDlg("cage obj (*.obj;)|*.obj;", fpath_cage, "select cage (ケージモデルを選択してください)")) return;
+
+  ModeSegStrokeFfd::GetInst()->LoadMeshAndCage(fpath_mesh, fpath_cage);
 }
+
 
 
 System::Void FormSegStrokeFfd::m_btn_savemeshandcage_Click(System::Object^ sender, System::EventArgs^ e)
 {
-  SaveFileDialog^ dlg = gcnew SaveFileDialog();
-  dlg->Title = "select mesh (メッシュモデルを選択してください)";
-  dlg->Filter = "mesh obj (*.obj;)|*.obj;";
-  if (dlg->ShowDialog() == System::Windows::Forms::DialogResult::Cancel) return;
-  IntPtr mptr = Marshal::StringToHGlobalAnsi(dlg->FileName);
-  std::string fpath_mesh = static_cast<const char*>(mptr.ToPointer());
+  std::string fpath_mesh;
+  if (!ShowSaveFileDlg("mesh obj (*.obj;)|*.obj;", fpath_mesh, "select mesh (メッシュモデルを選択してください)")) return;
 
-  dlg->Title = "select cage (ケージモデルを選択してください)";
-  dlg->Filter = "cage obj (*.obj;)|*.obj;";
-  if (dlg->ShowDialog() == System::Windows::Forms::DialogResult::Cancel) return;
-  mptr = Marshal::StringToHGlobalAnsi(dlg->FileName);
-  std::string fpath_cage = static_cast<const char*>(mptr.ToPointer());
+  std::string fpath_cage;
+  if (!ShowSaveFileDlg("cage obj (*.obj;)|*.obj;", fpath_cage, "select cage (ケージモデルを選択してください)")) return;
 
   ModeSegStrokeFfd::GetInst()->SaveMeshAndCage(fpath_mesh, fpath_cage);
 }
+
 
 
 System::Void FormSegStrokeFfd::m_btn_loadstate_Click(System::Object^ sender, System::EventArgs^ e)
 {
   std::string fpath;
 
-  OpenFileDialog^ dlg = gcnew OpenFileDialog();
-  dlg->Title = "select state (stateファイルを選択してください)";
-  dlg->Filter = "state (*.txt;)|*.txt;";
-  dlg->Multiselect = false;
-  if (dlg->ShowDialog() == System::Windows::Forms::DialogResult::Cancel) return;
-  IntPtr mptr = Marshal::StringToHGlobalAnsi(dlg->FileName);
-  fpath = static_cast<const char*>(mptr.ToPointer());
+  if (!ShowOpenFileDlg("state (*.txt;)|*.txt;", fpath, "select state (stateファイルを選択してください)")) return;
 
   ModeSegStrokeFfd::GetInst()->LoadState(fpath);
 }
+
 
 
 System::Void FormSegStrokeFfd::m_btn_savestate_Click(System::Object^ sender, System::EventArgs^ e)
 {
   std::string fpath;
 
-  SaveFileDialog^ dlg = gcnew SaveFileDialog();
-  dlg->Title = "save state";
-  dlg->Filter = "state (*.txt;)|*.txt;";
-  if (dlg->ShowDialog() == System::Windows::Forms::DialogResult::Cancel) return;
-  IntPtr mptr = Marshal::StringToHGlobalAnsi(dlg->FileName);
-  fpath = static_cast<const char*>(mptr.ToPointer());
+  if (!ShowSaveFileDlg("state (*.txt;)|*.txt;", fpath, "save state")) return;
 
   ModeSegStrokeFfd::GetInst()->SaveState(fpath);
 }
+
 
 
 System::Void FormSegStrokeFfd::m_btn_deform_Click(System::Object^ sender, System::EventArgs^ e)
@@ -103,41 +81,56 @@ System::Void FormSegStrokeFfd::m_btn_deform_Click(System::Object^ sender, System
   ModeSegStrokeFfd::GetInst()->Deform();
 }
 
+
+
 System::Void FormSegStrokeFfd::m_btn_undo_Click(System::Object^ sender, System::EventArgs^ e)
 {
   ModeSegStrokeFfd::GetInst()->Undo_LoadSnapShot();
 }
+
+
 
 System::Void FormSegStrokeFfd::m_btn_copyfromprevframe_Click(System::Object^ sender, System::EventArgs^ e)
 {
   ModeSegStrokeFfd::GetInst()->CopyFromPrevFrame();
 }
 
+
+
 System::Void FormSegStrokeFfd::m_btn_sharestroke_Click(System::Object^ sender, System::EventArgs^ e)
 {
   ModeSegStrokeFfd::GetInst()->MakeSelectedStroke_Shared();
 }
+
+
 
 System::Void FormSegStrokeFfd::m_btn_flipnormal_Click(System::Object^ sender, System::EventArgs^ e)
 {
   ModeSegStrokeFfd::GetInst()->FlipSelectedStrokeNormalSide();
 }
 
+
+
 System::Void FormSegStrokeFfd::m_btn_copycagetoallframes_Click(System::Object^ sender, System::EventArgs^ e)
 {
   ModeSegStrokeFfd::GetInst()->CopyCageToAllFrames();
 }
+
+
 
 System::Void FormSegStrokeFfd::m_btn_finish_segmentation_Click(System::Object^ sender, System::EventArgs^ e)
 {
   ModeSegStrokeFfd::GetInst()->FinishSegmentation();
 }
 
+
+
 std::string FormSegStrokeFfd::GetAlpha()
 {
   IntPtr mptr = Marshal::StringToHGlobalAnsi(m_textbox_alpha->Text);
   return static_cast<const char*>(mptr.ToPointer());
 }
+
 
 
 std::string FormSegStrokeFfd::GetBeta()
@@ -147,11 +140,13 @@ std::string FormSegStrokeFfd::GetBeta()
 }
 
 
+
 std::string FormSegStrokeFfd::GetGamma()
 {
   IntPtr mptr = Marshal::StringToHGlobalAnsi(m_textbox_gamma->Text);
   return static_cast<const char*>(mptr.ToPointer());
 }
+
 
 
 int FormSegStrokeFfd::GetDeformMode()
@@ -160,6 +155,7 @@ int FormSegStrokeFfd::GetDeformMode()
   if (m_radiobtn_cage->Checked) return 1;
   return -1;
 }
+
 
 
 int FormSegStrokeFfd::GetMode_TransRotScale()
@@ -171,11 +167,11 @@ int FormSegStrokeFfd::GetMode_TransRotScale()
 
 
 
-
 bool FormSegStrokeFfd::GetShowOnlySelectedStroke()
 {
   return static_cast<bool>(m_checkbox_showonlyselectedstroke->Checked);
 }
+
 
 
 void FormSegStrokeFfd::SwitchDeformMode()
@@ -190,6 +186,8 @@ void FormSegStrokeFfd::SwitchDeformMode()
   }
 }
 
+
+
 void FormSegStrokeFfd::SwitchUiModeNext()
 {
   int trs = (GetMode_TransRotScale() + 1) % 3;
@@ -203,10 +201,12 @@ void FormSegStrokeFfd::SwitchUiModeNext()
 }
 
 
+
 void FormSegStrokeFfd::FrameChanged()
 {
   ModeSegStrokeFfd::GetInst()->ClearSelectionInfo();
 }
+
 
 
 System::Void FormSegStrokeFfd::m_radiobtn_stroke_CheckedChanged(System::Object^ sender, System::EventArgs^ e){}
@@ -215,14 +215,16 @@ System::Void FormSegStrokeFfd::m_radiobtn_movement_CheckedChanged(System::Object
 System::Void FormSegStrokeFfd::m_radiobtn_rotation_CheckedChanged(System::Object^ sender, System::EventArgs^ e){}
 System::Void FormSegStrokeFfd::m_radiobtn_scaling_CheckedChanged(System::Object^ sender, System::EventArgs^ e){}
 
-System::Void FormSegStrokeFfd::m_checkbox_showonlyselectedstroke_CheckedChanged(System::Object^ sender, System::EventArgs^ e) 
+System::Void FormSegStrokeFfd::m_checkbox_showonlyselectedstroke_CheckedChanged(System::Object^ sender, System::EventArgs^ e)
 {
-  formMain_RedrawMainPanel();
+  FormMain_RedrawMainPanel();
 }
+
+
 
 System::Void FormSegStrokeFfd::m_numbox_cpsize_ValueChanged(System::Object^ sender, System::EventArgs^ e)
 {
-  formMain_RedrawMainPanel();
+  FormMain_RedrawMainPanel();
 }
 
 

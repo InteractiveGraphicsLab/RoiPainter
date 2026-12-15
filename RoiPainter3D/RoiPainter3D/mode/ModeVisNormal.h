@@ -5,6 +5,8 @@
 #include "ModeInterface.h"
 #include <vector>
 
+
+
 class ModeVisNormal : public ModeInterface
 {
   bool m_bDrawStr;
@@ -14,9 +16,9 @@ class ModeVisNormal : public ModeInterface
 public:
   ~ModeVisNormal();
 
-  static ModeVisNormal* getInst() { 
-    static ModeVisNormal p; 
-    return &p; 
+  static ModeVisNormal* GetInst() {
+    static ModeVisNormal p;
+    return &p;
   }
 
   // overload functions ---------------------------------------------
@@ -39,8 +41,9 @@ public:
   bool CanLeaveMode();
   void StartMode ();
   void DrawScene(const EVec3f &cam_pos, const EVec3f &cam_center);
-
 };
+
+
 
 #endif
 

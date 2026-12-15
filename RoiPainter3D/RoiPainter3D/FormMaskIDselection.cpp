@@ -1,17 +1,16 @@
 #include "FormMaskIDselection.h"
 
-
 using namespace RoiPainter3D;
+
 
 
 System::Void FormMaskIDselection::initList(
   const std::vector<MaskData> &mask_set,
   const int default_mask_id,
-  const int b_multiselect) 
+  const int b_multiselect)
 {
   m_bListInit = true;
 
- 
   //初期化
   maskIdList->Rows->Clear();
   for (int i = 0; i < mask_set.size(); ++i) maskIdList->Rows->Add();
@@ -32,12 +31,11 @@ System::Void FormMaskIDselection::initList(
 
   maskIdList->MultiSelect = b_multiselect;
 
-
   this->Update();
   this->Invalidate();
 
   m_active_ids->Clear();
-  if ( 0 <= default_mask_id && default_mask_id < mask_set.size()) 
+  if ( 0 <= default_mask_id && default_mask_id < mask_set.size())
   {
     m_active_ids->Add(default_mask_id);
     maskIdList->CurrentCell = maskIdList[0, default_mask_id];
@@ -52,10 +50,10 @@ System::Void FormMaskIDselection::initList(
 
 
 System::Void FormMaskIDselection::maskIdList_SelectionChanged(
-  System::Object^  sender, 
+  System::Object^  sender,
   System::EventArgs^  e)
 {
-  //FormVisMask::updateList の maskList->Rows->Clear(); 
+  //FormVisMask::updateList の maskList->Rows->Clear();
   //のタイミングで呼ばれてしまうので、その際は何もしない
   if (m_bListInit) return;
 
@@ -65,8 +63,8 @@ System::Void FormMaskIDselection::maskIdList_SelectionChanged(
 
     for( int i = 0; i < maskIdList->SelectedCells->Count; ++i )
     {
-      std::cout << i << " selection changed  " 
-                << maskIdList->SelectedCells[i]->RowIndex << "  " 
+      std::cout << i << " selection changed  "
+                << maskIdList->SelectedCells[i]->RowIndex << "  "
                 << maskIdList->SelectedCells[i]->ColumnIndex << "\n";
 
       m_active_ids->Add(maskIdList->SelectedCells[i]->RowIndex);
@@ -75,13 +73,12 @@ System::Void FormMaskIDselection::maskIdList_SelectionChanged(
   else
   {
     //single selection
-    std::cout << "selection changed " 
-              << maskIdList->CurrentCell->RowIndex << " " 
+    std::cout << "selection changed "
+              << maskIdList->CurrentCell->RowIndex << " "
               << maskIdList->CurrentCell->ColumnIndex << "\n";
 
     m_active_ids->Clear();
     m_active_ids->Add(maskIdList->CurrentCell->RowIndex);
   }
-
 }
 

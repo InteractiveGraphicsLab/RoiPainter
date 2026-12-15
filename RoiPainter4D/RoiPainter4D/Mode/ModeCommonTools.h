@@ -2,11 +2,10 @@
 #define MODE_COMMONTOOLS_H_
 
 #pragma unmanaged
-// common tool used by Mode[Ref/Seg/Std]* 
+// common tool used by Mode[Ref/Seg/Std]*
 // include only from CPP
 
 #include "OglForCLI.h"
-
 
 
 
@@ -20,7 +19,6 @@ void UpdateImageCoreVisVolumes();
 
 // 描画に使うボリュームと伝達関数の画像をすべて bind する
 void BindAllVolumes();
-
 
 inline EMat3f CalcObjectRotationMatrixByMouseDragF(
   OglForCLI* ogl,
@@ -41,6 +39,7 @@ inline EMat3f CalcObjectRotationMatrixByMouseDragF(
   EMat3f R2(Eigen::AngleAxisf(dx, cam_up));
   return R1 * R2;
 }
+
 
 
 inline EMat3d CalcObjectRotationMatrixByMouseDrag(
@@ -84,6 +83,7 @@ inline EVec3d CalcObjectTransVectorByMouseDrag(
 }
 
 
+
 inline EVec3f CalcObjectTransVectorByMouseDragF(
   OglForCLI* ogl,
   int cursor_dx, //mouse move distance
@@ -103,6 +103,7 @@ inline EVec3f CalcObjectTransVectorByMouseDragF(
 }
 
 
+
 //ImageCore::m_flg4D に対する処理
 void RunErosion3D_OneFrame_flg4(int frame_idx);
 void RunFillHole3D_OneFrame_flg4(int frame_idx);
@@ -113,12 +114,6 @@ void RunFillHole3D_AllFrame_flg4();
 void RunDilation3D_AllFrame_flg4();
 
 bool bForeVoxelExist_flg4();
-
-
-
-
-
-
 
 static const char* MESSAGE_NO_FOREGROUND =
 "前景領域がありません\n No foreground voxel exist\n";

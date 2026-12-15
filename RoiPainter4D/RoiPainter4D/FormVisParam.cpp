@@ -19,28 +19,32 @@ using namespace RoiPainter4D;
 
 #define TRANS_FUNC_SIZE 256
 
+
+
 FormVisParam::FormVisParam(void)
 {
   InitializeComponent();
   this->ControlBox  = false;
   this->MaximizeBox = false;
   m_isMouseOn = false;
+  m_item_updating = false;
 
   //transfer functions
   OglImage1D* trans_func = new OglImage1D();
-  OglImage1D* psuedo_color = new OglImage1D();
+  OglImage1D* pseudo_color = new OglImage1D();
   m_imgTf = trans_func;
-  m_imgPsu = psuedo_color;
-  
+  m_imgPsu = pseudo_color;
+
   trans_func->Allocate(TRANS_FUNC_SIZE);
 
-  psuedo_color->Allocate("./shader/psued_bar.bmp");
-  if (psuedo_color->GetResolution() == 0) 
-    psuedo_color->AllocateHueImg(256);
- 
-  for (int i = 0; i < TRANS_FUNC_SIZE; ++i) 
+  pseudo_color->Allocate("./shader/psued_bar.bmp");
+  if (pseudo_color->GetResolution() == 0)
+    pseudo_color->AllocateHueImg(256);
+
+  for (int i = 0; i < TRANS_FUNC_SIZE; ++i)
     (*trans_func)[4 * i] = (*trans_func)[4 * i + 1] = i;
 }
+
 
 
 void FormVisParam::BindImgTf()
@@ -49,11 +53,15 @@ void FormVisParam::BindImgTf()
   ((OglImage1D*)m_imgTf)->BindOgl(false);
 }
 
+
+
 void FormVisParam::BindImgPsu()
 {
   if (m_imgPsu == nullptr) return;
   ((OglImage1D*)m_imgPsu)->BindOgl();
 }
+
+
 
 FormVisParam::~FormVisParam()
 {
@@ -68,88 +76,109 @@ FormVisParam::~FormVisParam()
 
 
 System::Void FormVisParam::isRendFrame_CheckedChanged(
-    System::Object^  sender, 
+    System::Object^  sender,
     System::EventArgs^  e)
 {
   FormMain::GetInst()->RedrawMainPanel();
 }
+
+
 
 System::Void FormVisParam::isRendVolume_CheckedChanged(
-    System::Object^  sender, 
+    System::Object^  sender,
     System::EventArgs^  e)
 {
   FormMain::GetInst()->RedrawMainPanel();
 }
+
+
 
 System::Void FormVisParam::isRendPseudo_CheckedChanged(
-    System::Object^  sender, 
+    System::Object^  sender,
     System::EventArgs^  e)
 {
   FormMain::GetInst()->RedrawMainPanel();
 }
+
+
 
 System::Void FormVisParam::isRendIndi_CheckedChanged(
-    System::Object^  sender, 
+    System::Object^  sender,
     System::EventArgs^  e)
 {
   FormMain::GetInst()->RedrawMainPanel();
 }
+
+
 
 System::Void FormVisParam::isRendPlaneXY_CheckedChanged(
-    System::Object^  sender, 
+    System::Object^  sender,
     System::EventArgs^  e)
 {
   FormMain::GetInst()->RedrawMainPanel();
 }
+
+
 
 System::Void FormVisParam::isRendPlaneYZ_CheckedChanged(
-    System::Object^  sender, 
+    System::Object^  sender,
     System::EventArgs^  e)
 {
   FormMain::GetInst()->RedrawMainPanel();
 }
 
+
+
 System::Void FormVisParam::isRendPlaneZX_CheckedChanged(
-    System::Object^  sender, 
+    System::Object^  sender,
     System::EventArgs^  e)
 {
   FormMain::GetInst()->RedrawMainPanel();
 }
+
 
 
 System::Void FormVisParam::isGray_CheckedChanged(
-    System::Object^  sender, 
+    System::Object^  sender,
     System::EventArgs^  e)
 {
   FormMain::GetInst()->SetBackColor(0.3f, 0.3f, 0.3f, 0.5f);
   FormMain::GetInst()->RedrawMainPanel();
 }
 
+
+
 System::Void FormVisParam::isBlack_CheckedChanged(
-    System::Object^  sender, 
+    System::Object^  sender,
     System::EventArgs^  e)
 {
   FormMain::GetInst()->SetBackColor(0.f, 0.f, 0.f, 0.5f);
   FormMain::GetInst()->RedrawMainPanel();
 }
 
+
+
 System::Void FormVisParam::isWhite_CheckedChanged(
-    System::Object^  sender, 
+    System::Object^  sender,
     System::EventArgs^  e)
 {
   FormMain::GetInst()->SetBackColor(1.0f, 1.0f, 1.0f, 0.5f);
   FormMain::GetInst()->RedrawMainPanel();
 }
 
+
+
 System::Void FormVisParam::transBar_Scroll(
-    System::Object^  sender, 
+    System::Object^  sender,
     System::EventArgs^  e)
 {
   FormMain::GetInst()->RedrawMainPanel();
 }
 
+
+
 System::Void FormVisParam::sliceBar_Scroll(
-    System::Object^  sender, 
+    System::Object^  sender,
     System::EventArgs^  e)
 {
   FormMain::GetInst()->RedrawMainPanel();
@@ -162,10 +191,10 @@ void FormVisParam::UpdateHistogramBmp()
   std::vector<float> hist = ImageCore::GetInst()->Calc8bitHistogram_visvol();
   int histbin_size = (int) hist.size();
 
-  //gen histgram bitmap
+  //gen histogram bitmap
   const int W = pictBox->Width;
   const int H = pictBox->Height;
-  m_HistgramBmp = gcnew Bitmap(W, H);
+  m_HistogramBmp = gcnew Bitmap(W, H);
 
   for (int x = 0; x < W; ++x)
   {
@@ -174,13 +203,14 @@ void FormVisParam::UpdateHistogramBmp()
 
     for (int y = 0; y < H; ++y)
     {
-      if ((H - y) / (double)H > hist[xPos]) 
-        m_HistgramBmp->SetPixel(x, y, Color::Gray);
+      if ((H - y) / (double)H > hist[xPos])
+        m_HistogramBmp->SetPixel(x, y, Color::Gray);
       else
-        m_HistgramBmp->SetPixel(x, y, Color::SkyBlue);
+        m_HistogramBmp->SetPixel(x, y, Color::SkyBlue);
     }
   }
 }
+
 
 
 void FormVisParam::RedrawTransFuncPictBox()
@@ -193,7 +223,7 @@ void FormVisParam::RedrawTransFuncPictBox()
   Graphics^ graphics = Graphics::FromImage(pictBox->Image);
 
   //draw histogram
-  if (m_HistgramBmp != nullptr) graphics->DrawImage(m_HistgramBmp, 0, 0, W, H);
+  if (m_HistogramBmp != nullptr) graphics->DrawImage(m_HistogramBmp, 0, 0, W, H);
 
   //draw frame
   Pen ^blackPen = gcnew Pen(Color::Black, 2);
@@ -203,8 +233,7 @@ void FormVisParam::RedrawTransFuncPictBox()
   graphics->DrawLine(blackPen, W - 1, H - 1, 0, H - 1);
   graphics->DrawLine(blackPen, 0, H - 1, 0, 0);
 
-
-  //draw tranfer function
+  //draw transfer function
   OglImage1D* trans_func = (OglImage1D*)m_imgTf;
   for (int i = 1; i < TRANS_FUNC_SIZE; ++i)
   {
@@ -219,8 +248,9 @@ void FormVisParam::RedrawTransFuncPictBox()
 }
 
 
+
 System::Void FormVisParam::pictBox_MouseDown(
-    System::Object^  sender, 
+    System::Object^  sender,
     System::Windows::Forms::MouseEventArgs^  e)
 {
   m_isMouseOn = true;
@@ -228,8 +258,10 @@ System::Void FormVisParam::pictBox_MouseDown(
   m_mouseY = e->Location.Y;
 }
 
+
+
 System::Void FormVisParam::pictBox_MouseMove(
-    System::Object^  sender, 
+    System::Object^  sender,
     System::Windows::Forms::MouseEventArgs^  e)
 {
   if (!m_isMouseOn) return;
@@ -249,7 +281,6 @@ System::Void FormVisParam::pictBox_MouseMove(
   OglImage1D* trans_func = (OglImage1D*)m_imgTf;
 
   for (int i = x1; i < x2; ++i) {
-
     double y = (double)(i - x1) / (double)(x2 - x1) * (y2 - y1) + y1;
 
     (*trans_func)[4 * i] = (int)y;
@@ -264,14 +295,16 @@ System::Void FormVisParam::pictBox_MouseMove(
 }
 
 
+
 System::Void FormVisParam::pictBox_MouseUp(
-    System::Object^  sender, 
+    System::Object^  sender,
     System::Windows::Forms::MouseEventArgs^  e)
 {
   std::cout << "mouse_up " << e->Location.X << " " << e->Location.Y << "\n";
   m_mouseX, m_mouseY;
   m_isMouseOn = false;
 }
+
 
 
 void FormVisParam::ChangeFrameI(int ofst)
@@ -301,24 +334,29 @@ void FormVisParam::ChangeFrameI(int ofst)
 }
 
 
+
 System::Void FormVisParam::scrollWinLevelMin(
-    System::Object^  sender, 
-    System::EventArgs^  e) 
+    System::Object^  sender,
+    System::EventArgs^  e)
 {
   winLevelMinTextBox->Text = winLevelMinBar->Value.ToString();
   winLevelMinTextBox->Refresh();
 }
+
+
 
 System::Void FormVisParam::scrollWinLevelMax(
-    System::Object^  sender, 
-    System::EventArgs^  e) 
+    System::Object^  sender,
+    System::EventArgs^  e)
 {
   winLevelMaxTextBox->Text = winLevelMaxBar->Value.ToString();
   winLevelMaxTextBox->Refresh();
 }
 
+
+
 System::Void FormVisParam::winLevelMinBar_MouseUp(
-    System::Object^  sender, 
+    System::Object^  sender,
     System::Windows::Forms::MouseEventArgs^  e)
 {
   winLevelMinTextBox->Text = winLevelMinBar->Value.ToString();
@@ -330,8 +368,10 @@ System::Void FormVisParam::winLevelMinBar_MouseUp(
   FormMain::GetInst()->RedrawMainPanel();
 }
 
+
+
 System::Void FormVisParam::winLevelMaxBar_MouseUp(
-    System::Object^  sender, 
+    System::Object^  sender,
     System::Windows::Forms::MouseEventArgs^  e)
 {
   winLevelMaxTextBox->Text = winLevelMaxBar->Value.ToString();
@@ -342,10 +382,11 @@ System::Void FormVisParam::winLevelMaxBar_MouseUp(
   RedrawTransFuncPictBox();
   FormMain::GetInst()->RedrawMainPanel();
 }
+
 
 
 System::Void FormVisParam::scrollTime(
-    System::Object^  sender, 
+    System::Object^  sender,
     System::EventArgs^  e)
 {
   timeLabel->Text = timeSlider->Value.ToString();
@@ -354,12 +395,6 @@ System::Void FormVisParam::scrollTime(
   FormMain::GetInst()->RedrawMainPanel();
 }
 
-// TODO !! 変更したpitchを反映させなければ...
-System::Void FormVisParam::pitch_KeyPress(
-    System::Object^ sender, 
-    System::Windows::Forms::KeyPressEventArgs^  e)
-{
-}
 
 
 void FormVisParam::InitAllItemsForNewImg()
@@ -374,9 +409,11 @@ void FormVisParam::InitAllItemsForNewImg()
   sizeX->Text = reso.x().ToString();
   sizeY->Text = reso.y().ToString();
   sizeZ->Text = reso.z().ToString();
+  m_item_updating = true;
   pitchX->Text = pitch.x().ToString();
   pitchY->Text = pitch.y().ToString();
   pitchZ->Text = pitch.z().ToString();
+  m_item_updating = false;
 
   winLevelMinTextBox->Text = winLv[0].ToString();
   winLevelMaxTextBox->Text = winLv[1].ToString();
@@ -401,42 +438,51 @@ void FormVisParam::InitAllItemsForNewImg()
 }
 
 
-void FormVisParam::PitchTextBoxChanged()
+
+void FormVisParam::PitchTextBoxChangedLeave(bool b_Leave)
 {
+  if (m_item_updating) return;
+  m_item_updating = true;
+
+  // 正の有効な数値が入っている軸だけ反映する
   EVec3f pitch = ImageCore::GetInst()->GetPitch();
- 
   float px, py, pz;
-  if( float::TryParse( pitchX->Text, px ) ) pitch[0] = px;
-  if( float::TryParse( pitchY->Text, py ) ) pitch[1] = py;
-  if( float::TryParse( pitchZ->Text, pz ) ) pitch[2] = pz;
-  if(pitch[0] <= 0 ) pitch[0] = .0001f;
-  if(pitch[1] <= 0 ) pitch[1] = .0001f;
-  if(pitch[2] <= 0 ) pitch[2] = .0001f;
-  pitchX->Text = pitch[0].ToString("F5");
-  pitchY->Text = pitch[1].ToString("F5");
-  pitchZ->Text = pitch[2].ToString("F5");
-  ImageCore::GetInst()->SetPitch( pitch );
-  formMain_RedrawMainPanel();
+  if (float::TryParse(pitchX->Text, px) && px > 0) pitch[0] = px;
+  if (float::TryParse(pitchY->Text, py) && py > 0) pitch[1] = py;
+  if (float::TryParse(pitchZ->Text, pz) && pz > 0) pitch[2] = pz;
+  ImageCore::GetInst()->SetPitch(pitch);
+
+  if (b_Leave)
+  {
+    pitchX->Text = pitch[0].ToString("F5");
+    pitchY->Text = pitch[1].ToString("F5");
+    pitchZ->Text = pitch[2].ToString("F5");
+  }
+  FormMain_RedrawMainPanel();
+
+  m_item_updating = false;
 }
 
 
-System::Void FormVisParam::pitchX_TextChanged(
-    System::Object^  sender, 
-    System::EventArgs^  e) 
+
+System::Void FormVisParam::pitch_TextChanged(System::Object^  sender, System::EventArgs^  e)
 {
-  PitchTextBoxChanged();
+  PitchTextBoxChangedLeave(false);
 }
 
-System::Void FormVisParam::pitchY_TextChanged(
-    System::Object^  sender, 
-    System::EventArgs^  e) 
+
+
+System::Void FormVisParam::pitch_Leave(System::Object^  sender, System::EventArgs^  e)
 {
-  PitchTextBoxChanged();
+  PitchTextBoxChangedLeave(true);
 }
 
-System::Void FormVisParam::pitchZ_TextChanged(
-    System::Object^  sender, 
-    System::EventArgs^  e)
+
+
+// Enter キーで確定する（フォーカスを次のコントロールへ移し Leave を発生させる）
+System::Void FormVisParam::TextBox_KeyDown(System::Object^  sender, System::Windows::Forms::KeyEventArgs^  e)
 {
-  PitchTextBoxChanged();
+  if (e->KeyCode != System::Windows::Forms::Keys::Enter) return;
+  e->SuppressKeyPress = true;
+  this->SelectNextControl((System::Windows::Forms::Control^)sender, true, true, true, true);
 }

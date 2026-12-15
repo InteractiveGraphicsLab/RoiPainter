@@ -9,7 +9,7 @@
 #include "FormMain.h"
 #include "FormVisParam.h"
 #include "FormSegBronchi.h"
-#include "CliMessageBox.h"
+#include "formutil.h"
 #pragma unmanaged
 
 #include <iostream>
@@ -22,6 +22,8 @@
 #include <windows.h>
 #define _USE_MATH_DEFINES
 #include <cmath>
+
+
 
 //#define DEBUG_MODE 1
 #define DEBUG_MODE 0
@@ -36,13 +38,13 @@ using namespace RoiPainter4D;
 
 
 
-
-ModeSegBronchi::ModeSegBronchi() 
+ModeSegBronchi::ModeSegBronchi()
 {
   std::cout << "ModeSegBronchi... \n";
   m_bL = m_bR = m_bM = false;
   std::cout << "ModeSegBronchi done\n";
 }
+
 
 
 ModeSegBronchi::~ModeSegBronchi()
@@ -51,7 +53,6 @@ ModeSegBronchi::~ModeSegBronchi()
 
   const int num_frames = ImageCore::GetInst()->GetNumFrames();
   const int num_voxels = ImageCore::GetInst()->GetNumVoxels();
-
 
   for (int frame_idx = 0; frame_idx < num_frames; ++frame_idx)
   {
@@ -65,6 +66,7 @@ ModeSegBronchi::~ModeSegBronchi()
 }
 
 
+
 void ModeSegBronchi::StartMode()
 {
   if (DEBUG_MODE) std::cout << "ModeSegBronchi...startMode--------------------------\n";
@@ -76,7 +78,6 @@ void ModeSegBronchi::StartMode()
   //initialize vFlg
   ImageCore::GetInst()->InitializeFlg4dByMask();
 
-
   IntializeVarState(num_frames, num_voxels);
 
   TreeObj::SetRadius(pitch.x() * 4);
@@ -87,19 +88,21 @@ void ModeSegBronchi::StartMode()
   LoGFilter();
   ChangeImg(num_frames, num_voxels);
 
-  formSegBronchi_Show();
+  FormSegBronchi_Show();
   EVec2i vol_minmax = ImageCore::GetInst()->GetVolumeMinMax();
-  formSegBronchi_InitAllItems(vol_minmax[0], vol_minmax[1]);
-  formMain_RedrawMainPanel();
+  FormSegBronchi_InitAllItems(vol_minmax[0], vol_minmax[1]);
+  FormMain_RedrawMainPanel();
 
   if (DEBUG_MODE) std::cout << "ModeSegBronchi...startMode DONE-----\n";
 }
+
 
 
 bool ModeSegBronchi::CanEndMode()
 {
   return true;
 }
+
 
 
 void ModeSegBronchi::FinishSegmentation()
@@ -130,13 +133,11 @@ void ModeSegBronchi::FinishSegmentation()
 
   ChangeImg(num_frames, num_voxels);
 
-
   ImageCore::GetInst()->SetForegroundAsNewMask();
   ModeCore::GetInst()->ModeSwitch(MODE_VIS_MASK);
   UpdateImageCoreVisVolumes();
-  formMain_RedrawMainPanel();
+  FormMain_RedrawMainPanel();
 }
-
 
 
 
@@ -161,7 +162,7 @@ void ModeSegBronchi::DrawScene(const EVec3f& cam_pos, const EVec3f& cam_cnt)
   const static float spec_root[4] = { 1.0f, 0.0f, 0.0f, 0.0f };
   const static float shin_root[1] = { 56.0f };
 
-  const int frame_idx = formVisParam_getframeI();
+  const int frame_idx = FormVisParam_getframeI();
 
   if (m_roots[frame_idx] != nullptr)
   {
@@ -188,10 +189,8 @@ void ModeSegBronchi::DrawScene(const EVec3f& cam_pos, const EVec3f& cam_cnt)
     glDisable(GL_LIGHTING);
     if (DEBUG_DRAWSCENE) std::cout << "cp draw後\n";
 
-
-
-    bool is_rend_path = formSegBronchi_GetisRendPath();
-    bool is_rend_tree = formSegBronchi_GetisRendTreeStructure();
+    bool is_rend_path = FormSegBronchi_GetisRendPath();
+    bool is_rend_tree = FormSegBronchi_GetisRendTreeStructure();
     if (is_rend_path || is_rend_tree)
     {
       //path draw
@@ -206,20 +205,20 @@ void ModeSegBronchi::DrawScene(const EVec3f& cam_pos, const EVec3f& cam_cnt)
         if (is_rend_path)
           for (const auto& paths : piv_cp->GetPathsToChildren())
             DrawPolyLine(EVec3f(0, 0, 1), TreeObj::GetPathWidth(), paths, false);
-       
+
         //tree structure path
         if (is_rend_tree)
           for (const auto& child_cp : piv_cp->GetChildren()){
             std::vector<EVec3f> polyline = { piv_cp->GetPos(), child_cp->GetPos() };
-            DrawPolyLine(EVec3f(1, 0, 0), TreeObj::GetPathWidth(), polyline, false);
-          }
+          DrawPolyLine(EVec3f(1, 0, 0), TreeObj::GetPathWidth(), polyline, false);
+        }
       }
     }
   }
 
   DrawCrossSectionsVisFore(IsSpaceKeyOn());
 
-  if (formVisParam_bRendVol())
+  if (FormVisParam_bRendVol())
   {
     DrawVolumeVisFore(!IsSpaceKeyOn(), cam_pos, cam_cnt);
   }
@@ -244,23 +243,24 @@ void ModeSegBronchi::LBtnDown(const EVec2i &p, OglForCLI *ogl)
     ogl->GetCursorRay(p, ray_pos, ray_dir);
     if (PickCrssec(ray_pos, ray_dir, pos) == CRSSEC_NON) return;
 
-    const int frame_idx = formVisParam_getframeI();
-    if (formSegBronchi_GetIsAddCpMode())      AddNewCp(frame_idx, pos);
-    else if(formSegBronchi_GetIsMoveCpMode()) m_pick_cp = PickControlPoints(ray_pos, ray_dir);
+    const int frame_idx = FormVisParam_getframeI();
+    if (FormSegBronchi_GetIsAddCpMode())      AddNewCp(frame_idx, pos);
+    else if(FormSegBronchi_GetIsMoveCpMode()) m_pick_cp = PickControlPoints(ray_pos, ray_dir);
   }
   else
   {
     ogl->BtnDown_Trans(p);
   }
 
-  formMain_RedrawMainPanel();
+  FormMain_RedrawMainPanel();
 }
+
 
 
 void ModeSegBronchi::LBtnUp(const EVec2i &p, OglForCLI *ogl)
 {
   if (DEBUG_MODE) std::cout << "start LBtnU\n";
-  const int frame_idx = formVisParam_getframeI();
+  const int frame_idx = FormVisParam_getframeI();
 
   if ( m_b_draw_cutstroke )
   {
@@ -275,17 +275,14 @@ void ModeSegBronchi::LBtnUp(const EVec2i &p, OglForCLI *ogl)
     m_pick_cp = nullptr;
   }
 
-
   m_b_draw_cutstroke = false;
   m_bL = false;
   ogl->BtnUp();
-  
-  formMain_RedrawMainPanel();
+
+  FormMain_RedrawMainPanel();
 
   if (DEBUG_MODE) std::cout << "end LBtnU\n";
 }
-
-
 
 
 
@@ -299,22 +296,23 @@ void ModeSegBronchi::RBtnDown(const EVec2i &p, OglForCLI *ogl)
 
   if (IsShiftKeyOn() && IsCtrKeyOn() &&piv_cp!= nullptr)
   {
-    const int frame_idx = formVisParam_getframeI();
+    const int frame_idx = FormVisParam_getframeI();
     DeleteCp(frame_idx, piv_cp);
   }
   else if (IsShiftKeyOn() &&piv_cp!= nullptr)
   {
     //Add Cp Mode時、親切り替え
-    if (formSegBronchi_GetIsAddCpMode()) m_selected_cp = piv_cp;
+    if (FormSegBronchi_GetIsAddCpMode()) m_selected_cp = piv_cp;
   }
   else
   {
     ogl->BtnDown_Rot(p);
   }
-  formMain_RedrawMainPanel();
+  FormMain_RedrawMainPanel();
 
   if (DEBUG_MODE) std::cout << "end RBtnD\n";
 }
+
 
 
 void ModeSegBronchi::RBtnUp(const EVec2i &p, OglForCLI *ogl)
@@ -322,8 +320,9 @@ void ModeSegBronchi::RBtnUp(const EVec2i &p, OglForCLI *ogl)
   m_pick_cp = nullptr;
   m_bR = false;
   ogl->BtnUp();
-  formMain_RedrawMainPanel();
+  FormMain_RedrawMainPanel();
 }
+
 
 
 void ModeSegBronchi::MBtnDown(const EVec2i &p, OglForCLI *ogl)
@@ -333,24 +332,25 @@ void ModeSegBronchi::MBtnDown(const EVec2i &p, OglForCLI *ogl)
 }
 
 
+
 void ModeSegBronchi::MBtnUp(const EVec2i &p, OglForCLI *ogl)
 {
   m_bM = false;
   ogl->BtnUp();
-  formMain_RedrawMainPanel();
+  FormMain_RedrawMainPanel();
 }
+
 
 
 void ModeSegBronchi::LBtnDclk(const EVec2i &p, OglForCLI *ogl) {}
 void ModeSegBronchi::RBtnDclk(const EVec2i &p, OglForCLI *ogl) {}
 void ModeSegBronchi::MBtnDclk(const EVec2i &p, OglForCLI *ogl) {}
 
-
 void ModeSegBronchi::MouseMove(const EVec2i &p, OglForCLI *ogl)
 {
   if (!m_bL && !m_bR && !m_bM) return;
 
-  const int frame_idx = formVisParam_getframeI();
+  const int frame_idx = FormVisParam_getframeI();
   EVec3f ray_pos, ray_dir, pos;
   ogl->GetCursorRay(p, ray_pos, ray_dir);
 
@@ -371,21 +371,23 @@ void ModeSegBronchi::MouseMove(const EVec2i &p, OglForCLI *ogl)
     ogl->MouseMove(p);
   }
 
-  formMain_RedrawMainPanel();
+  FormMain_RedrawMainPanel();
 }
+
 
 
 void ModeSegBronchi::MouseWheel(const EVec2i &p, short z_delta, OglForCLI *ogl)
 {
-  if(!WheelingCrssec(p, z_delta, ogl) ) 
+  if(!WheelingCrssec(p, z_delta, ogl) )
   {
     ogl->ZoomCamera(z_delta * 0.1f);
   }
-  formMain_RedrawMainPanel();
+  FormMain_RedrawMainPanel();
 }
 
 
-void ModeSegBronchi::KeyDown(int nChar) 
+
+void ModeSegBronchi::KeyDown(int nChar)
 {
   if (DEBUG_MODE) std::cout << "start keyD\n";
 
@@ -396,7 +398,6 @@ void ModeSegBronchi::KeyDown(int nChar)
     const int num_voxels = ImageCore::GetInst()->GetNumVoxels();
     ChangeImg(num_frames, num_voxels);
 
-
     std::cout << "先鋭化可視化トグル\n";
   }
 
@@ -404,17 +405,17 @@ void ModeSegBronchi::KeyDown(int nChar)
 }
 
 
+
 void ModeSegBronchi::KeyUp(int nChar) {}
-
-
 
 void ModeSegBronchi::UpControlPointSize()
 {
   TreeObj::SetRadius(TreeObj::GetRadius() * 2);
   std::cout << TreeObj::GetRadius() << "\n";
   m_cp_mesh.InitAsIcosaHedron(TreeObj::GetRadius());
-  formMain_RedrawMainPanel();
+  FormMain_RedrawMainPanel();
 }
+
 
 
 void ModeSegBronchi::DownControlPointSize()
@@ -426,16 +427,18 @@ void ModeSegBronchi::DownControlPointSize()
     TreeObj::SetRadius(r);
   }
   m_cp_mesh.InitAsIcosaHedron(TreeObj::GetRadius());
-  formMain_RedrawMainPanel();
+  FormMain_RedrawMainPanel();
 }
+
 
 
 void ModeSegBronchi::UpPathWidth()
 {
   TreeObj::SetPathWidth(TreeObj::GetPathWidth() * 2);
   std::cout << "width " << TreeObj::GetPathWidth() << "\n";
-  formMain_RedrawMainPanel();
+  FormMain_RedrawMainPanel();
 }
+
 
 
 void ModeSegBronchi::DownPathWidth()
@@ -446,7 +449,7 @@ void ModeSegBronchi::DownPathWidth()
     std::cout << "width " << w << "\n";
     TreeObj::SetPathWidth(w);
   }
-  formMain_RedrawMainPanel();
+  FormMain_RedrawMainPanel();
 }
 
 
@@ -459,7 +462,7 @@ void ModeSegBronchi::IntializeVarState(const int num_frames, const int num_voxel
   m_pick_cp = nullptr;
   m_selected_cp = nullptr;
 
-  for (auto r : m_roots) 
+  for (auto r : m_roots)
     if (r != nullptr) delete r;
   m_roots.clear();
   m_roots.resize(num_frames, nullptr);
@@ -468,13 +471,14 @@ void ModeSegBronchi::IntializeVarState(const int num_frames, const int num_voxel
 }
 
 
+
 void ModeSegBronchi::InitCenteredness(const int num_frames, const int num_voxels, const EVec3i reso)
 {
   //元画像利用
   //vector< short* >& img4d = t_dst4d;
   //先鋭画像利用
   std::vector< short* >& img4d = ImageCore::GetInst()->m_img4d;
-  
+
   m_min.resize(num_frames);
   m_max_m_min.resize(num_frames);
 
@@ -492,12 +496,11 @@ void ModeSegBronchi::InitCenteredness(const int num_frames, const int num_voxels
     short* max_m_min = m_max_m_min[frame_idx];
     memset(max_m_min, 0, sizeof(short) * num_voxels);
 
-
     int Z = reso[2];
     int Y = reso[1];
     int X = reso[0];
     byte* vol_lock = ImageCore::GetInst()->m_mask4d[frame_idx];
-  
+
     for (int z = 2; z < Z - 2; ++z)
     {
       if (z % 10 == 0) std::cout << "*";
@@ -510,8 +513,8 @@ void ModeSegBronchi::InitCenteredness(const int num_frames, const int num_voxels
           if (vol_lock[ctr_idx] == 0) continue;
 
           for (int zi = -2; zi <= 2; ++zi)
-          for (int yi = -2; yi <= 2; ++yi)
-          for (int xi = -2; xi <= 2; ++xi)
+            for (int yi = -2; yi <= 2; ++yi)
+              for (int xi = -2; xi <= 2; ++xi)
           {
             const int adj_idx = ctr_idx + xi + yi * reso[0] + zi * reso[0] * reso[1];
             if (t_max < img3d[adj_idx]) t_max = img3d[adj_idx];
@@ -524,12 +527,10 @@ void ModeSegBronchi::InitCenteredness(const int num_frames, const int num_voxels
     }
   }
 
-
   clock_t end = clock();
   clock_t sec = (end - start) / CLOCKS_PER_SEC;
   clock_t minute = sec / 60;
   std::cout << "\ntotal centerliness computing time : " << minute << "分" << sec % 60 << "秒\n";
-
 }
 
 
@@ -571,31 +572,30 @@ void ModeSegBronchi::LoGFilter(const int ksize, const double sigma)
 
   std::vector<std::vector<std::vector<int>>> kernel
   { {{elem[0], elem[1], elem[2], elem[1], elem[0]},
-     {elem[1], elem[3], elem[4], elem[3], elem[1]},
-     {elem[2], elem[4], elem[5], elem[4], elem[2]},
-     {elem[1], elem[3], elem[4], elem[3], elem[1]},
-     {elem[0], elem[1], elem[2], elem[1], elem[0]}},
+      {elem[1], elem[3], elem[4], elem[3], elem[1]},
+      {elem[2], elem[4], elem[5], elem[4], elem[2]},
+      {elem[1], elem[3], elem[4], elem[3], elem[1]},
+      {elem[0], elem[1], elem[2], elem[1], elem[0]}},
     {{elem[1], elem[3], elem[4], elem[3], elem[1]},
-     {elem[3], elem[6], elem[7], elem[6], elem[3]},
-     {elem[4], elem[7], elem[8], elem[7], elem[4]},
-     {elem[3], elem[6], elem[7], elem[6], elem[3]},
-     {elem[1], elem[3], elem[4], elem[3], elem[1]}},
+      {elem[3], elem[6], elem[7], elem[6], elem[3]},
+      {elem[4], elem[7], elem[8], elem[7], elem[4]},
+      {elem[3], elem[6], elem[7], elem[6], elem[3]},
+      {elem[1], elem[3], elem[4], elem[3], elem[1]}},
     {{elem[2], elem[4], elem[5], elem[4], elem[2]},
-     {elem[4], elem[7], elem[8], elem[7], elem[4]},
-     {elem[5], elem[8], elem[9], elem[8], elem[5]},
-     {elem[4], elem[7], elem[8], elem[7], elem[4]},
-     {elem[2], elem[4], elem[5], elem[4], elem[2]}},
+      {elem[4], elem[7], elem[8], elem[7], elem[4]},
+      {elem[5], elem[8], elem[9], elem[8], elem[5]},
+      {elem[4], elem[7], elem[8], elem[7], elem[4]},
+      {elem[2], elem[4], elem[5], elem[4], elem[2]}},
     {{elem[1], elem[3], elem[4], elem[3], elem[1]},
-     {elem[3], elem[6], elem[7], elem[6], elem[3]},
-     {elem[4], elem[7], elem[8], elem[7], elem[4]},
-     {elem[3], elem[6], elem[7], elem[6], elem[3]},
-     {elem[1], elem[3], elem[4], elem[3], elem[1]}},
+      {elem[3], elem[6], elem[7], elem[6], elem[3]},
+      {elem[4], elem[7], elem[8], elem[7], elem[4]},
+      {elem[3], elem[6], elem[7], elem[6], elem[3]},
+      {elem[1], elem[3], elem[4], elem[3], elem[1]}},
     {{elem[0], elem[1], elem[2], elem[1], elem[0]},
-     {elem[1], elem[3], elem[4], elem[3], elem[1]},
-     {elem[2], elem[4], elem[5], elem[4], elem[2]},
-     {elem[1], elem[3], elem[4], elem[3], elem[1]},
-     {elem[0], elem[1], elem[2], elem[1], elem[0]}} };
-
+      {elem[1], elem[3], elem[4], elem[3], elem[1]},
+      {elem[2], elem[4], elem[5], elem[4], elem[2]},
+      {elem[1], elem[3], elem[4], elem[3], elem[1]},
+      {elem[0], elem[1], elem[2], elem[1], elem[0]}} };
 
   for (int z = 0; z < ksize; ++z)
   {
@@ -609,7 +609,6 @@ void ModeSegBronchi::LoGFilter(const int ksize, const double sigma)
     }
     std::cout << "-----------------------------------\n";
   }
-
 
   //LoGフィルタ処理
   const EVec3i reso = ImageCore::GetInst()->GetReso();
@@ -654,22 +653,21 @@ void ModeSegBronchi::LoGFilter(const int ksize, const double sigma)
     std::cout << "compute " << frame_idx << " frame LoG filter\n";
   }
 
-
   clock_t end_pre_filter = clock();
   clock_t sec_pre_filter = (end_pre_filter - start_pre_filter) / CLOCKS_PER_SEC;
   clock_t minute_pre_filter = sec_pre_filter / 60;
   std::cout << "\npre filter computing time : " << minute_pre_filter << "分" << sec_pre_filter % 60 << "秒\n";
 
-
-  const int fi = formVisParam_getframeI();
-  const int winlv_min = formVisParam_getWinLvMin();
-  const int winlv_max = formVisParam_getWinLvMax();
+  const int fi = FormVisParam_getframeI();
+  const int winlv_min = FormVisParam_getWinLvMin();
+  const int winlv_max = FormVisParam_getWinLvMax();
   ImageCore::GetInst()->UpdateVisVolume(winlv_min, winlv_max, fi);
 
-  formMain_RedrawMainPanel();
+  FormMain_RedrawMainPanel();
 
   if (DEBUG_MODE) std::cout << "end LoGFilter\n";
 }
+
 
 
 void ModeSegBronchi::ChangeImg(const int num_frames, const int num_voxels)
@@ -686,14 +684,11 @@ void ModeSegBronchi::ChangeImg(const int num_frames, const int num_voxels)
       dst3d[voxel_idx] = tmp;
     }
   }
-  const int fi = formVisParam_getframeI();
-  const int winlv_min = formVisParam_getWinLvMin();
-  const int winlv_max = formVisParam_getWinLvMax();
+  const int fi = FormVisParam_getframeI();
+  const int winlv_min = FormVisParam_getWinLvMin();
+  const int winlv_max = FormVisParam_getWinLvMax();
   ImageCore::GetInst()->UpdateVisVolume(winlv_min, winlv_max, fi);
 }
-
-
-
 
 
 
@@ -701,7 +696,7 @@ TreeObj* ModeSegBronchi::PickControlPoints(
   const EVec3f& ray_pos,
   const EVec3f& ray_dir)
 {
-  const int frame_idx = formVisParam_getframeI();
+  const int frame_idx = FormVisParam_getframeI();
 
   if (m_roots[frame_idx] == nullptr)
     return nullptr;
@@ -723,8 +718,6 @@ TreeObj* ModeSegBronchi::PickControlPoints(
   }
   return nullptr;
 }
-
-
 
 
 
@@ -784,16 +777,16 @@ void ModeSegBronchi::SaveCp(std::string fname)
 
 
 void ModeSegBronchi::LoadCp(std::string fname)
-{ 
+{
   const int num_frames = ImageCore::GetInst()->GetInst()->GetNumFrames();
-  
+
   for (int f = 0; f < num_frames; ++f)
   {
     if (m_roots[f] != nullptr)
       delete m_roots[f];
     m_roots[f] = nullptr;
   }
-    
+
   std::ifstream ifs(fname.c_str());
 
   if (ifs.fail())
@@ -810,9 +803,9 @@ void ModeSegBronchi::LoadCp(std::string fname)
     std::cout << buf << " " << tmp_fidx << " " << tmp_tf << "\n";
 
     if (tmp_tf == 0) continue;
-    
+
     m_roots[frm] = new TreeObj(frm, nullptr);
-     
+
     std::queue<TreeObj*> Q;
     Q.push(m_roots[frm]);
 
@@ -820,7 +813,7 @@ void ModeSegBronchi::LoadCp(std::string fname)
     {
       TreeObj*piv_cp= Q.front();
       Q.pop();
-          
+
       int num_ch;
       ifs >> num_ch;
       for (int i = 0; i < num_ch; ++i)
@@ -843,7 +836,7 @@ void ModeSegBronchi::LoadCp(std::string fname)
 
 void ModeSegBronchi::AddNewCp(const int frame_idx, const EVec3f pos)
 {
-  //root  
+  //root
   if (m_roots[frame_idx] == nullptr)
   {
     std::cout << "root \n";
@@ -859,7 +852,7 @@ void ModeSegBronchi::AddNewCp(const int frame_idx, const EVec3f pos)
     std::cout << "親CPを選択してください\n";
     return;
   }
- 
+
   //non root
   TreeObj * child = new TreeObj(frame_idx, m_selected_cp, pos);
   m_selected_cp->AddChild(child);
@@ -886,20 +879,17 @@ void ModeSegBronchi::DeleteCp(const int frame_idx, TreeObj* cp)
 
 
 
-
 void ModeSegBronchi::CopyPrevFrameCp()
 {
   if (DEBUG_MODE) std::cout << "start copyPrevFrameCP\n";
 
   clock_t start = clock();
 
-
-  const int frame_idx = formVisParam_getframeI();
+  const int frame_idx = FormVisParam_getframeI();
 
   if (m_roots[frame_idx] != nullptr)
     delete m_roots[frame_idx];
   m_roots[frame_idx] = nullptr;
-
 
   std::queue<TreeObj*> Q_pre, Q_piv;
   m_roots[frame_idx] = new TreeObj(frame_idx, nullptr, m_roots[frame_idx - 1]->GetPos());
@@ -930,11 +920,8 @@ void ModeSegBronchi::CopyPrevFrameCp()
 
 
 
-
-
 /////////////////////////////////////////////////////////////////////
 //SHORTEST PATH ALGORITHM////////////////////////////////////////////
-
 
 class ShortestPathGraph
 {
@@ -972,7 +959,6 @@ public:
     m_from = nullptr;
   }
 
-
   void Initialize(int n) {
     if (m_dist != nullptr) delete[] m_dist;
     if (m_flg  != nullptr) delete[] m_flg;
@@ -985,7 +971,6 @@ public:
     memset(m_from, 0, sizeof(int)            * n);
     m_num = n;
   }
-
 
   void SetValueForAll(const unsigned short dist, const byte flg, const int from)
   {
@@ -1016,9 +1001,6 @@ public:
     return path;
   }
 
-
-
-
   std::vector<EVec3f> ComputeShortestPath(
       const EVec3i& reso,
       const EVec3f& pitch,
@@ -1043,16 +1025,14 @@ public:
     const int D = reso[2];
     this->SetValueForAll(SHRT_MAX, 0, -1);
 
-    //(dist, voxel_idx) 
+    //(dist, voxel_idx)
     std::priority_queue<std::pair<float, int>, std::vector<std::pair<float, int>>, std::greater<std::pair<float, int>> > q;
-    
 
     //1 set start point
     m_dist[vox_idx_start] = 0;
     m_flg[vox_idx_start] = 1;
     m_from[vox_idx_start] = -1;
     q.push(std::make_pair(m_dist[vox_idx_start], vox_idx_start) );
-
 
     //最短路計算
     while (!q.empty())
@@ -1073,14 +1053,13 @@ public:
       //26近傍で計算, neighbor(v_index)
 
       for (int zi = std::max(0, zidx - 1), z_min = std::min(zidx + 1, D - 1); zi <= z_min; ++zi)
-      for (int yi = std::max(0, yidx - 1), y_min = std::min(yidx + 1, H - 1); yi <= y_min; ++yi)
-      for (int xi = std::max(0, xidx - 1), x_min = std::min(xidx + 1, W - 1); xi <= x_min; ++xi)
+        for (int yi = std::max(0, yidx - 1), y_min = std::min(yidx + 1, H - 1); yi <= y_min; ++yi)
+          for (int xi = std::max(0, xidx - 1), x_min = std::min(xidx + 1, W - 1); xi <= x_min; ++xi)
       {
         int idx = xi + yi * W + zi * W * H;
 
         //mask外 or pivot自身 or すでに確定済み
         if (vol_lock[idx] == 0 || idx == piv_idx || m_flg[idx] == 2) continue;
-
 
         //https://www.cse.wustl.edu/~taoju/research/interactive.pdf
         //中心らしさ参考論文
@@ -1101,7 +1080,6 @@ public:
           std::cout << "max_m_min_3d[piv_idx]             : " << max_m_min_3d[piv_idx] << "\n";
           std::cout << "-------\n";
         }
-
 
         if (m_flg[idx] == 0)
         {
@@ -1130,13 +1108,6 @@ public:
     return path;
   }
 };
-
-
-
-
-
-
-
 
 
 
@@ -1197,8 +1168,9 @@ void ModeSegBronchi::ComputePathOneFrameAllCp(const int frame_idx)
     UpdatePath(frame_idx, piv_cp, false);
   }
 
-  formMain_RedrawMainPanel();
+  FormMain_RedrawMainPanel();
 }
+
 
 
 void ModeSegBronchi::ComputePathAllFrameAllCp()
@@ -1212,12 +1184,14 @@ void ModeSegBronchi::ComputePathAllFrameAllCp()
 }
 
 
+
 template<class T, class M>
 static bool t_inRange(const M& num, const T& min, const T& max) {
   if (min > num) return false;
   if (max < num) return false;
   return true;
 }
+
 
 
 class ElemQ
@@ -1242,10 +1216,11 @@ public:
 };
 
 
+
 void ModeSegBronchi::RunOneFrameRegionGrow(
-    const EVec3i& thresh_minmax_fl, 
-    const int frame_idx, 
-    int former_age, int latter_age, 
+    const EVec3i& thresh_minmax_fl,
+    const int frame_idx,
+    int former_age, int latter_age,
     int Growth_width_layer, int RGrow_layer)
 {
   if (DEBUG_MODE) std::cout << "start RunPathRegionGrow\n";
@@ -1255,7 +1230,6 @@ void ModeSegBronchi::RunOneFrameRegionGrow(
   short* img3d = t_dst4d[frame_idx];
   //先鋭画像利用
   //short* img3d = ImageCore::GetInst()->m_img4d[frame_idx];
-
 
   byte*  flg3d = ImageCore::GetInst()->m_flg4d[frame_idx];
   const EVec3i reso = ImageCore::GetInst()->GetReso();
@@ -1271,13 +1245,11 @@ void ModeSegBronchi::RunOneFrameRegionGrow(
 
   for (int i = 0; i < WHD; ++i) flg3d[i] = 1;
 
-
   if (m_roots[frame_idx] == nullptr)
     return;
 
-
   std::queue<ElemQ> Q_seeds;
-  std::queue<std::pair<TreeObj*, int>>Q_cps; //auto [piv_cp, num_layer] 
+  std::queue<std::pair<TreeObj*, int>>Q_cps; //auto [piv_cp, num_layer]
   int init_layer_idx = 1;
   m_roots[frame_idx]->SetAge(former_age);
   Q_cps.push(std::make_pair(m_roots[frame_idx], init_layer_idx));
@@ -1334,10 +1306,10 @@ void ModeSegBronchi::RunOneFrameRegionGrow(
     int age          = it.m_age;
     bool is_former   = it.m_is_former;
     Q_seeds.pop();
-    
+
     //6近傍分
     int K;
-    
+
     if (age == 0) continue;
     const int v_max = is_former ? v_max_former : v_max_latter;
     K = index - 1;  if (x > 0     && flg3d[K] == 1 && t_inRange(img3d[K], v_min, v_max)) { flg3d[K] = 255; Q_seeds.push(ElemQ(x - 1, y    , z    , K, age - 1, is_former)); }
@@ -1352,10 +1324,8 @@ void ModeSegBronchi::RunOneFrameRegionGrow(
 
   UpdateImageCoreVisVolumes();
 
-  if (frame_idx == formVisParam_getframeI()) formMain_RedrawMainPanel();
-
+  if (frame_idx == FormVisParam_getframeI()) FormMain_RedrawMainPanel();
 
   if (DEBUG_MODE) std::cout << "end RunPathRegionGrow\n";
-
 }
 

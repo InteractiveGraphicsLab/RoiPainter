@@ -7,18 +7,19 @@
 #include <vector>
 #include <set>
 
+
+
 //-----------------------------------------------
-// (*) User Interface 
-// shift + L click : 
-// shift + L drag  : translate/rotate src_surface or rot_pivot  
-// shift + R click :  
+// (*) User Interface
+// shift + L click :
+// shift + L drag  : translate/rotate src_surface or rot_pivot
+// shift + R click :
 //
 // (*) vol_flg[i]
 // 0   : not the target
 // 1   : backgroupd
 // 255 : foreground (highlighted in Green)
 //-----------------------------------------------
-
 
 class ModeSegRigidIcp : public ModeInterface
 {
@@ -73,18 +74,19 @@ public:
   void GenIsoSurface(const int isovalue, const bool do_all_frame, const int frame_index = -1);
   void LoadSrcSurface ( const std::string file_name);
   void PerformTracking( const float icpRejectionScale,
-                        const int   icpNumLevels, 
-                        const int   start_index, 
-                        const int   end_index, 
+                        const int   icpNumLevels,
+                        const int   start_index,
+                        const int   end_index,
                         const bool  b_parallelTracking);
   void FinishSegmentation(const bool b_storeallframes);
   void CancelSegmentation();
-  void ExportMatrixSequence(std::string fname); 
+  void ExportMatrixSequence(std::string fname);
   void ImportMatrixSequence(std::string fname);
 
 private:
   void FillInMesh( int start_frame, int end_frame);
 };
+
 
 
 #endif

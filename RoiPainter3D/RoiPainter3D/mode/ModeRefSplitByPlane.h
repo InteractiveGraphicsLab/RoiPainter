@@ -6,9 +6,11 @@
 #include <vector>
 #include "tmesh.h"
 
+
+
 class ModeRefSplitByPlane : public ModeInterface
 {
-  //target mask id 
+  //target mask id
   int m_trgt_maskid;
   bool m_is_updated;
 
@@ -17,14 +19,13 @@ class ModeRefSplitByPlane : public ModeInterface
   std::vector<EVec3f> m_cps;
   int m_drag_cpid;
 
-  //cut stroke 
+  //cut stroke
   bool m_b_drawstroke;
   std::vector<EVec3f> m_stroke;
 
-  //plane 
+  //plane
   EVec3f m_plane_pos, m_plane_x, m_plane_y, m_plane_norm;
   TMesh  m_plane;
-
 
   ModeRefSplitByPlane();
 public:
@@ -48,7 +49,7 @@ public:
   void MBtnDclk(const EVec2i& p, OglForCLI* ogl);
   void MouseMove(const EVec2i& p, OglForCLI* ogl);
   void MouseWheel(const EVec2i& p, short zDelta, OglForCLI* ogl);
-  
+
   void StartMode();
   bool CanLeaveMode();
 
@@ -66,6 +67,7 @@ public:
 private:
   int PickCPs(EVec3f &ray_pos, EVec3f &ray_dir);
 };
+
 
 
 #endif

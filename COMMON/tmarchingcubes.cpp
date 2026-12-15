@@ -6,10 +6,6 @@
 
 
 
-using namespace marchingcubes;
-
-
-
 // the table is from http://paulbourke.net/geometry/polygonise/
 
 static const int mcEdgeTable[256] = {
@@ -550,7 +546,7 @@ static void MarchingCubesInRange(
 }
 
 
-TMesh marchingcubes::MarchingCubes(
+TMesh MarchingCubes(
     const EVec3i& reso,
     const EVec3f& pitch,
     const short* volume,
@@ -583,7 +579,7 @@ TMesh marchingcubes::MarchingCubes(
 
 
 
-TMesh marchingcubes::GenSurfaceFromMask(
+TMesh GenSurfaceFromMask(
     const EVec3i& reso,
     const EVec3f& pitch,
     const byte* mask,
@@ -601,7 +597,7 @@ TMesh marchingcubes::GenSurfaceFromMask(
 
 
 
-TMesh marchingcubes::GenSurfaceFromMask(
+TMesh GenSurfaceFromMask(
     const EVec3i& reso,
     const EVec3f& pitch,
     const byte* mask,

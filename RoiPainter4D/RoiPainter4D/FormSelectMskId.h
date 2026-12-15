@@ -1,13 +1,16 @@
 #pragma once
 
-namespace RoiPainter4D {
 
+
+namespace RoiPainter4D {
   using namespace System;
   using namespace System::ComponentModel;
   using namespace System::Collections;
   using namespace System::Windows::Forms;
   using namespace System::Data;
   using namespace System::Drawing;
+
+
 
   /// <summary>
   /// FormSelectMskId の概要
@@ -29,8 +32,7 @@ namespace RoiPainter4D {
     }
 
     void initList();
-    int  getTrgtID() { return m_activeId; } //should be called after the OK btn presssed
-
+    int  getTrgtID() { return m_activeId; } //should be called after the OK btn pressed
 
   protected:
     /// <summary>
@@ -69,9 +71,9 @@ namespace RoiPainter4D {
       this->btnCancel = (gcnew System::Windows::Forms::Button());
       (cli::safe_cast<System::ComponentModel::ISupportInitialize^>(this->maskList))->BeginInit();
       this->SuspendLayout();
-      // 
+      //
       // maskList
-      // 
+      //
       this->maskList->AllowUserToAddRows = false;
       this->maskList->AllowUserToDeleteRows = false;
       this->maskList->AllowUserToResizeColumns = false;
@@ -89,24 +91,24 @@ namespace RoiPainter4D {
       this->maskList->Size = System::Drawing::Size(97, 206);
       this->maskList->TabIndex = 0;
       this->maskList->SelectionChanged += gcnew System::EventHandler(this, &FormSelectMskId::maskList_SelectionChanged);
-      // 
+      //
       // maskIDColumn
-      // 
+      //
       this->maskIDColumn->AutoSizeMode = System::Windows::Forms::DataGridViewAutoSizeColumnMode::Fill;
       this->maskIDColumn->HeaderText = L"maskId";
       this->maskIDColumn->Name = L"maskIDColumn";
       this->maskIDColumn->ReadOnly = true;
-      // 
+      //
       // colorColumn
-      // 
+      //
       this->colorColumn->AutoSizeMode = System::Windows::Forms::DataGridViewAutoSizeColumnMode::Fill;
       this->colorColumn->FillWeight = 70;
       this->colorColumn->HeaderText = L"color";
       this->colorColumn->Name = L"colorColumn";
       this->colorColumn->ReadOnly = true;
-      // 
+      //
       // btnOk
-      // 
+      //
       this->btnOk->DialogResult = System::Windows::Forms::DialogResult::OK;
       this->btnOk->Location = System::Drawing::Point(140, 89);
       this->btnOk->Name = L"btnOk";
@@ -114,9 +116,9 @@ namespace RoiPainter4D {
       this->btnOk->TabIndex = 1;
       this->btnOk->Text = L"OK";
       this->btnOk->UseVisualStyleBackColor = true;
-      // 
+      //
       // btnCancel
-      // 
+      //
       this->btnCancel->DialogResult = System::Windows::Forms::DialogResult::Cancel;
       this->btnCancel->Location = System::Drawing::Point(140, 127);
       this->btnCancel->Name = L"btnCancel";
@@ -124,9 +126,9 @@ namespace RoiPainter4D {
       this->btnCancel->TabIndex = 2;
       this->btnCancel->Text = L"CANCEL";
       this->btnCancel->UseVisualStyleBackColor = true;
-      // 
+      //
       // FormSelectMskId
-      // 
+      //
       this->AutoScaleDimensions = System::Drawing::SizeF(6, 12);
       this->AutoScaleMode = System::Windows::Forms::AutoScaleMode::Font;
       this->ClientSize = System::Drawing::Size(233, 233);
@@ -138,15 +140,16 @@ namespace RoiPainter4D {
       this->Text = L"Select Target Mask";
       (cli::safe_cast<System::ComponentModel::ISupportInitialize^>(this->maskList))->EndInit();
       this->ResumeLayout(false);
-
     }
 #pragma endregion
 
   private: System::Void maskList_SelectionChanged(System::Object^  sender, System::EventArgs^  e);
   };
 
+
+
   //選択されなかった場合は-1が返る
-  inline int formSelectMasdskID_showModalDialog()
+  inline int FormSelectMskId_showModalDialog()
   {
     FormSelectMskId ^modal = gcnew FormSelectMskId();
     if (modal->ShowDialog() == System::Windows::Forms::DialogResult::Cancel) return -1;
@@ -155,5 +158,4 @@ namespace RoiPainter4D {
     modal->Close();
     return trgtId;
   }
-
 }

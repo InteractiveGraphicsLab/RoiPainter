@@ -12,29 +12,28 @@
 #define NUM_POINT_GROUPS 10
 
 
+
 //-----------------------------------------------
-// (*) User Interface 
+// (*) User Interface
 // 複数の軟組織テンプレートを制御点移動により変形し領域分割するモード
 // 変形にはケージベースの手法 (harmonic coordinate)を採用
-// Selection 
+// Selection
 // + Shift + R drag  --> 頂点の矩形選択
 // + Shift + R click --> 頂点のクリック選択
 // + s key + L drag  --> 頂点の矩形選択
 // + s key + L click --> 頂点のクリック選択
-// Modification 
-// + Shift + L - drag : まとめて回転・平行移動・拡大 
+// Modification
+// + Shift + L - drag : まとめて回転・平行移動・拡大
 //   (modeはダイアログより切り替え可能)
 // Others
 // + meshとcageはダイアログよりロード可能
 // + 他の領域を表すmeshもダイアログよりロード可能
-// 
+//
 // (*) vol_flg[i]
 // 0   : not the target
 // 1   : backgroupd
 // 255 : foreground (highlighted in Green)
 //-----------------------------------------------
-
-
 
 class CagePointGroup
 {
@@ -58,6 +57,7 @@ public:
     m_ids = ids;
   }
 };
+
 
 
 // deformation log
@@ -92,8 +92,6 @@ public:
 
 
 
-
-
 class ModeSegSwallowOrgans : public ModeInterface
 {
   std::string m_fpath_cage;
@@ -101,7 +99,7 @@ class ModeSegSwallowOrgans : public ModeInterface
 
   CagedMeshSequence m_meshseq;
 
-  //support cut stroke 
+  //support cut stroke
   bool m_b_draw_cutstroke;
   std::vector<EVec3f> m_stroke;
 
@@ -153,13 +151,12 @@ public:
   void DrawScene(const EVec3f& cam_pos, const EVec3f& cam_center);
   //-----------------------------------------------------------------
 
-  // IO for mesh and cage data   
+  // IO for mesh and cage data
   void LoadNewMeshAndCage(std::string meshname, std::string cagename);
   void LoadCageSequence(std::string fname);
   void SaveCageMeshSequenceObj(std::string fname, bool b_cage);
   void SaveCageMeshSequenceTxt(std::string fname, bool b_cage);
   void LoadObj_ApplyFfdExportAsTxt(std::string fname_obj, std::string fname_output);
-
 
   // Finish/Cancel Segmentation
   void FinishSegmentation();
@@ -173,7 +170,7 @@ public:
   void  DeletePointGroup(int idx); //group[idx]を削除
   void  CheckoutPointGroup(int idx); //group[idx]をよびだす
 
-  //Current Selection 
+  //Current Selection
   std::vector<EVec3f> SelectedCageVtx_GetCentroidSeq();
   std::vector<std::vector<EVec3f>> SelectedCageVtx_GetSeq();
   std::vector<std::vector<EVec3f>> SelectedCageVtx_Get1RingSeq();
@@ -201,6 +198,8 @@ public:
 private:
   void  FillInMesh();
 };
+
+
 
 #endif
 

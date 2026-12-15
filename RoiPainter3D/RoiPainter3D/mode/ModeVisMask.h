@@ -2,6 +2,8 @@
 #define MODE_MODEVISMASK_H_
 #pragma unmanaged
 
+
+
 //------------------------------------------------------------------------------------------
 //
 // ModeVisMaskは，マスクの可視化を行なうモードに関するクラス
@@ -14,6 +16,7 @@
 #include <vector>
 
 
+
 class ModeVisMask : public ModeInterface
 {
   bool                m_bDrawStr;
@@ -23,9 +26,9 @@ class ModeVisMask : public ModeInterface
 public:
   ~ModeVisMask();
 
-  static ModeVisMask* getInst() { 
-    static ModeVisMask p; 
-    return &p; 
+  static ModeVisMask* GetInst() {
+    static ModeVisMask p;
+    return &p;
   }
 
   // overload functions ---------------------------------------------
@@ -48,8 +51,9 @@ public:
   bool CanLeaveMode();
   void StartMode ();
   void DrawScene(const EVec3f &cam_pos, const EVec3f &cam_center);
-
 };
+
+
 
 #endif
 

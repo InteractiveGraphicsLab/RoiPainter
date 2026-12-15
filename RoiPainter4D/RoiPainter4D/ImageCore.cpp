@@ -2,7 +2,7 @@
 #include "ImageCore.h"
 
 #pragma managed
-#include "CliMessageBox.h"
+#include "formutil.h"
 #pragma unmanaged
 
 #include "../COMMON/tvolumeutil.h"
@@ -12,8 +12,6 @@
 #include <iostream>
 #include <iomanip>
 
-using namespace RoiPainter4D;
-using namespace marchingcubes;
 
 
 
@@ -432,7 +430,7 @@ void ImageCore::SelectedMsk_expObjOne(
 {
   if (m_active_maskid < 0 || m_mask_data.size() <= m_active_maskid) return;
 
-  TMesh mesh = marchingcubes::GenSurfaceFromMask(m_reso, m_pitch, m_mask4d[frame_idx], (byte)m_active_maskid);
+  TMesh mesh = GenSurfaceFromMask(m_reso, m_pitch, m_mask4d[frame_idx], (byte)m_active_maskid);
   mesh.Smoothing(10);
   mesh.ExportObjNoTexCd(fname.c_str());
 };
@@ -447,7 +445,7 @@ void ImageCore::SelectedMsk_expObjAll(const std::string &fname)
 
   for (int fi = 0; fi < num_frames; fi++)
   {
-    TMesh mesh = marchingcubes::GenSurfaceFromMask(m_reso, m_pitch, m_mask4d[fi], (byte)m_active_maskid);
+    TMesh mesh = GenSurfaceFromMask(m_reso, m_pitch, m_mask4d[fi], (byte)m_active_maskid);
     //mesh.Smoothing(2);
 
     std::string nameStr = fname.substr(0, fname.find_last_of("."));
@@ -1036,7 +1034,7 @@ void ImageCore::BindVolumes()
   glActiveTextureARB(GL_TEXTURE0);
   m_vol.BindOgl();
   //glActiveTextureARB(GL_TEXTURE1);
-  //ImageCore::getInst()->m_volGmag.bindOgl();
+  //ImageCore::GetInst()->m_volGmag.bindOgl();
   glActiveTextureARB(GL_TEXTURE2);
   m_vol_flg.BindOgl(false);
   glActiveTextureARB(GL_TEXTURE3);

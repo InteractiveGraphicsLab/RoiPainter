@@ -13,11 +13,12 @@
 #include "FormMain.h"
 #include "FormVisParam.h"
 #include "FormSegLocalRGrow.h"
-#include "CliMessageBox.h"
+#include "formutil.h"
 #pragma unmanaged
 
-
 using namespace RoiPainter4D;
+
+
 
 ModeSegLocalRGrow::ModeSegLocalRGrow()
 {
@@ -33,9 +34,11 @@ ModeSegLocalRGrow::ModeSegLocalRGrow()
 }
 
 
+
 ModeSegLocalRGrow::~ModeSegLocalRGrow()
 {
 }
+
 
 
 void ModeSegLocalRGrow::FinishSegmentation()
@@ -55,30 +58,33 @@ void ModeSegLocalRGrow::FinishSegmentation()
 
   m_seeds.clear();
   m_active_seed_id = -1;
-  formMain_RedrawMainPanel();
+  FormMain_RedrawMainPanel();
 }
+
 
 
 bool ModeSegLocalRGrow::CanEndMode()
 {
   if ( !m_is_modified ) return true;
-  return (ShowMsgDlgYesNo(MESSAGE_TRUSH_LEAVE, "Leaving?"));
+  return (ShowMsgDlg_YesNo(MESSAGE_TRUSH_LEAVE, "Leaving?"));
 }
+
 
 
 void ModeSegLocalRGrow::CancelSegmentation()
 {
-  if (ShowMsgDlgYesNo(MESSAGE_TRUSH_LEAVE, "Cancel?"))
+  if (ShowMsgDlg_YesNo(MESSAGE_TRUSH_LEAVE, "Cancel?"))
   {
     ModeCore::GetInst()->ModeSwitch(MODE_VIS_NORMAL);
-    formMain_RedrawMainPanel();
+    FormMain_RedrawMainPanel();
   }
 }
 
 
+
 void ModeSegLocalRGrow::StartMode()
 {
-  //initialize field 
+  //initialize field
   m_bL = m_bR = m_bM = false;
   m_is_modified = false;
   m_active_seed_id = -1;
@@ -107,7 +113,6 @@ void ModeSegLocalRGrow::StartMode()
 
 
 
-
 void ModeSegLocalRGrow::SaveSeedInfo(std::string fname)
 {
   const int num_frames    = ImageCore::GetInst()->GetNumFrames();
@@ -117,30 +122,30 @@ void ModeSegLocalRGrow::SaveSeedInfo(std::string fname)
 
   if( fname.length() == 0 )
     fname= "./segmemo" + std::to_string( time(NULL) ) + ".txt";
-	
+
   std::ofstream fs(fname);
 
-	fs << "num_seeds  " << m_seeds.size() << "\n";
-	fs << "num_frames " << num_frames     << "\n";
-  fs << "mode_fixrad    " << (rad_fixallframe   ?1:0) <<"\n"; 
-  fs << "mode_fixpos    " << (pos_fixallframe   ?1:0)<<"\n"; 
-  fs << "mode_fixthresh " << (thresh_fixallframe?1:0) <<"\n"; 
+  fs << "num_seeds  " << m_seeds.size() << "\n";
+  fs << "num_frames " << num_frames     << "\n";
+  fs << "mode_fixrad    " << (rad_fixallframe   ?1:0) <<"\n";
+  fs << "mode_fixpos    " << (pos_fixallframe   ?1:0)<<"\n";
+  fs << "mode_fixthresh " << (thresh_fixallframe?1:0) <<"\n";
 
   for ( int i = 0; i < (int)m_seeds.size(); ++i)
   {
-		fs << "#seed " << i << "\n";
-		for (int f = 0; f < num_frames; ++f)
-		{
+    fs << "#seed " << i << "\n";
+    for (int f = 0; f < num_frames; ++f)
+    {
       float  radius = m_seeds[i].GetRadius   (f);
-			EVec2i thresh = m_seeds[i].GetThreshold(f);
-			EVec3f pos    = m_seeds[i].GetPosition (f);
+      EVec2i thresh = m_seeds[i].GetThreshold(f);
+      EVec3f pos    = m_seeds[i].GetPosition (f);
       bool   bedit  = m_seeds[i].GetIsEdit   (f);
-			fs << radius      << " ";
-			fs << thresh[0]   << " " << thresh[1] << " ";
-			fs << pos[0]      << " " << pos[1]    << " " << pos[2] << " ";
+      fs << radius      << " ";
+      fs << thresh[0]   << " " << thresh[1] << " ";
+      fs << pos[0]      << " " << pos[1]    << " " << pos[2] << " ";
       fs << (bedit?1:0) << "\n";
-		}
-	}
+    }
+  }
   fs.close();
 }
 
@@ -149,29 +154,29 @@ void ModeSegLocalRGrow::SaveSeedInfo(std::string fname)
 void ModeSegLocalRGrow::LoadSeedInfo(std::string fname)
 {
   const EVec3f cuboid = ImageCore::GetInst()->GetCuboidF();
-	
+
   std::ifstream fs(fname);
 
-	if ( !fs.is_open() )
-	{
+  if ( !fs.is_open() )
+  {
     std::cout << "fopen failed \n";
-		return;
-	}
+    return;
+  }
 
   std::string str;
   int num_frames, num_seeds, fixrad, fixpos, fixthresh;
   fs >> str >> num_seeds ;    std::cout << str << " " << num_seeds  << "\n";
   fs >> str >> num_frames;    std::cout << str << " " << num_frames << "\n";
-  fs >> str >> fixrad; 
-  fs >> str >> fixpos; 
-  fs >> str >> fixthresh; 
-  
+  fs >> str >> fixrad;
+  fs >> str >> fixpos;
+  fs >> str >> fixthresh;
+
   if ( num_frames != ImageCore::GetInst()->GetNumFrames() )
   {
     fs.close();
     return;
-  }  
-  
+  }
+
   m_seeds.clear();
   for ( int s = 0; s < num_seeds; ++s )
   {
@@ -181,7 +186,7 @@ void ModeSegLocalRGrow::LoadSeedInfo(std::string fname)
     std::vector<EVec3f> position(num_frames);
     std::vector<EVec2i> thresh  (num_frames);
     std::vector<bool  > bedit   (num_frames);
-      
+
     for ( int f = 0; f < num_frames; ++f)
     {
       fs >> radius[f];
@@ -196,9 +201,9 @@ void ModeSegLocalRGrow::LoadSeedInfo(std::string fname)
   }
 
   m_active_seed_id = (int)m_seeds.size() - 1;
-  ForlSegLocalRGrow_SetChecboxState( fixrad?true:false, fixpos?true:false, fixthresh?true:false);
-	FormSegLocalRGrow_UpdateSeedSelection();
-	formMain_RedrawMainPanel();
+  FormSegLocalRGrow_SetCheckboxState( fixrad?true:false, fixpos?true:false, fixthresh?true:false);
+  FormSegLocalRGrow_UpdateSeedSelection();
+  FormMain_RedrawMainPanel();
 }
 
 
@@ -224,13 +229,13 @@ void ModeSegLocalRGrow::LBtnDown(const EVec2i &p, OglForCLI *ogl)
 
   if (m_active_seed_id != -1)
   {
-    int frame_idx   = formVisParam_getframeI();
+    int frame_idx   = FormVisParam_getframeI();
     EVec3f seed_pos = m_seeds[ m_active_seed_id ].GetPosition(frame_idx);
     float  seed_rad = m_seeds[ m_active_seed_id ].GetRadius  (frame_idx);
 
     if ( DistRayAndPoint(ray_pos, ray_dir, seed_pos) > 0.8 * seed_rad )
     {
-      formMain_setCursorNESW();
+      FormMain_setCursorNESW();
       m_is_resize_activeseed = true;
     }
     else
@@ -241,6 +246,7 @@ void ModeSegLocalRGrow::LBtnDown(const EVec2i &p, OglForCLI *ogl)
 }
 
 
+
 void ModeSegLocalRGrow::RBtnDown(const EVec2i &p, OglForCLI *ogl)
 {
   m_bR = true;
@@ -248,11 +254,13 @@ void ModeSegLocalRGrow::RBtnDown(const EVec2i &p, OglForCLI *ogl)
 }
 
 
+
 void ModeSegLocalRGrow::MBtnDown(const EVec2i &p, OglForCLI *ogl)
 {
   m_bM = true;
   ogl->BtnDown_Zoom(p);
 }
+
 
 
 void ModeSegLocalRGrow::LBtnUp(const EVec2i &p, OglForCLI *ogl)
@@ -267,25 +275,28 @@ void ModeSegLocalRGrow::LBtnUp(const EVec2i &p, OglForCLI *ogl)
   m_is_drag_activeseed = false;
   m_bL = false;
   ogl->BtnUp();
-  formMain_setCursorDefault();
-  formMain_RedrawMainPanel();
+  FormMain_setCursorDefault();
+  FormMain_RedrawMainPanel();
 }
+
 
 
 void ModeSegLocalRGrow::RBtnUp(const EVec2i &p, OglForCLI *ogl)
 {
   m_bR = false;
   ogl->BtnUp();
-  formMain_RedrawMainPanel();
+  FormMain_RedrawMainPanel();
 }
+
 
 
 void ModeSegLocalRGrow::MBtnUp(const EVec2i &p, OglForCLI *ogl)
 {
   m_bM = false;
   ogl->BtnUp();
-  formMain_RedrawMainPanel();
+  FormMain_RedrawMainPanel();
 }
+
 
 
 void ModeSegLocalRGrow::LBtnDclk(const EVec2i &p, OglForCLI *ogl)
@@ -305,7 +316,7 @@ void ModeSegLocalRGrow::LBtnDclk(const EVec2i &p, OglForCLI *ogl)
   }
   else if ( PickCrssec(ray_pos, ray_dir, pos) != CRSSEC_NON && m_active_seed_id < 0)
   {
-    int frame_idx = formVisParam_getframeI();
+    int frame_idx = FormVisParam_getframeI();
     int num_frame = ImageCore::GetInst()->GetNumFrames();
     EVec3f  pitch = ImageCore::GetInst()->GetPitch();
 
@@ -323,8 +334,9 @@ void ModeSegLocalRGrow::LBtnDclk(const EVec2i &p, OglForCLI *ogl)
   }
 
   FormSegLocalRGrow_UpdateSeedSelection();
-  formMain_RedrawMainPanel();
+  FormMain_RedrawMainPanel();
 }
+
 
 
 void ModeSegLocalRGrow::RBtnDclk(const EVec2i &p, OglForCLI *ogl){}
@@ -332,13 +344,11 @@ void ModeSegLocalRGrow::MBtnDclk(const EVec2i &p, OglForCLI *ogl){}
 void ModeSegLocalRGrow::KeyDown(int nChar) {}
 void ModeSegLocalRGrow::KeyUp(int nChar) {}
 
-
-
 void ModeSegLocalRGrow::MouseMove(const EVec2i &p, OglForCLI *ogl)
 {
   EVec3f ray_pos, ray_dir, pos;
   ogl->GetCursorRay(p, ray_pos, ray_dir);
-  const int frame_idx = formVisParam_getframeI();
+  const int frame_idx = FormVisParam_getframeI();
 
   if( !m_bL && !m_bR && !m_bM )
   {
@@ -347,15 +357,15 @@ void ModeSegLocalRGrow::MouseMove(const EVec2i &p, OglForCLI *ogl)
     if ( sid != -1)
     {
       const EVec3f seed_pos = m_seeds[ sid ].GetPosition(frame_idx);
-      const float  seed_rad = m_seeds[ sid ].GetRadius  (frame_idx); 
+      const float  seed_rad = m_seeds[ sid ].GetRadius  (frame_idx);
       if ( DistRayAndPoint(ray_pos, ray_dir, seed_pos) > 0.8 * seed_rad )
-        formMain_setCursorNESW();
-      else 
-        formMain_setCursorDefault();
+        FormMain_setCursorNESW();
+      else
+        FormMain_setCursorDefault();
     }
     else
     {
-      formMain_setCursorDefault();
+      FormMain_setCursorDefault();
     }
     return;
   }
@@ -380,7 +390,7 @@ void ModeSegLocalRGrow::MouseMove(const EVec2i &p, OglForCLI *ogl)
     ogl->MouseMove(p);
   }
 
-  formMain_RedrawMainPanel();
+  FormMain_RedrawMainPanel();
 }
 
 
@@ -389,23 +399,23 @@ void ModeSegLocalRGrow::MouseWheel(const EVec2i &p, short z_delta, OglForCLI *og
 {
   EVec3f ray_pos, ray_dir, pos;
   ogl->GetCursorRay(p, ray_pos, ray_dir);
-  const int frame_idx = formVisParam_getframeI();
+  const int frame_idx = FormVisParam_getframeI();
 
   int sid = PickSeeds(ray_pos, ray_dir);
   if ( sid != -1)
   {
     float seed_rad = m_seeds[ sid ].GetRadius( frame_idx ) + z_delta * 0.01f;
-    if(seed_rad  < 0.11f) seed_rad = 0.11f; 
+    if(seed_rad  < 0.11f) seed_rad = 0.11f;
     SelectSeed_SetRadius( seed_rad );
     SelectSeed_RunInterpolation();
     FormSegLocalRGrow_UpdateSeedSelection();
   }
-  else if(!WheelingCrssec(p, z_delta, ogl) ) 
+  else if(!WheelingCrssec(p, z_delta, ogl) )
   {
     ogl->ZoomCamera(z_delta * 0.1f);
   }
 
-  formMain_RedrawMainPanel();
+  FormMain_RedrawMainPanel();
 }
 
 
@@ -413,7 +423,7 @@ void ModeSegLocalRGrow::MouseWheel(const EVec2i &p, short z_delta, OglForCLI *og
 //各シードに対してレイとの衝突を検出
 int ModeSegLocalRGrow::PickSeeds(const EVec3f &ray_pos, const EVec3f &ray_dir)
 {
-  const int frame_idx = formVisParam_getframeI();
+  const int frame_idx = FormVisParam_getframeI();
 
   float mindist = FLT_MAX;
   int   min_id = -1;
@@ -432,23 +442,22 @@ int ModeSegLocalRGrow::PickSeeds(const EVec3f &ray_pos, const EVec3f &ray_dir)
 
 
 
-
 void ModeSegLocalRGrow::DrawScene(
-    const EVec3f &cam_pos, 
+    const EVec3f &cam_pos,
     const EVec3f &cam_cnt)
 {
   BindAllVolumes();
   DrawCrossSectionsVisFore(!IsSpaceKeyOn());
 
-  if ( formVisParam_bRendVol() )
+  if ( FormVisParam_bRendVol() )
   {
     DrawVolumeVisFore(!IsSpaceKeyOn(), cam_pos, cam_cnt);
   }
 
   const int num_seeds  = (int) m_seeds.size();
-  const int frame_idx  = formVisParam_getframeI();
+  const int frame_idx  = FormVisParam_getframeI();
 
-  //draw seed center 
+  //draw seed center
   glEnable(GL_LIGHTING);
   glEnable(GL_BLEND);
   if(!IsSKeyOn())
@@ -457,32 +466,32 @@ void ModeSegLocalRGrow::DrawScene(
     {
       const EVec3f p = m_seeds[s].GetPosition( frame_idx );
       const float  r = m_cp_radius;
-      if ( s == m_active_seed_id ) 
+      if ( s == m_active_seed_id )
         TMesh::DrawSphere(p, r, C_RED, C_DARK_RED, C_WHITE, C_SHIN64);
-      else                            
+      else
         TMesh::DrawSphere(p, r, C_GREEN, C_GREEN , C_WHITE, C_SHIN64);
     }
   }
 
   //draw spheres
-	glDisable(GL_LIGHTING);
+  glDisable(GL_LIGHTING);
 
-	for (int i = 0; i < num_seeds; ++i)
-	{ 
+  for (int i = 0; i < num_seeds; ++i)
+  {
     const EVec3f p = m_seeds[i].GetPosition( frame_idx);
     const float  r = m_seeds[i].GetRadius  ( frame_idx);
 
-		if (m_active_seed_id == i) 
+    if (m_active_seed_id == i)
       glColor4f(1.0f, 1.0f, 0.0f, 0.3f);
-		else 
+    else
       glColor4f(0.4f, 0.4f, 1.0f, 0.3f);
-    
+
     glTranslated(p[0], p[1], p[2]);
-		m_unitsphere.Scale( r );
+    m_unitsphere.Scale( r );
     m_unitsphere.Draw();
-		m_unitsphere.Scale( 1.0f/r );
+    m_unitsphere.Scale( 1.0f/r );
     glTranslated(-p[0],-p[1],-p[2]);
-	}
+  }
 
   glDisable(GL_BLEND);
 }
@@ -493,17 +502,17 @@ void ModeSegLocalRGrow::SelectSeed_SetRadius(float new_radius)
 {
   if ( m_active_seed_id < 0 || (int)m_seeds.size() <= m_active_seed_id ) return;
 
-  SphereSeed4D &seed = m_seeds[ m_active_seed_id ];  
-  
-  if ( FormSegLocalRGrow_DoSetSameRadForAllFrame() ) 
+  SphereSeed4D &seed = m_seeds[ m_active_seed_id ];
+
+  if ( FormSegLocalRGrow_DoSetSameRadForAllFrame() )
   {
     const int num_frames = ImageCore::GetInst()->GetNumFrames();
     for ( int i = 0; i < num_frames; ++i) seed.SetRadius( i, new_radius);
   }
   else
   {
-    seed.SetRadius( formVisParam_getframeI(), new_radius );
-    seed.SetIsEdit( formVisParam_getframeI(), true       );
+    seed.SetRadius( FormVisParam_getframeI(), new_radius );
+    seed.SetIsEdit( FormVisParam_getframeI(), true       );
   }
 }
 
@@ -513,17 +522,17 @@ void ModeSegLocalRGrow::SelectSeed_SetPosition( EVec3f new_pos )
 {
   if ( m_active_seed_id < 0 || (int)m_seeds.size() <= m_active_seed_id ) return;
 
-  SphereSeed4D &seed = m_seeds[ m_active_seed_id ];  
-  
-  if ( FormSegLocalRGrow_DoSetSamePosForAllFrame() ) 
+  SphereSeed4D &seed = m_seeds[ m_active_seed_id ];
+
+  if ( FormSegLocalRGrow_DoSetSamePosForAllFrame() )
   {
     const int num_frames = ImageCore::GetInst()->GetNumFrames();
     for ( int i = 0; i < num_frames; ++i) seed.SetPosition( i, new_pos );
   }
   else
   {
-    seed.SetPosition( formVisParam_getframeI(), new_pos );
-    seed.SetIsEdit  ( formVisParam_getframeI(), true    );
+    seed.SetPosition( FormVisParam_getframeI(), new_pos );
+    seed.SetIsEdit  ( FormVisParam_getframeI(), true    );
   }
 }
 
@@ -534,17 +543,17 @@ void ModeSegLocalRGrow::SelectSeed_SetThreshMax( int maxv )
 {
   if ( m_active_seed_id < 0 || (int)m_seeds.size() <= m_active_seed_id ) return;
 
-  SphereSeed4D &seed = m_seeds[ m_active_seed_id ];  
-  
-  if ( FormSegLocalRGrow_DoSetSameThreshForAllFrame() ) 
+  SphereSeed4D &seed = m_seeds[ m_active_seed_id ];
+
+  if ( FormSegLocalRGrow_DoSetSameThreshForAllFrame() )
   {
     const int num_frames = ImageCore::GetInst()->GetNumFrames();
     for ( int i = 0; i < num_frames; ++i) seed.SetThreshMax( i, maxv );
   }
   else
   {
-    seed.SetThreshMax( formVisParam_getframeI(), maxv );
-    seed.SetIsEdit   ( formVisParam_getframeI(), true );
+    seed.SetThreshMax( FormVisParam_getframeI(), maxv );
+    seed.SetIsEdit   ( FormVisParam_getframeI(), true );
   }
 }
 
@@ -554,17 +563,17 @@ void ModeSegLocalRGrow::SelectSeed_SetThreshMin( int minv )
 {
   if ( m_active_seed_id < 0 || (int)m_seeds.size() <= m_active_seed_id ) return;
 
-  SphereSeed4D &seed = m_seeds[ m_active_seed_id ];  
-  
-  if ( FormSegLocalRGrow_DoSetSameThreshForAllFrame() ) 
+  SphereSeed4D &seed = m_seeds[ m_active_seed_id ];
+
+  if ( FormSegLocalRGrow_DoSetSameThreshForAllFrame() )
   {
     const int num_frames = ImageCore::GetInst()->GetNumFrames();
     for ( int i = 0; i < num_frames; ++i) seed.SetThreshMin( i, minv );
   }
   else
   {
-    seed.SetThreshMin( formVisParam_getframeI(), minv );
-    seed.SetIsEdit   ( formVisParam_getframeI(), true );
+    seed.SetThreshMin( FormVisParam_getframeI(), minv );
+    seed.SetIsEdit   ( FormVisParam_getframeI(), true );
   }
 }
 
@@ -577,29 +586,27 @@ void ModeSegLocalRGrow::SelectSeed_RunInterpolation()
 
 
 
-//#example 
+//#example
 //  pre = 4   0.0
-//  new = 10  1.0 
-//  4,5,6,7,8,9,10 (10-4 = 6等分) 
-//   
+//  new = 10  1.0
+//  4,5,6,7,8,9,10 (10-4 = 6等分)
+//
 //  1/(10-4) = 1/6.0
 //  4:0, 5:1/6, 6:2/6, 7:3/6, 8:4/6, 9:5/6, 10:6/6
 //
-
 
 //シード補間(位置 / 半径 / 閾値)
 void ModeSegLocalRGrow::RunSeedInterpolation( int trgt_seed_id)
 {
   if (trgt_seed_id < 0 || trgt_seed_id >= m_seeds.size())return;
-  
+
   const int num_frames    = ImageCore::GetInst()->GetNumFrames();
   bool rad_fixallframe    = FormSegLocalRGrow_DoSetSameRadForAllFrame();
   bool pos_fixallframe    = FormSegLocalRGrow_DoSetSamePosForAllFrame();
   bool thresh_fixallframe = FormSegLocalRGrow_DoSetSameThreshForAllFrame();
   SphereSeed4D &seed = m_seeds[trgt_seed_id];
 
-
-  if( !rad_fixallframe ) 
+  if( !rad_fixallframe )
   {
     int preid = -1;
 
@@ -609,22 +616,21 @@ void ModeSegLocalRGrow::RunSeedInterpolation( int trgt_seed_id)
 
       float r1    = seed.GetRadius( preid );
       float r2    = seed.GetRadius( fi    );
-      float delta = (r2-r1) / (float)(fi - preid); 
+      float delta = (r2-r1) / (float)(fi - preid);
 
-      if ( preid == -1 ) 
+      if ( preid == -1 )
         for ( int i = preid + 1; i < fi; ++i) seed.SetRadius( i, r2 );
       else
         for ( int i = preid + 1; i < fi; ++i) seed.SetRadius( i, delta * (i - preid) + r1);
 
       preid = fi;
     }
-       
+
     if ( preid != -1 )
       for ( int i = preid + 1; i < num_frames; ++i) seed.SetRadius( i, seed.GetRadius(preid) );
   }
 
-
-  if( !pos_fixallframe ) 
+  if( !pos_fixallframe )
   {
     int preid = -1;
 
@@ -633,11 +639,11 @@ void ModeSegLocalRGrow::RunSeedInterpolation( int trgt_seed_id)
       if ( !seed.GetIsEdit(fi) ) continue;
       EVec3f p1    = seed.GetPosition( preid );
       EVec3f p2    = seed.GetPosition( fi );
-      EVec3f delta = (p2-p1)/(float)(fi - preid); 
+      EVec3f delta = (p2-p1)/(float)(fi - preid);
 
       if ( preid == -1 )
         for ( int i = preid + 1; i < fi; ++i) seed.SetPosition( i, p2 );
-      else 
+      else
         for ( int i = preid + 1; i < fi; ++i) seed.SetPosition( i, delta * (float)(i - preid) + p1);
 
       preid = fi;
@@ -647,7 +653,7 @@ void ModeSegLocalRGrow::RunSeedInterpolation( int trgt_seed_id)
       for ( int i = preid + 1; i < num_frames; ++i) seed.SetPosition( i, seed.GetPosition(preid) );
   }
 
-  if( !thresh_fixallframe ) 
+  if( !thresh_fixallframe )
   {
     int preid = -1;
     for ( int fi = 0; fi < num_frames; ++fi )
@@ -655,12 +661,12 @@ void ModeSegLocalRGrow::RunSeedInterpolation( int trgt_seed_id)
       if ( !seed.GetIsEdit(fi) ) continue;
       EVec2i t1 = seed.GetThreshold( preid );
       EVec2i t2 = seed.GetThreshold( fi );
-      float  d0 = (t2[0]-t1[0])/(float)(fi - preid); 
-      float  d1 = (t2[1]-t1[1])/(float)(fi - preid); 
+      float  d0 = (t2[0]-t1[0])/(float)(fi - preid);
+      float  d1 = (t2[1]-t1[1])/(float)(fi - preid);
 
       if ( preid == -1 )
         for ( int i = preid + 1; i < fi; ++i) seed.SetThresh( i, t2 );
-      else 
+      else
         for ( int i = preid + 1; i < fi; ++i) seed.SetThresh( i, EVec2i((int)( d0*(i - preid)+t1[0] ), (int)( d1*(i - preid)+t1[1] )) );
 
       preid = fi;
@@ -687,7 +693,6 @@ void t_RunLocalRegionGrow3D
   const EVec3f &seed_pos   ,
   const float  &seed_rad   ,
   const EVec2i &seed_minmax,
-  
   const int W, const int H, const int D,
   const EVec3f &pitch,
   const short *img3d,
@@ -699,8 +704,8 @@ void t_RunLocalRegionGrow3D
   const short maxv = seed_minmax[1];
   const float radi2 = seed_rad*seed_rad;
 
-#pragma omp parallel for 
-  for ( int i=0; i < WHD; ++i) flg3d[i] = (flg3d[i]==0) ? 0 : 1; 
+#pragma omp parallel for
+  for ( int i=0; i < WHD; ++i) flg3d[i] = (flg3d[i]==0) ? 0 : 1;
 
   //CP --> pixel id
   TQueue<EVec4i> Q;
@@ -728,7 +733,7 @@ void t_RunLocalRegionGrow3D
 
     //範囲外にはみ出ていたら成長しない（1画素分はみ出てしまうが，計算量的にこの実装を採用）
     if ( DistSq( piv_pos, seed_pos) > radi2) continue;
-    
+
     //grow to 6 neighbors
     int    K;
     K = I - 1 ; if (x > 0 && flg3d[K] == 1 && t_inRange(img3d[K], minv, maxv)) { flg3d[K] = 255; Q.push_back(EVec4i(x-1,y,z,K)); }
@@ -752,7 +757,6 @@ void ModeSegLocalRGrow::RunLocalRegionGrow_OnlyTrgtFrame(int trgt_frame_idx)
   const int num_voxels   = ImageCore::GetInst()->GetNumVoxels();
   const int num_frames   = ImageCore::GetInst()->GetNumFrames();
 
-
   const short* img3d = img4d[ trgt_frame_idx ];
   byte*        flg3d = flg4d[ trgt_frame_idx ];
   for (int vi = 0; vi < num_voxels; ++vi)
@@ -769,12 +773,12 @@ void ModeSegLocalRGrow::RunLocalRegionGrow_OnlyTrgtFrame(int trgt_frame_idx)
     memcpy(tmp_flg3d, init_inout, sizeof(byte)*WHD);
 
     t_RunLocalRegionGrow3D(
-      m_seeds[si].GetPosition(trgt_frame_idx), 
-      m_seeds[si].GetRadius(trgt_frame_idx), 
-      m_seeds[si].GetThreshold(trgt_frame_idx), 
+      m_seeds[si].GetPosition(trgt_frame_idx),
+      m_seeds[si].GetRadius(trgt_frame_idx),
+      m_seeds[si].GetThreshold(trgt_frame_idx),
       W,H,D,pitch, img3d, tmp_flg3d);
 
-    for (int vi = 0; vi < WHD; ++vi) 
+    for (int vi = 0; vi < WHD; ++vi)
     {
       if (tmp_flg3d[vi] == 255) flg3d[vi] = 255;
     }
@@ -796,19 +800,20 @@ void ModeSegLocalRGrow::RunLocalRegionGrow_Allframe()
   }
 
   UpdateImageCoreVisVolumes();
-  formMain_RedrawMainPanel();
+  FormMain_RedrawMainPanel();
 }
 
 
 
 void ModeSegLocalRGrow::RunLocalRegionGrow_OnlyCurrentFrame()
 {
-  const int frame_idx = formVisParam_getframeI();
+  const int frame_idx = FormVisParam_getframeI();
   RunLocalRegionGrow_OnlyTrgtFrame(frame_idx);
 
   UpdateImageCoreVisVolumes();
-  formMain_RedrawMainPanel();
+  FormMain_RedrawMainPanel();
 }
+
 
 
 #pragma managed

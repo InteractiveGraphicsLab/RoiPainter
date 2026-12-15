@@ -14,9 +14,8 @@
 #include "formMaskIdSelection.h"
 #include "FormIntegerSelection.h"
 #include "FormStackOrder.h"
-#include "CliMessageBox.h"
+#include "formutil.h"
 #include "FormMdlPlaceLMKs.h"
-
 
 #pragma unmanaged
 #include "ImageCore.h"
@@ -40,6 +39,7 @@ using namespace RoiPainter3D;
 #pragma comment( lib, "User32.lib"   )
 
 
+
 FormMain::FormMain(void)
 {
   std::cout << "FormMain constructor\n";
@@ -49,13 +49,14 @@ FormMain::FormMain(void)
   m_view_indicator = new ViewIndicator("./shader/boxTex.bmp");
 
   InitializeComponent();
-  
+
   m_ogl = new OglForCLI(GetDC((HWND)FormMainPanel->Handle.ToPointer()));
   initCameraPosition();
   m_ogl->SetBgColor(0.3f, 0.3f, 0.3f, 0.5f);
 
   std::cout << "FormMain constructor .. DONE\n";
 }
+
 
 
 FormMain::~FormMain()
@@ -70,9 +71,10 @@ FormMain::~FormMain()
 }
 
 
-void FormMain::setBkColor(float r, float g, float b) 
-{ 
-  m_ogl->SetBgColor(r, g, b, 0); 
+
+void FormMain::setBkColor(float r, float g, float b)
+{
+  m_ogl->SetBgColor(r, g, b, 0);
 }
 
 
@@ -84,10 +86,14 @@ System::Void FormMain::FormMainPanel_MouseDown(System::Object^  sender, System::
   if (e->Button == System::Windows::Forms::MouseButtons::Right ) ModeCore::GetInst()->RBtnDown(EVec2i(e->X, e->Y), m_ogl);
 }
 
+
+
 System::Void FormMain::FormMainPanel_MouseMove(System::Object^  sender, System::Windows::Forms::MouseEventArgs^  e)
 {
   ModeCore::GetInst()->MouseMove(EVec2i(e->X, e->Y), m_ogl);
 }
+
+
 
 System::Void FormMain::FormMainPanel_MouseUp  (System::Object^  sender, System::Windows::Forms::MouseEventArgs^  e)
 {
@@ -95,6 +101,8 @@ System::Void FormMain::FormMainPanel_MouseUp  (System::Object^  sender, System::
   if (e->Button == System::Windows::Forms::MouseButtons::Middle) ModeCore::GetInst()->MBtnUp(EVec2i(e->X, e->Y), m_ogl);
   if (e->Button == System::Windows::Forms::MouseButtons::Right ) ModeCore::GetInst()->RBtnUp(EVec2i(e->X, e->Y), m_ogl);
 }
+
+
 
 System::Void FormMain::FormMainPanel_MouseDoubleClick(System::Object^  sender, System::Windows::Forms::MouseEventArgs^  e)
 {
@@ -108,13 +116,12 @@ System::Void FormMain::FormMainPanel_MouseDoubleClick(System::Object^  sender, S
 
 
 
-
-
 System::Void FormMain::FormMainPanel_Resize   (System::Object^  sender, System::EventArgs^  e)
 {
   if (m_ogl == 0) return;
   redrawMainPanel();
 }
+
 
 
 System::Void FormMain::FormMainPanel_Paint    (System::Object^  sender, System::Windows::Forms::PaintEventArgs^  e)
@@ -124,11 +131,14 @@ System::Void FormMain::FormMainPanel_Paint    (System::Object^  sender, System::
 }
 
 
+
 System::Void FormMain::FormMain_Resize(System::Object^  sender, System::EventArgs^  e)
 {
   if (m_ogl == 0) return;
   replaceOtherForms();
 }
+
+
 
 System::Void FormMain::FormMain_Move  (System::Object^  sender, System::EventArgs^  e)
 {
@@ -148,11 +158,9 @@ System::Void FormMain::FormMain_MouseWheel(System::Object^  sender, System::Wind
 
 
 
-
-
 bool FormMain::pickViewAngleIndicator(int x, int y)
 {
-  if (!FormVisParam::getInst()->bRendIndi()) return false;
+  if (!FormVisParam::GetInst()->bRendIndi()) return false;
 
   int curViewW = FormMainPanel->Width;
   int curViewH = FormMainPanel->Height;
@@ -183,29 +191,24 @@ bool FormMain::pickViewAngleIndicator(int x, int y)
 
 
 
-
-
-
-
-
 void FormMain::replaceOtherForms()
 {
   const int thisX = this->Location.X;
   const int thisY = this->Location.Y;
   const int thisW = this->Width;
-  const int dlgH = FormVisParam::getInst()->Height;
+  const int dlgH = FormVisParam::GetInst()->Height;
 
-  FormVisParam::getInst()->Location = Point(thisX + thisW, thisY);
-  FormVisNorm ::getInst()->Location = Point(thisX + thisW, thisY + dlgH);
-  FormVisMask ::getInst()->Location = Point(thisX + thisW, thisY + dlgH);
-  FormSegRGrow::getInst()->Location = Point(thisX + thisW, thisY + dlgH);
-  FormSegGCut ::getInst()->Location = Point(thisX + thisW, thisY + dlgH);
-  FormSegLocalRGrow   ::getInst()->Location = Point(thisX + thisW, thisY + dlgH);
-  FormSegVoxelPaint   ::getInst()->Location = Point(thisX + thisW, thisY + dlgH);
-  FormRefStrokeTrim   ::getInst()->Location = Point(thisX + thisW, thisY + dlgH);
-  FormRefSplitByPlane ::getInst()->Location = Point(thisX + thisW, thisY + dlgH);
+  FormVisParam::GetInst()->Location = Point(thisX + thisW, thisY);
+  FormVisNorm ::GetInst()->Location = Point(thisX + thisW, thisY + dlgH);
+  FormVisMask ::GetInst()->Location = Point(thisX + thisW, thisY + dlgH);
+  FormSegRGrow::GetInst()->Location = Point(thisX + thisW, thisY + dlgH);
+  FormSegGCut ::GetInst()->Location = Point(thisX + thisW, thisY + dlgH);
+  FormSegLocalRGrow   ::GetInst()->Location = Point(thisX + thisW, thisY + dlgH);
+  FormSegVoxelPaint   ::GetInst()->Location = Point(thisX + thisW, thisY + dlgH);
+  FormRefStrokeTrim   ::GetInst()->Location = Point(thisX + thisW, thisY + dlgH);
+  FormRefSplitByPlane ::GetInst()->Location = Point(thisX + thisW, thisY + dlgH);
   FormSegParallelWires::GetInst()->Location = Point(thisX + thisW, thisY + dlgH);
-  FormMdlPlaceLMKs    ::getInst()->Location = Point(thisX + thisW, thisY + dlgH);
+  FormMdlPlaceLMKs    ::GetInst()->Location = Point(thisX + thisW, thisY + dlgH);
 }
 
 
@@ -215,56 +218,52 @@ void FormMain::replaceOtherForms()
 void FormMain::initializeOtherForms()
 {
   std::cout << "--------initialize form(dialogs)...\n";
-  FormVisParam::getInst()->initAllItemsForNewImg();
-  FormVisParam::getInst()->Show();
-  FormVisParam::getInst()->Location = Point(this->Location.X + this->Width, this->Location.Y);
-
+  FormVisParam::GetInst()->initAllItemsForNewImg();
+  FormVisParam::GetInst()->Show();
+  FormVisParam::GetInst()->Location = Point(this->Location.X + this->Width, this->Location.Y);
 
   //一度Showし Hideする(そうしないと移動が効かない)
-  FormVisNorm ::getInst()->Show();
-  FormVisMask ::getInst()->Show();
-  FormSegRGrow::getInst()->Show();
-  FormSegGCut ::getInst()->Show();
-  FormSegLocalRGrow  ::getInst()->Show();
-  FormSegVoxelPaint  ::getInst()->Show();
-  FormRefStrokeTrim  ::getInst()->Show();
-  FormRefSplitByPlane::getInst()->Show();
+  FormVisNorm ::GetInst()->Show();
+  FormVisMask ::GetInst()->Show();
+  FormSegRGrow::GetInst()->Show();
+  FormSegGCut ::GetInst()->Show();
+  FormSegLocalRGrow  ::GetInst()->Show();
+  FormSegVoxelPaint  ::GetInst()->Show();
+  FormRefStrokeTrim  ::GetInst()->Show();
+  FormRefSplitByPlane::GetInst()->Show();
   FormSegParallelWires::GetInst()->Show();
 
   replaceOtherForms();
-  
-  FormVisNorm ::getInst()->Hide();
-  FormVisMask ::getInst()->Hide();
-  FormSegRGrow::getInst()->Hide();
-  FormSegGCut ::getInst()->Hide();
-  FormSegLocalRGrow   ::getInst()->Hide();
-  FormSegVoxelPaint   ::getInst()->Hide();
-  FormRefStrokeTrim   ::getInst()->Hide();
-  FormRefSplitByPlane ::getInst()->Hide();
+
+  FormVisNorm ::GetInst()->Hide();
+  FormVisMask ::GetInst()->Hide();
+  FormSegRGrow::GetInst()->Hide();
+  FormSegGCut ::GetInst()->Hide();
+  FormSegLocalRGrow   ::GetInst()->Hide();
+  FormSegVoxelPaint   ::GetInst()->Hide();
+  FormRefStrokeTrim   ::GetInst()->Hide();
+  FormRefSplitByPlane ::GetInst()->Hide();
   FormSegParallelWires::GetInst()->Hide();
+
+  FormVisParam::GetInst()->Owner = this;
+  FormVisNorm::GetInst()->Owner = this;
+  FormVisMask::GetInst()->Owner = this;
+  FormSegRGrow::GetInst()->Owner = this;
+  FormSegGCut::GetInst()->Owner = this;
+  FormSegLocalRGrow::GetInst()->Owner = this;
+  FormSegVoxelPaint::GetInst()->Owner = this;
+  FormRefStrokeTrim::GetInst()->Owner = this;
+  FormRefSplitByPlane::GetInst()->Owner = this;
+  FormSegParallelWires::GetInst()->Owner = this;
+  FormMdlPlaceLMKs::GetInst()->Owner = this;
 
   std::cout << "--------initialize form(dialogs)...DONE\n";
 }
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 static float lambi[3][4] = {{0.3f, 0.3f, 0.3f, 1},{0, 0, 0, 0},{0, 0, 0, 0}};
 static float ldiff[3][4] = {{1.0f, 1.0f, 1.0f, 1},{0.5f,0.5f,0.5f,1}, {0.5f,0.5f,0.5f,1}};
-
 
 void FormMain::redrawMainPanel()
 {
@@ -284,7 +283,7 @@ void FormMain::redrawMainPanel()
   const int    viewH    = FormMainPanel->Height;
 
   m_ogl->OnDrawBegin(viewW, viewH, 45.0, nearDist, farDist);
-  //initialize lights	
+  //initialize lights
   glEnable(GL_LIGHTING);
   glEnable(GL_LIGHT0);
   glEnable(GL_LIGHT1);
@@ -302,12 +301,11 @@ void FormMain::redrawMainPanel()
   glLightfv(GL_LIGHT2, GL_AMBIENT, lambi[2]);
   glLightfv(GL_LIGHT2, GL_DIFFUSE, ldiff[2]);
 
-
-  if (FormVisParam::getInst()->bRendFrame()) DrawCuboidFrame(cuboid);
+  if (FormVisParam::GetInst()->bRendFrame()) DrawCuboidFrame(cuboid);
 
   ModeCore::GetInst()->DrawScene(m_ogl->GetCamPos(), m_ogl->GetCamCenter());
 
-  if (FormVisParam::getInst()->bRendIndi())
+  if (FormVisParam::GetInst()->bRendIndi())
   {
     m_view_indicator->Draw(viewW, viewH, m_ogl->GetCamPos(), m_ogl->GetCamCenter(), m_ogl->GetCamUp());
   }
@@ -327,105 +325,6 @@ void FormMain::initCameraPosition()
 
 
 
-
-
-
-static void n_marshalString(String ^ s, std::string& os) {
-  const char* chars = (const char*)(Marshal::StringToHGlobalAnsi(s)).ToPointer();
-  os = chars;
-  Marshal::FreeHGlobal(IntPtr((void*)chars));
-}
-
-
-class LessString_ForFnameTime {
-public:
-  bool operator()
-    (
-    const std::pair<std::string, std::string>& rsLeft,
-    const std::pair<std::string, std::string>& rsRight
-    ) const 
-  {
-    if(rsLeft.first.length() == rsRight.first.length()) return rsLeft.first < rsRight.first;
-    else                                                return rsLeft.first.length() < rsRight.first.length();
-  }
-};
-
-
-
-
-
-
-static bool t_showOpenFileDlg_multi
-(
-  const char* filter,
-  std::vector<std::string> &fNames
-)
-{
-  OpenFileDialog^ dlg = gcnew OpenFileDialog();
-  dlg->Filter = gcnew System::String(filter);
-  dlg->Multiselect = true;
-
-  if (dlg->ShowDialog() == System::Windows::Forms::DialogResult::Cancel) return false;
-
-  std::vector<std::pair<std::string, std::string>> vec_fname_date;
-
-  for each (auto it in  dlg->FileNames)
-  {
-    std::string fName, fTime;
-    n_marshalString(it, fName);
-    n_marshalString(File::GetCreationTime(it).ToString(), fTime);
-    vec_fname_date.push_back(std::make_pair(fName, fTime));
-  }
-
-  //sort fname_ftime 
-  //currentry the system only uses file name
-  sort(vec_fname_date.begin(), vec_fname_date.end(), LessString_ForFnameTime() );
-  
-  fNames.clear(); 
-  for( const auto &it : vec_fname_date) fNames.push_back(it.first);
-
-  return true;
-}
-
-
-static bool t_showOpenFileDlg_single
-(
-    const char* filter,
-    std::string &fname
-)
-{
-  OpenFileDialog^ dlg = gcnew OpenFileDialog();
-  dlg->Filter = gcnew System::String(filter);
-  dlg->Multiselect = false;
-
-  if (dlg->ShowDialog() == System::Windows::Forms::DialogResult::Cancel) return false;
-
-  IntPtr mptr = Marshal::StringToHGlobalAnsi(dlg->FileName);
-  fname = static_cast<const char*>(mptr.ToPointer());
-
-  return true;
-}
-
-
-static bool t_showSaveFileDlg
-(
-    const char *filter, 
-    std::string &fname
-)
-{
-  SaveFileDialog^ dlg = gcnew SaveFileDialog();
-  dlg->Filter = gcnew System::String(filter);
-
-  if (dlg->ShowDialog() == System::Windows::Forms::DialogResult::Cancel) return false;
-
-  IntPtr mptr = Marshal::StringToHGlobalAnsi(dlg->FileName);
-  fname = static_cast<const char*>(mptr.ToPointer());
-  return true;
-}
-
-
-
-
 // ボリュームを読み込み、スタック方向が決まっていなければユーザに選んでもらう
 static void LoadVolumeAndSetStackOrder(const std::vector<std::string>& fnames, const std::string& fext)
 {
@@ -433,112 +332,117 @@ static void LoadVolumeAndSetStackOrder(const std::vector<std::string>& fnames, c
   if (!ImageCore::GetInst()->LoadVolume(fnames, fext, b_stack_order_known)) return;
   if (b_stack_order_known) return;
 
-  if (formStackOrder_showModalDialog() == 1) ImageCore::GetInst()->FlipOrigVolumeInZ();
+  if (FormStackOrder_showModalDialog() == 1) ImageCore::GetInst()->FlipOrigVolumeInZ();
 }
 
 
 
 // bmp/tif slices
-System::Void FormMain::open2DSlicesToolStripMenuItem_Click      (System::Object^  sender, System::EventArgs^  e) 
+System::Void FormMain::open2DSlicesToolStripMenuItem_Click      (System::Object^  sender, System::EventArgs^  e)
 {
   std::vector<std::string> fNames;
-  if( !t_showOpenFileDlg_multi("2D slice files(*.bmp;*.tif)|*.bmp;*.tif", fNames) ) return;
+  if (!ShowOpenFileDlgMulti("2D slice files(*.bmp;*.tif)|*.bmp;*.tif", fNames)) return;
 
   if( fNames.size() == 0 || fNames.front().length() < 3) return;
 
   std::string fext = fNames.front().substr(fNames.front().length()-3, 3);
-  std::cout << fext.c_str() << "!!!!!!!!!!!!!!!!\n";
+  std::cout << fext.c_str() << "\n";
 
-  //load volume / update visParam / init camera / redraw 
+  //load volume / update visParam / init camera / redraw
   LoadVolumeAndSetStackOrder(fNames, fext);
-  ModeSegGCut ::getInst()->NewVolLoaded();
-  FormVisParam::getInst()->initAllItemsForNewImg();
+  ModeSegGCut ::GetInst()->NewVolLoaded();
+  FormVisParam::GetInst()->initAllItemsForNewImg();
   initCameraPosition();
   redrawMainPanel();
 }
 
 
-//2d dcm slices 
-System::Void FormMain::open2DSlicesdcmToolStripMenuItem_Click   (System::Object^  sender, System::EventArgs^  e) 
+
+//2d dcm slices
+System::Void FormMain::open2DSlicesdcmToolStripMenuItem_Click   (System::Object^  sender, System::EventArgs^  e)
 {
   std::vector<std::string> fNames;
-  if( !t_showOpenFileDlg_multi("2d dcm slices(*.dcm;*.DCM;*)|*.dcm;*.DCM;*", fNames) ) return;
+  if (!ShowOpenFileDlgMulti("2d dcm slices(*.dcm;*.DCM;*)|*.dcm;*.DCM;*", fNames)) return;
 
   if( fNames.size() == 0 || fNames.front().length() < 3) return;
 
-  //load volume / update visParam / init camera / redraw 
+  //load volume / update visParam / init camera / redraw
   LoadVolumeAndSetStackOrder(fNames, "dcm");
-  ModeSegGCut ::getInst()->NewVolLoaded();
-  FormVisParam::getInst()->initAllItemsForNewImg();
+  ModeSegGCut ::GetInst()->NewVolLoaded();
+  FormVisParam::GetInst()->initAllItemsForNewImg();
   initCameraPosition();
   redrawMainPanel();
 }
+
 
 
 System::Void FormMain::open3DVolumetraw3DToolStripMenuItem_Click(System::Object^  sender, System::EventArgs^  e)
 {
   std::string fname;
-  if( !t_showOpenFileDlg_single("3d volume (*.traw3D_ss)|*.traw3D_ss", fname) ) return;
+  if (!ShowOpenFileDlg("3d volume (*.traw3D_ss)|*.traw3D_ss", fname)) return;
   if( fname.length() < 9) return;
 
   std::string fext = fname.substr(fname.length()-9, 9);
   std::cout << fext.c_str() << "!!!!!!!!!!!!!!!!\n";
 
-  //load volume / update visParam / init camera / redraw 
+  //load volume / update visParam / init camera / redraw
   LoadVolumeAndSetStackOrder({fname}, fext);
-  ModeSegGCut ::getInst()->NewVolLoaded();
-  FormVisParam::getInst()->initAllItemsForNewImg();
+  ModeSegGCut ::GetInst()->NewVolLoaded();
+  FormVisParam::GetInst()->initAllItemsForNewImg();
   initCameraPosition();
   redrawMainPanel();
 }
 
 
-System::Void FormMain::open3DColumedcmToolStripMenuItem_Click   (System::Object^  sender, System::EventArgs^  e)
+
+System::Void FormMain::open3DVolumedcmToolStripMenuItem_Click   (System::Object^  sender, System::EventArgs^  e)
 {
   std::string fname;
-  if( !t_showOpenFileDlg_single("3d volume (*.dcm;*.DCM;*)|*.dcm;*.DCM;*", fname) ) return;
+  if (!ShowOpenFileDlg("3d volume (*.dcm;*.DCM;*)|*.dcm;*.DCM;*", fname)) return;
   if( fname.length() < 3) return;
 
-  //load volume / update visParam / init camera / redraw 
+  //load volume / update visParam / init camera / redraw
   LoadVolumeAndSetStackOrder({fname}, "dcm");
-  ModeSegGCut ::getInst()->NewVolLoaded();
-  FormVisParam::getInst()->initAllItemsForNewImg();
+  ModeSegGCut ::GetInst()->NewVolLoaded();
+  FormVisParam::GetInst()->initAllItemsForNewImg();
   initCameraPosition();
   redrawMainPanel();
 }
+
 
 
 System::Void FormMain::open3DVolumefavToolStripMenuItem_Click   (System::Object^  sender, System::EventArgs^  e)
 {
   std::string fname;
-  if( !t_showOpenFileDlg_single("3d volume (*.traw3D_ss)|*.traw3D_ss", fname) ) return;
+  if (!ShowOpenFileDlg("3d volume (*.traw3D_ss)|*.traw3D_ss", fname)) return;
   if( fname.length() < 3) return;
 
   std::string fext = fname.substr(fname.length()-3, 3);
   std::cout << fext.c_str() << "!!!!!!!!!!!!!!!!\n";
 
-  //load volume / update visParam / init camera / redraw 
+  //load volume / update visParam / init camera / redraw
   LoadVolumeAndSetStackOrder({fname}, fext);
-  ModeSegGCut ::getInst()->NewVolLoaded();
-  FormVisParam::getInst()->initAllItemsForNewImg();
+  ModeSegGCut ::GetInst()->NewVolLoaded();
+  FormVisParam::GetInst()->initAllItemsForNewImg();
   initCameraPosition();
   redrawMainPanel();
 }
 
 
-System::Void FormMain::open3DVolumepvmSphToolStripMenuItem_Click(System::Object^  sender, System::EventArgs^  e) 
+
+System::Void FormMain::open3DVolumepvmSphToolStripMenuItem_Click(System::Object^  sender, System::EventArgs^  e)
 {
   std::string fname;
-  if( !t_showOpenFileDlg_single("3d volume (*.pvm; sph)|*.pvm; *.sph", fname) ) return;
+  if (!ShowOpenFileDlg("3d volume (*.pvm; sph)|*.pvm; *.sph", fname)) return;
   if( fname.length() < 3) return;
 
   std::string fext = fname.substr(fname.length()-3, 3);
   std::cout << fext.c_str() << "!!!!!!!!!!!!!!!!\n";
 
-  //load volume / update visParam / init camera / redraw 
+  //load volume / update visParam / init camera / redraw
   LoadVolumeAndSetStackOrder({fname}, fext);
-  ModeSegGCut ::getInst()->NewVolLoaded();
-  FormVisParam::getInst()->initAllItemsForNewImg();
+  ModeSegGCut ::GetInst()->NewVolLoaded();
+  FormVisParam::GetInst()->initAllItemsForNewImg();
   initCameraPosition();
   redrawMainPanel();
 }
@@ -548,154 +452,140 @@ System::Void FormMain::open3DVolumepvmSphToolStripMenuItem_Click(System::Object^
 System::Void FormMain::saveMaskmskToolStripMenuItem_Click(System::Object^  sender, System::EventArgs^  e)
 {
   std::string fname;
-  if( !t_showSaveFileDlg("RoiPainter Mask data (*.msk)|*.msk", fname) ) return;
+  if (!ShowSaveFileDlg("RoiPainter Mask data (*.msk)|*.msk", fname)) return;
   ImageCore::GetInst()->SaveMask(fname.c_str());
   redrawMainPanel();
 }
 
 
+
 System::Void FormMain::loadMaskmskToolStripMenuItem_Click(System::Object^  sender, System::EventArgs^  e)
 {
   std::string fname;
-  if( !t_showOpenFileDlg_single("RoiPainter Mask data (*.msk)|*.msk", fname) ) return;
+  if (!ShowOpenFileDlg("RoiPainter Mask data (*.msk)|*.msk", fname)) return;
   if (ImageCore::GetInst()->LoadMask( fname.c_str() ))
   {
-    if (formStackOrder_showModalDialog() == 1) ImageCore::GetInst()->FlipMaskInZ();
+    if (FormStackOrder_showModalDialog() == 1) ImageCore::GetInst()->FlipMaskInZ();
   }
-	ModeCore::GetInst()->ModeSwitch( MODE_VIS_MASK);
+  ModeCore::GetInst()->ModeSwitch( MODE_VIS_MASK);
   redrawMainPanel();
 }
 
 
 
-
 // Export functions fav
 System::Void FormMain::saveMaskfavbToolStripMenuItem_Click(
-    System::Object^  sender, 
+    System::Object^  sender,
     System::EventArgs^  e
     )
 {
-  CLI_MessageBox_OK_Show( "This function is under construction", "message" );
+  ShowMsgDlg_OK( "This function is under construction", "message" );
 }
 
 
 
 System::Void FormMain::exportROIsAsMesh_Click(
-    System::Object^  sender, 
+    System::Object^  sender,
     System::EventArgs^  e
-) 
+)
 {
-  std::set<int> mask_ids = formMaskIdSelection_DoMultiSelection( 
-                             ImageCore::GetInst()->GetMaskData(), 
+  std::set<int> mask_ids = FormMaskIdSelection_DoMultiSelection(
+                             ImageCore::GetInst()->GetMaskData(),
                              ImageCore::GetInst()->GetActiveMaskID());
   if( mask_ids.empty() ) return;
-  
-  std::string filter = "export obj mesh name (*.obj)|*.obj";
-  std::string fname;
-  if( !t_showSaveFileDlg( filter.c_str(), fname) ) return;
 
+  std::string fname;
+  if (!ShowSaveFileDlg("export obj mesh name (*.obj)|*.obj", fname)) return;
 
   int smoothing_n;
   if (!FormIntegerSelection_doModal(2, 0, 100, "Smoothing Time? (平滑化回数を指定)", smoothing_n)) return;
 
   ImageCore::GetInst()->ExportMaskIDsAsOneMesh( mask_ids, fname.c_str(), smoothing_n );
-  
-
 }
+
+
 
 System::Void FormMain::exportROIsAsBmpImage_Click(
-    System::Object^  sender, 
+    System::Object^  sender,
     System::EventArgs^  e
-    ) 
+    )
 {
-  std::string filter = "Export bmp file name (*)|*";
   std::string fname;
-  if( !t_showSaveFileDlg( filter.c_str(), fname) ) return;
-  
+  if (!ShowSaveFileDlg("Export bmp file name (*)|*", fname)) return;
+
   ImageCore::GetInst()->ExportAllMaskIdAsBmpSlice( fname.c_str() );
-
-  
 }
-
-
 
 
 
 System::Void FormMain::exportAROIAsBmpImage_Click(
-    System::Object^  sender, 
-    System::EventArgs^  e) 
+    System::Object^  sender,
+    System::EventArgs^  e)
 {
-  int mask_id = formMaskIdSelection_DoSingleSelection( 
-    ImageCore::GetInst()->GetMaskData(), 
+  int mask_id = FormMaskIdSelection_DoSingleSelection(
+    ImageCore::GetInst()->GetMaskData(),
     ImageCore::GetInst()->GetActiveMaskID());
 
   if ( mask_id == -1 ) return;
-  
-  std::string filter = "Export bmp file name (*)|*";
+
   std::string fname;
-  if( !t_showSaveFileDlg( filter.c_str(), fname) ) return;
-  
+  if (!ShowSaveFileDlg("Export bmp file name (*)|*", fname)) return;
+
   ImageCore::GetInst()->ExportOneMaskIdAsBmpSlice(mask_id, fname.c_str());
 }
 
 
+
 System::Void FormMain::exportVolumeXyToolStripMenuItem_Click(
-    System::Object^  sender, 
+    System::Object^  sender,
     System::EventArgs^  e)
 {
-  std::string filter = "Export bmp file name (*)|*";
   std::string fname;
-  if( !t_showSaveFileDlg( filter.c_str(), fname) ) return;
-  
+  if (!ShowSaveFileDlg("Export bmp file name (*)|*", fname)) return;
+
   ImageCore::GetInst()->ExportVolumeAsBmpSlice( fname.c_str(), 0 );
 }
 
 
+
 System::Void FormMain::exportVolumeYzToolStripMenuItem_Click(
-    System::Object^  sender, 
+    System::Object^  sender,
     System::EventArgs^  e)
 {
-  std::string filter = "Export bmp file name (*)|*";
   std::string fname;
-  if( !t_showSaveFileDlg( filter.c_str(), fname) ) return;
-  
+  if (!ShowSaveFileDlg("Export bmp file name (*)|*", fname)) return;
+
   ImageCore::GetInst()->ExportVolumeAsBmpSlice( fname.c_str(), 1 );
 }
 
 
+
 System::Void FormMain::exportVolumeZxToolStripMenuItem_Click(
-    System::Object^  sender, 
-    System::EventArgs^  e) 
+    System::Object^  sender,
+    System::EventArgs^  e)
 {
-  std::string filter = "Export bmp file name (*)|*";
   std::string fname;
-  if( !t_showSaveFileDlg( filter.c_str(), fname) ) return;
-  
+  if (!ShowSaveFileDlg("Export bmp file name (*)|*", fname)) return;
+
   ImageCore::GetInst()->ExportVolumeAsBmpSlice( fname.c_str(), 2 );
 }
 
 
 
-
-
 //
 System::Void FormMain::exportVolumeAsTraw3dssToolStripMenuItem_Click(
-    System::Object^  sender, 
+    System::Object^  sender,
     System::EventArgs^  e
-    ) 
+    )
 {
-  std::string filter = "traw3d signed short file (*.traw3D_ss)|*.traw3D_ss";
   std::string fname;
-  if( !t_showSaveFileDlg( filter.c_str(), fname) ) return;
+  if (!ShowSaveFileDlg("traw3d signed short file (*.traw3D_ss)|*.traw3D_ss", fname)) return;
   ImageCore::GetInst()->SaveVolumeAsTraw3dss(fname.c_str());
 }
 
 
 
-
-
-
-System::Void FormMain::FormMain_KeyDown(System::Object^  sender, System::Windows::Forms::KeyEventArgs^  e) 
+System::Void FormMain::FormMain_KeyDown(System::Object^  sender, System::Windows::Forms::KeyEventArgs^  e)
 {
   if (m_prevKeyID == (int)e->KeyCode) return;
   ModeCore::GetInst()->KeyDown((int)e->KeyCode);
@@ -703,12 +593,16 @@ System::Void FormMain::FormMain_KeyDown(System::Object^  sender, System::Windows
   redrawMainPanel();
 }
 
-System::Void FormMain::FormMain_KeyUp(System::Object^  sender, System::Windows::Forms::KeyEventArgs^  e) 
+
+
+System::Void FormMain::FormMain_KeyUp(System::Object^  sender, System::Windows::Forms::KeyEventArgs^  e)
 {
   ModeCore::GetInst()->KeyUp((int)e->KeyCode);
   m_prevKeyID = -1;
   redrawMainPanel();
 }
+
+
 
 // mode switch items
 System::Void FormMain::visualizationStandardToolStripMenuItem_Click(System::Object^  sender, System::EventArgs^  e){
@@ -720,27 +614,37 @@ System::Void FormMain::visualizationMaskToolStripMenuItem_Click(System::Object^ 
   redrawMainPanel();
 }
 
+
+
 System::Void FormMain::segmentationThresholdToolStripMenuItem_Click(System::Object^  sender, System::EventArgs^  e) {
   ModeCore::GetInst()->ModeSwitch(MODE_SEG_REGGROW);
   redrawMainPanel();
 }
+
+
 
 System::Void FormMain::segmentationGraphCutToolStripMenuItem_Click(System::Object^  sender, System::EventArgs^  e) {
   ModeCore::GetInst()->ModeSwitch(MODE_SEG_GCUT);
   redrawMainPanel();
 }
 
+
+
 System::Void FormMain::segmentationToolStripMenuItem_Click(System::Object^  sender, System::EventArgs^  e) {
   ModeCore::GetInst()->ModeSwitch(MODE_SEG_VOXPAINT);
   redrawMainPanel();
 }
+
+
 
 System::Void FormMain::refinementVoxelPaintToolStripMenuItem_Click(System::Object^  sender, System::EventArgs^  e) {
   ModeCore::GetInst()->ModeSwitch(MODE_REF_VOXPAINT);
   redrawMainPanel();
 }
 
-System::Void FormMain::refinementStrokeTrimingToolStripMenuItem_Click(System::Object^  sender, System::EventArgs^  e) {
+
+
+System::Void FormMain::refinementStrokeTrimmingToolStripMenuItem_Click(System::Object^  sender, System::EventArgs^  e) {
   ModeCore::GetInst()->ModeSwitch(MODE_REF_STRKTRIM);
   redrawMainPanel();
 }
@@ -750,15 +654,20 @@ System::Void FormMain::refinementSplitByPlaneToolStripMenuItem_Click(System::Obj
 }
 
 
+
 System::Void FormMain::segmentationToolStripMenuItem1_Click(System::Object^  sender, System::EventArgs^  e) {
   ModeCore::GetInst()->ModeSwitch(MODE_SEG_LCLRGROW);
   redrawMainPanel();
 }
 
+
+
 System::Void FormMain::segmentationParallelWiresToolStripMenuItem_Click(System::Object^  sender, System::EventArgs^  e){
   ModeCore::GetInst()->ModeSwitch(MODE_SEG_PARAWIRE);
   redrawMainPanel();
 }
+
+
 
 System::Void FormMain::modelingPlaceLandMarksToolStripMenuItem_Click(System::Object^ sender, System::EventArgs^ e)
 {
@@ -769,8 +678,8 @@ System::Void FormMain::modelingPlaceLandMarksToolStripMenuItem_Click(System::Obj
 
 
 System::Void FormMain::m_menuitem_subview_x_Click(
-    System::Object^  sender, 
-    System::EventArgs^  e) 
+    System::Object^  sender,
+    System::EventArgs^  e)
 {
   m_menuitem_subview_x->Checked = !m_menuitem_subview_x->Checked;
 
@@ -781,12 +690,13 @@ System::Void FormMain::m_menuitem_subview_x_Click(
   else {
     FormSubViewX_Hide();
   }
-
 }
 
+
+
 System::Void FormMain::m_menuitem_subview_y_Click(
-    System::Object^  sender, 
-    System::EventArgs^  e) 
+    System::Object^  sender,
+    System::EventArgs^  e)
 {
   m_menuitem_subview_y->Checked = !m_menuitem_subview_y->Checked;
 
@@ -797,16 +707,14 @@ System::Void FormMain::m_menuitem_subview_y_Click(
   else {
     FormSubViewY_Hide();
   }
-
 }
 
 
 
 System::Void FormMain::m_menuitem_subview_z_Click(
-    System::Object^  sender, 
-    System::EventArgs^  e) 
+    System::Object^  sender,
+    System::EventArgs^  e)
 {
-
   m_menuitem_subview_z->Checked = !m_menuitem_subview_z->Checked;
 
   if ( m_menuitem_subview_z->Checked ) {
@@ -816,26 +724,25 @@ System::Void FormMain::m_menuitem_subview_z_Click(
   else{
     FormSubViewZ_Hide();
   }
-
 }
 
 
 
 void RoiPainter3D::FormMain_SetBkColor(float r, float g, float b) {
-  FormMain::getInst()->setBkColor(r, g, b);
+  FormMain::GetInst()->setBkColor(r, g, b);
 }
 
 
 
 void RoiPainter3D::RedrawScene(bool redraw_subview)
 {
-  FormMain::getInst()->redrawMainPanel();
+  FormMain::GetInst()->redrawMainPanel();
 
   if (redraw_subview)
   {
-    FormSubView::getInstX()->RedrawPanel();
-    FormSubView::getInstY()->RedrawPanel();
-    FormSubView::getInstZ()->RedrawPanel();
+    FormSubView::GetInstX()->RedrawPanel();
+    FormSubView::GetInstY()->RedrawPanel();
+    FormSubView::GetInstZ()->RedrawPanel();
   }
 }
 

@@ -1,4 +1,4 @@
-#pragma unmanaged 
+#pragma unmanaged
 #include "ModeSegVoxelPaint.h"
 #include "ModeCommonTools.h"
 #include "ImageCore.h"
@@ -7,28 +7,30 @@
 #include "tvolumeutil.h"
 #include <algorithm>
 
-#pragma managed 
+#pragma managed
 #include "FormMain.h"
 #include "FormVisParam.h"
 #include "FormSegVoxelPaint.h"
 #include "FormMaskIDselection.h"
-#include "CliMessageBox.h"
+#include "formutil.h"
 
-#pragma unmanaged 
+#pragma unmanaged
 
 using namespace RoiPainter3D;
 
+
+
 //volFlg
-//  0 : locked and never modified 
+//  0 : locked and never modified
 //  1 : background
 // 255: forreground
 ModeSegVoxelPaint::~ModeSegVoxelPaint()
 {
-
 }
 
 
-ModeSegVoxelPaint::ModeSegVoxelPaint() 
+
+ModeSegVoxelPaint::ModeSegVoxelPaint()
 {
   m_bR = m_bL = m_bM = false;
   m_b_refinementmode = false;
@@ -37,21 +39,22 @@ ModeSegVoxelPaint::ModeSegVoxelPaint()
 }
 
 
+
 bool ModeSegVoxelPaint::CanLeaveMode()
 {
   return true;
 }
 
 
+
 void ModeSegVoxelPaint::StartMode()
 {
-  formSegVoxelPaint_Show();
+  FormSegVoxelPaint_Show();
 
   m_bR = m_bL = m_bM = false;
   m_b_refinementmode = false;
-	m_b_lassomode = false;
+  m_b_lassomode = false;
   m_b_paintmode = false;
-
 
   if( ModeCore::GetInst()->GetCurrentModeId() == MODE_SEG_VOXPAINT)
   {
@@ -61,8 +64,8 @@ void ModeSegVoxelPaint::StartMode()
   {
     //REFINEMENT mode
     m_b_refinementmode = true;
-    m_refine_maskid = formMaskIdSelection_DoSingleSelection(
-      ImageCore::GetInst()->GetMaskData(), 
+    m_refine_maskid = FormMaskIdSelection_DoSingleSelection(
+      ImageCore::GetInst()->GetMaskData(),
       ImageCore::GetInst()->GetActiveMaskID());
 
     if( m_refine_maskid  == -1)
@@ -72,7 +75,7 @@ void ModeSegVoxelPaint::StartMode()
     }
     if( m_refine_maskid  == 0 )
     {
-      CLI_MessageBox_OK_Show("MASK_id = 0 is not editable here ", "message");
+      ShowMsgDlg_OK("MASK_id = 0 is not editable here ", "message");
       ModeCore::GetInst()->ModeSwitch(MODE_VIS_MASK);
       return;
     }
@@ -81,20 +84,16 @@ void ModeSegVoxelPaint::StartMode()
   }
   else
   {
-    //never comes here 
+    //never comes here
     ModeCore::GetInst()->ModeSwitch( MODE_VIS_NORMAL );
     return;
   }
 
   CrssecCore::ClearCurvedCrssec();
 
-  //Lock/Unlock pitch box 
-  formVisParam_UnlockPitchBox();
-  
+  //Lock/Unlock pitch box
+  FormVisParam_UnlockPitchBox();
 }
-
-
-
 
 
 
@@ -103,13 +102,12 @@ void ModeSegVoxelPaint::FinishSegmentation()
   const int   num_voxels = ImageCore::GetInst()->GetNumVoxels();
   const byte *vFlg       = ImageCore::GetInst()->m_vol_flag.GetVolumePtr();
 
-
   if ( m_b_refinementmode )
   {
     //refinement mode
     byte* mask3d = ImageCore::GetInst()->m_vol_mask.GetVolumePtr();
 
-    for (int i = 0; i < num_voxels; ++i) 
+    for (int i = 0; i < num_voxels; ++i)
     {
       if ( vFlg[i] == 255 ){
         mask3d[i] = m_refine_maskid ;
@@ -121,28 +119,26 @@ void ModeSegVoxelPaint::FinishSegmentation()
     ImageCore::GetInst()->m_vol_mask.SetUpdated();
     ModeCore::GetInst()->ModeSwitch( MODE_VIS_MASK );
   }
-  else 
+  else
   {
     //segmentation mode
-    if (!ImageCore::GetInst()->IsForeVoxelExistInVolFlg()) 
+    if (!ImageCore::GetInst()->IsForeVoxelExistInVolFlg())
     {
-      CLI_MessageBox_OK_Show("No foreground pixel exist", "caution");
+      ShowMsgDlg_OK("No foreground pixel exist", "caution");
       return;
     }
     ImageCore::GetInst()->SetForegroundAsNewMask();
     ModeCore::GetInst()->ModeSwitch( MODE_VIS_MASK );
   }
-
 }
+
 
 
 void ModeSegVoxelPaint::CancelSegmentation()
 {
-    ModeCore::GetInst()->ModeSwitch( MODE_VIS_MASK );
-    RedrawScene();
+  ModeCore::GetInst()->ModeSwitch( MODE_VIS_MASK );
+  RedrawScene();
 }
-
-
 
 
 
@@ -152,22 +148,19 @@ void ModeSegVoxelPaint::CancelSegmentation()
 
 
 
-
-
 ///////////////////////////////////////////////////////////////////////////////
 //Mouse Listener //////////////////////////////////////////////////////////////
 ///////////////////////////////////////////////////////////////////////////////
 
 void ModeSegVoxelPaint::LBtnDown( const EVec2i &p, OglForCLI *ogl)
 {
-
   m_bL = true;
   m_paint_voxels.clear();
   m_lasso.clear();
-		
-	if ( IsShiftKeyOn() )
-	{
-		if ( formSegVoxelPaint_bLassoMode() ) 
+
+  if ( IsShiftKeyOn() )
+  {
+    if ( FormSegVoxelPaint_bLassoMode() )
     {
       m_b_lassomode  = false;
       EVec3f rayP, rayD, pos;
@@ -176,16 +169,17 @@ void ModeSegVoxelPaint::LBtnDown( const EVec2i &p, OglForCLI *ogl)
 
       if(m_trgt_crssecid != CRSSEC_NON) m_b_lassomode = true;
     }
-		else 
+    else
     {
       m_b_paintmode = true;
     }
-	}
-	else
-	{
-		ogl->BtnDown_Trans( p );
-	}
+  }
+  else
+  {
+    ogl->BtnDown_Trans( p );
+  }
 }
+
 
 
 void ModeSegVoxelPaint::RBtnDown(const EVec2i &p, OglForCLI *ogl)
@@ -193,10 +187,10 @@ void ModeSegVoxelPaint::RBtnDown(const EVec2i &p, OglForCLI *ogl)
   m_bR = true;
   m_paint_voxels.clear();
   m_lasso.clear();
-		
-	if ( IsShiftKeyOn() )
-	{
-		if ( formSegVoxelPaint_bLassoMode() ) 
+
+  if ( IsShiftKeyOn() )
+  {
+    if ( FormSegVoxelPaint_bLassoMode() )
     {
       m_b_lassomode  = true;
       EVec3f rayP, rayD, pos;
@@ -205,21 +199,23 @@ void ModeSegVoxelPaint::RBtnDown(const EVec2i &p, OglForCLI *ogl)
 
       if(m_trgt_crssecid != CRSSEC_NON) m_b_lassomode = true;
     }
-		else 
+    else
     {
       m_b_paintmode = true;
     }
-	}
-	else
-	{
-		ogl->BtnDown_Rot( p );
-	}
+  }
+  else
+  {
+    ogl->BtnDown_Rot( p );
+  }
 }
+
+
 
 void ModeSegVoxelPaint::MBtnDown(const EVec2i &p, OglForCLI *ogl)
 {
   ogl->BtnDown_Zoom(p);
-	m_bM = true;
+  m_bM = true;
 }
 
 
@@ -228,26 +224,26 @@ void ModeSegVoxelPaint::LBtnUp(const EVec2i &p, OglForCLI *ogl)
 {
   byte* vol_flg = ImageCore::GetInst()->m_vol_flag.GetVolumePtr();
 
-	if (m_b_paintmode) 
-	{
-		for (auto itr : m_paint_voxels) if( vol_flg[itr[3]] == 1 ) vol_flg[itr[3]] = 255;
-		ImageCore::GetInst()->m_vol_flag.SetUpdated();
-	}
-	if (m_b_lassomode)
-	{
+  if (m_b_paintmode)
+  {
+    for (auto itr : m_paint_voxels) if( vol_flg[itr[3]] == 1 ) vol_flg[itr[3]] = 255;
+    ImageCore::GetInst()->m_vol_flag.SetUpdated();
+  }
+  if (m_b_lassomode)
+  {
     const EVec3i reso  = ImageCore::GetInst()->GetResolution();
     const EVec3f pitch = ImageCore::GetInst()->GetPitch();
     const EVec3f cube  = ImageCore::GetInst()->GetCuboid();
 
-		AddVoxelsInsideLasso( m_trgt_crssecid, reso, pitch, m_lasso, m_bL, vol_flg);
-		ImageCore::GetInst()->m_vol_flag.SetUpdated();
-	}
+    AddVoxelsInsideLasso( m_trgt_crssecid, reso, pitch, m_lasso, m_bL, vol_flg);
+    ImageCore::GetInst()->m_vol_flag.SetUpdated();
+  }
 
-	m_lasso.clear();
-	m_paint_voxels.clear();
-	m_bL = m_b_paintmode = m_b_lassomode = false;
-	ogl->BtnUp();
-	RedrawScene();
+  m_lasso.clear();
+  m_paint_voxels.clear();
+  m_bL = m_b_paintmode = m_b_lassomode = false;
+  ogl->BtnUp();
+  RedrawScene();
 }
 
 
@@ -256,27 +252,29 @@ void ModeSegVoxelPaint::RBtnUp(const EVec2i &p, OglForCLI *ogl)
 {
   byte* vol_flg = ImageCore::GetInst()->m_vol_flag.GetVolumePtr();
 
-	if (m_b_paintmode) 
-	{
-		for (auto itr : m_paint_voxels) if( vol_flg[itr[3]] == 255) vol_flg[itr[3]] = 1;
-		ImageCore::GetInst()->m_vol_flag.SetUpdated();
-	}
-	if (m_b_lassomode)
-	{
+  if (m_b_paintmode)
+  {
+    for (auto itr : m_paint_voxels) if( vol_flg[itr[3]] == 255) vol_flg[itr[3]] = 1;
+    ImageCore::GetInst()->m_vol_flag.SetUpdated();
+  }
+  if (m_b_lassomode)
+  {
     const EVec3i reso  = ImageCore::GetInst()->GetResolution();
     const EVec3f pitch = ImageCore::GetInst()->GetPitch();
     const EVec3f cube  = ImageCore::GetInst()->GetCuboid();
 
-		AddVoxelsInsideLasso(m_trgt_crssecid, reso, pitch, m_lasso, m_bL, vol_flg);
-		ImageCore::GetInst()->m_vol_flag.SetUpdated();
-	}
+    AddVoxelsInsideLasso(m_trgt_crssecid, reso, pitch, m_lasso, m_bL, vol_flg);
+    ImageCore::GetInst()->m_vol_flag.SetUpdated();
+  }
 
-	m_lasso.clear();
-	m_paint_voxels.clear();
-	m_bR = m_b_paintmode = m_b_lassomode = false;
-	ogl->BtnUp();
-	RedrawScene();
+  m_lasso.clear();
+  m_paint_voxels.clear();
+  m_bR = m_b_paintmode = m_b_lassomode = false;
+  ogl->BtnUp();
+  RedrawScene();
 }
+
+
 
 void ModeSegVoxelPaint::MBtnUp(const EVec2i &p, OglForCLI *ogl)
 {
@@ -287,36 +285,35 @@ void ModeSegVoxelPaint::MBtnUp(const EVec2i &p, OglForCLI *ogl)
 
 
 
-
 void ModeSegVoxelPaint::MouseMove(const EVec2i &p, OglForCLI *ogl)
 {
   if (!m_bL && !m_bM && !m_bR) return;
 
-	EVec3f ray_pos, ray_dir, pos;
-	ogl->GetCursorRay(p, ray_pos, ray_dir);
+  EVec3f ray_pos, ray_dir, pos;
+  ogl->GetCursorRay(p, ray_pos, ray_dir);
 
-	const OglImage3D &vFlg = ImageCore::GetInst()->m_vol_flag    ;
+  const OglImage3D &vFlg = ImageCore::GetInst()->m_vol_flag    ;
 
-	if ( m_b_paintmode )
-	{
-		if ( PickCrssec(ray_pos, ray_dir, &pos) == CRSSEC_NON) return;
+  if ( m_b_paintmode )
+  {
+    if ( PickCrssec(ray_pos, ray_dir, &pos) == CRSSEC_NON) return;
     EVec4i vi = ImageCore::GetInst()->GetVoxelIndex4i(pos);
 
-		if( m_bL && vFlg[vi[3]] == 1 ) m_paint_voxels.push_back( vi );
-		if(!m_bL && vFlg[vi[3]] ==255) m_paint_voxels.push_back( vi );
-	}
-	else if (m_b_lassomode) 
-	{
-		if ( PickCrsSec( m_trgt_crssecid, ray_pos, ray_dir, &pos) != CRSSEC_NON){
-			m_lasso.push_back(pos);
-		}
-	}
-	else
-	{
-		ogl->MouseMove(p);
-	}	
+    if( m_bL && vFlg[vi[3]] == 1 ) m_paint_voxels.push_back( vi );
+    if(!m_bL && vFlg[vi[3]] ==255) m_paint_voxels.push_back( vi );
+  }
+  else if (m_b_lassomode)
+  {
+    if ( PickCrsSec( m_trgt_crssecid, ray_pos, ray_dir, &pos) != CRSSEC_NON){
+      m_lasso.push_back(pos);
+    }
+  }
+  else
+  {
+    ogl->MouseMove(p);
+  }
   RedrawScene(true);
- }
+}
 
 
 
@@ -336,11 +333,11 @@ void ModeSegVoxelPaint::LBtnDclk(const EVec2i &p, OglForCLI *ogl) {}
 void ModeSegVoxelPaint::RBtnDclk(const EVec2i &p, OglForCLI *ogl) {}
 void ModeSegVoxelPaint::MBtnDclk(const EVec2i &p, OglForCLI *ogl) {}
 
-
-
 void ModeSegVoxelPaint::KeyDown(int nChar) {
   RedrawScene();
 }
+
+
 
 void ModeSegVoxelPaint::KeyUp(int nChar) {
   RedrawScene();
@@ -348,16 +345,12 @@ void ModeSegVoxelPaint::KeyUp(int nChar) {
 
 
 
-
-
-
-
 static void t_drawCubes
 (
-	const std::vector<EVec4i> &pixIds,
-	const EVec3f &pitch,
-	const bool   &tf
-) 
+  const std::vector<EVec4i> &pixIds,
+  const EVec3f &pitch,
+  const bool   &tf
+)
 {
   static const float spec[4] = { 1,1,1,0.3f };
   static const float shin[1] = { 64.0f };
@@ -367,32 +360,32 @@ static void t_drawCubes
   static const float ambi_b[4] = { 1.0f, 0.3f, 0.3f, 0.3f };
 
   glMaterialfv(GL_FRONT_AND_BACK, GL_SPECULAR , spec);
-	glMaterialfv(GL_FRONT_AND_BACK, GL_DIFFUSE  , tf ? diff_f : diff_b);
-	glMaterialfv(GL_FRONT_AND_BACK, GL_AMBIENT  , tf ? ambi_f : ambi_b);
-	glMaterialfv(GL_FRONT_AND_BACK, GL_SHININESS, shin);
+  glMaterialfv(GL_FRONT_AND_BACK, GL_DIFFUSE  , tf ? diff_f : diff_b);
+  glMaterialfv(GL_FRONT_AND_BACK, GL_AMBIENT  , tf ? ambi_f : ambi_b);
+  glMaterialfv(GL_FRONT_AND_BACK, GL_SHININESS, shin);
 
   const float x = pitch[0];
-	const float y = pitch[1];
-	const float z = pitch[2];
+  const float y = pitch[1];
+  const float z = pitch[2];
 
-	for (const auto itr : pixIds) 
-	{
-		glPushMatrix();
-      glEnable(GL_LIGHTING);
-			glTranslated(itr.x()*x,  itr.y()*y, itr.z()*z);
-			glDisable(GL_CULL_FACE);
-			glBegin(GL_QUADS);
-				glNormal3f(-1,0, 0); glVertex3f(0, 0, 0); glVertex3f(0, 0, z); glVertex3f(0, y, z); glVertex3f(0, y, 0);
-				glNormal3f(0,-1, 0); glVertex3f(0, 0, 0); glVertex3f(x, 0, 0); glVertex3f(x, 0, z); glVertex3f(0, 0, z);
-				glNormal3f(0, 0,-1); glVertex3f(0, 0, 0); glVertex3f(0, y, 0); glVertex3f(x, y, 0); glVertex3f(y, 0, 0);
-				glNormal3f(1, 0, 0); glVertex3f(x, 0, 0); glVertex3f(x, 0, z); glVertex3f(x, y, z); glVertex3f(x, y, 0);
-				glNormal3f(0, 1, 0); glVertex3f(0, y, 0); glVertex3f(x, y, 0); glVertex3f(x, y, z); glVertex3f(0, y, z);
-				glNormal3f(0, 0, 1); glVertex3f(0, 0, z); glVertex3f(0, y, z); glVertex3f(x, y, z); glVertex3f(y, 0, z);
-			glEnd();
-			glEnable(GL_CULL_FACE);
-      glDisable(GL_LIGHTING);
-		glPopMatrix();
-	}
+  for (const auto itr : pixIds)
+  {
+    glPushMatrix();
+    glEnable(GL_LIGHTING);
+    glTranslated(itr.x()*x,  itr.y()*y, itr.z()*z);
+    glDisable(GL_CULL_FACE);
+    glBegin(GL_QUADS);
+    glNormal3f(-1,0, 0); glVertex3f(0, 0, 0); glVertex3f(0, 0, z); glVertex3f(0, y, z); glVertex3f(0, y, 0);
+    glNormal3f(0,-1, 0); glVertex3f(0, 0, 0); glVertex3f(x, 0, 0); glVertex3f(x, 0, z); glVertex3f(0, 0, z);
+    glNormal3f(0, 0,-1); glVertex3f(0, 0, 0); glVertex3f(0, y, 0); glVertex3f(x, y, 0); glVertex3f(y, 0, 0);
+    glNormal3f(1, 0, 0); glVertex3f(x, 0, 0); glVertex3f(x, 0, z); glVertex3f(x, y, z); glVertex3f(x, y, 0);
+    glNormal3f(0, 1, 0); glVertex3f(0, y, 0); glVertex3f(x, y, 0); glVertex3f(x, y, z); glVertex3f(0, y, z);
+    glNormal3f(0, 0, 1); glVertex3f(0, 0, z); glVertex3f(0, y, z); glVertex3f(x, y, z); glVertex3f(y, 0, z);
+    glEnd();
+    glEnable(GL_CULL_FACE);
+    glDisable(GL_LIGHTING);
+    glPopMatrix();
+  }
 }
 
 
@@ -405,39 +398,37 @@ void ModeSegVoxelPaint::DrawScene
 {
   BindAllVolumes();
   DrawCrsSec_Segmentation();
-  
-  if (formVisParam_bRendVol() && !IsSpaceKeyOn())
+
+  if (FormVisParam_bRendVol() && !IsSpaceKeyOn())
   {
-    const bool  b_manip = formVisParam_bOnManip() || m_bL || m_bR || m_bM;
+    const bool  b_manip = FormVisParam_bOnManip() || m_bL || m_bR || m_bM;
     DrawVolume_Segmentation(cam_pos, cam_center, b_manip);
   }
 
-
-	if ( m_b_paintmode )
+  if ( m_b_paintmode )
   {
     const EVec3f pitch = ImageCore::GetInst()->GetPitch();
     t_drawCubes( m_paint_voxels, pitch, m_bL);
   }
 
-	if (m_b_lassomode) 
+  if (m_b_lassomode)
   {
-		EVec3f ofset = (cam_pos - cam_center).normalized() * 0.5;
-		glLineWidth(2);
+    EVec3f ofset = (cam_pos - cam_center).normalized() * 0.5;
+    glLineWidth(2);
 
-    if( m_bL ) 
+    if( m_bL )
       glColor3d(0.3, 1.0, 0.3);
-    else       		
+    else
       glColor3d(1.0, 0.3, 0.3);
 
-		glPushMatrix();
-		glTranslated(ofset[0], ofset[1], ofset[2]);	
-		glBegin(GL_LINE_LOOP);
-		for (auto itr : m_lasso) glVertex3f(itr.x(), itr.y(), itr.z());
-		glEnd();
-		glPopMatrix();
-	}
+    glPushMatrix();
+    glTranslated(ofset[0], ofset[1], ofset[2]);
+    glBegin(GL_LINE_LOOP);
+    for (auto itr : m_lasso) glVertex3f(itr.x(), itr.y(), itr.z());
+    glEnd();
+    glPopMatrix();
+  }
 }
-
 
 
 

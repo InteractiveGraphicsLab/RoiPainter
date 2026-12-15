@@ -93,9 +93,6 @@
     <ClCompile Include="FormSegLocalRGrow.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
-    <ClCompile Include="FormSortFiles.cpp">
-      <Filter>ソース ファイル</Filter>
-    </ClCompile>
     <ClCompile Include="Mode\ModeSegBolus.cpp">
       <Filter>Mode</Filter>
     </ClCompile>
@@ -139,6 +136,9 @@
       <Filter>3rdparty</Filter>
     </ClCompile>
     <ClCompile Include="..\..\COMMON\HarmCoord3D.cpp">
+      <Filter>COMMON</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\COMMON\FormSortFiles.cpp">
       <Filter>COMMON</Filter>
     </ClCompile>
     <ClCompile Include="..\..\COMMON\OglImage.cpp">
@@ -239,16 +239,10 @@
     <ClInclude Include="FormSelectMskId.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="CliMessageBox.h">
-      <Filter>ヘッダー ファイル</Filter>
-    </ClInclude>
     <ClInclude Include="Mode\ModeSegLocalRGrow.h">
       <Filter>Mode</Filter>
     </ClInclude>
     <ClInclude Include="FormSegLocalRGrow.h">
-      <Filter>ヘッダー ファイル</Filter>
-    </ClInclude>
-    <ClInclude Include="FormSortFiles.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
     <ClInclude Include="Mode\ModeSegBolus.h">
@@ -314,6 +308,12 @@
     <ClInclude Include="..\..\COMMON\tmarchingcubes.h">
       <Filter>COMMON</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\COMMON\FormSortFiles.h">
+      <Filter>COMMON</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\COMMON\formutil.h">
+      <Filter>COMMON</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\COMMON\tmath.h">
       <Filter>COMMON</Filter>
     </ClInclude>
@@ -355,6 +355,9 @@
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
+    <EmbeddedResource Include="..\..\COMMON\FormSortFiles.resx">
+      <Filter>COMMON</Filter>
+    </EmbeddedResource>
     <EmbeddedResource Include="FormMain.resx">
       <Filter>リソース ファイル</Filter>
     </EmbeddedResource>
@@ -383,9 +386,6 @@
       <Filter>リソース ファイル</Filter>
     </EmbeddedResource>
     <EmbeddedResource Include="FormSegLocalRGrow.resx">
-      <Filter>リソース ファイル</Filter>
-    </EmbeddedResource>
-    <EmbeddedResource Include="FormSortFiles.resx">
       <Filter>リソース ファイル</Filter>
     </EmbeddedResource>
     <EmbeddedResource Include="FormSegBolus.resx">

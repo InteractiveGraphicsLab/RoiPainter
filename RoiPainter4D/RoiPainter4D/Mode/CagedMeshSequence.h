@@ -5,24 +5,26 @@
 #include "tmesh.h"
 #include "thandle3d.h"
 
+
+
 class OglForCLI;
 //-----------------------------------------------------------------------------
 //class CagedMeshSequence
 //
 // this class maintains a sequence of caged mesh
-// a pair of cage and mesh exits for each frame 
-// this class also has selection flag for vertices of the cage 
-// 
+// a pair of cage and mesh exits for each frame
+// this class also has selection flag for vertices of the cage
+//
 //-----------------------------------------------------------------------------
 class CagedMeshSequence
 {
 private:
   std::vector< TMesh > m_cages ;
   std::vector< TMesh > m_meshes;
-  std::vector< int   > m_cagevtx_hl; //cage vtxの選択状況 flg 
+  std::vector< int   > m_cagevtx_hl; //cage vtxの選択状況 flg
 
   //harmonic coodinate : size [n_meshvtx,  n_cagevtx]
-  float **m_harmcoord; 
+  float **m_harmcoord;
 
 public:
   CagedMeshSequence();
@@ -39,14 +41,14 @@ public:
   void Copy( const CagedMeshSequence &src);
   void Clear();
 
-  void Initialize( const int num_frames, 
-                   const EVec3f      &cuboid, 
-                   const std::string &mesh_path, 
+  void Initialize( const int num_frames,
+                   const EVec3f      &cuboid,
+                   const std::string &mesh_path,
                    const std::string &cage_path );
 
   bool IsInitialized(){ return m_cages.size() != 0; }
 
-  //Getter & Setter 
+  //Getter & Setter
   TMesh GetMesh(int frame_idx);
   TMesh GetCage(int frame_idx);
   int   GetNumSelectedVtx() const;
@@ -68,16 +70,16 @@ public:
   void UpdateMeshShape ( int frame_idx) ;
 
   //Selection----------------------------------------------------------------
-  void SelectCageVtxByRect( 
-    const int frame_idx, 
-    const EVec2i p0, 
-    const EVec2i p1, 
+  void SelectCageVtxByRect(
+    const int frame_idx,
+    const EVec2i p0,
+    const EVec2i p1,
     OglForCLI *ogl,
-    const int select_mode = -1); 
+    const int select_mode = -1);
 
-  void SelectCageVtxByPick( 
-    const int frame_idx, 
-    const EVec3f &ray_pos, 
+  void SelectCageVtxByPick(
+    const int frame_idx,
+    const EVec3f &ray_pos,
     const EVec3f &ray_dir,
     const float  cp_rad,
     const int select_mode = -1);
@@ -99,16 +101,17 @@ public:
   void RotateCage  (const int frame_idx, const EVec3f& center, const EMat3f& R);
 
   void CopyOneFrameToTheOtherAllFrames( const int frame_idx );
- 
+
   EVec3f GetSelectedVtxCentroid( const int frame_idx ) const;
   std::vector<EVec3f> GetSelectedVtxCentroidSeq();
-  std::vector<std::vector<EVec3f>> GetSelectedVtxSeq();  
+  std::vector<std::vector<EVec3f>> GetSelectedVtxSeq();
   std::vector<std::vector<EVec3f>> GetSelectVtx1RingSeq();
-  
+
   void ImportCageSequenceFromTxt(std::string fname, bool modify_num_frame = false);
   void ExportCageMeshSequenceAsTxt(std::string fname, bool b_cage);
   void ExportCageMeshSequenceAsObj(std::string fname, bool b_cage);
 };
+
 
 
 //rendering --------------------------------------------
@@ -125,12 +128,9 @@ void DrawMeshWithCrossecHL(
 //Meshをレンダリング + 頂点Sphereを描画
 void DrawCageWithCPs(
   const TMesh &mesh,
-  bool  allmesh    , //true --> 全頂点を描画 
+  bool  allmesh    , //true --> 全頂点を描画
   float cp_radius ,
   const std::vector<int> &vtx_hl //ハイライトする頂点id
   );
-
-
-
 
 #endif

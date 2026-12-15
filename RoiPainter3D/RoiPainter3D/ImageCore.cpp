@@ -9,11 +9,10 @@
 
 #pragma managed
 #include "timageloader.h"
-#include "CliMessageBox.h"
+#include "formutil.h"
 
 #pragma unmanaged
 
-using namespace RoiPainter3D;
 
 
 
@@ -68,14 +67,14 @@ bool ImageCore::LoadVolume(std::vector<std::string> fnames, std::string fext, bo
   if ( trgtId == 1 && LoadDcm3d        (fnames[0], m_reso, m_pitch, m_vol_orig) ) success = true;
   if ( trgtId == 3 && LoadDcm3dSlices  (fnames   , m_reso, m_pitch, m_vol_orig) ) success = true;
   if ( trgtId == 4 && LoadImageSlices  (fnames   , m_reso, m_pitch, m_vol_orig) ) success = true;
-  if ( trgtId == 2) CLI_MessageBox_OK_Show("fav loader is under construction.", "message");
+  if ( trgtId == 2) ShowMsgDlg_OK("fav loader is under construction.", "message");
 
   bool strangePitch = m_pitch[0] <= 0 || m_pitch[1] <= 0 || m_pitch[2] <= 0;
 
   if( success && strangePitch )
   {
     m_pitch[0] = m_pitch[1] = m_pitch[2] = 1;
-    CLI_MessageBox_OK_Show("Pitch情報を読み込めませんでした。\n正しい値をダイアログより指定してください.", "message");
+    ShowMsgDlg_OK("Pitch情報を読み込めませんでした。\n正しい値をダイアログより指定してください.", "message");
   }
 
   if (success)
@@ -85,7 +84,7 @@ bool ImageCore::LoadVolume(std::vector<std::string> fnames, std::string fext, bo
     if( trgtId == 3 && !strangePitch)
     {
       b_stack_order_known = true;
-      CLI_MessageBox_OK_Show("Dicom Sliceを読み込みました。\n dcm属性値より画像のスタック方向を自動決定しました。\n（念のため左右反転の有無を確認してください。）", "message");
+      ShowMsgDlg_OK("Dicom Sliceを読み込みました。\n dcm属性値より画像のスタック方向を自動決定しました。\n（念のため左右反転の有無を確認してください。）", "message");
     }
   }
   else
@@ -225,7 +224,7 @@ bool ImageCore::LoadMask(const char *fname)
 
   if(W != m_reso[0] || H != m_reso[1] || D != m_reso[2] )
   {
-    RoiPainter3D::CLI_MessageBox_OK_Show( "strange volume size\n", "caution");
+    ShowMsgDlg_OK( "strange volume size\n", "caution");
     fclose( fp );
     return false;
   }
@@ -316,7 +315,7 @@ void ImageCore::ActiveMask_Delete  ()
 
   if (m_active_maskid == 0)
   {
-    CLI_MessageBox_OK_Show("0th region (background) cannot be removed", "caution");
+    ShowMsgDlg_OK("0th region (background) cannot be removed", "caution");
     return;
   }
 
@@ -348,7 +347,7 @@ void ImageCore::MargeMaskIDs (std::set<int> &ids)
   for ( auto i : ids ) if( i == 0 ) 
   {
     const char *message = "0th region (background) cannot be marged";
-    CLI_MessageBox_OK_Show( message, "CAUTION");
+    ShowMsgDlg_OK( message, "CAUTION");
     return;
   }
 
@@ -471,7 +470,7 @@ void ImageCore::FillHole(std::set<int>& ids, int dilation_size)
     const char* message =
       "maskid = 0 (background) cannot be used \n"
       "0番領域はFill hole に 利用できません";
-    CLI_MessageBox_OK_Show(message, "CAUTION");
+    ShowMsgDlg_OK(message, "CAUTION");
     return;
   }
 
@@ -553,7 +552,7 @@ void ImageCore::ActiveMask_ExportObj  (const std::string &fname, const int smoot
 {
   if ( m_active_maskid <= 0 || m_mask_data.size() <= m_active_maskid) return;
 
-  TMesh mesh = marchingcubes::GenSurfaceFromMask(m_reso, m_pitch, m_vol_mask.GetVolumePtr(), (byte)m_active_maskid);
+  TMesh mesh = GenSurfaceFromMask(m_reso, m_pitch, m_vol_mask.GetVolumePtr(), (byte)m_active_maskid);
   mesh.Smoothing(smoothing_n);
   mesh.ExportObjNoTexCd(fname.c_str());
 }
@@ -562,7 +561,7 @@ void ImageCore::ActiveMask_ExportObj  (const std::string &fname, const int smoot
 
 void ImageCore::ExportMaskIDsAsOneMesh   ( std::set<int> mask_ids, const char *fname, const int smoothing_n )
 {
-  TMesh mesh = marchingcubes::GenSurfaceFromMask(m_reso, m_pitch, m_vol_mask.GetVolumePtr(), mask_ids);
+  TMesh mesh = GenSurfaceFromMask(m_reso, m_pitch, m_vol_mask.GetVolumePtr(), mask_ids);
   mesh.Smoothing(smoothing_n);
   mesh.ExportObjNoTexCd( fname );
 }
@@ -740,7 +739,7 @@ void ImageCore::ActiveMask_SetRendSurf(const bool tf)
 
   if( tf == true && !trgtMsk.m_surface.IsInitialized())
   {
-    trgtMsk.m_surface = marchingcubes::GenSurfaceFromMask(m_reso, m_pitch, m_vol_mask.GetVolumePtr(), (byte)m_active_maskid);
+    trgtMsk.m_surface = GenSurfaceFromMask(m_reso, m_pitch, m_vol_mask.GetVolumePtr(), (byte)m_active_maskid);
     trgtMsk.m_surface.Smoothing(2);
   }
 }

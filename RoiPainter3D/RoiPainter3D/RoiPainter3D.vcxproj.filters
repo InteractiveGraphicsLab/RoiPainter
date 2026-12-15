@@ -63,9 +63,6 @@
     <ClInclude Include="FormVisMask.h">
       <Filter>Forms</Filter>
     </ClInclude>
-    <ClInclude Include="CliMessageBox.h">
-      <Filter>ヘッダー ファイル</Filter>
-    </ClInclude>
     <ClInclude Include="FormStackOrder.h">
       <Filter>Forms</Filter>
     </ClInclude>
@@ -145,6 +142,12 @@
       <Filter>COMMON</Filter>
     </ClInclude>
     <ClInclude Include="..\..\COMMON\tmarchingcubes.h">
+      <Filter>COMMON</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\COMMON\FormSortFiles.h">
+      <Filter>COMMON</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\COMMON\formutil.h">
       <Filter>COMMON</Filter>
     </ClInclude>
     <ClInclude Include="..\..\COMMON\tmath.h">
@@ -280,6 +283,9 @@
     <ClCompile Include="..\..\COMMON\HarmCoord3D.cpp">
       <Filter>COMMON</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\COMMON\FormSortFiles.cpp">
+      <Filter>COMMON</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\COMMON\OglImage.cpp">
       <Filter>COMMON</Filter>
     </ClCompile>
@@ -314,6 +320,9 @@
     </Image>
   </ItemGroup>
   <ItemGroup>
+    <EmbeddedResource Include="..\..\COMMON\FormSortFiles.resx">
+      <Filter>COMMON</Filter>
+    </EmbeddedResource>
     <EmbeddedResource Include="FormMain.resx">
       <Filter>リソース ファイル</Filter>
     </EmbeddedResource>

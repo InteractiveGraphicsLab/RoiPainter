@@ -2,15 +2,18 @@
 #define MODE_MODESEGGCUT_H_
 #pragma unmanaged
 
+
+
 //--------------------------------------------------------------
-// class ModeSegGCut  
+// class ModeSegGCut
 // GraphCutによるsegmentationを行なうモード
-// 
+//
 //--------------------------------------------------------------
 
 #include "ModeInterface.h"
 #include "tmesh.h"
 #include <set>
+
 
 
 //Watershed super pixel node (WsdLevel)
@@ -20,13 +23,13 @@ public:
   //total/average intensity
   float m_total_val;
   float m_mean_val ;
-	int   m_num_voxel;
+  int   m_num_voxel;
 
   //target for segmentation?
   bool   m_b_enable ;
-	
+
   ~GCWsdNode(){}
-  
+
   GCWsdNode ()
   {
     m_num_voxel = 0;
@@ -38,7 +41,7 @@ public:
   {
     Set(src);
   }
-  
+
   GCWsdNode &operator=(const GCWsdNode &src)
   {
     Set(src);
@@ -46,8 +49,8 @@ public:
   }
   void Set(const GCWsdNode &src)
   {
-    m_total_val = src.m_total_val;   
-    m_mean_val  = src.m_mean_val;  
+    m_total_val = src.m_total_val;
+    m_mean_val  = src.m_mean_val;
     m_b_enable  = src.m_b_enable;
     m_num_voxel = src.m_num_voxel;
   }
@@ -69,11 +72,10 @@ public:
   int   m_idx;
   float m_val;
 
-
   GCVoxNode(const GCVoxNode &src){
     Set( src );
   }
-  
+
   GCVoxNode( const int vox_idx = 0, const float intensity = 0){
     Set( vox_idx,intensity );
   }
@@ -93,50 +95,44 @@ public:
     m_idx = src.m_idx  ;
     m_val = src.m_val;
   }
-
 };
-
-
-
-
-
 
 
 
 class ModeSegGCut : public ModeInterface
 {
-	//mouse manipuration
-	bool m_b_placing_cps     ;
-	bool m_b_draw_cutsrtoke;
-	std::vector<EVec3f> m_stroke;
+  //mouse manipuration
+  bool m_b_placing_cps     ;
+  bool m_b_draw_cutsrtoke;
+  std::vector<EVec3f> m_stroke;
 
-	//control points
-	float  m_cp_radius;
-	std::vector<EVec3f> m_cps_fore;
+  //control points
+  float  m_cp_radius;
+  std::vector<EVec3f> m_cps_fore;
   std::vector<EVec3f> m_cps_back;
 
-	//watershad super pixel 
-	bool m_b_wsdnode_initialized;
-	bool m_b_wsdnode_computing  ;
+  //watershad super pixel
+  bool m_b_wsdnode_initialized;
+  bool m_b_wsdnode_computing  ;
 
   //wsd node id (voxel id --> node id)
-	int  *m_vol_wsdid  ; 
-  
+  int  *m_vol_wsdid  ;
+
   //wsd nodes
-	int        m_num_wsdnodes  ;
+  int        m_num_wsdnodes  ;
   GCWsdNode *m_wsdnodes ;
 
   //1 ring neighbors of each wsd node wsdNode[i] (片方向, 小さいラベル値Nodeに大きいラベル値Nodeを追加 --)
-	std::set<int> *m_wsdnode_neibor; 
+  std::set<int> *m_wsdnode_neibor;
 
 private:
   ModeSegGCut();
 public:
   ~ModeSegGCut();
 
-  static ModeSegGCut* getInst() { 
-    static ModeSegGCut p; 
-    return &p; 
+  static ModeSegGCut* GetInst() {
+    static ModeSegGCut p;
+    return &p;
   }
 
   // overload functions ---------------------------------------------
@@ -160,16 +156,18 @@ public:
   void DrawScene(const EVec3f &cam_pos, const EVec3f &cam_center);
 
 public:
-	void RunGraphCutWsdLv(float lambda);
-	void RunGraphCutVoxLv(float lambda, int bandWidth, bool genBundOnlyBack );
+  void RunGraphCutWsdLv(float lambda);
+  void RunGraphCutVoxLv(float lambda, int bandWidth, bool genBundOnlyBack );
 
-	void FinishSegmemntation ();
-	void CancelSegmentation ();
-	void ClearAllCPs();
+  void FinishSegmemntation ();
+  void CancelSegmentation ();
+  void ClearAllCPs();
   void NewVolLoaded();
 
 private:
-	static void InitializeWsdNodes_thread( void *pParam );
+  static void InitializeWsdNodes_thread( void *pParam );
 };
+
+
 
 #endif

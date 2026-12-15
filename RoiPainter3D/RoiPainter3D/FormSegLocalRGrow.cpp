@@ -1,5 +1,6 @@
 #pragma managed
 #include "FormSegLocalRGrow.h"
+#include "formutil.h"
 #include "FormMain.h"
 
 #pragma unmanaged
@@ -10,6 +11,8 @@
 using namespace RoiPainter3D;
 using namespace System::Runtime::InteropServices;
 
+
+
 static float SPIN_VALUE_RATE = 10.0f;
 
 void FormSegLocalRGrow::UpdateSliders()
@@ -17,8 +20,7 @@ void FormSegLocalRGrow::UpdateSliders()
   const int &activeSeedId = ModeSegLocalRGrow::GetInst()->m_activeseed_idx;
   const std::vector<LRGSeed> &seeds = ModeSegLocalRGrow::GetInst()->m_seeds;
 
-
-  //items 
+  //items
   if( activeSeedId < 0 ||  seeds.size() <= activeSeedId)
   {
     trackBar_minV  ->Hide();
@@ -47,7 +49,6 @@ void FormSegLocalRGrow::UpdateSliders()
     textBox_radius->Text = (s.m_radius).ToString();
   }
 }
-
 
 
 
@@ -105,23 +106,24 @@ void FormSegLocalRGrow::UpdateAllItems()
 }
 
 
+
 System::Void FormSegLocalRGrow::maskList_CellContentClick(
-    System::Object^  sender, 
-    System::Windows::Forms::DataGridViewCellEventArgs^ e) 
+    System::Object^  sender,
+    System::Windows::Forms::DataGridViewCellEventArgs^ e)
 {
 }
 
 
 
 System::Void FormSegLocalRGrow::maskList_SelectionChanged(
-    System::Object^  sender, 
-    System::EventArgs^  e) 
+    System::Object^  sender,
+    System::EventArgs^  e)
 {
   //maskList->Rows->Clear(); のタイミングで呼ばれてしまうので、その際は何もしない
   if (m_bListUpdating) return;
 
-  std::cout << "selection changed " 
-            << maskList->CurrentCell->RowIndex << " " 
+  std::cout << "selection changed "
+            << maskList->CurrentCell->RowIndex << " "
             << maskList->CurrentCell->ColumnIndex << "\n";
   ModeSegLocalRGrow::GetInst()->m_activeseed_idx = maskList->CurrentCell->RowIndex;
 
@@ -145,8 +147,8 @@ void FormSegLocalRGrow::SetSliderRange(float maxRadius, short minV, short maxV)
 
 
 System::Void FormSegLocalRGrow::btn_runLocalRGrow_Click(
-    System::Object^  sender, 
-    System::EventArgs^  e) 
+    System::Object^  sender,
+    System::EventArgs^  e)
 {
   ModeSegLocalRGrow::GetInst()->RunLocalRegionGrow();
   RedrawScene();
@@ -155,215 +157,254 @@ System::Void FormSegLocalRGrow::btn_runLocalRGrow_Click(
 
 
 System::Void FormSegLocalRGrow::btn_cancel_Click(
-    System::Object^  sender, 
-    System::EventArgs^  e) 
+    System::Object^  sender,
+    System::EventArgs^  e)
 {
   ModeSegLocalRGrow::GetInst()->CancelSegmentation();
   RedrawScene();
 }
 
 
+
 System::Void FormSegLocalRGrow::btn_finish_Click(
-    System::Object^  sender, 
-    System::EventArgs^  e) 
+    System::Object^  sender,
+    System::EventArgs^  e)
 {
   ModeSegLocalRGrow::GetInst()->FinishSegmentation();
   RedrawScene();
 }
 
 
+
 System::Void FormSegLocalRGrow::button_addforeseed_Click(
-    System::Object^  sender, 
+    System::Object^  sender,
     System::EventArgs^  e)
 {
   ModeSegLocalRGrow::GetInst()->AddNewSeed(true);
-  formSegLocalRGrow_updateAllItems();
+  FormSegLocalRGrow_updateAllItems();
   RedrawScene();
 }
+
 
 
 System::Void FormSegLocalRGrow::button_addbackseed_Click(
-    System::Object^  sender, 
+    System::Object^  sender,
     System::EventArgs^  e)
 {
   ModeSegLocalRGrow::GetInst()->AddNewSeed(false);
-  formSegLocalRGrow_updateAllItems();
+  FormSegLocalRGrow_updateAllItems();
   RedrawScene();
 }
-
 
 
 
 System::Void FormSegLocalRGrow::trackBar_minV_Scroll(
-    System::Object^  sender, 
-    System::EventArgs^  e) 
+    System::Object^  sender,
+    System::EventArgs^  e)
 {
-  m_trackbarscrolling = true;
+  m_item_updating = true;
 
   int val = trackBar_minV->Value;
   textBox_minV->Text = val.ToString();
 
   int  activeSeedId      = ModeSegLocalRGrow::GetInst()->m_activeseed_idx;
   std::vector<LRGSeed> &seeds = ModeSegLocalRGrow::GetInst()->m_seeds;
-  
+
   if( 0 <= activeSeedId && activeSeedId < seeds.size())
     seeds[activeSeedId].m_min_v = val;
 
-  m_trackbarscrolling = false;
+  m_item_updating = false;
 }
 
 
 
 System::Void FormSegLocalRGrow::trackBar_maxV_Scroll(
-    System::Object^  sender, 
-    System::EventArgs^  e) 
+    System::Object^  sender,
+    System::EventArgs^  e)
 {
-  m_trackbarscrolling = true;
+  m_item_updating = true;
   int val = trackBar_maxV->Value;
   textBox_maxV->Text = val.ToString();
 
   int &activeSeedId      = ModeSegLocalRGrow::GetInst()->m_activeseed_idx;
   std::vector<LRGSeed> &seeds = ModeSegLocalRGrow::GetInst()->m_seeds;
-  
+
   if( 0 <= activeSeedId && activeSeedId < seeds.size())
     seeds[activeSeedId].m_max_v = val;
-  m_trackbarscrolling = false;
+  m_item_updating = false;
 }
 
 
 
 System::Void FormSegLocalRGrow::trackBar_radius_Scroll(
-    System::Object^  sender, 
+    System::Object^  sender,
     System::EventArgs^  e)
 {
-  m_trackbarscrolling = true;
+  m_item_updating = true;
   float val = trackBar_radius->Value / SPIN_VALUE_RATE;
   textBox_radius->Text = val.ToString();
 
   int &activeSeedId      = ModeSegLocalRGrow::GetInst()->m_activeseed_idx;
   std::vector<LRGSeed> &seeds = ModeSegLocalRGrow::GetInst()->m_seeds;
-  
+
   if( 0 <= activeSeedId && activeSeedId < seeds.size())
     seeds[activeSeedId].m_radius = val;
 
   RedrawScene();
-  m_trackbarscrolling = false;
+  m_item_updating = false;
 }
 
 
 
-System::Void FormSegLocalRGrow::textBox_minV_TextChanged(
-    System::Object^  sender, 
-    System::EventArgs^  e) 
+void FormSegLocalRGrow::TextboxMinVChangedLeave(bool b_Leave)
 {
-  if (m_trackbarscrolling) return;
+  if (m_item_updating) return;
+  m_item_updating = true;
 
   int x;
-  if (Int32::TryParse(textBox_minV->Text, x)) 
+  if (Int32::TryParse(textBox_minV->Text, x))
   {
-    Crop( trackBar_minV->Minimum, trackBar_minV->Maximum, x);
-    textBox_minV->Text = (x).ToString();
-    
-    int minv = trackBar_minV->Minimum;
-    int maxv = trackBar_minV->Maximum;
-    trackBar_minV->Value = Crop( minv, maxv, x);
+    x = Crop(trackBar_minV->Minimum, trackBar_minV->Maximum, x);
+  }
+  else
+  {
+    x = trackBar_minV->Value;
+  }
+  trackBar_minV->Value = x;
+  if (b_Leave) textBox_minV->Text = x.ToString();
 
-    int  active_id         = ModeSegLocalRGrow::GetInst()->m_activeseed_idx;
-    std::vector<LRGSeed> &seeds = ModeSegLocalRGrow::GetInst()->m_seeds;
-    if( 0 <= active_id && active_id < seeds.size()) seeds[active_id].m_min_v = x;
-  }
-  else 
-  {
-    textBox_minV->Text = "0";
-    trackBar_minV->Value = 0;
-  }
+  int  active_id         = ModeSegLocalRGrow::GetInst()->m_activeseed_idx;
+  std::vector<LRGSeed> &seeds = ModeSegLocalRGrow::GetInst()->m_seeds;
+  if( 0 <= active_id && active_id < seeds.size()) seeds[active_id].m_min_v = x;
+
+  m_item_updating = false;
 }
 
 
-System::Void FormSegLocalRGrow::textBox_maxV_TextChanged(
-    System::Object^  sender, 
-    System::EventArgs^  e) 
+
+System::Void FormSegLocalRGrow::textBox_minV_TextChanged(System::Object^  sender, System::EventArgs^  e)
 {
-  if (m_trackbarscrolling) return;
+  TextboxMinVChangedLeave(false);
+}
+
+
+
+System::Void FormSegLocalRGrow::textBox_minV_Leave(System::Object^  sender, System::EventArgs^  e)
+{
+  TextboxMinVChangedLeave(true);
+}
+
+
+
+void FormSegLocalRGrow::TextboxMaxVChangedLeave(bool b_Leave)
+{
+  if (m_item_updating) return;
+  m_item_updating = true;
+
   int x;
-  if (Int32::TryParse(textBox_maxV->Text, x)) 
+  if (Int32::TryParse(textBox_maxV->Text, x))
   {
-    Crop( trackBar_maxV->Minimum, trackBar_maxV->Maximum, x);
-    textBox_maxV->Text = (x).ToString();
- 
-    int minv = trackBar_maxV->Minimum;
-    int maxv = trackBar_maxV->Maximum;
-    trackBar_maxV->Value = Crop( minv, maxv, x);;
-
-
-    
-    int  active_id         = ModeSegLocalRGrow::GetInst()->m_activeseed_idx;
-    std::vector<LRGSeed> &seeds = ModeSegLocalRGrow::GetInst()->m_seeds;
-    if( 0 <= active_id && active_id < seeds.size()) seeds[active_id].m_max_v = x;
+    x = Crop(trackBar_maxV->Minimum, trackBar_maxV->Maximum, x);
   }
-  else 
+  else
   {
-    textBox_maxV->Text = "0";
-    trackBar_maxV->Value = 0;
+    x = trackBar_maxV->Value;
   }
+  trackBar_maxV->Value = x;
+  if (b_Leave) textBox_maxV->Text = x.ToString();
+
+  int  active_id         = ModeSegLocalRGrow::GetInst()->m_activeseed_idx;
+  std::vector<LRGSeed> &seeds = ModeSegLocalRGrow::GetInst()->m_seeds;
+  if( 0 <= active_id && active_id < seeds.size()) seeds[active_id].m_max_v = x;
+
+  m_item_updating = false;
 }
 
 
-System::Void FormSegLocalRGrow::textBox_radius_TextChanged(
-    System::Object^  sender, 
-    System::EventArgs^  e)
+
+System::Void FormSegLocalRGrow::textBox_maxV_TextChanged(System::Object^  sender, System::EventArgs^  e)
 {
-  if (m_trackbarscrolling) return;
+  TextboxMaxVChangedLeave(false);
+}
 
-  float x_float;
-  if (float::TryParse(textBox_radius->Text, x_float)) 
+
+
+System::Void FormSegLocalRGrow::textBox_maxV_Leave(System::Object^  sender, System::EventArgs^  e)
+{
+  TextboxMaxVChangedLeave(true);
+}
+
+
+
+void FormSegLocalRGrow::TextboxRadiusChangedLeave(bool b_Leave)
+{
+  if (m_item_updating) return;
+  m_item_updating = true;
+
+  float x;
+  if (float::TryParse(textBox_radius->Text, x))
   {
-    int x = (int)( x_float * SPIN_VALUE_RATE);
-
-    Crop( trackBar_radius->Minimum, trackBar_radius->Maximum, x);
-    textBox_radius->Text = (x_float).ToString();
-    trackBar_radius->Value = x;
-
-    int  active_id         = ModeSegLocalRGrow::GetInst()->m_activeseed_idx;
-    std::vector<LRGSeed> &seeds = ModeSegLocalRGrow::GetInst()->m_seeds;
-    if( 0 <= active_id && active_id < seeds.size()) seeds[active_id].m_radius = x_float;
-    RedrawScene( true );
+    x = Crop(trackBar_radius->Minimum / SPIN_VALUE_RATE, trackBar_radius->Maximum / SPIN_VALUE_RATE, x);
   }
-  else 
+  else
   {
-    textBox_radius->Text = "1";
-    trackBar_radius->Value = 1;
+    x = trackBar_radius->Value / SPIN_VALUE_RATE;
   }
+  trackBar_radius->Value = (int)(x * SPIN_VALUE_RATE);
+  if (b_Leave) textBox_radius->Text = x.ToString();
+
+  int  active_id         = ModeSegLocalRGrow::GetInst()->m_activeseed_idx;
+  std::vector<LRGSeed> &seeds = ModeSegLocalRGrow::GetInst()->m_seeds;
+  if( 0 <= active_id && active_id < seeds.size()) seeds[active_id].m_radius = x;
+  RedrawScene(true);
+
+  m_item_updating = false;
+}
+
+
+
+System::Void FormSegLocalRGrow::textBox_radius_TextChanged(System::Object^  sender, System::EventArgs^  e)
+{
+  TextboxRadiusChangedLeave(false);
+}
+
+
+
+System::Void FormSegLocalRGrow::textBox_radius_Leave(System::Object^  sender, System::EventArgs^  e)
+{
+  TextboxRadiusChangedLeave(true);
+}
+
+
+
+// Enter キーで確定する（フォーカスを次のコントロールへ移し Leave を発生させる）
+System::Void FormSegLocalRGrow::TextBox_KeyDown(System::Object^  sender, System::Windows::Forms::KeyEventArgs^  e)
+{
+  if (e->KeyCode != System::Windows::Forms::Keys::Enter) return;
+  e->SuppressKeyPress = true;
+  this->SelectNextControl((System::Windows::Forms::Control^)sender, true, true, true, true);
 }
 
 
 
 System::Void FormSegLocalRGrow::m_btn_loadseeds_Click(
-    System::Object^  sender, 
+    System::Object^  sender,
     System::EventArgs^  e)
 {
-  OpenFileDialog^ dlg = gcnew OpenFileDialog();
-  dlg->Filter = "seed data (*.txt)|*.txt";
-  dlg->Multiselect = false;
-
-  if (dlg->ShowDialog() == System::Windows::Forms::DialogResult::Cancel) return;
-
-  IntPtr mptr = Marshal::StringToHGlobalAnsi(dlg->FileName);
-  std::string fname = static_cast<const char*>(mptr.ToPointer());
+  std::string fname;
+  if (!ShowOpenFileDlg("seed data (*.txt)|*.txt", fname)) return;
 
   ModeSegLocalRGrow::GetInst()->ImportSeedInfo(fname);
 }
 
 
+
 System::Void FormSegLocalRGrow::m_btn_saveseeds_Click(
-    System::Object^  sender, 
+    System::Object^  sender,
     System::EventArgs^  e)
 {
-  SaveFileDialog^ dlg = gcnew SaveFileDialog();
-  dlg->Filter = "seed data (*.txt)|*.txt";
-  if (dlg->ShowDialog() == System::Windows::Forms::DialogResult::Cancel) return;
-  IntPtr mptr  = Marshal::StringToHGlobalAnsi(dlg->FileName);
-  std::string fname = static_cast<const char*>(mptr.ToPointer());
-  
+  std::string fname;
+  if (!ShowSaveFileDlg("seed data (*.txt)|*.txt", fname)) return;
+
   ModeSegLocalRGrow::GetInst()->ExportSeedInfo(fname);
 }

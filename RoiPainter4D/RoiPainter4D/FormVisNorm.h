@@ -1,13 +1,16 @@
 #pragma once
 
-namespace RoiPainter4D {
 
+
+namespace RoiPainter4D {
   using namespace System;
   using namespace System::ComponentModel;
   using namespace System::Collections;
   using namespace System::Windows::Forms;
   using namespace System::Data;
   using namespace System::Drawing;
+
+
 
   /// <summary>
   /// FormVisNorm の概要
@@ -22,7 +25,7 @@ namespace RoiPainter4D {
       this->MaximizeBox = false;
     }
 
-  private: 
+  private:
     System::Windows::Forms::Label^  label1;
     System::Windows::Forms::Label^  label2;
     System::Windows::Forms::Label^  label3;
@@ -79,9 +82,9 @@ namespace RoiPainter4D {
       this->label2 = (gcnew System::Windows::Forms::Label());
       this->label6 = (gcnew System::Windows::Forms::Label());
       this->SuspendLayout();
-      // 
+      //
       // label1
-      // 
+      //
       this->label1->AutoSize = true;
       this->label1->Font = (gcnew System::Drawing::Font(L"メイリオ", 9.75F, System::Drawing::FontStyle::Bold, System::Drawing::GraphicsUnit::Point,
         static_cast<System::Byte>(128)));
@@ -90,9 +93,9 @@ namespace RoiPainter4D {
       this->label1->Size = System::Drawing::Size(100, 20);
       this->label1->TabIndex = 1;
       this->label1->Text = L"Volume Value";
-      // 
+      //
       // textBox_voxelvalue
-      // 
+      //
       this->textBox_voxelvalue->Font = (gcnew System::Drawing::Font(L"メイリオ", 9.75F, System::Drawing::FontStyle::Bold, System::Drawing::GraphicsUnit::Point,
         static_cast<System::Byte>(128)));
       this->textBox_voxelvalue->Location = System::Drawing::Point(105, 149);
@@ -100,9 +103,9 @@ namespace RoiPainter4D {
       this->textBox_voxelvalue->ReadOnly = true;
       this->textBox_voxelvalue->Size = System::Drawing::Size(100, 27);
       this->textBox_voxelvalue->TabIndex = 2;
-      // 
+      //
       // label5
-      // 
+      //
       this->label5->AutoSize = true;
       this->label5->Font = (gcnew System::Drawing::Font(L"メイリオ", 9.75F, System::Drawing::FontStyle::Bold, System::Drawing::GraphicsUnit::Point,
         static_cast<System::Byte>(0)));
@@ -112,9 +115,9 @@ namespace RoiPainter4D {
       this->label5->Size = System::Drawing::Size(194, 20);
       this->label5->TabIndex = 11;
       this->label5->Text = L"Wheel : move cross section";
-      // 
+      //
       // label4
-      // 
+      //
       this->label4->AutoSize = true;
       this->label4->Font = (gcnew System::Drawing::Font(L"メイリオ", 9.75F, System::Drawing::FontStyle::Bold, System::Drawing::GraphicsUnit::Point,
         static_cast<System::Byte>(0)));
@@ -124,9 +127,9 @@ namespace RoiPainter4D {
       this->label4->Size = System::Drawing::Size(178, 20);
       this->label4->TabIndex = 10;
       this->label4->Text = L"ctrl + L-drag : cut stroke";
-      // 
+      //
       // label3
-      // 
+      //
       this->label3->AutoSize = true;
       this->label3->Font = (gcnew System::Drawing::Font(L"メイリオ", 9.75F, System::Drawing::FontStyle::Bold, System::Drawing::GraphicsUnit::Point,
         static_cast<System::Byte>(0)));
@@ -136,9 +139,9 @@ namespace RoiPainter4D {
       this->label3->Size = System::Drawing::Size(171, 20);
       this->label3->TabIndex = 9;
       this->label3->Text = L"R-drag : Rotate Camera";
-      // 
+      //
       // label2
-      // 
+      //
       this->label2->AutoSize = true;
       this->label2->Font = (gcnew System::Drawing::Font(L"メイリオ", 9.75F, System::Drawing::FontStyle::Bold, System::Drawing::GraphicsUnit::Point,
         static_cast<System::Byte>(0)));
@@ -148,9 +151,9 @@ namespace RoiPainter4D {
       this->label2->Size = System::Drawing::Size(166, 20);
       this->label2->TabIndex = 8;
       this->label2->Text = L"M-drag : Zoom Camera";
-      // 
+      //
       // label6
-      // 
+      //
       this->label6->AutoSize = true;
       this->label6->Font = (gcnew System::Drawing::Font(L"メイリオ", 9.75F, System::Drawing::FontStyle::Bold, System::Drawing::GraphicsUnit::Point,
         static_cast<System::Byte>(0)));
@@ -160,9 +163,9 @@ namespace RoiPainter4D {
       this->label6->Size = System::Drawing::Size(183, 20);
       this->label6->TabIndex = 7;
       this->label6->Text = L"L-drag : translate camera";
-      // 
+      //
       // FormVisNorm
-      // 
+      //
       this->AutoScaleDimensions = System::Drawing::SizeF(6, 12);
       this->AutoScaleMode = System::Windows::Forms::AutoScaleMode::Font;
       this->ClientSize = System::Drawing::Size(221, 195);
@@ -177,15 +180,15 @@ namespace RoiPainter4D {
       this->Text = L"FormVisNorm";
       this->ResumeLayout(false);
       this->PerformLayout();
-
     }
 #pragma endregion
   };
 
-  inline void formVisNorm_Show() { FormVisNorm::GetInst()->Show(); }
-  inline void formVisNorm_Hide() { FormVisNorm::GetInst()->Hide(); }
-  inline void formVisNorm_setVoxelVis(short v){
+
+
+  inline void FormVisNorm_Show() { FormVisNorm::GetInst()->Show(); }
+  inline void FormVisNorm_Hide() { FormVisNorm::GetInst()->Hide(); }
+  inline void FormVisNorm_setVoxelVis(short v){
     FormVisNorm::GetInst()->setVolumeValVis(v);
   }
-
 }

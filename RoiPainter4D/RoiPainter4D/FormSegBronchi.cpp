@@ -1,5 +1,6 @@
 #pragma managed
 #include "FormSegBronchi.h"
+#include "formutil.h"
 #include "FormVisParam.h"
 #include "FormMain.h"
 
@@ -11,7 +12,6 @@
 
 using namespace System::Runtime::InteropServices;
 using namespace RoiPainter4D;
-
 
 
 
@@ -31,33 +31,27 @@ void RoiPainter4D::FormSegBronchi::InitAllItems(int vol_min, int vol_max)
 }
 
 
+
 System::Void RoiPainter4D::FormSegBronchi::file_loadCp_Click(System::Object^ sender, System::EventArgs^ e)
 {
-  OpenFileDialog^ dlg = gcnew OpenFileDialog();
-  dlg->Filter = "load cp file (*.txt;)|*.txt;";
-  dlg->Multiselect = false;
-  if (dlg->ShowDialog() == System::Windows::Forms::DialogResult::Cancel) return;
-
-  IntPtr mptr = Marshal::StringToHGlobalAnsi(dlg->FileName);
-  std::string fname = static_cast<const char*>(mptr.ToPointer());
+  std::string fname;
+  if (!ShowOpenFileDlg("load cp file (*.txt;)|*.txt;", fname)) return;
   ModeSegBronchi::GetInst()->LoadCp(fname);
 
   return System::Void();
 }
 
 
+
 System::Void RoiPainter4D::FormSegBronchi::file_saveCp_Click(System::Object^ sender, System::EventArgs^ e)
 {
-  SaveFileDialog^ dlg = gcnew SaveFileDialog();
-  dlg->Filter = "save path file (*.txt;)|*.txt;";
-  if (dlg->ShowDialog() == System::Windows::Forms::DialogResult::Cancel) return;
-
-  IntPtr mptr = Marshal::StringToHGlobalAnsi(dlg->FileName);
-  std::string fname = static_cast<const char*>(mptr.ToPointer());
+  std::string fname;
+  if (!ShowSaveFileDlg("save path file (*.txt;)|*.txt;", fname)) return;
   ModeSegBronchi::GetInst()->SaveCp(fname);
 
   return System::Void();
 }
+
 
 
 System::Void RoiPainter4D::FormSegBronchi::copyPrevFrameButton_Click(System::Object^ sender, System::EventArgs^ e)
@@ -68,7 +62,8 @@ System::Void RoiPainter4D::FormSegBronchi::copyPrevFrameButton_Click(System::Obj
 }
 
 
-System::Void RoiPainter4D::FormSegBronchi::upControllPointSize_buttonClick(System::Object^ sender, System::EventArgs^ e)
+
+System::Void RoiPainter4D::FormSegBronchi::upControlPointSize_buttonClick(System::Object^ sender, System::EventArgs^ e)
 {
   ModeSegBronchi::GetInst()->UpControlPointSize();
 
@@ -76,12 +71,14 @@ System::Void RoiPainter4D::FormSegBronchi::upControllPointSize_buttonClick(Syste
 }
 
 
-System::Void RoiPainter4D::FormSegBronchi::downControllPointSize_buttonClick(System::Object^ sender, System::EventArgs^ e)
+
+System::Void RoiPainter4D::FormSegBronchi::downControlPointSize_buttonClick(System::Object^ sender, System::EventArgs^ e)
 {
   ModeSegBronchi::GetInst()->DownControlPointSize();
 
   return System::Void();
 }
+
 
 
 System::Void RoiPainter4D::FormSegBronchi::upPathWidth_buttonClick(System::Object^ sender, System::EventArgs^ e)
@@ -92,12 +89,14 @@ System::Void RoiPainter4D::FormSegBronchi::upPathWidth_buttonClick(System::Objec
 }
 
 
+
 System::Void RoiPainter4D::FormSegBronchi::downPathWidth_buttonClick(System::Object^ sender, System::EventArgs^ e)
 {
   ModeSegBronchi::GetInst()->DownPathWidth();
 
   return System::Void();
 }
+
 
 
 System::Void RoiPainter4D::FormSegBronchi::runCurrentFrameRGrow_buttonClick(System::Object^ sender, System::EventArgs^ e)
@@ -122,8 +121,9 @@ System::Void RoiPainter4D::FormSegBronchi::runCurrentFrameRGrow_buttonClick(Syst
     return;
   }
 
-  ModeSegBronchi::GetInst()->RunOneFrameRegionGrow(thresh_minmax_fl, formVisParam_getframeI(), former_age, latter_age, Growth_width_layer, RGrow_layer);
+  ModeSegBronchi::GetInst()->RunOneFrameRegionGrow(thresh_minmax_fl, FormVisParam_getframeI(), former_age, latter_age, Growth_width_layer, RGrow_layer);
 }
+
 
 
 System::Void RoiPainter4D::FormSegBronchi::finishSegmentation_buttonClick(System::Object^ sender, System::EventArgs^ e)
@@ -134,91 +134,108 @@ System::Void RoiPainter4D::FormSegBronchi::finishSegmentation_buttonClick(System
 }
 
 
-System::Void RoiPainter4D::FormSegBronchi::minThresholdTextBox_TextChanged(System::Object^ sender, System::EventArgs^ e)
+
+void RoiPainter4D::FormSegBronchi::TextboxMinThresholdChangedLeave(bool b_Leave)
 {
   int x;
   if (Int32::TryParse(minThreshold_textBox->Text, x))
   {
-    if (x < minThreshold_trackBar->Minimum)
-    {
-      x = minThreshold_trackBar->Minimum;
-      minThreshold_textBox->Text = x.ToString();
-    }
-    else if (x > minThreshold_trackBar->Maximum)
-    {
-      x = minThreshold_trackBar->Maximum;
-      minThreshold_textBox->Text = x.ToString();
-    }
-    minThreshold_trackBar->Value = x;
-  }
-  else if (minThreshold_textBox->Text == "-")
-  {
-    x = 0;
+    x = Crop(minThreshold_trackBar->Minimum, minThreshold_trackBar->Maximum, x);
   }
   else
   {
-    minThreshold_textBox->Text = "0";
-    minThreshold_trackBar->Value = 0;
+    x = minThreshold_trackBar->Value;
   }
+  minThreshold_trackBar->Value = x;
+  if (b_Leave) minThreshold_textBox->Text = x.ToString();
 }
 
 
-System::Void RoiPainter4D::FormSegBronchi::maxThresholdFormerTextBox_textChanged(System::Object^ sender, System::EventArgs^ e)
+
+System::Void RoiPainter4D::FormSegBronchi::minThresholdTextBox_TextChanged(System::Object^  sender, System::EventArgs^  e)
+{
+  TextboxMinThresholdChangedLeave(false);
+}
+
+
+
+System::Void RoiPainter4D::FormSegBronchi::minThresholdTextBox_Leave(System::Object^  sender, System::EventArgs^  e)
+{
+  TextboxMinThresholdChangedLeave(true);
+}
+
+
+
+void RoiPainter4D::FormSegBronchi::TextboxMaxThresholdFormerChangedLeave(bool b_Leave)
 {
   int x;
   if (Int32::TryParse(maxThresholdFormer_textBox->Text, x))
   {
-    if (x < maxThresholdFormer_trackBar->Minimum)
-    {
-      x = maxThresholdFormer_trackBar->Minimum;
-      maxThresholdFormer_textBox->Text = x.ToString();
-    }
-    else if (x > maxThresholdFormer_trackBar->Maximum)
-    {
-      x = maxThresholdFormer_trackBar->Maximum;
-      maxThresholdFormer_textBox->Text = x.ToString();
-    }
-    maxThresholdFormer_trackBar->Value = x;
-  }
-  else if (maxThresholdFormer_textBox->Text == "-")
-  {
-    x = 0;
+    x = Crop(maxThresholdFormer_trackBar->Minimum, maxThresholdFormer_trackBar->Maximum, x);
   }
   else
   {
-    maxThresholdFormer_textBox->Text = "0";
-    maxThresholdFormer_trackBar->Value = 0;
+    x = maxThresholdFormer_trackBar->Value;
   }
+  maxThresholdFormer_trackBar->Value = x;
+  if (b_Leave) maxThresholdFormer_textBox->Text = x.ToString();
 }
 
 
-System::Void RoiPainter4D::FormSegBronchi::maxThresholdLatterTextBox_textChanged(System::Object^ sender, System::EventArgs^ e)
+
+System::Void RoiPainter4D::FormSegBronchi::maxThresholdFormerTextBox_textChanged(System::Object^  sender, System::EventArgs^  e)
+{
+  TextboxMaxThresholdFormerChangedLeave(false);
+}
+
+
+
+System::Void RoiPainter4D::FormSegBronchi::maxThresholdFormerTextBox_Leave(System::Object^  sender, System::EventArgs^  e)
+{
+  TextboxMaxThresholdFormerChangedLeave(true);
+}
+
+
+
+void RoiPainter4D::FormSegBronchi::TextboxMaxThresholdLatterChangedLeave(bool b_Leave)
 {
   int x;
   if (Int32::TryParse(maxThresholdLatter_textBox->Text, x))
   {
-    if (x < maxThresholdLatter_trackBar->Minimum)
-    {
-      x = maxThresholdLatter_trackBar->Minimum;
-      maxThresholdLatter_textBox->Text = x.ToString();
-    }
-    else if (x > maxThresholdLatter_trackBar->Maximum)
-    {
-      x = maxThresholdLatter_trackBar->Maximum;
-      maxThresholdLatter_textBox->Text = x.ToString();
-    }
-    maxThresholdLatter_trackBar->Value = x;
-  }
-  else if (maxThresholdLatter_textBox->Text == "-")
-  {
-    x = 0;
+    x = Crop(maxThresholdLatter_trackBar->Minimum, maxThresholdLatter_trackBar->Maximum, x);
   }
   else
   {
-    maxThresholdLatter_textBox->Text = "0";
-    maxThresholdLatter_trackBar->Value = 0;
+    x = maxThresholdLatter_trackBar->Value;
   }
+  maxThresholdLatter_trackBar->Value = x;
+  if (b_Leave) maxThresholdLatter_textBox->Text = x.ToString();
 }
+
+
+
+System::Void RoiPainter4D::FormSegBronchi::maxThresholdLatterTextBox_textChanged(System::Object^  sender, System::EventArgs^  e)
+{
+  TextboxMaxThresholdLatterChangedLeave(false);
+}
+
+
+
+System::Void RoiPainter4D::FormSegBronchi::maxThresholdLatterTextBox_Leave(System::Object^  sender, System::EventArgs^  e)
+{
+  TextboxMaxThresholdLatterChangedLeave(true);
+}
+
+
+
+// Enter キーで確定する（フォーカスを次のコントロールへ移し Leave を発生させる）
+System::Void RoiPainter4D::FormSegBronchi::TextBox_KeyDown(System::Object^  sender, System::Windows::Forms::KeyEventArgs^  e)
+{
+  if (e->KeyCode != System::Windows::Forms::Keys::Enter) return;
+  e->SuppressKeyPress = true;
+  this->SelectNextControl((System::Windows::Forms::Control^)sender, true, true, true, true);
+}
+
 
 
 System::Void RoiPainter4D::FormSegBronchi::minThreshold_Scroll(System::Object^ sender, System::EventArgs^ e)
@@ -227,11 +244,15 @@ System::Void RoiPainter4D::FormSegBronchi::minThreshold_Scroll(System::Object^ s
   minThreshold_textBox->Refresh();
 }
 
+
+
 System::Void RoiPainter4D::FormSegBronchi::maxThresholdFormer_Scroll(System::Object^ sender, System::EventArgs^ e)
 {
   maxThresholdFormer_textBox->Text = maxThresholdFormer_trackBar->Value.ToString();
   maxThresholdFormer_textBox->Refresh();
 }
+
+
 
 System::Void RoiPainter4D::FormSegBronchi::maxThresholdLatter_Scroll(System::Object^ sender, System::EventArgs^ e)
 {
@@ -239,15 +260,21 @@ System::Void RoiPainter4D::FormSegBronchi::maxThresholdLatter_Scroll(System::Obj
   maxThresholdLatter_textBox->Refresh();
 }
 
+
+
 System::Void RoiPainter4D::FormSegBronchi::isRendTreeStructure_CheckedChange(System::Object^ sender, System::EventArgs^ e)
 {
-  formMain_RedrawMainPanel();
+  FormMain_RedrawMainPanel();
 }
+
+
 
 System::Void RoiPainter4D::FormSegBronchi::isRendPath_CheckedChange(System::Object^ sender, System::EventArgs^ e)
 {
-  formMain_RedrawMainPanel();
+  FormMain_RedrawMainPanel();
 }
+
+
 
 System::Void RoiPainter4D::FormSegBronchi::MoveCpMode_CheckedChanged(System::Object^ sender, System::EventArgs^ e)
 {
@@ -255,5 +282,5 @@ System::Void RoiPainter4D::FormSegBronchi::MoveCpMode_CheckedChanged(System::Obj
   {
     ModeSegBronchi::GetInst()->ClearSelectedCp();
   }
-  formMain_RedrawMainPanel();
+  FormMain_RedrawMainPanel();
 }

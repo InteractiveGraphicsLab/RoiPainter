@@ -13,21 +13,24 @@
 
 #pragma unmanaged
 
-
-
 using namespace RoiPainter3D;
 
 
-ModeVisMask::ModeVisMask() 
+
+ModeVisMask::ModeVisMask()
 {
   std::cout << "ModeVisMask const...----------------------\n";
   m_bL = m_bR = m_bM = false;
   std::cout << "ModeVisMask DONE -------------------------\n";
 }
 
+
+
 ModeVisMask::~ModeVisMask()
 {
 }
+
+
 
 bool ModeVisMask::CanLeaveMode()
 {
@@ -39,11 +42,11 @@ bool ModeVisMask::CanLeaveMode()
 void ModeVisMask::StartMode()
 {
   m_bL = m_bR = m_bM = false;
-  formVisMask_Show();
-  formVisMask_updateList();
+  FormVisMask_Show();
+  FormVisMask_updateList();
 
-  //Lock/Unlock pitch box 
-  formVisParam_UnlockPitchBox();
+  //Lock/Unlock pitch box
+  FormVisParam_UnlockPitchBox();
 }
 
 
@@ -53,7 +56,7 @@ void ModeVisMask::StartMode()
 void ModeVisMask::LBtnDown(const EVec2i &p, OglForCLI *ogl)
 {
   m_bL = true;
-  
+
   if (IsCtrKeyOn())
   {
     m_stroke.clear();
@@ -63,9 +66,10 @@ void ModeVisMask::LBtnDown(const EVec2i &p, OglForCLI *ogl)
   ogl->BtnDown_Trans(p);
 }
 
+
+
 void ModeVisMask::LBtnUp(const EVec2i &p, OglForCLI *ogl)
 {
-
   if (m_bDrawStr)
   {
     EVec3f cube = ImageCore::GetInst()->GetCuboid();
@@ -73,16 +77,20 @@ void ModeVisMask::LBtnUp(const EVec2i &p, OglForCLI *ogl)
   }
   m_bL = false;
   m_bDrawStr = false;
-  
+
   ogl->BtnUp();
   RedrawScene();
 }
+
+
 
 void ModeVisMask::RBtnDown(const EVec2i &p, OglForCLI *ogl)
 {
   m_bR = true;
   ogl->BtnDown_Rot(p);
 }
+
+
 
 void ModeVisMask::RBtnUp(const EVec2i &p, OglForCLI *ogl)
 {
@@ -92,11 +100,14 @@ void ModeVisMask::RBtnUp(const EVec2i &p, OglForCLI *ogl)
 }
 
 
+
 void ModeVisMask::MBtnDown(const EVec2i &p, OglForCLI *ogl)
 {
   m_bM = true;
   ogl->BtnDown_Zoom(p);
 }
+
+
 
 void ModeVisMask::MBtnUp(const EVec2i &p, OglForCLI *ogl)
 {
@@ -104,6 +115,7 @@ void ModeVisMask::MBtnUp(const EVec2i &p, OglForCLI *ogl)
   ogl->BtnUp();
   RedrawScene(false);
 }
+
 
 
 void ModeVisMask::LBtnDclk(const EVec2i &p, OglForCLI *ogl) {}
@@ -127,6 +139,7 @@ void ModeVisMask::MouseMove(const EVec2i &p, OglForCLI *ogl)
 }
 
 
+
 void ModeVisMask::MouseWheel(const EVec2i &p, short z_delta, OglForCLI *ogl)
 {
   if( !PickToMoveCrossSecByWheeling(p, ogl, z_delta ) )
@@ -138,16 +151,12 @@ void ModeVisMask::MouseWheel(const EVec2i &p, short z_delta, OglForCLI *ogl)
 }
 
 
+
 void ModeVisMask::KeyDown(int nChar) {}
 void ModeVisMask::KeyUp(int nChar) {}
 
-
-
-
-
-
 void ModeVisMask::DrawScene(
-    const EVec3f &cam_pos, 
+    const EVec3f &cam_pos,
     const EVec3f &cam_cnt)
 {
   ImageCore::GetInst()->UpdateOGLMaskColorImg();
@@ -158,9 +167,9 @@ void ModeVisMask::DrawScene(
   DrawCrsSec_Mask();
   ImageCore::GetInst()->DrawMaskSurfaces();
 
-  if ( formVisParam_bRendVol() )
+  if ( FormVisParam_bRendVol() )
   {
-    const bool b_manip = formVisParam_bOnManip() || m_bL || m_bR || m_bM;
+    const bool b_manip = FormVisParam_bOnManip() || m_bL || m_bR || m_bM;
     DrawVolume_Mask(cam_pos, cam_cnt, b_manip);
   }
 }

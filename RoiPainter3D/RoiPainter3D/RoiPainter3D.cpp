@@ -35,18 +35,18 @@ int main()
   ModeCore  ::GetInst();
   ImageCore ::GetInst();
 
-  ModeVisMask::getInst();
-  ModeVisNormal::getInst();
+  ModeVisMask::GetInst();
+  ModeVisNormal::GetInst();
   ModeSegRGrow::GetInst();
-  ModeSegGCut::getInst();
+  ModeSegGCut::GetInst();
   ModeSegLocalRGrow::GetInst();
   ModeSegVoxelPaint::GetInst();
   ModeRefStrokeTrim::GetInst();
   ModeRefSplitByPlane::GetInst();
 
-  std::cout << "FormMain::getInst()->ShowDialog() \n";
-  FormMain::getInst()->ShowDialog();
-  std::cout << "FormMain::getInst()->ShowDialog() DONE\n";
+  std::cout << "FormMain::GetInst()->ShowDialog() \n";
+  FormMain::GetInst()->ShowDialog();
+  std::cout << "FormMain::GetInst()->ShowDialog() DONE\n";
 
   return 0;
 }

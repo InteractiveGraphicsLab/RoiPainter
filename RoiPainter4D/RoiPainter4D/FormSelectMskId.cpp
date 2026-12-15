@@ -5,10 +5,11 @@
 #include <iostream>
 #include <string>
 #include <vector>
-#include "ImageCore.h" 
+#include "ImageCore.h"
 #pragma managed
 
 using namespace RoiPainter4D;
+
 
 
 System::Void FormSelectMskId::initList() {
@@ -37,7 +38,6 @@ System::Void FormSelectMskId::initList() {
     //if (i == maskSelectedId) checkbox_lock->CheckState = maskData[i].m_b_locked ? CheckState::Checked : CheckState::Unchecked;
   }
 
-
   this->Update();
   this->Invalidate();
 
@@ -50,8 +50,6 @@ System::Void FormSelectMskId::initList() {
   this->Invalidate();
 
   m_bListInit = false;
-
-
 }
 
 
@@ -62,6 +60,4 @@ System::Void FormSelectMskId::maskList_SelectionChanged(System::Object^  sender,
 
   std::cout << "selection changed " << maskList->CurrentCell->RowIndex << " " << maskList->CurrentCell->ColumnIndex << "\n";
   m_activeId = maskList->CurrentCell->RowIndex;
-
-
 }

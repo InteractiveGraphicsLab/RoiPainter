@@ -3,13 +3,12 @@
 #include "ModeInterface.h"
 
 #include "ImageCore.h"
-#include "CrssecCore.h" 
-#include "tmesh.h" 
+#include "CrssecCore.h"
+#include "tmesh.h"
 
 #pragma managed
-#include "FormVisParam.h" 
+#include "FormVisParam.h"
 #pragma unmanaged
-
 
 using namespace RoiPainter3D;
 
@@ -18,7 +17,7 @@ using namespace RoiPainter3D;
 void BindAllVolumes()
 {
   //bind volumes ---------------------------------------
-  const bool image_interpolation = formVisParam_doInterpolation();
+  const bool image_interpolation = FormVisParam_doInterpolation();
   glActiveTextureARB(GL_TEXTURE0);
   ImageCore::GetInst()->m_vol.BindOgl(image_interpolation);
   glActiveTextureARB(GL_TEXTURE1);
@@ -28,12 +27,13 @@ void BindAllVolumes()
   glActiveTextureARB(GL_TEXTURE3);
   ImageCore::GetInst()->m_vol_mask.BindOgl(false);
   glActiveTextureARB(GL_TEXTURE4);
-  formVisParam_bindTfImg();
+  FormVisParam_bindTfImg();
   glActiveTextureARB(GL_TEXTURE5);
-  formVisParam_bindPsuImg();
+  FormVisParam_bindPsuImg();
   glActiveTextureARB(GL_TEXTURE6);
   ImageCore::GetInst()->m_img_maskcolor.BindOgl(false);
 }
+
 
 
 ///////////////////////////////////////////////////////////
@@ -46,12 +46,14 @@ void DrawCrossSections(GlslShaderCrsSec &shader)
 
   glColor3d(1, 1, 1);
   shader.Bind(0, 1, 2, 3, 6, reso, false, !IsSpaceKeyOn());
-  const bool b_xy = formVisParam_bPlaneXY();
-  const bool b_yz = formVisParam_bPlaneYZ();
+  const bool b_xy = FormVisParam_bPlaneXY();
+  const bool b_yz = FormVisParam_bPlaneYZ();
   const bool b_zx = FormVisParam_bPlaneZX();
   CrssecCore::DrawCrssec(b_xy, b_yz, b_zx, cuboid);
   shader.Unbind();
 }
+
+
 
 void DrawCrsSec_Standard()
 {
@@ -59,11 +61,15 @@ void DrawCrsSec_Standard()
   DrawCrossSections(shader);
 }
 
+
+
 void DrawCrsSec_Segmentation()
 {
   static GlslShaderCrsSec shader("shader/crssecVtx.glsl", "shader/crssecFlg_Seg.glsl");
   DrawCrossSections(shader);
 }
+
+
 
 void DrawCrsSec_Mask()
 {
@@ -71,9 +77,11 @@ void DrawCrsSec_Mask()
   DrawCrossSections(shader);
 }
 
+
+
 void DrawCrsSec_LocalRegionGrow()
 {
-  //255 --> Red, 2 --> Blue 
+  //255 --> Red, 2 --> Blue
   static GlslShaderCrsSec shader("shader/crssecVtx.glsl", "shader/crssecFlg_LRG.glsl");
   DrawCrossSections(shader);
 }
@@ -93,9 +101,9 @@ void DrawSuface_Segmenation(const TMesh& mesh)
 }
 
 
+
 ///////////////////////////////////////////////////////////
 //draw volume by slicing
-
 
 void DrawVolume(
   GlslShaderVolume &shader,
@@ -106,10 +114,10 @@ void DrawVolume(
   const EVec3f cuboid = ImageCore::GetInst()->GetCuboid();
   const EVec3i reso = ImageCore::GetInst()->GetResolution();
 
-  const bool  b_pse = formVisParam_bDoPsued();
-  const float alpha = formVisParam_getAlpha();
-  const bool  b_roi = formVisParam_GetOtherROI();
-  const int   n_slice = (int)((b_coarse_render ? ONMOVE_SLICE_RATE : 1.0) * formVisParam_getSliceNum());
+  const bool  b_pse = FormVisParam_bDoPseudo();
+  const float alpha = FormVisParam_getAlpha();
+  const bool  b_roi = FormVisParam_GetOtherROI();
+  const int   n_slice = (int)((b_coarse_render ? ONMOVE_SLICE_RATE : 1.0) * FormVisParam_getSliceNum());
 
   glDisable(GL_DEPTH_TEST);
   glEnable(GL_BLEND);
@@ -123,13 +131,15 @@ void DrawVolume(
 
 
 void DrawVolume_Standard(
-  const EVec3f& cam_pos, 
+  const EVec3f& cam_pos,
   const EVec3f& cam_cnt,
   bool b_coarse_render)
 {
   static GlslShaderVolume shader("shader/volVtx.glsl", "shader/volFlg.glsl");
   DrawVolume(shader, cam_pos, cam_cnt, b_coarse_render);
 }
+
+
 
 void DrawVolume_Segmentation(
   const EVec3f& cam_pos,
@@ -140,26 +150,28 @@ void DrawVolume_Segmentation(
   DrawVolume(shader, cam_pos, cam_cnt, b_coarse_render);
 }
 
+
+
 void DrawVolume_Mask(
-    const EVec3f& cam_pos, 
-    const EVec3f& cam_cnt, 
+    const EVec3f& cam_pos,
+    const EVec3f& cam_cnt,
     bool b_coarse_render)
 {
   static GlslShaderVolume shader("shader/volVtx.glsl", "shader/volFlg_Msk.glsl");
   DrawVolume(shader, cam_pos, cam_cnt, b_coarse_render);
 }
 
+
+
 void DrawVolume_LocalRegionGrow(
   const EVec3f& cam_pos,
   const EVec3f& cam_cnt,
   bool b_coarse_render)
 {
-  //255 --> Red, 2 --> Blue 
+  //255 --> Red, 2 --> Blue
   static GlslShaderVolume shader("shader/volVtx.glsl", "shader/volFlg_LRG.glsl");
   DrawVolume(shader, cam_pos, cam_cnt, b_coarse_render);
 }
-
-
 
 
 
@@ -177,16 +189,18 @@ CRSSEC_ID PickCrsSec(const CRSSEC_ID trgt_id, const EVec3f& ray_pos, const EVec3
 }
 
 
+
 CRSSEC_ID PickCrssec(const EVec3f& ray_pos, const EVec3f& ray_dir, EVec3f* pos)
 {
   const EVec3f cuboid = ImageCore::GetInst()->GetCuboid();
   const EVec3i reso = ImageCore::GetInst()->GetResolution();
   const EVec3f pitch = ImageCore::GetInst()->GetPitch();
-  const bool   b_xy = formVisParam_bPlaneXY();
-  const bool   b_yz = formVisParam_bPlaneYZ();
+  const bool   b_xy = FormVisParam_bPlaneXY();
+  const bool   b_yz = FormVisParam_bPlaneYZ();
   const bool   b_zx = FormVisParam_bPlaneZX();
   return CrssecCore::PickCrssec(b_xy, b_yz, b_zx, true, cuboid, ray_pos, ray_dir, *pos);
 }
+
 
 
 CRSSEC_ID PickCrsSec(const EVec3f& ray_pos, const EVec3f& ray_dir, EVec3f* pos, const bool b_xy, const bool b_yz, const bool b_zx)
@@ -196,6 +210,7 @@ CRSSEC_ID PickCrsSec(const EVec3f& ray_pos, const EVec3f& ray_dir, EVec3f* pos, 
   const EVec3f pitch = ImageCore::GetInst()->GetPitch();
   return CrssecCore::PickCrssec(b_xy, b_yz, b_zx, true, cuboid, ray_pos, ray_dir, *pos);
 }
+
 
 
 //pickingに成功したら そのcross sectionを動かして trueを返す

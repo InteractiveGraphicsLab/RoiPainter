@@ -7,12 +7,13 @@
 #include <vector>
 
 
+
 //-----------------------------------------------
-// (*) User Interface 
-// shift + L DoubleClick : Place/Remove Sphere 
-// shift + L drag        : move sphere or modify sphere radius 
+// (*) User Interface
+// shift + L DoubleClick : Place/Remove Sphere
+// shift + L drag        : move sphere or modify sphere radius
 // The position of sphere will be interpolated along the time line
-// 
+//
 // (*) vol_flg[i]
 // 0   : not the target
 // 1   : backgroupd
@@ -23,8 +24,8 @@ class SphereSeed4D
 {
   //vectorでframe数分だけ管理する
   std::vector<float > m_radius  ;
-  std::vector<EVec3f> m_position; 
-  std::vector<EVec2i> m_thresh  ; 
+  std::vector<EVec3f> m_position;
+  std::vector<EVec2i> m_thresh  ;
   std::vector<bool  > m_b_edit  ; // [i] = 1 なら i-th frameにおいて半径・閾値・位置のどれかがユーザにより編集された
 
 public:
@@ -44,10 +45,10 @@ public:
     }
   }
 
-  SphereSeed4D( 
-    std::vector<float > radius, 
-    std::vector<EVec3f> position, 
-    std::vector<EVec2i> thresh  , 
+  SphereSeed4D(
+    std::vector<float > radius,
+    std::vector<EVec3f> position,
+    std::vector<EVec2i> thresh  ,
     std::vector<bool  > bedit )
   {
     m_position = position;
@@ -67,7 +68,6 @@ public:
     m_thresh    = src.m_thresh;
   }
 
-
   //setter
   void SetPosition ( int frame_idx, EVec3f pos   ){ m_position[frame_idx]    = pos;  }
   void SetRadius   ( int frame_idx, float  rad   ){ m_radius  [frame_idx]    = (rad <= 0.0f ) ? 0.000001f : rad;}
@@ -78,8 +78,8 @@ public:
 
   EVec3f GetPosition(int frame_idx) const
   {
-	  if ( frame_idx < 0 || frame_idx >= m_position.size()) return EVec3f(0,0,0);
-	  else return m_position[frame_idx];
+    if ( frame_idx < 0 || frame_idx >= m_position.size()) return EVec3f(0,0,0);
+    else return m_position[frame_idx];
   }
 
   float GetRadius(int frame_idx) const
@@ -90,26 +90,26 @@ public:
 
   EVec2i GetThreshold(int frame_idx) const
   {
-	  if ( frame_idx < 0 || frame_idx >= m_thresh.size() ) return EVec2i(0,0);
-	  else return m_thresh[frame_idx];
+    if ( frame_idx < 0 || frame_idx >= m_thresh.size() ) return EVec2i(0,0);
+    else return m_thresh[frame_idx];
   }
 
   bool GetIsEdit( int frame_idx ) const
   {
-	  if ( frame_idx < 0 || frame_idx >= m_b_edit.size() ) return false;
-	  else return m_b_edit[frame_idx];
+    if ( frame_idx < 0 || frame_idx >= m_b_edit.size() ) return false;
+    else return m_b_edit[frame_idx];
   }
 };
 
 
 
-// Local Region Growing with SPHEREs 
+// Local Region Growing with SPHEREs
 // ModeSegBolus supports Local Region Growing with Curved Cylinder
 
 class ModeSegLocalRGrow : public ModeInterface
 {
   std::vector<SphereSeed4D> m_seeds;
-  
+
   TMesh m_unitsphere;
   float m_cp_radius;
 
@@ -166,9 +166,9 @@ public:
   void SelectSeed_RunInterpolation();
 
   const std::vector<SphereSeed4D>& getSeedList() { return m_seeds; }
-  
+
   void RunSeedInterpolation(int trgt_seed_id);
-  
+
   void RunLocalRegionGrow_Allframe();
   void RunLocalRegionGrow_OnlyCurrentFrame();
 
@@ -176,6 +176,7 @@ private:
   int  PickSeeds(const EVec3f &rayP, const EVec3f &rayD);//シードをつまんで動かす関数
   void RunLocalRegionGrow_OnlyTrgtFrame(int trgt_frame_idx);
 };
+
 
 
 #endif

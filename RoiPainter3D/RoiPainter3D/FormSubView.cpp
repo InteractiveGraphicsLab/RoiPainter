@@ -12,13 +12,15 @@
 
 #pragma managed
 
-
 using namespace RoiPainter3D;
+
+
 
 FormSubView::FormSubView(FORM_SUB_ID id) : m_form_id(id)
 {
   //std::cout << "FormSubView  " << (int) id << "!!!!!!!!!!!!!!!\n";
-	InitializeComponent();
+  InitializeComponent();
+  this->ControlBox = false;
   m_cam = new OglCameraParam();
 
   if ( id == FORM_SUB_ID::FSI_X)
@@ -29,7 +31,6 @@ FormSubView::FormSubView(FORM_SUB_ID id) : m_form_id(id)
     m_cam->Set( EVec3f(0,0,10), EVec3f(0,0,0), EVec3f(0,1,0));
 
   m_dc = GetDC((HWND)m_panel->Handle.ToPointer());
-
 
   static PIXELFORMATDESCRIPTOR pfd =
   {
@@ -56,19 +57,20 @@ FormSubView::FormSubView(FORM_SUB_ID id) : m_form_id(id)
   int pfmt = ChoosePixelFormat(m_dc, &pfd);
   if (pfmt == 0) return;
   if (!SetPixelFormat(m_dc, pfmt, &pfd)) return;
-  
+
   //std::cout << "DONE\n";
-} 
+}
+
 
 
 void FormSubView::RedrawPanel()
 {
   if ( !this->Visible ) return;
 
-  OglForCLI *ogl = FormMain::getInst()->GetOgl();
+  OglForCLI *ogl = FormMain::GetInst()->GetOgl();
   if ( ogl == 0 ) return;
-   
-  std::cout << "Redraw Sub" << (int)m_form_id << "  " << this->Visible << "\n"; 
+
+  std::cout << "Redraw Sub" << (int)m_form_id << "  " << this->Visible << "\n";
 
   const EVec3f cuboid   = ImageCore::GetInst()->GetCuboid();
   const float  nearDist = (cuboid[0] + cuboid[1] + cuboid[2]) / 3.0f * 0.01f;
@@ -77,7 +79,7 @@ void FormSubView::RedrawPanel()
   const int    viewH    = m_panel->Height;
 
   ogl->OnDrawBeginByOtherForm(m_dc, viewW, viewH, *m_cam, 45.0, nearDist, farDist);
-  //initialize lights	
+  //initialize lights
   glEnable(GL_LIGHTING);
   glEnable(GL_LIGHT0);
   glEnable(GL_LIGHT1);
@@ -89,27 +91,27 @@ void FormSubView::RedrawPanel()
   glLightfv(GL_LIGHT1, GL_POSITION, p1);
   glLightfv(GL_LIGHT2, GL_POSITION, p2);
 
-  if (FormVisParam::getInst()->bRendFrame()) DrawCuboidFrame(cuboid);
+  if (FormVisParam::GetInst()->bRendFrame()) DrawCuboidFrame(cuboid);
 
   ModeCore::GetInst()->DrawScene(m_cam->m_pos, m_cam->m_center);
 
-  if (FormVisParam::getInst()->bRendIndi())
+  if (FormVisParam::GetInst()->bRendIndi())
   {
-    FormMain::getInst()->GetViewIndicator()->Draw(viewW, viewH, m_cam->m_pos, m_cam->m_center, m_cam->m_up);
+    FormMain::GetInst()->GetViewIndicator()->Draw(viewW, viewH, m_cam->m_pos, m_cam->m_center, m_cam->m_up);
   }
-  
+
   ogl->OnDrawEndByOtherForm( m_dc );
 
-  std::cout << "DONE !! \n"; 
-  
+  std::cout << "DONE !! \n";
 }
+
 
 
 void FormSubView::InitCamera()
 {
   EVec3f pos, up;
   if ( m_form_id == FORM_SUB_ID::FSI_X){
-    pos << 1, 0, 0;  
+    pos << 1, 0, 0;
     up  << 0, 0, 1;
   }
   if ( m_form_id == FORM_SUB_ID::FSI_Y){
@@ -117,7 +119,7 @@ void FormSubView::InitCamera()
     up  << 0, 0, 1;
   }
   if ( m_form_id == FORM_SUB_ID::FSI_Z){
-    pos << 0, 0, 1;  
+    pos << 0, 0, 1;
     up  << 0,-1, 0;
   }
 
@@ -129,33 +131,35 @@ void FormSubView::InitCamera()
 }
 
 
+
 System::Void FormSubView::m_panel_MouseDown(
-    System::Object^  sender, 
+    System::Object^  sender,
     System::Windows::Forms::MouseEventArgs^  e)
 {
-  if (e->Button == System::Windows::Forms::MouseButtons::Left  ) 
+  if (e->Button == System::Windows::Forms::MouseButtons::Left  )
     m_bL = true;
-  if (e->Button == System::Windows::Forms::MouseButtons::Middle) 
+  if (e->Button == System::Windows::Forms::MouseButtons::Middle)
     m_bM = true;
-  if (e->Button == System::Windows::Forms::MouseButtons::Right ) 
+  if (e->Button == System::Windows::Forms::MouseButtons::Right )
     m_bR = true;
 
   m_mouse_x = e->X;
   m_mouse_y = e->Y;
-
 }
+
 
 
 System::Void FormSubView::m_panel_MouseUp(
-    System::Object^  sender, 
-    System::Windows::Forms::MouseEventArgs^  e) 
+    System::Object^  sender,
+    System::Windows::Forms::MouseEventArgs^  e)
 {
-  m_bL = m_bR = m_bM = false;  
+  m_bL = m_bR = m_bM = false;
 }
 
 
+
 System::Void FormSubView::m_panel_MouseMove(
-    System::Object^  sender, 
+    System::Object^  sender,
     System::Windows::Forms::MouseEventArgs^  e)
 {
   if ( !m_bL && !m_bR && !m_bM ) return;

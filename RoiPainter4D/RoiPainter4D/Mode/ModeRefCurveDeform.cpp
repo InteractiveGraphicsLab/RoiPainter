@@ -3,16 +3,16 @@
 #include "ModeRefCurveDeform.h"
 #include "ModeCommonTools.h"
 
-#include "OglForCLI.h"   
-#include "ImageCore.h"   
-#include "CrssecCore.h"  
+#include "OglForCLI.h"
+#include "ImageCore.h"
+#include "CrssecCore.h"
 #include <fstream>
 #include <queue>
 #include "GlslShader.h"
 #include "./ModeCore.h"
 
 #pragma managed
-#include "CliMessageBox.h"
+#include "formutil.h"
 #include "FormMain.h"     // Main Window
 #include "FormVisParam.h" // 右上のダイアログ
 #include "FormRefCurveDeform.h"
@@ -29,6 +29,8 @@
 using namespace RoiPainter4D;
 using namespace System::IO;
 
+
+
 ModeRefCurveDeform::~ModeRefCurveDeform() {}
 
 ModeRefCurveDeform::ModeRefCurveDeform()
@@ -39,12 +41,14 @@ ModeRefCurveDeform::ModeRefCurveDeform()
 }
 
 
+
 bool ModeRefCurveDeform::CanEndMode()
 {
   if (!m_b_modified) return true;
 
-  return ShowMsgDlgYesNo(MESSAGE_TRUSH_LEAVE, "Leaving?");
+  return ShowMsgDlg_YesNo(MESSAGE_TRUSH_LEAVE, "Leaving?");
 }
+
 
 
 void ModeRefCurveDeform::StartMode()
@@ -55,7 +59,7 @@ void ModeRefCurveDeform::StartMode()
   std::cout << "ModeRefCurveDeform...startMode----------\n";
 
   const std::vector<MaskData>& mask_data = ImageCore::GetInst()->GetMaskData();
-  m_target_mask_id = formSelectMasdskID_showModalDialog();
+  m_target_mask_id = FormSelectMskId_showModalDialog();
 
   if (m_target_mask_id < 0 || mask_data.size() <= m_target_mask_id )
   {
@@ -74,14 +78,14 @@ void ModeRefCurveDeform::StartMode()
   const auto num_frame = ImageCore::GetInst()->GetNumFrames();
 
   m_bL = m_bR = m_bM = false;
-  
+
   m_cp_rate = cuboid[0] * 0.0006f;
   m_shared_curves.clear();
   m_meshes_orig.clear();
   m_meshes_def.clear();
   m_curves = std::vector<std::vector<PlanarCurve>>(num_frame);
   m_select_info.Clear();
-  m_current_frame_idx = formVisParam_getframeI();
+  m_current_frame_idx = FormVisParam_getframeI();
 
   m_history = std::stack<SnapShot>();
 
@@ -95,6 +99,7 @@ void ModeRefCurveDeform::StartMode()
   std::cout << "ModeRefCurveDeform...startMode DONE-----\n";
   std::cout << "Debug mode is available (Shift+Ctrl+F12).\n";
 }
+
 
 
 void ModeRefCurveDeform::OnFrameChanged(int frame_idx)
@@ -113,6 +118,7 @@ void ModeRefCurveDeform::OnFrameChanged(int frame_idx)
   m_bL = false;
   m_current_frame_idx = frame_idx;
 }
+
 
 
 void ModeRefCurveDeform::ValidateSelectionForFrame(int frame_idx)
@@ -144,11 +150,12 @@ void ModeRefCurveDeform::ValidateSelectionForFrame(int frame_idx)
 }
 
 
+
 PlanarCurveSelectionInfo ModeRefCurveDeform::PickCpAtCurrentFrame(
-    const EVec3f& ray_pos, 
+    const EVec3f& ray_pos,
     const EVec3f& ray_dir)
 {
-  const int frame_idx = formVisParam_getframeI();
+  const int frame_idx = FormVisParam_getframeI();
   ValidateSelectionForFrame(frame_idx);
   const float CP_RAD = m_cp_rate * FormRefCurveDeform_GetCpSize();
   const bool  ONLY_SELECTED = FormRefCurveDeform_VisOnlySelCurve();
@@ -186,7 +193,7 @@ PlanarCurveSelectionInfo ModeRefCurveDeform::PickCpAtCurrentFrame(
 
 void ModeRefCurveDeform::LBtnDown(const EVec2i& p, OglForCLI* ogl)
 {
-  const int frame_idx = formVisParam_getframeI();
+  const int frame_idx = FormVisParam_getframeI();
   ValidateSelectionForFrame(frame_idx);
   m_bL = true;
   const EVec3f cuboid = ImageCore::GetInst()->GetCuboidF();
@@ -194,13 +201,12 @@ void ModeRefCurveDeform::LBtnDown(const EVec2i& p, OglForCLI* ogl)
   EVec3f ray_pos, ray_dir, pos;
   ogl->GetCursorRay(p, ray_pos, ray_dir);
 
-
   if (IsShiftKeyOn())
   {
     Do_RecordSnapShot();
     auto info = PickCpAtCurrentFrame(ray_pos, ray_dir);
 
-    if (info.selected) 
+    if (info.selected)
     {
       //picking成功 - このcurve/CPを選択状態に(位置に平面を移動)
       m_select_info = info;
@@ -249,14 +255,14 @@ void ModeRefCurveDeform::LBtnDown(const EVec2i& p, OglForCLI* ogl)
     ogl->BtnDown_Trans(p);
   }
 
-  formMain_RedrawMainPanel();
+  FormMain_RedrawMainPanel();
 }
 
 
 
 void ModeRefCurveDeform::LBtnUp(const EVec2i& p, OglForCLI* ogl)
 {
-  const int frame_idx = formVisParam_getframeI();
+  const int frame_idx = FormVisParam_getframeI();
   ValidateSelectionForFrame(frame_idx);
   m_bL = false;
 
@@ -268,15 +274,15 @@ void ModeRefCurveDeform::LBtnUp(const EVec2i& p, OglForCLI* ogl)
   }
 
   ogl->BtnUp();
-  formMain_RedrawMainPanel();
+  FormMain_RedrawMainPanel();
 }
+
 
 
 void ModeRefCurveDeform::RBtnDown(const EVec2i& p, OglForCLI* ogl)
 {
   m_bR = true;
-  const int frame_idx = formVisParam_getframeI();
-  
+  const int frame_idx = FormVisParam_getframeI();
 
   if (IsShiftKeyOn())
   {
@@ -286,7 +292,7 @@ void ModeRefCurveDeform::RBtnDown(const EVec2i& p, OglForCLI* ogl)
 
     if ( info.selected && info.is_shared)
     {
-      if (ShowMsgDlgYesNo("All-frame曲線を解除しますか？\n（自動補間された曲線は削除されます）", "Unlock?"))
+      if (ShowMsgDlg_YesNo("All-frame曲線を解除しますか？\n（自動補間された曲線は削除されます）", "Unlock?"))
       {
         Do_RecordSnapShot();
         m_select_info = info;
@@ -307,7 +313,7 @@ void ModeRefCurveDeform::RBtnDown(const EVec2i& p, OglForCLI* ogl)
         m_select_info.Clear();
       }
       else
-      { 
+      {
         m_select_info = info;
         m_select_info.cp_idx = curves[info.curve_idx].GetNumCPs() - 1;
       }
@@ -319,37 +325,41 @@ void ModeRefCurveDeform::RBtnDown(const EVec2i& p, OglForCLI* ogl)
     ogl->BtnDown_Rot(p);
   }
 
-  formMain_RedrawMainPanel();
+  FormMain_RedrawMainPanel();
 }
+
 
 
 void ModeRefCurveDeform::RBtnUp(const EVec2i& p, OglForCLI* ogl)
 {
   m_bR = false;
   ogl->BtnUp();
-  formMain_RedrawMainPanel();
+  FormMain_RedrawMainPanel();
 }
+
 
 
 void ModeRefCurveDeform::MBtnDown(const EVec2i& p, OglForCLI* ogl)
 {
   m_bM = true;
   ogl->BtnDown_Zoom(p);
-  formMain_RedrawMainPanel();
+  FormMain_RedrawMainPanel();
 }
+
 
 
 void ModeRefCurveDeform::MBtnUp(const EVec2i& p, OglForCLI* ogl)
 {
   m_bM = false;
   ogl->BtnUp();
-  formMain_RedrawMainPanel();
+  FormMain_RedrawMainPanel();
 }
+
 
 
 void ModeRefCurveDeform::MouseMove(const EVec2i& p, OglForCLI* ogl)
 {
-  const int frame_idx = formVisParam_getframeI();
+  const int frame_idx = FormVisParam_getframeI();
   ValidateSelectionForFrame(frame_idx);
   if (!m_bL && !m_bR && !m_bM) return;
 
@@ -368,7 +378,7 @@ void ModeRefCurveDeform::MouseMove(const EVec2i& p, OglForCLI* ogl)
       }
       else if(m_select_info.selected && !m_select_info.is_shared)
       {
-        m_curves[frame_idx][curve_idx].MoveCP(cp_idx, pos); 
+        m_curves[frame_idx][curve_idx].MoveCP(cp_idx, pos);
       }
     }
   }
@@ -377,7 +387,7 @@ void ModeRefCurveDeform::MouseMove(const EVec2i& p, OglForCLI* ogl)
     ogl->MouseMove(p);
   }
 
-  formMain_RedrawMainPanel();
+  FormMain_RedrawMainPanel();
 }
 
 
@@ -391,19 +401,18 @@ void ModeRefCurveDeform::MouseWheel(
   {
     ogl->ZoomCamera(z_delta * 0.1f);
   }
-  formMain_RedrawMainPanel();
+  FormMain_RedrawMainPanel();
 }
+
 
 
 void ModeRefCurveDeform::MBtnDclk(const EVec2i& p, OglForCLI* ogl){}
 void ModeRefCurveDeform::LBtnDclk(const EVec2i& p, OglForCLI* ogl){}
 void ModeRefCurveDeform::RBtnDclk(const EVec2i& p, OglForCLI* ogl){}
 
-
 static const std::string vtxshader_fname = std::string("shader/cagemeshVtx.glsl");
 static const std::string frgshader_fname = std::string("shader/cagemeshFrg.glsl");
 static GLuint gl2Program = 0;
-
 
 void ModeRefCurveDeform::DrawScene(
     const EVec3f& cam_pos,
@@ -411,12 +420,12 @@ void ModeRefCurveDeform::DrawScene(
 {
   if (gl2Program == 0)
   {
-    InitializeShader(vtxshader_fname.c_str(),  
+    InitializeShader(vtxshader_fname.c_str(),
                        frgshader_fname.c_str(), gl2Program);
   }
 
   const float CP_RAD  = m_cp_rate * (float) FormRefCurveDeform_GetCpSize();
-  const int frame_idx = formVisParam_getframeI();
+  const int frame_idx = FormVisParam_getframeI();
   ValidateSelectionForFrame(frame_idx);
   //ImageCore::GetInst()->UpdateImgMaskColor();
 
@@ -449,10 +458,9 @@ void ModeRefCurveDeform::DrawScene(
   const bool VIS_ONLY_SEL = FormRefCurveDeform_VisOnlySelCurve();
 
   DrawPlanerCurvesAndSharedCurves(
-    frame_idx, m_select_info, 
-    VIS_ONLY_SEL, VIS_CP, m_b_show_normals, CP_RAD, 
+    frame_idx, m_select_info,
+    VIS_ONLY_SEL, VIS_CP, m_b_show_normals, CP_RAD,
     m_curves[frame_idx], m_shared_curves);
-
 
   if (IsSpaceKeyOn() && 0 <= frame_idx && frame_idx < (int)m_meshes_orig.size())
   {
@@ -462,7 +470,7 @@ void ModeRefCurveDeform::DrawScene(
     //debug
     glDisable(GL_LIGHTING);
     glBegin(GL_LINES);
-    glColor3f(1.0f, 0.0f, 1.0f);  
+    glColor3f(1.0f, 0.0f, 1.0f);
     for (size_t i = 0; i < vids.size(); ++i)
     {
       glVertex3fv(m.m_verts[vids[i]].data());
@@ -474,19 +482,19 @@ void ModeRefCurveDeform::DrawScene(
 
 
 
-
 // 現在の状態をスナップショットとして history.undo に保存し，history.redo をクリアする
 void ModeRefCurveDeform::Do_RecordSnapShot()
 {
-  const int frame_idx = formVisParam_getframeI();
+  const int frame_idx = FormVisParam_getframeI();
   m_history.push({ frame_idx, m_curves, m_shared_curves });
 }
+
 
 
 // Undo：1つ前の状態に戻し，現在の状態を Redo 用に保存する
 void ModeRefCurveDeform::Undo_LoadSnapShot()
 {
-  const int frame_idx = formVisParam_getframeI();
+  const int frame_idx = FormVisParam_getframeI();
   if (m_history.empty())
   {
     std::cout << "No more undo.\n";
@@ -495,10 +503,10 @@ void ModeRefCurveDeform::Undo_LoadSnapShot()
 
   if (m_history.top().frame_idx != frame_idx)
   {
-    if( !ShowMsgDlgYesNo("undo for different frame", "異なるframeのUndoをしてよいですか？"))
+    if( !ShowMsgDlg_YesNo("undo for different frame", "異なるframeのUndoをしてよいですか？"))
       return;
   }
-  
+
   const auto snap = m_history.top();
   m_history.pop();
   m_curves = snap.curves;
@@ -506,8 +514,8 @@ void ModeRefCurveDeform::Undo_LoadSnapShot()
   m_select_info.Clear();
   m_bL = false;
 
-  formMain_RedrawMainPanel();
-  formMain_ActivateMainForm();
+  FormMain_RedrawMainPanel();
+  FormMain_ActivateMainForm();
 }
 
 
@@ -534,7 +542,7 @@ void ModeRefCurveDeform::RebuildMeshSequence(
     {
       auto sampled = RefCurveDeformData::DownsampleMask(masks[fi], reso, stride, (byte)m_target_mask_id);
       TMesh& mesh = original[fi];
-      mesh = marchingcubes::MarchingCubes(reso / stride, pitch, sampled.data(), 128);
+      mesh = MarchingCubes(reso / stride, pitch, sampled.data(), 128);
       mesh.Scale(static_cast<float>(stride));
       mesh.Smoothing(3);
     }
@@ -559,6 +567,7 @@ void ModeRefCurveDeform::RebuildMeshSequence(
 }
 
 
+
 void ModeRefCurveDeform::ConvertMaskToMesh()
 {
   const auto& mask_data = ImageCore::GetInst()->GetMaskData();
@@ -573,18 +582,21 @@ void ModeRefCurveDeform::ConvertMaskToMesh()
     ShowMsgDlg_OK(error.what(), "Create mesh models");
     return;
   }
-  formMain_RedrawMainPanel();
-  formMain_ActivateMainForm();
+  FormMain_RedrawMainPanel();
+  FormMain_ActivateMainForm();
 }
+
+
 
 void ModeRefCurveDeform::CancelSegmentation()
 {
-  if (ShowMsgDlgYesNo("分割結果を破棄して良いですか?\nDo you want to cancel segmentation? ", "Cancel Segmentation?")) 
+  if (ShowMsgDlg_YesNo("分割結果を破棄して良いですか?\nDo you want to cancel segmentation? ", "Cancel Segmentation?"))
   {
     m_b_modified = false;
     ModeCore::GetInst()->ModeSwitch(MODE_VIS_NORMAL);
   }
 }
+
 
 
 void ModeRefCurveDeform::FinishSegmentation()
@@ -632,44 +644,46 @@ void ModeRefCurveDeform::FinishSegmentation()
   }
 
   UpdateImageCoreVisVolumes();
-  formMain_RedrawMainPanel();
-  formMain_ActivateMainForm();
+  FormMain_RedrawMainPanel();
+  FormMain_ActivateMainForm();
   ModeCore::GetInst()->ModeSwitch(MODE_VIS_MASK);
 }
 
 
+
 void ModeRefCurveDeform::ReloadOrigMeshCurrentFrame()
 {
-  const int frame_idx = formVisParam_getframeI();
+  const int frame_idx = FormVisParam_getframeI();
   if (frame_idx < 0 || frame_idx >= (int)m_meshes_orig.size() ||
       frame_idx >= (int)m_meshes_def.size()) return;
   m_meshes_def[frame_idx] = m_meshes_orig[frame_idx];
 
-  formMain_RedrawMainPanel();
-  formMain_ActivateMainForm();
+  FormMain_RedrawMainPanel();
+  FormMain_ActivateMainForm();
 }
 
- 
+
 
 ////////////////////////////////////////////////////////////////
 //Curve Modification////////////////////////////////////////////
 void ModeRefCurveDeform::CopyFromPrevFrame()
 {
-  const int frame_idx = formVisParam_getframeI();
+  const int frame_idx = FormVisParam_getframeI();
   if (frame_idx <= 0) return;
   Do_RecordSnapShot();
   std::cout << "Copy from previous frame.\n";
   m_curves[frame_idx] = m_curves[frame_idx - 1];
   m_select_info.Clear();
   m_bL = false;
-  formMain_RedrawMainPanel();
-  formMain_ActivateMainForm();
+  FormMain_RedrawMainPanel();
+  FormMain_ActivateMainForm();
 }
+
 
 
 void ModeRefCurveDeform::CopyStrokesToAllFrame()
 {
-  const int frame_idx = formVisParam_getframeI();
+  const int frame_idx = FormVisParam_getframeI();
   const int mum_frames = ImageCore::GetInst()->GetNumFrames();
   Do_RecordSnapShot();
   for (int i = 0; i < mum_frames; ++i)
@@ -678,8 +692,8 @@ void ModeRefCurveDeform::CopyStrokesToAllFrame()
     m_curves[i] = m_curves[frame_idx];
   }
   std::cout << "Copy strokes to all frame.\n";
-  formMain_RedrawMainPanel();
-  formMain_ActivateMainForm();
+  FormMain_RedrawMainPanel();
+  FormMain_ActivateMainForm();
 }
 
 
@@ -695,13 +709,13 @@ static bool FindNearestVertex(
 {
   min_dist = FLT_MAX;
   min_idx = -1;
-  
+
   for (int k = 0; k < mesh.GetNumVerts(); ++k)
   {
     if (mesh.m_vert_norms[k].dot(curve_normal) <= 0.0f) continue;
 
     const EVec3f diff = pos - mesh.m_verts[k];
-    Eigen::Matrix3f mat = 
+    Eigen::Matrix3f mat =
         powf(5.0f, 2.0f) * crssec_normal * crssec_normal.transpose()
       + powf(1.0f, 2.0f) * curve_tangent * curve_tangent.transpose()
       + powf(0.2f, 2.0f) * curve_normal  * curve_normal.transpose();
@@ -717,13 +731,14 @@ static bool FindNearestVertex(
 }
 
 
+
 static void FindPullOrientation(
   const int _frame_idx,
   const TMesh& mesh,
   const std::vector<PlanarCurve>& curves,
   const std::vector<SharedCurves>& shared_curves,
   std::vector<int>&    const_vids,
-  std::vector<EVec3f>& const_trgtpos) 
+  std::vector<EVec3f>& const_trgtpos)
 {
   std::vector<float>  vert_mindist  (mesh.GetNumVerts(), FLT_MAX);
   std::vector<EVec3f> vert_targetpos(mesh.GetNumVerts(), EVec3f(0.0f, 0.0f, 0.0f));
@@ -763,7 +778,7 @@ static void FindPullOrientation(
       }
     }
   }
-  
+
   const_vids.clear();
   const_trgtpos.clear();
 
@@ -776,6 +791,7 @@ static void FindPullOrientation(
     }
   }
 }
+
 
 
 void ModeRefCurveDeform::_Deform(const int _frame_idx)
@@ -792,12 +808,12 @@ void ModeRefCurveDeform::_Deform(const int _frame_idx)
   std::vector<int>    const_vids;
   std::vector<EVec3f> const_trgtpos;
   FindPullOrientation(
-    _frame_idx, 
+    _frame_idx,
     m_meshes_def[_frame_idx],
     m_curves[_frame_idx],
     m_shared_curves,
     const_vids, const_trgtpos);
-  
+
   m_debug_matched_vids[_frame_idx] = const_vids;
   m_debug_matched_trgtpos[_frame_idx] = const_trgtpos;
 
@@ -812,12 +828,15 @@ void ModeRefCurveDeform::_Deform(const int _frame_idx)
 }
 
 
+
 void ModeRefCurveDeform::DeformCurrentFrame()
 {
-  _Deform(formVisParam_getframeI());
-  formMain_RedrawMainPanel();
-  formMain_ActivateMainForm();
+  _Deform(FormVisParam_getframeI());
+  FormMain_RedrawMainPanel();
+  FormMain_ActivateMainForm();
 }
+
+
 
 void ModeRefCurveDeform::DeformAllFrame()
 {
@@ -827,16 +846,15 @@ void ModeRefCurveDeform::DeformAllFrame()
   {
     _Deform(i);
   }
-  formMain_RedrawMainPanel();
-  formMain_ActivateMainForm();
+  FormMain_RedrawMainPanel();
+  FormMain_ActivateMainForm();
 }
-
 
 
 
 void ModeRefCurveDeform::FlipSelectedCurveNormals()
 {
-  const int frame_idx = formVisParam_getframeI();
+  const int frame_idx = FormVisParam_getframeI();
   ValidateSelectionForFrame(frame_idx);
   if (!m_select_info.selected) return;
 
@@ -845,27 +863,30 @@ void ModeRefCurveDeform::FlipSelectedCurveNormals()
   const int curve_idx = m_select_info.curve_idx;
   if (m_select_info.is_shared) m_shared_curves[curve_idx].FlipNormal();
   else m_curves[frame_idx][curve_idx].FlipNormal();
-  formMain_RedrawMainPanel();
-  formMain_ActivateMainForm();
+  FormMain_RedrawMainPanel();
+  FormMain_ActivateMainForm();
 }
+
 
 
 void ModeRefCurveDeform::ToggleSelectedCurveNormals()
 {
   m_b_show_normals = !m_b_show_normals;
-  formMain_RedrawMainPanel();
-  formMain_ActivateMainForm();
+  FormMain_RedrawMainPanel();
+  FormMain_ActivateMainForm();
 }
+
+
 
 void ModeRefCurveDeform::MakeSelectedStroke_Shared()
 {
-  const int frame_idx = formVisParam_getframeI();
+  const int frame_idx = FormVisParam_getframeI();
   ValidateSelectionForFrame(frame_idx);
   const int num_frames = ImageCore::GetInst()->GetNumFrames();
 
-  bool tf = !m_select_info.selected      || 
-             m_select_info.is_shared     || 
-             m_select_info.curve_idx < 0 || 
+  bool tf = !m_select_info.selected      ||
+             m_select_info.is_shared     ||
+             m_select_info.curve_idx < 0 ||
              m_curves[frame_idx].size() <= m_select_info.curve_idx;
   if (tf) return;
 
@@ -876,24 +897,24 @@ void ModeRefCurveDeform::MakeSelectedStroke_Shared()
   m_select_info.is_shared = true;
   m_select_info.curve_idx = (int)m_shared_curves.size() - 1;
 
-  formMain_RedrawMainPanel();
-  formMain_ActivateMainForm();
+  FormMain_RedrawMainPanel();
+  FormMain_ActivateMainForm();
 }
 
 
 
 void ModeRefCurveDeform::MakeSelectedStroke_Unshared()
 {
-  const int frame_idx = formVisParam_getframeI();
+  const int frame_idx = FormVisParam_getframeI();
   ValidateSelectionForFrame(frame_idx);
   const int num_frames = ImageCore::GetInst()->GetNumFrames();
 
-  bool tf = !m_select_info.selected  || 
+  bool tf = !m_select_info.selected  ||
             !m_select_info.is_shared ||
              m_select_info.curve_idx < 0 ||
              m_shared_curves.size() <= m_select_info.curve_idx;
   if (tf) return;
-  
+
   for( int fi = 0; fi < num_frames; ++fi )
   {
     if (m_shared_curves[m_select_info.curve_idx].IsManipulated(fi) )
@@ -906,8 +927,8 @@ void ModeRefCurveDeform::MakeSelectedStroke_Unshared()
   m_shared_curves.erase(m_shared_curves.begin() + m_select_info.curve_idx);
   m_select_info.Clear();
   m_bL = false;
-  formMain_RedrawMainPanel();
-  formMain_ActivateMainForm();
+  FormMain_RedrawMainPanel();
+  FormMain_ActivateMainForm();
 }
 
 
@@ -927,7 +948,7 @@ void ModeRefCurveDeform::SaveState(
   file << "RefCurveDeform_State\n";
   file << "NumFrames: " << std::to_string(num_frames) + "\n";
 
-  //normal curves 
+  //normal curves
   for (int fi = 0; fi < num_frames; ++fi)
   {
     file << "Frame: " << std::to_string(fi) + "\n";
@@ -946,8 +967,10 @@ void ModeRefCurveDeform::SaveState(
   file.close();
 
   std::cout << "Save as: " + _fpath + "\n";
-  formMain_ActivateMainForm();
+  FormMain_ActivateMainForm();
 }
+
+
 
 void ModeRefCurveDeform::LoadState(const std::string& _fpath)
 {
@@ -961,21 +984,21 @@ void ModeRefCurveDeform::LoadState(const std::string& _fpath)
 
   // RefCurveDeform_State
   if (!ReadNextLine(file, line, ss) ) return;
-  std::cout << line << "\n"; 
+  std::cout << line << "\n";
 
   // NumFrames: n
   if (!ReadNextLine(file, line, ss) ) return;
   int _num_frames = 0;
   ss >> key >> _num_frames;
   std::cout << key << _num_frames << "\n";
-  
+
   if(_num_frames != num_frames) return;
 
   // The loaded curves replace the objects referenced by the old selection.
   m_select_info.Clear();
   m_bL = false;
 
-  //normal curves 
+  //normal curves
   for (int fi = 0; fi < num_frames; ++fi)
   {
     int fidx, num_curves;
@@ -1011,9 +1034,10 @@ void ModeRefCurveDeform::LoadState(const std::string& _fpath)
     sc.UpdateNonManipCurves();
   }
   file.close();
-  formMain_RedrawMainPanel();
-
+  FormMain_RedrawMainPanel();
 }
+
+
 
 bool ModeRefCurveDeform::ExportDeformationConfig(
     const std::wstring& config_path, const std::string& input_dir,
@@ -1038,6 +1062,7 @@ bool ModeRefCurveDeform::ExportDeformationConfig(
   }
   return true;
 }
+
 
 
 bool ModeRefCurveDeform::ImportMeshSequenceFromMha(
@@ -1119,15 +1144,17 @@ bool ModeRefCurveDeform::ImportMeshSequenceFromMha(
     error = std::string("Cannot import the mesh sequence: ") + exception.what();
     return false;
   }
-  formMain_RedrawMainPanel();
-  formMain_ActivateMainForm();
+  FormMain_RedrawMainPanel();
+  FormMain_ActivateMainForm();
   return true;
 }
+
+
 
 void ModeRefCurveDeform::KeyDown(int nChar)
 {
   const int num_frames = ImageCore::GetInst()->GetNumFrames();
-  const int frame_idx = formVisParam_getframeI();
+  const int frame_idx = FormVisParam_getframeI();
 
   if (nChar == VK_F1)
   {
@@ -1138,7 +1165,7 @@ void ModeRefCurveDeform::KeyDown(int nChar)
     m_debug_matched_trgtpos[frame_idx].clear();
     std::vector<int>    const_vids;
     std::vector<EVec3f> const_trgt;
-    FindPullOrientation( frame_idx, mesh, 
+    FindPullOrientation( frame_idx, mesh,
                          m_curves[frame_idx], m_shared_curves,
                          const_vids, const_trgt);
 
@@ -1179,11 +1206,11 @@ void ModeRefCurveDeform::KeyDown(int nChar)
     // unlock selected stroke
     // UnlockSelectedStroke();
   }
-  else if (nChar == VK_F8) 
+  else if (nChar == VK_F8)
   {
     for (int fi = 0; fi < num_frames; ++fi)
     {
-      std::cout << "Frame " << fi << " : num curves = " << m_curves[fi].size() << "\n"; 
+      std::cout << "Frame " << fi << " : num curves = " << m_curves[fi].size() << "\n";
     }
     std::cout << "num shared curves = " << m_shared_curves.size() << "\n";
   }
@@ -1192,15 +1219,17 @@ void ModeRefCurveDeform::KeyDown(int nChar)
   else if (nChar == VK_F11) {}
   else if (nChar == VK_F12)
   {
-      std::cout << "[F1]  Show matching between strokes and mesh" << "\n";
-      std::cout << "[F2]  Deform mesh all frame" << "\n";
-      std::cout << "[F3]  Reload mesh all frame" << "\n";
-      std::cout << "[F4]  Share selected stroke" << "\n";
-      std::cout << "[F5]  Unshare selected stroke" << "\n";
-      //std::cout << "[F6]  Lock selected stroke" << "\n";
-      //std::cout << "[F7]  Unlock selected stroke" << "\n";
-      std::cout << "[F8]  Show Num of curves" << "\n";
+    std::cout << "[F1]  Show matching between strokes and mesh" << "\n";
+    std::cout << "[F2]  Deform mesh all frame" << "\n";
+    std::cout << "[F3]  Reload mesh all frame" << "\n";
+    std::cout << "[F4]  Share selected stroke" << "\n";
+    std::cout << "[F5]  Unshare selected stroke" << "\n";
+    //std::cout << "[F6]  Lock selected stroke" << "\n";
+    //std::cout << "[F7]  Unlock selected stroke" << "\n";
+    std::cout << "[F8]  Show Num of curves" << "\n";
   }
 }
+
+
 
 void ModeRefCurveDeform::KeyUp(int nChar) {}

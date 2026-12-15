@@ -19,7 +19,7 @@ using namespace RoiPainter3D;
 
 ModeVisNormal::~ModeVisNormal(){}
 
-ModeVisNormal::ModeVisNormal() 
+ModeVisNormal::ModeVisNormal()
 {
   std::cout << "ModeVisNormal...\n";
 
@@ -43,10 +43,10 @@ void ModeVisNormal::StartMode()
   std::cout << "ModeVisNormal...startMode----------\n";
 
   m_bL = m_bR = m_bM = false;
-  formVisNorm_Show();
+  FormVisNorm_Show();
 
-  //Lock/Unlock pitch box 
-  formVisParam_UnlockPitchBox();
+  //Lock/Unlock pitch box
+  FormVisParam_UnlockPitchBox();
 
   std::cout << "ModeVisNormal...startMode DONE-----\n";
 }
@@ -66,6 +66,7 @@ void ModeVisNormal::LBtnDown(const EVec2i &p, OglForCLI *ogl)
 }
 
 
+
 void ModeVisNormal::LBtnUp(const EVec2i &p, OglForCLI *ogl)
 {
   if (m_bDrawStr)
@@ -81,11 +82,15 @@ void ModeVisNormal::LBtnUp(const EVec2i &p, OglForCLI *ogl)
   RedrawScene();
 }
 
+
+
 void ModeVisNormal::RBtnDown(const EVec2i &p, OglForCLI *ogl)
 {
   m_bR = true;
   ogl->BtnDown_Rot(p);
 }
+
+
 
 void ModeVisNormal::RBtnUp(const EVec2i &p, OglForCLI *ogl)
 {
@@ -94,11 +99,15 @@ void ModeVisNormal::RBtnUp(const EVec2i &p, OglForCLI *ogl)
   RedrawScene(false);
 }
 
+
+
 void ModeVisNormal::MBtnDown(const EVec2i &p, OglForCLI *ogl)
 {
   m_bM = true;
   ogl->BtnDown_Zoom(p);
 }
+
+
 
 void ModeVisNormal::MBtnUp(const EVec2i &p, OglForCLI *ogl)
 {
@@ -108,10 +117,10 @@ void ModeVisNormal::MBtnUp(const EVec2i &p, OglForCLI *ogl)
 }
 
 
+
 void ModeVisNormal::LBtnDclk(const EVec2i &p, OglForCLI *ogl) {}
 void ModeVisNormal::RBtnDclk(const EVec2i &p, OglForCLI *ogl) {}
 void ModeVisNormal::MBtnDclk(const EVec2i &p, OglForCLI *ogl) {}
-
 
 void ModeVisNormal::MouseMove(const EVec2i &p, OglForCLI *ogl)
 {
@@ -121,7 +130,7 @@ void ModeVisNormal::MouseMove(const EVec2i &p, OglForCLI *ogl)
   CRSSEC_ID id = PickCrssec( rayP, rayD, &pos);
   if(id != CRSSEC_NON){
     short v = ImageCore::GetInst()->GetVoxelValue(pos);
-    formVisNorm_setVoxelVis(v);
+    FormVisNorm_setVoxelVis(v);
   }
 
   if (m_bDrawStr)
@@ -137,6 +146,7 @@ void ModeVisNormal::MouseMove(const EVec2i &p, OglForCLI *ogl)
 }
 
 
+
 void ModeVisNormal::MouseWheel(const EVec2i &p, short zDelta, OglForCLI *ogl)
 {
   if( !PickToMoveCrossSecByWheeling(p, ogl, zDelta ) )
@@ -145,6 +155,7 @@ void ModeVisNormal::MouseWheel(const EVec2i &p, short zDelta, OglForCLI *ogl)
   }
   RedrawScene();
 }
+
 
 
 void ModeVisNormal::KeyDown(int nChar) {}
@@ -158,11 +169,10 @@ void ModeVisNormal::DrawScene(const EVec3f &camP, const EVec3f &camF)
 
   DrawCrsSec_Standard();
 
-  if (formVisParam_bRendVol())
+  if (FormVisParam_bRendVol())
   {
-    bool on_manip = formVisParam_bOnManip() || m_bL || m_bR || m_bM;
+    bool on_manip = FormVisParam_bOnManip() || m_bL || m_bR || m_bM;
     DrawVolume_Standard(camP, camF, on_manip);
   }
-
 }
-    
+

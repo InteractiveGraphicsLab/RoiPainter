@@ -4,40 +4,42 @@
 
 #include "tmath.h"
 #include "tcolor.h"
-#include <windows.h> 
+#include <windows.h>
 #undef min
 #undef max
+
+
 
 class OglForCLI;
 
 enum MODE_ID
 {
-	MODE_VIS_NORMAL    , // ModeVisNormal       
-	MODE_VIS_MASK      , // ModeVisMask         
+  MODE_VIS_NORMAL    , // ModeVisNormal
+  MODE_VIS_MASK      , // ModeVisMask
 
-	MODE_REF_STRKTRIM ,  // ModeRefStrkTrim     
-	MODE_REF_CURVEDEFORM,// ModeRefCurveDeform, FormRefCurveDeform (by Yuki Kimura, 2024)
+  MODE_REF_STRKTRIM ,  // ModeRefStrkTrim
+  MODE_REF_CURVEDEFORM,// ModeRefCurveDeform, FormRefCurveDeform (by Yuki Kimura, 2024)
 
-	MODE_SEG_PIXPAINT ,  // ModeSegPixPaint
-	MODE_SEG_REGGROW  ,  // ModeSegRegGrow     
-	MODE_SEG_RIGIDICP ,  // ModeSegRigidIcp    (SJTrackerより)
-	MODE_SEG_LCLRGROW ,  // ModeSegLocalRGrow  (Local Region Growing by Hikaru Shionozaki)
-	MODE_SEG_BOLUS    ,  // ModeSegBolus       (by Shionozaki Thesis )
+  MODE_SEG_PIXPAINT ,  // ModeSegPixPaint
+  MODE_SEG_REGGROW  ,  // ModeSegRegGrow
+  MODE_SEG_RIGIDICP ,  // ModeSegRigidIcp    (SJTrackerより)
+  MODE_SEG_LCLRGROW ,  // ModeSegLocalRGrow  (Local Region Growing by Hikaru Shionozaki)
+  MODE_SEG_BOLUS    ,  // ModeSegBolus       (by Shionozaki Thesis )
   MODE_SEG_JTRACKER ,  // ModeJontTracker    (For Hokkaidou Univ)
   MODE_SEG_SWALLOW  ,  // ModeSegSwallowOrgans
   MODE_SEG_BRONCHI  ,  // ModeSegBronchi   (by Takata) FormSegModeBronchi
-	MODE_SEG_STROKEFFD,  // ModeSegStrokeFfd, FormSegStrokeFfd (by Yuki Kimura, 20220524)
+  MODE_SEG_STROKEFFD,  // ModeSegStrokeFfd, FormSegStrokeFfd (by Yuki Kimura, 20220524)
 
-	MODE_PLC_CPS,        // ModePlaceCps    , FormPlaceCPs     tool for landmark placement
+  MODE_PLC_CPS,        // ModePlaceCps    , FormPlaceCPs     tool for landmark placement
 
-	//MODE_SEG_PARACONT ,// ModeSegParaConts(Parallel Contours by Chika Tomiyama, Removed 20220517)
-	//MODE_SEG_GCUT   ,  // ModeSegGGut           
-	//MODE_SEG_THRESHPNT,// ModeSegTreshPnt      
+  //MODE_SEG_PARACONT ,// ModeSegParaConts(Parallel Contours by Chika Tomiyama, Removed 20220517)
+  //MODE_SEG_GCUT   ,  // ModeSegGGut
+  //MODE_SEG_THRESHPNT,// ModeSegTreshPnt
 };
 
 
 
-//refactoring 4/15 
+//refactoring 4/15
 //ModeVisNormal
 //ModeVisMask
 //ModeSegRGrow
@@ -47,82 +49,77 @@ enum MODE_ID
 //ModeSegICP
 //ModeRefTrim
 //ModePlaceCPS
-// 
+//
 //MODE_REF_CURVEDEFORM
-//MODE_SEG_SWALLOW     
-//MODE_SEG_BRONCHI      
-//MODE_SEG_STROKEFFD   
-
-
-
+//MODE_SEG_SWALLOW
+//MODE_SEG_BRONCHI
+//MODE_SEG_STROKEFFD
 
 class ModeInterface
 {
 protected:
-	bool m_bL, m_bM, m_bR;
+  bool m_bL, m_bM, m_bR;
 
-	ModeInterface() { m_bL = m_bR = m_bM = false; }
+  ModeInterface() { m_bL = m_bR = m_bM = false; }
 
 public:
-	virtual MODE_ID GetModeID() = 0;
-	virtual void LBtnUp		 (const EVec2i &p, OglForCLI *ogl) = 0;
-	virtual void RBtnUp		 (const EVec2i &p, OglForCLI *ogl) = 0;
-	virtual void MBtnUp		 (const EVec2i &p, OglForCLI *ogl) = 0;
-	virtual void LBtnDown	 (const EVec2i &p, OglForCLI *ogl) = 0;
-	virtual void RBtnDown	 (const EVec2i &p, OglForCLI *ogl) = 0;
-	virtual void MBtnDown	 (const EVec2i &p, OglForCLI *ogl) = 0;
-	virtual void LBtnDclk	 (const EVec2i &p, OglForCLI *ogl) = 0;
-	virtual void RBtnDclk	 (const EVec2i &p, OglForCLI *ogl) = 0;
-	virtual void MBtnDclk	 (const EVec2i &p, OglForCLI *ogl) = 0;
-	virtual void MouseMove (const EVec2i &p, OglForCLI *ogl) = 0;
-	virtual void MouseWheel(const EVec2i &p, short zDelta, OglForCLI *ogl) = 0;
+  virtual MODE_ID GetModeID() = 0;
+  virtual void LBtnUp    (const EVec2i &p, OglForCLI *ogl) = 0;
+  virtual void RBtnUp    (const EVec2i &p, OglForCLI *ogl) = 0;
+  virtual void MBtnUp    (const EVec2i &p, OglForCLI *ogl) = 0;
+  virtual void LBtnDown  (const EVec2i &p, OglForCLI *ogl) = 0;
+  virtual void RBtnDown  (const EVec2i &p, OglForCLI *ogl) = 0;
+  virtual void MBtnDown  (const EVec2i &p, OglForCLI *ogl) = 0;
+  virtual void LBtnDclk  (const EVec2i &p, OglForCLI *ogl) = 0;
+  virtual void RBtnDclk  (const EVec2i &p, OglForCLI *ogl) = 0;
+  virtual void MBtnDclk  (const EVec2i &p, OglForCLI *ogl) = 0;
+  virtual void MouseMove (const EVec2i &p, OglForCLI *ogl) = 0;
+  virtual void MouseWheel(const EVec2i &p, short zDelta, OglForCLI *ogl) = 0;
 
-	virtual void KeyDown(int nChar) = 0;
-	virtual void KeyUp  (int nChar) = 0;
+  virtual void KeyDown(int nChar) = 0;
+  virtual void KeyUp  (int nChar) = 0;
 
-	//this function is called before switch the mode (if return false, the mode will not be switched)
-	virtual bool CanEndMode() = 0;
-	
+  //this function is called before switch the mode (if return false, the mode will not be switched)
+  virtual bool CanEndMode() = 0;
+
   //this function is called just after switch the mode
-	virtual void StartMode() = 0;
+  virtual void StartMode() = 0;
 
-	virtual void DrawScene(const EVec3f &cam_pos, const EVec3f &cam_center) = 0;
+  virtual void DrawScene(const EVec3f &cam_pos, const EVec3f &cam_center) = 0;
 
 protected:
 
-	enum REND_MODE 
-	{
-		RM_NORMAL , 
-		RM_HILIGHT, 
-		RM_MASK
-	};
+  enum REND_MODE
+  {
+    RM_NORMAL ,
+    RM_HILIGHT,
+    RM_MASK
+  };
 
-	//Render Cross sections (should be called acter BindAllVolumes)
-	void DrawCrossSectionsNormal (); 
-	void DrawCrossSectionsVisMask(bool do_hilight); 
-	void DrawCrossSectionsVisFore(bool do_hilight);
+  //Render Cross sections (should be called acter BindAllVolumes)
+  void DrawCrossSectionsNormal ();
+  void DrawCrossSectionsVisMask(bool do_hilight);
+  void DrawCrossSectionsVisFore(bool do_hilight);
 
-	//Render Volumes
-	void DrawVolumeNormal (
-		const EVec3f& cam_pos, 
-		const EVec3f& cam_cnt,
-		bool do_coarse_rend_onmanip = true);
+  //Render Volumes
+  void DrawVolumeNormal (
+    const EVec3f& cam_pos,
+    const EVec3f& cam_cnt,
+    bool do_coarse_rend_onmanip = true);
 
-	void DrawVolumeVisMask(
-		bool do_hilight, //mask可視化 on/off
-		const EVec3f& cam_pos, 
-		const EVec3f& cam_cnt, 
-		bool do_coarse_rend_onmanip = true);
+  void DrawVolumeVisMask(
+    bool do_hilight, //mask可視化 on/off
+    const EVec3f& cam_pos,
+    const EVec3f& cam_cnt,
+    bool do_coarse_rend_onmanip = true);
 
-	void DrawVolumeVisFore(
-		bool is_hilight, //fore可視化 on/off
-		const EVec3f& cam_pos, 
-		const EVec3f& cam_cnt, 
-		bool do_coarse_rend_onmanip = true);
-
+  void DrawVolumeVisFore(
+    bool is_hilight, //fore可視化 on/off
+    const EVec3f& cam_pos,
+    const EVec3f& cam_cnt,
+    bool do_coarse_rend_onmanip = true);
 
 private:
-
 };
 
 
@@ -130,55 +127,56 @@ private:
 class CtrlPt4D
 {
 public:
-	EVec3f pos;
-	int    frameI;
+  EVec3f pos;
+  int    frameI;
 
-	CtrlPt4D() {
-	}
+  CtrlPt4D() {
+  }
 
-	CtrlPt4D(const int _frameI, const EVec3f &_pos) {
-		frameI = _frameI;
-		pos    = _pos;
-	}
+  CtrlPt4D(const int _frameI, const EVec3f &_pos) {
+    frameI = _frameI;
+    pos    = _pos;
+  }
 
-	CtrlPt4D(const CtrlPt4D &src) {
-		pos = src.pos;
-		frameI = src.frameI;
-	}
+  CtrlPt4D(const CtrlPt4D &src) {
+    pos = src.pos;
+    frameI = src.frameI;
+  }
 
-	CtrlPt4D& operator=(const CtrlPt4D& src) {
-		pos = src.pos;
-		frameI = src.frameI;
-		return *this;
-	}
+  CtrlPt4D& operator=(const CtrlPt4D& src) {
+    pos = src.pos;
+    frameI = src.frameI;
+    return *this;
+  }
 };
 
 
 
 class PixIdx4D {
 public:
-	int idx   ;
-	int frameI;
+  int idx   ;
+  int frameI;
 
-	PixIdx4D() {
-	}
+  PixIdx4D() {
+  }
 
-	PixIdx4D(const int &_idx, const int &_frame) {
-		idx = _idx;
-		frameI = _frame;
-	}
+  PixIdx4D(const int &_idx, const int &_frame) {
+    idx = _idx;
+    frameI = _frame;
+  }
 
-	PixIdx4D(const PixIdx4D &src) {
-		idx = src.idx;
-		frameI = src.frameI;
-	}
+  PixIdx4D(const PixIdx4D &src) {
+    idx = src.idx;
+    frameI = src.frameI;
+  }
 
-	PixIdx4D& operator=(const PixIdx4D& src) {
-		frameI = src.frameI;
-		idx = src.idx;
-		return *this;
-	}
+  PixIdx4D& operator=(const PixIdx4D& src) {
+    frameI = src.frameI;
+    idx = src.idx;
+    return *this;
+  }
 };
+
 
 
 inline bool IsCtrKeyOn  () { return GetKeyState(VK_CONTROL) < 0; }
@@ -214,7 +212,6 @@ inline bool IsSKeyOn  ()   { return GetKeyState(0x53) < 0; }
 //inline bool IsTabKeyOn  (){ return GetKeyState( VK_TAB     ) < 0 ; }
 
 // Common functions for Mode*.cpp
-
 
 #endif
 

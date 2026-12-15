@@ -16,13 +16,12 @@ using namespace RoiPainter4D;
 
 
 
-
 CRSSEC_ID PickCrssec(const EVec3f& ray_pos, const EVec3f& ray_dir, EVec3f& pos)
 {
   return CrssecCore::PickCrssec(
-    formVisParam_bPlaneXY(),
-    formVisParam_bPlaneYZ(),
-    formVisParam_bPlaneZX(),
+    FormVisParam_bPlaneXY(),
+    FormVisParam_bPlaneYZ(),
+    FormVisParam_bPlaneZX(),
     true,
     ImageCore::GetInst()->GetCuboidF(), ray_pos, ray_dir, pos);
 }
@@ -68,9 +67,9 @@ bool WheelingCrssec(const EVec2i& p, short z_delta, OglForCLI* ogl)
 void UpdateImageCoreVisVolumes()
 {
   //4D volume (cpu) --> vis volume (gpu)
-  const int fi = formVisParam_getframeI();
-  const int winlv_min = formVisParam_getWinLvMin();
-  const int winlv_max = formVisParam_getWinLvMax();
+  const int fi = FormVisParam_getframeI();
+  const int winlv_min = FormVisParam_getWinLvMin();
+  const int winlv_max = FormVisParam_getWinLvMax();
   ImageCore::GetInst()->UpdateVisVolume(winlv_min, winlv_max, fi);
 }
 
@@ -79,9 +78,9 @@ void UpdateImageCoreVisVolumes()
 void BindAllVolumes()
 {
   glActiveTextureARB(GL_TEXTURE4);
-  formVisParam_bindTfImg();
+  FormVisParam_bindTfImg();
   glActiveTextureARB(GL_TEXTURE5);
-  formVisParam_bindPsuImg();
+  FormVisParam_bindPsuImg();
 
   ImageCore::GetInst()->BindVolumes();  // TEXTURE0, 2, 3, 6
 }
@@ -89,8 +88,8 @@ void BindAllVolumes()
 
 
 //Compute erosion for ImageCore::m_flg4
-//m_flg4: 0:background (neverchange), 
-//        1:background, 
+//m_flg4: 0:background (neverchange),
+//        1:background,
 //      255:foreground
 void RunErosion3D_OneFrame_flg4(int frame_idx)
 {
@@ -99,20 +98,23 @@ void RunErosion3D_OneFrame_flg4(int frame_idx)
   Erode3D(reso, flg4d[frame_idx]);
 }
 
+
+
 void RunErosion3D_AllFrame_flg4()
 {
   std::vector<byte*>& flg4d = ImageCore::GetInst()->m_flg4d;
   const EVec3i reso         = ImageCore::GetInst()->GetReso();
   const int num_frames      = ImageCore::GetInst()->GetNumFrames();
-#pragma omp parallel for 
+#pragma omp parallel for
   for (int fi = 0; fi < num_frames; ++fi)
     Erode3D(reso, flg4d[fi]);
 }
 
 
+
 //Compute Dilation for ImageCore::m_flg4
-//m_flg4: 0:background (neverchange), 
-//        1:background, 
+//m_flg4: 0:background (neverchange),
+//        1:background,
 //      255:foreground
 void RunDilation3D_OneFrame_flg4(int frame_idx)
 {
@@ -121,12 +123,14 @@ void RunDilation3D_OneFrame_flg4(int frame_idx)
   Dilate3D(reso, flg4d[frame_idx]);
 }
 
+
+
 void RunDilation3D_AllFrame_flg4()
 {
   std::vector<byte*>& flg4d = ImageCore::GetInst()->m_flg4d;
   const EVec3i reso = ImageCore::GetInst()->GetReso();
   const int num_frames = ImageCore::GetInst()->GetNumFrames();
-#pragma omp parallel for 
+#pragma omp parallel for
   for (int fi = 0; fi < num_frames; ++fi)
     Dilate3D(reso, flg4d[fi]);
 }
@@ -134,8 +138,8 @@ void RunDilation3D_AllFrame_flg4()
 
 
 //Compute FillHole for ImageCore::m_flg4
-//m_flg4: 0:background (neverchange), 
-//        1:background, 
+//m_flg4: 0:background (neverchange),
+//        1:background,
 //      255:foreground
 void RunFillHole3D_AllFrame_flg4()
 {
@@ -151,25 +155,26 @@ void RunFillHole3D_AllFrame_flg4()
   {
     byte* flg3d = ImageCore::GetInst()->m_flg4d[fi];
 
-#pragma omp parallel for 
+#pragma omp parallel for
     for (int vi = 0; vi < num_voxels; ++vi)
       flgs[vi] = (flg3d[vi] == 255) ? 255 : 0;
 
     FillHole3D(reso, flgs);
 
-#pragma omp parallel for 
+#pragma omp parallel for
     for (int i = 0; i < num_voxels; ++i)
       if (flg3d[i] == 1)
         flg3d[i] = (flgs[i] == 255) ? 255 : 1;
 
-    formMain_SetProgressValue(fi / float(num_frames));
+    FormMain_SetProgressValue(fi / float(num_frames));
   }
-  formMain_SetProgressValue(0);
+  FormMain_SetProgressValue(0);
 
   delete[] flgs;
 
   std::cout << "...DONE...\n";
 }
+
 
 
 bool bForeVoxelExist_flg4()

@@ -172,11 +172,14 @@
     <ClInclude Include="..\..\COMMON\thandle3d.h" />
     <ClInclude Include="..\..\COMMON\timageloader.h" />
     <ClInclude Include="..\..\COMMON\tmarchingcubes.h" />
+    <ClInclude Include="..\..\COMMON\formutil.h" />
+    <ClInclude Include="..\..\COMMON\FormSortFiles.h">
+      <FileType>CppForm</FileType>
+    </ClInclude>
     <ClInclude Include="..\..\COMMON\tmath.h" />
     <ClInclude Include="..\..\COMMON\tmesh.h" />
     <ClInclude Include="..\..\COMMON\tqueue.h" />
     <ClInclude Include="..\..\COMMON\tvolumeutil.h" />
-    <ClInclude Include="CliMessageBox.h" />
     <ClInclude Include="..\..\COMMON\CrssecCore.h" />
     <ClInclude Include="FormIntegerSelection.h">
       <FileType>CppForm</FileType>
@@ -249,6 +252,7 @@
   <ItemGroup>
     <ClCompile Include="..\..\3rdParty\dcmtk\tdcmtk.cpp" />
     <ClCompile Include="..\..\COMMON\HarmCoord3D.cpp" />
+    <ClCompile Include="..\..\COMMON\FormSortFiles.cpp" />
     <ClCompile Include="..\..\COMMON\OglImage.cpp" />
     <ClCompile Include="..\..\COMMON\tmarchingcubes.cpp" />
     <ClCompile Include="..\..\COMMON\tmesh.cpp" />
@@ -294,6 +298,9 @@
   <ItemGroup>
     <EmbeddedResource Include="FormIntegerSelection.resx">
       <DependentUpon>FormIntegerSelection.h</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="..\..\COMMON\FormSortFiles.resx">
+      <DependentUpon>..\..\COMMON\FormSortFiles.h</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="FormMain.resx">
       <DependentUpon>FormMain.h</DependentUpon>

@@ -1,5 +1,6 @@
 #pragma managed
 #include "FormSegLocalRGrow.h"
+#include "formutil.h"
 #include "FormMain.h"
 #include "FormVisParam.h"
 
@@ -18,9 +19,10 @@ using namespace RoiPainter4D;
 using namespace System::Runtime::InteropServices;
 
 
+
 void FormSegLocalRGrow::InitAllItems(
-    float max_radius, 
-    int   vol_min, 
+    float max_radius,
+    int   vol_min,
     int   vol_max)
 {
   //bar for seed rad/thresh
@@ -62,7 +64,7 @@ void FormSegLocalRGrow::UpdateSeedInfoItems( )
 
   if (select_idx < 0 || static_cast<int>(seeds.size()) <= select_idx ) return;
 
-  int frame_idx = formVisParam_getframeI();
+  int frame_idx = FormVisParam_getframeI();
   const float  radius = seeds[select_idx].GetRadius   (frame_idx);
   const EVec2i thresh = seeds[select_idx].GetThreshold(frame_idx);
 
@@ -78,6 +80,7 @@ void FormSegLocalRGrow::UpdateSeedInfoItems( )
 }
 
 
+
 void FormSegLocalRGrow::UpdateSeedList()
 {
   std::cout << "UpdateSeedList\n";
@@ -86,9 +89,9 @@ void FormSegLocalRGrow::UpdateSeedList()
   const std::vector<SphereSeed4D> &seeds = ModeSegLocalRGrow::GetInst()->getSeedList();
   const int select_idx = ModeSegLocalRGrow::GetInst()->GetSelectedSeedId();
   const int num_frames = ImageCore::GetInst()->GetNumFrames();
-  const int frame_idx  = formVisParam_getframeI();
+  const int frame_idx  = FormVisParam_getframeI();
 
-  //gen list 
+  //gen list
   m_list_seeds->Rows->Clear();
   for (int i = 0; i < seeds.size(); ++i) m_list_seeds->Rows->Add();
 
@@ -96,20 +99,19 @@ void FormSegLocalRGrow::UpdateSeedList()
   {
     m_list_seeds[0, i]->Value = gcnew String( seeds[i].GetRadius( frame_idx ).ToString("F1") );
 
-    for (int j = 0; j < num_frames; ++j) 
+    for (int j = 0; j < num_frames; ++j)
     {
-      if ( seeds[i].GetIsEdit(j) ) 
+      if ( seeds[i].GetIsEdit(j) )
       {
-        String^ canma = ( j == 0 ) ? gcnew String("") : gcnew String(",");
-        m_list_seeds[1, i]->Value += gcnew String(canma + j.ToString());
+        String^ comma = ( j == 0 ) ? gcnew String("") : gcnew String(",");
+        m_list_seeds[1, i]->Value += gcnew String(comma + j.ToString());
       }
     }
   }
 
-  m_list_seeds->CurrentCell = nullptr; 
+  m_list_seeds->CurrentCell = nullptr;
   if( 0 <= select_idx && select_idx < static_cast<int>(seeds.size()) )
     m_list_seeds->CurrentCell = m_list_seeds[0,select_idx];
-
 
   Refresh();
   m_item_updating = false;
@@ -128,16 +130,17 @@ System::Void FormSegLocalRGrow::SeedListSelectionChanged(System::Object^  sender
 }
 
 
+
 //track bars
 System::Void FormSegLocalRGrow::BarRadiusScroll( System::Object^ sender, System::EventArgs^  e)
 {
   if (m_item_updating) return;
   m_item_updating = true;
 
-  const int   frame_idx = formVisParam_getframeI();
-  const float radius    = m_bar_radius->Value / 10.0f; 
+  const int   frame_idx = FormVisParam_getframeI();
+  const float radius    = m_bar_radius->Value / 10.0f;
   m_text_radius->Text   = radius.ToString("F1");
-  
+
   ModeSegLocalRGrow::GetInst()->SelectSeed_SetRadius( radius );
   ModeSegLocalRGrow::GetInst()->SelectSeed_RunInterpolation();
   UpdateSeedList();
@@ -145,6 +148,7 @@ System::Void FormSegLocalRGrow::BarRadiusScroll( System::Object^ sender, System:
 
   m_item_updating = false;
 }
+
 
 
 System::Void FormSegLocalRGrow::BarThreshMinScroll(System::Object^  sender, System::EventArgs^  e)
@@ -161,20 +165,22 @@ System::Void FormSegLocalRGrow::BarThreshMinScroll(System::Object^  sender, Syst
 }
 
 
+
 System::Void FormSegLocalRGrow::BarThreshMaxScroll(System::Object^  sender, System::EventArgs^  e)
 {
   if (m_item_updating) return;
   m_item_updating = true;
-  
+
   std::cout  << "BarThreshMaxScroll\n";
   ModeSegLocalRGrow::GetInst()->SelectSeed_SetThreshMax( m_bar_threshmax->Value);
   ModeSegLocalRGrow::GetInst()->SelectSeed_RunInterpolation();
   m_text_threshmax->Text =  m_bar_threshmax->Value.ToString();
   UpdateSeedList();
   std::cout  << "BarThreshMaxScroll_done\n";
-  
+
   m_item_updating = false;
 }
+
 
 
 void FormSegLocalRGrow::TextboxRadiusChangedLeave(bool b_Leave)
@@ -183,30 +189,35 @@ void FormSegLocalRGrow::TextboxRadiusChangedLeave(bool b_Leave)
   m_item_updating = true;
 
   float x;
-  if ( float::TryParse( m_text_radius->Text, x)) 
+  if ( float::TryParse( m_text_radius->Text, x))
   {
     x = Crop( m_bar_radius->Minimum / 10.0f, m_bar_radius->Maximum / 10.0f, x );
   }
-  else 
+  else
   {
     x = m_bar_radius->Value / 10.0f;
   }
   m_bar_radius ->Value = (int)( x * 10.0f);
   if(b_Leave) m_text_radius->Text = (x).ToString("F1");
-  
+
   ModeSegLocalRGrow::GetInst()->SelectSeed_SetRadius( m_bar_radius->Value / 10.0f );
   ModeSegLocalRGrow::GetInst()->SelectSeed_RunInterpolation();
   UpdateSeedList();
   FormMain::GetInst()->RedrawMainPanel();
-  
+
   m_item_updating = false;
 }
+
+
+
 //text box changed (radius)
 System::Void FormSegLocalRGrow::textboxRadiusChanged(System::Object^  sender, System::EventArgs^  e)
 {
   TextboxRadiusChangedLeave( false );
   std::cout  << "textboxRadiusChanged_done\n";
 }
+
+
 
 //text box changed (radius)
 System::Void FormSegLocalRGrow::textboxRadiusLeave(System::Object^  sender, System::EventArgs^  e)
@@ -216,62 +227,65 @@ System::Void FormSegLocalRGrow::textboxRadiusLeave(System::Object^  sender, Syst
 }
 
 
+
 //text box changed (max thresh)
-System::Void FormSegLocalRGrow::textboxThreshMaxChanged(System::Object^  sender, System::EventArgs^  e)
+void FormSegLocalRGrow::TextboxThreshMaxChangedLeave(bool b_Leave)
 {
   if (m_item_updating) return;
   m_item_updating = true;
-  std::cout  << "textboxThreshMaxChanged\n";
-
 
   int x;
-  if ( Int32::TryParse(m_text_threshmax->Text, x)) 
+  if (Int32::TryParse(m_text_threshmax->Text, x))
   {
     x = Crop(m_bar_threshmax->Minimum, m_bar_threshmax->Maximum, x);
   }
-  else if(m_text_threshmax->Text == "-")
-  {
-    x = Crop(m_bar_threshmax->Minimum, m_bar_threshmax->Maximum, 0);
-  }
-  else 
+  else
   {
     x = m_bar_threshmax->Value;
   }
   m_bar_threshmax->Value = x;
-  m_text_threshmax->Text = (x).ToString();
+  if (b_Leave) m_text_threshmax->Text = x.ToString();
 
   ModeSegLocalRGrow::GetInst()->SelectSeed_SetThreshMax( m_bar_threshmax->Value );
   ModeSegLocalRGrow::GetInst()->SelectSeed_RunInterpolation();
   UpdateSeedList();
-  std::cout  << "textboxThreshMaxChanged_done\n";
- 
+
   m_item_updating = false;
 }
 
 
 
+System::Void FormSegLocalRGrow::textboxThreshMaxChanged(System::Object^  sender, System::EventArgs^  e)
+{
+  TextboxThreshMaxChangedLeave(false);
+}
+
+
+
+System::Void FormSegLocalRGrow::textboxThreshMaxLeave(System::Object^  sender, System::EventArgs^  e)
+{
+  TextboxThreshMaxChangedLeave(true);
+}
+
+
+
 //text box changed (min thresh)
-System::Void FormSegLocalRGrow::textboxThreshMinChanged(System::Object^  sender, System::EventArgs^  e)
+void FormSegLocalRGrow::TextboxThreshMinChangedLeave(bool b_Leave)
 {
   if (m_item_updating) return;
   m_item_updating = true;
 
   int x;
-  if ( Int32::TryParse( m_text_threshmin->Text, x)) 
+  if (Int32::TryParse(m_text_threshmin->Text, x))
   {
     x = Crop(m_bar_threshmin->Minimum, m_bar_threshmin->Maximum, x);
   }
-  else if( m_text_threshmin->Text == "-" )
-  {
-    x = Crop(m_bar_threshmin->Minimum, m_bar_threshmin->Maximum, 0);    
-  }
-  else 
+  else
   {
     x = m_bar_threshmin->Value;
   }
-
   m_bar_threshmin->Value = x;
-  m_text_threshmin->Text = (x).ToString();
+  if (b_Leave) m_text_threshmin->Text = x.ToString();
 
   ModeSegLocalRGrow::GetInst()->SelectSeed_SetThreshMin( m_bar_threshmin->Value );
   ModeSegLocalRGrow::GetInst()->SelectSeed_RunInterpolation();
@@ -281,11 +295,38 @@ System::Void FormSegLocalRGrow::textboxThreshMinChanged(System::Object^  sender,
 }
 
 
+
+System::Void FormSegLocalRGrow::textboxThreshMinChanged(System::Object^  sender, System::EventArgs^  e)
+{
+  TextboxThreshMinChangedLeave(false);
+}
+
+
+
+System::Void FormSegLocalRGrow::textboxThreshMinLeave(System::Object^  sender, System::EventArgs^  e)
+{
+  TextboxThreshMinChangedLeave(true);
+}
+
+
+
+// Enter キーで確定する（フォーカスを次のコントロールへ移し Leave を発生させる）
+System::Void FormSegLocalRGrow::TextBox_KeyDown(System::Object^  sender, System::Windows::Forms::KeyEventArgs^  e)
+{
+  if (e->KeyCode != System::Windows::Forms::Keys::Enter) return;
+  e->SuppressKeyPress = true;
+  this->SelectNextControl((System::Windows::Forms::Control^)sender, true, true, true, true);
+}
+
+
+
 //cancelボタンクリック
 System::Void FormSegLocalRGrow::BtnCancelClick(System::Object^  sender, System::EventArgs^  e)
 {
   ModeSegLocalRGrow::GetInst()->CancelSegmentation();
 }
+
+
 
 //OKボタン
 System::Void FormSegLocalRGrow::BtnFinishClick(System::Object^  sender, System::EventArgs^  e)
@@ -293,11 +334,15 @@ System::Void FormSegLocalRGrow::BtnFinishClick(System::Object^  sender, System::
   ModeSegLocalRGrow::GetInst()->FinishSegmentation();
 }
 
+
+
 //シード成長
 System::Void FormSegLocalRGrow::BtnRunLocalRGrowAllFrameClick(System::Object^  sender, System::EventArgs^  e)
 {
   ModeSegLocalRGrow::GetInst()->RunLocalRegionGrow_Allframe();
 }
+
+
 
 System::Void FormSegLocalRGrow::BtnRunLocalRGrowCurrentFrameClick(System::Object^  sender, System::EventArgs^  e)
 {
@@ -305,43 +350,34 @@ System::Void FormSegLocalRGrow::BtnRunLocalRGrowCurrentFrameClick(System::Object
 }
 
 
+
 System::Void FormSegLocalRGrow::BtnLoadSeedInfoClick(System::Object^  sender, System::EventArgs^  e)
 {
-	OpenFileDialog^ dlg = gcnew OpenFileDialog();
-	dlg->Filter = "txt files(*.txt)|*.txt";
-	dlg->Multiselect = false;
-
-	if (dlg->ShowDialog() == System::Windows::Forms::DialogResult::Cancel) return;
-
-	IntPtr mptr = Marshal::StringToHGlobalAnsi(dlg->FileName);
-  std::string fname = static_cast<const char*>(mptr.ToPointer());
+  std::string fname;
+  if (!ShowOpenFileDlg("txt files(*.txt)|*.txt", fname)) return;
   std::cout << fname;
 
-	ModeSegLocalRGrow::GetInst()->LoadSeedInfo(fname);
-	formMain_RedrawMainPanel();
+  ModeSegLocalRGrow::GetInst()->LoadSeedInfo(fname);
+  FormMain_RedrawMainPanel();
 }
+
+
 
 System::Void FormSegLocalRGrow::BtnSaveSeedInfoClick(System::Object^  sender, System::EventArgs^  e)
 {
-	SaveFileDialog^ dlg = gcnew SaveFileDialog();
-  dlg->Filter = "txt files (*.txt)|*.txt";
-  dlg->AddExtension = true;
-  dlg->DefaultExt = "txt";
-  dlg->CheckFileExists = false;
-
-	if (dlg->ShowDialog() == System::Windows::Forms::DialogResult::Cancel) return;
-
-	IntPtr mptr = Marshal::StringToHGlobalAnsi(dlg->FileName);
-  std::string fname = static_cast<const char*>(mptr.ToPointer());
+  std::string fname;
+  if (!ShowSaveFileDlg("txt files (*.txt)|*.txt", fname)) return;
   std::cout << fname;
 
-	ModeSegLocalRGrow::GetInst()->SaveSeedInfo(fname);
-	formMain_RedrawMainPanel();
+  ModeSegLocalRGrow::GetInst()->SaveSeedInfo(fname);
+  FormMain_RedrawMainPanel();
 }
+
+
 
 System::Void FormSegLocalRGrow::CheckBoxMeshDrawChanged(System::Object^  sender, System::EventArgs^  e)
 {
-	formMain_RedrawMainPanel();
+  FormMain_RedrawMainPanel();
 }
 
 

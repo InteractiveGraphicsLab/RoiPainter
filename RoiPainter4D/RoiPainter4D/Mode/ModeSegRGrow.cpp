@@ -12,13 +12,14 @@
 #include "FormMain.h"
 #include "FormVisParam.h"
 #include "FormSegRGrow.h"
-#include "CliMessageBox.h"
+#include "formutil.h"
 #pragma unmanaged
 
 using namespace RoiPainter4D;
 
 
-ModeSegRGrow::ModeSegRGrow() 
+
+ModeSegRGrow::ModeSegRGrow()
 {
   std::cout << "ModeSegRGrow...\n";
   m_bL = m_bR = m_bM = false;
@@ -37,7 +38,7 @@ ModeSegRGrow::~ModeSegRGrow()
 bool ModeSegRGrow::CanEndMode()
 {
   if (!m_b_modified) return true;
-  return ShowMsgDlgYesNo(MESSAGE_TRUSH_LEAVE, "Leaving?");
+  return ShowMsgDlg_YesNo(MESSAGE_TRUSH_LEAVE, "Leaving?");
 }
 
 
@@ -55,24 +56,25 @@ void ModeSegRGrow::FinishSegmentation()
 
   ImageCore::GetInst()->SetForegroundAsNewMask();
   ModeCore::GetInst()->ModeSwitch(MODE_VIS_MASK);
-  formMain_RedrawMainPanel();
+  FormMain_RedrawMainPanel();
 }
 
 
 
 void ModeSegRGrow::cancelSegmentation()
 {
-  if (ShowMsgDlgYesNo("現在の分割結果を破棄してよいですか\nDo you want to cancel current segmentation?", "cancel?"))
+  if (ShowMsgDlg_YesNo("現在の分割結果を破棄してよいですか\nDo you want to cancel current segmentation?", "cancel?"))
   {
     ModeCore::GetInst()->ModeSwitch(MODE_VIS_NORMAL);
-    formMain_RedrawMainPanel();
+    FormMain_RedrawMainPanel();
   }
 }
 
 
+
 void ModeSegRGrow::StartMode()
 {
-  //initialize field 
+  //initialize field
   m_bL = m_bR = m_bM = false;
   m_b_draw_cutstroke = m_b_modified = false;
   m_drag_cpid = -1;
@@ -82,11 +84,11 @@ void ModeSegRGrow::StartMode()
 
   //initialize vFlg
   ImageCore::GetInst()->InitializeFlg4dByMask();
-  
+
   //show dialog
-  formSegRGrow_Show();
+  FormSegRGrow_Show();
   EVec2i minmax = ImageCore::GetInst()->GetVolumeMinMax();
-  formSegRGrow_InitAllItems(minmax[0], minmax[1]);
+  FormSegRGrow_InitAllItems(minmax[0], minmax[1]);
 
   //4D volume (cpu) --> vis volume (gpu)
   UpdateImageCoreVisVolumes();
@@ -105,7 +107,7 @@ void ModeSegRGrow::LBtnDown(const EVec2i &p, OglForCLI *ogl)
     m_stroke.clear();
     m_b_draw_cutstroke = true;
   }
-  else if (IsShiftKeyOn()) 
+  else if (IsShiftKeyOn())
   {
     EVec3f ray_pos, ray_dir, pos;
     ogl->GetCursorRay(p, ray_pos, ray_dir);
@@ -117,7 +119,7 @@ void ModeSegRGrow::LBtnDown(const EVec2i &p, OglForCLI *ogl)
     }
     else if ( PickCrssec( ray_pos, ray_dir, pos) != CRSSEC_NON)  //　Cp配置
     {
-      const int frame_idx = formVisParam_getframeI();
+      const int frame_idx = FormVisParam_getframeI();
       m_cps.push_back( CtrlPt4D(frame_idx, pos) );
       m_drag_cpid  = (int)(m_cps.size()) - 1;
     }
@@ -126,8 +128,7 @@ void ModeSegRGrow::LBtnDown(const EVec2i &p, OglForCLI *ogl)
   {
     ogl->BtnDown_Trans(p);
   }
-  formMain_RedrawMainPanel();
-
+  FormMain_RedrawMainPanel();
 }
 
 
@@ -145,15 +146,16 @@ void ModeSegRGrow::LBtnUp(const EVec2i &p, OglForCLI *ogl)
   m_bL = false;
   ogl->BtnUp();
 
-  formMain_RedrawMainPanel();
+  FormMain_RedrawMainPanel();
 }
+
 
 
 void ModeSegRGrow::RBtnDown(const EVec2i &p, OglForCLI *ogl)
 {
   m_bR = true;
 
-  if (IsShiftKeyOn()) 
+  if (IsShiftKeyOn())
   {
     EVec3f rayP, rayD, pos;
     ogl->GetCursorRay(p, rayP, rayD);
@@ -164,20 +166,22 @@ void ModeSegRGrow::RBtnDown(const EVec2i &p, OglForCLI *ogl)
       m_cps.erase( m_cps.begin() + pickCpI ); // 消去
     }
   }
-  else 
+  else
   {
     ogl->BtnDown_Rot(p);
   }
-  formMain_RedrawMainPanel();
+  FormMain_RedrawMainPanel();
 }
+
 
 
 void ModeSegRGrow::RBtnUp(const EVec2i &p, OglForCLI *ogl)
 {
   m_bR = false;
   ogl->BtnUp();
-  formMain_RedrawMainPanel();
+  FormMain_RedrawMainPanel();
 }
+
 
 
 void ModeSegRGrow::MBtnDown(const EVec2i &p, OglForCLI *ogl)
@@ -187,11 +191,12 @@ void ModeSegRGrow::MBtnDown(const EVec2i &p, OglForCLI *ogl)
 }
 
 
+
 void ModeSegRGrow::MBtnUp(const EVec2i &p, OglForCLI *ogl)
 {
   m_bM = false;
   ogl->BtnUp();
-  formMain_RedrawMainPanel();
+  FormMain_RedrawMainPanel();
 }
 
 
@@ -205,7 +210,7 @@ void ModeSegRGrow::MouseMove(const EVec2i &p, OglForCLI *ogl)
 
   if (m_drag_cpid != -1)
   {
-    if ( PickCrssec(ray_pos, ray_dir, pos) != CRSSEC_NON ) 
+    if ( PickCrssec(ray_pos, ray_dir, pos) != CRSSEC_NON )
     {
       m_cps[m_drag_cpid].pos = pos;
     }
@@ -219,19 +224,20 @@ void ModeSegRGrow::MouseMove(const EVec2i &p, OglForCLI *ogl)
     ogl->MouseMove(p);
   }
 
-  formMain_RedrawMainPanel();
+  FormMain_RedrawMainPanel();
 }
 
 
 
 void ModeSegRGrow::MouseWheel(const EVec2i &p, short z_delta, OglForCLI *ogl)
 {
-  if(!WheelingCrssec(p, z_delta, ogl) ) 
+  if(!WheelingCrssec(p, z_delta, ogl) )
   {
     ogl->ZoomCamera(z_delta * 0.1f);
   }
-  formMain_RedrawMainPanel();
+  FormMain_RedrawMainPanel();
 }
+
 
 
 void ModeSegRGrow::LBtnDclk(const EVec2i &p, OglForCLI *ogl) {}
@@ -240,10 +246,9 @@ void ModeSegRGrow::MBtnDclk(const EVec2i &p, OglForCLI *ogl) {}
 void ModeSegRGrow::KeyDown(int nChar) {}
 void ModeSegRGrow::KeyUp  (int nChar) {}
 
-
 int ModeSegRGrow::PickControlPoints(const EVec3f &ray_pos, const EVec3f &ray_dir)
 {
-  const int frame_idx = formVisParam_getframeI();
+  const int frame_idx = FormVisParam_getframeI();
 
   for (int i = 0; i < (int)m_cps.size(); ++i)
   {
@@ -267,13 +272,13 @@ void ModeSegRGrow::DrawScene(const EVec3f &cam_pos, const EVec3f &cam_cnt)
     DrawPolyLine( EVec3f(1,1,0), 3, m_stroke, false);
   }
 
-  if ( formVisParam_bRendVol() )
+  if ( FormVisParam_bRendVol() )
   {
     DrawVolumeVisFore(!IsSpaceKeyOn(), cam_pos, cam_cnt);
   }
 
   //control points
-  const int frame_idx = formVisParam_getframeI();
+  const int frame_idx = FormVisParam_getframeI();
 
   glMaterialfv(GL_FRONT_AND_BACK, GL_SPECULAR , C_WHITE     );
   glMaterialfv(GL_FRONT_AND_BACK, GL_SHININESS, C_SHIN64);
@@ -286,7 +291,6 @@ void ModeSegRGrow::DrawScene(const EVec3f &cam_pos, const EVec3f &cam_cnt)
     TMesh::DrawSphere(it.pos, m_cp_radius);
   }
   glDisable(GL_LIGHTING);
-
 }
 
 
@@ -318,7 +322,7 @@ void ModeSegRGrow::RunThresholding_AllFrame(const short minv, const short maxv)
   }
 
   UpdateImageCoreVisVolumes();
-  formMain_RedrawMainPanel();
+  FormMain_RedrawMainPanel();
   m_b_modified = true;
 }
 
@@ -343,7 +347,7 @@ void ModeSegRGrow::RunThresholding_OneFrame(const short minv, const short maxv, 
   }
 
   UpdateImageCoreVisVolumes();
-  formMain_RedrawMainPanel();
+  FormMain_RedrawMainPanel();
   m_b_modified = true;
 }
 
@@ -360,7 +364,6 @@ void ModeSegRGrow::RunRegionGrow4D(const short minv, const short maxv)
 
   const std::vector<short *> &img4d = ImageCore::GetInst()->m_img4d;
   std::vector <byte*> &flg4d = ImageCore::GetInst()->m_flg4d;
-
 
   //volFlg : 0:never change, 1:back, 255:fore
 #pragma omp parallel for
@@ -396,7 +399,7 @@ void ModeSegRGrow::RunRegionGrow4D(const short minv, const short maxv)
     const int f = Q.front().frameI;
     Q.pop_front();
 
-    short *img3dF = img4d[f];  
+    short *img3dF = img4d[f];
     byte  *flg3dF = flg4d[f];
     //grow to 8 neighbors
     int K;
@@ -414,9 +417,8 @@ void ModeSegRGrow::RunRegionGrow4D(const short minv, const short maxv)
   std::cout << "runRegionGrow8...DONE\n\n";
 
   UpdateImageCoreVisVolumes();
-  formMain_RedrawMainPanel();
+  FormMain_RedrawMainPanel();
   m_b_modified = true;
-
 }
 
 
@@ -449,7 +451,7 @@ void ModeSegRGrow::RunRegionGrow3D_OneFrame(const short minv, const short maxv, 
   for (const auto cp : m_cps)
   {
     const int I = ImageCore::GetInst()->GetVoxelIndex( cp.pos );
-    
+
     if (cp.frameI != frameI) continue;
 
     if ( flg3d[I] != 0 && IsInRange(img3d[I], minv, maxv))
@@ -480,32 +482,35 @@ void ModeSegRGrow::RunRegionGrow3D_OneFrame(const short minv, const short maxv, 
   }
 
   UpdateImageCoreVisVolumes();
-  formMain_RedrawMainPanel();
+  FormMain_RedrawMainPanel();
   m_b_modified = true;
   std::cout << "runRegionGrow6...DONE\n\n";
 }
+
 
 
 void ModeSegRGrow::RunErosion3D_AllFrame()
 {
   RunErosion3D_AllFrame_flg4();
   UpdateImageCoreVisVolumes();
-  formMain_RedrawMainPanel();
+  FormMain_RedrawMainPanel();
 }
+
 
 
 void ModeSegRGrow::RunDilation3D_AllFrame()
 {
   RunDilation3D_AllFrame_flg4();
   UpdateImageCoreVisVolumes();
-  formMain_RedrawMainPanel();
+  FormMain_RedrawMainPanel();
 }
+
 
 
 void ModeSegRGrow::RunFillHole3D_AllFrame()
 {
   RunFillHole3D_AllFrame_flg4();
   UpdateImageCoreVisVolumes();
-  formMain_RedrawMainPanel();
+  FormMain_RedrawMainPanel();
 }
 

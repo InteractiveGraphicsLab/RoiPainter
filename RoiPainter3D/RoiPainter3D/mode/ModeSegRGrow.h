@@ -2,34 +2,38 @@
 #define MODE_MODESEGRGROW_H_
 #pragma unmanaged
 
+
+
 //-----------------------------------------------------------------------------
-// class ModeSegRGrow 
+// class ModeSegRGrow
 // Region growing / thresholding によるsegmentationを行なうモード
-// 
+//
 //-----------------------------------------------------------------------------
 
 #include "ModeInterface.h"
 #include "tmesh.h"
 #include <vector>
 
+
+
 class ModeSegRGrow : public ModeInterface
 {
   bool  m_b_drawstroke;
   bool  m_b_roi_update;
-  int   m_drag_cp_id; // -1 : not dragging 
+  int   m_drag_cp_id; // -1 : not dragging
 
   std::vector<EVec3f> m_stroke;
-	std::vector<EVec3f> m_cps;
+  std::vector<EVec3f> m_cps;
   float m_cp_radius;
 
   ModeSegRGrow();
 public:
   ~ModeSegRGrow();
 
-  static ModeSegRGrow* GetInst() 
-  { 
-    static ModeSegRGrow p; 
-    return &p; 
+  static ModeSegRGrow* GetInst()
+  {
+    static ModeSegRGrow p;
+    return &p;
   }
 
   // overload functions ---------------------------------------------
@@ -59,8 +63,8 @@ public:
   void RunFillHole();
 
   void FinishSegmentation();
-
 };
+
 
 
 #endif

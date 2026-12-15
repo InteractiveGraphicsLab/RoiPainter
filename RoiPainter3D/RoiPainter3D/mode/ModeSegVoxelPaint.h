@@ -2,9 +2,11 @@
 #define MODE_MODESEGVOXELPAINT_H_
 #pragma unmanaged
 
+
+
 // class ModeSegVoxelPaint
-// support 
-//   1. Segmentation Voxel paint  : paint modeである領域を生成する 
+// support
+//   1. Segmentation Voxel paint  : paint modeである領域を生成する
 //   2. Refinement   Voxel paint  : paint modeである領域を修正する
 //
 // 二種類のペイントモード（直接ペイント・らっそ）をサポートする
@@ -13,26 +15,27 @@
 #include <vector>
 
 
+
 class ModeSegVoxelPaint : public ModeInterface
 {
   // field for MODE_REF_VOXEL_PAINT
   bool m_b_refinementmode;
-  int  m_refine_maskid   ; 
+  int  m_refine_maskid   ;
 
   //mouse manipuration
-	bool       m_b_paintmode;
-	bool       m_b_lassomode ;
+  bool       m_b_paintmode;
+  bool       m_b_lassomode ;
   CRSSEC_ID  m_trgt_crssecid;
-	std::vector<EVec3f>  m_lasso;
-	std::vector<EVec4i>  m_paint_voxels;
+  std::vector<EVec3f>  m_lasso;
+  std::vector<EVec4i>  m_paint_voxels;
 
   ModeSegVoxelPaint();
 public:
   ~ModeSegVoxelPaint();
 
-  static ModeSegVoxelPaint* GetInst() { 
-    static ModeSegVoxelPaint p; 
-    return &p; 
+  static ModeSegVoxelPaint* GetInst() {
+    static ModeSegVoxelPaint p;
+    return &p;
   }
 
   // overload functions ---------------------------------------------
@@ -59,6 +62,8 @@ public:
   void FinishSegmentation();
   void CancelSegmentation();
 };
+
+
 
 #endif
 

@@ -14,15 +14,18 @@
 #include "FormVisParam.h"
 #include "FormRefSplitByPlane.h"
 #include "FormMaskIDselection.h"
-#include "CliMessageBox.h"
+#include "formutil.h"
 
 #pragma unmanaged
 
 using namespace RoiPainter3D;
 
+
+
 ModeRefSplitByPlane::~ModeRefSplitByPlane()
 {
 }
+
 
 
 ModeRefSplitByPlane::ModeRefSplitByPlane()
@@ -33,11 +36,12 @@ ModeRefSplitByPlane::ModeRefSplitByPlane()
 }
 
 
+
 bool ModeRefSplitByPlane::CanLeaveMode()
 {
   if (!m_is_updated) return true;
 
-  if (CLI_MessageBox_YESNO_Show("Do you want to leave without saving current points?", "message"))
+  if (ShowMsgDlg_YesNo("Do you want to leave without saving current points?", "message"))
   {
     return true;
   }
@@ -45,30 +49,31 @@ bool ModeRefSplitByPlane::CanLeaveMode()
 }
 
 
+
 //volFlg
-// 0  : locked and never changed, 
-// 1  : back  
-//255 : fore 
+// 0  : locked and never changed,
+// 1  : back
+//255 : fore
 void ModeRefSplitByPlane::StartMode()
 {
-  m_trgt_maskid = formMaskIdSelection_DoSingleSelection(
+  m_trgt_maskid = FormMaskIdSelection_DoSingleSelection(
     ImageCore::GetInst()->GetMaskData(),
     ImageCore::GetInst()->GetActiveMaskID());
 
-  if (m_trgt_maskid < 0) 
+  if (m_trgt_maskid < 0)
   {
     ModeCore::GetInst()->ModeSwitch(MODE_VIS_NORMAL);
     return;
   }
 
-  if (m_trgt_maskid == 0) 
+  if (m_trgt_maskid == 0)
   {
-    CLI_MessageBox_OK_Show("Cant modify mask ID = 0", "message");
+    ShowMsgDlg_OK("Cant modify mask ID = 0", "message");
     ModeCore::GetInst()->ModeSwitch(MODE_VIS_NORMAL);
     return;
   }
 
-  formRefSplitByPlane_Show();
+  FormRefSplitByPlane_Show();
 
   const int   nun_voxels = ImageCore::GetInst()->GetNumVoxels();
   const byte* msk3d      = ImageCore::GetInst()->m_vol_mask.GetVolumePtr();
@@ -91,7 +96,6 @@ void ModeRefSplitByPlane::StartMode()
 
 
 
-
 void ModeRefSplitByPlane::cancelSegmentation()
 {
   ModeCore::GetInst()->ModeSwitch(MODE_VIS_MASK);
@@ -100,13 +104,11 @@ void ModeRefSplitByPlane::cancelSegmentation()
 
 
 
-
 void ModeRefSplitByPlane::finishSegmentation()
 {
   const int num_voxels = ImageCore::GetInst()->GetNumVoxels();
   byte* msk3d = ImageCore::GetInst()->m_vol_mask.GetVolumePtr();
   byte* flg3d = ImageCore::GetInst()->m_vol_flag.GetVolumePtr();
-
 
   //一旦 トリムされた画素のIDを0に
   for (int i = 0; i < num_voxels; ++i)
@@ -133,6 +135,7 @@ void ModeRefSplitByPlane::finishSegmentation()
 }
 
 
+
 int ModeRefSplitByPlane::PickCPs(EVec3f &ray_pos, EVec3f &ray_dir)
 {
   int idx = -1;
@@ -151,10 +154,11 @@ int ModeRefSplitByPlane::PickCPs(EVec3f &ray_pos, EVec3f &ray_dir)
 }
 
 
+
 ////////////////////////////////////////////////////////////////////////
 //Mouse Listener ///////////////////////////////////////////////////////
 
-void ModeRefSplitByPlane::LBtnDclk(const EVec2i& p, OglForCLI* ogl) 
+void ModeRefSplitByPlane::LBtnDclk(const EVec2i& p, OglForCLI* ogl)
 {
   EVec3f ray_pos, ray_dir;
   ogl->GetCursorRay(p, ray_pos, ray_dir);
@@ -173,8 +177,8 @@ void ModeRefSplitByPlane::LBtnDclk(const EVec2i& p, OglForCLI* ogl)
     m_cps.push_back(pos);
     RedrawScene();
   }
-
 }
+
 
 
 void ModeRefSplitByPlane::RBtnDclk(const EVec2i& p, OglForCLI* ogl) {}
@@ -191,7 +195,7 @@ void ModeRefSplitByPlane::LBtnDown(const EVec2i& p, OglForCLI* ogl)
     return;
   }
 
-  //pick to activate and drag 
+  //pick to activate and drag
   EVec3f ray_pos, ray_dir;
   ogl->GetCursorRay(p, ray_pos, ray_dir);
 
@@ -203,6 +207,7 @@ void ModeRefSplitByPlane::LBtnDown(const EVec2i& p, OglForCLI* ogl)
 
   RedrawScene();
 }
+
 
 
 void ModeRefSplitByPlane::LBtnUp(const EVec2i& p, OglForCLI* ogl)
@@ -220,6 +225,7 @@ void ModeRefSplitByPlane::LBtnUp(const EVec2i& p, OglForCLI* ogl)
 
   RedrawScene();
 }
+
 
 
 void ModeRefSplitByPlane::RBtnDown(const EVec2i& p, OglForCLI* ogl)
@@ -279,7 +285,6 @@ void ModeRefSplitByPlane::MouseMove(const EVec2i& p, OglForCLI* ogl)
   }
 
   RedrawScene(false);
-
 }
 
 
@@ -296,12 +301,11 @@ void ModeRefSplitByPlane::MouseWheel(const EVec2i& p, short zDelta, OglForCLI* o
 void ModeRefSplitByPlane::KeyDown(int nChar){}
 void ModeRefSplitByPlane::KeyUp(int nChar) {}
 
-
 void ModeRefSplitByPlane::DrawScene(
-    const EVec3f& cam_pos, 
+    const EVec3f& cam_pos,
     const EVec3f& cam_center)
 {
-  if (m_b_drawstroke) 
+  if (m_b_drawstroke)
   {
     DrawPolyLine(EVec3f(1, 1, 0), 3, m_stroke);
   }
@@ -310,19 +314,18 @@ void ModeRefSplitByPlane::DrawScene(
   DrawCrsSec_Segmentation();
   DrawSuface_Segmenation(m_plane);
 
-  if (formVisParam_bRendVol() && !IsSpaceKeyOn())
+  if (FormVisParam_bRendVol() && !IsSpaceKeyOn())
   {
-    const bool   b_manip = formVisParam_bOnManip() || m_bL || m_bR || m_bM;
+    const bool   b_manip = FormVisParam_bOnManip() || m_bL || m_bR || m_bM;
     DrawVolume_Segmentation(cam_pos, cam_center, b_manip);
   }
-
 
   //draw control points
   glEnable(GL_LIGHTING);
   TMesh::DrawSpheres(m_cps, m_cp_radi, C_RED, C_RED, C_WHITE, C_SHIN64);
-  
+
   glDisable(GL_LIGHTING);
-  //draw plane 
+  //draw plane
   float c = 10.0f;
   EVec3f v1 = m_plane_pos + c * m_plane_x;
   EVec3f v2 = m_plane_pos + c * m_plane_y;
@@ -335,15 +338,16 @@ void ModeRefSplitByPlane::DrawScene(
 }
 
 
+
 void ModeRefSplitByPlane::GeneratePlaneFromPoints()
 {
   if (m_cps.size() < 3)
   {
-    CLI_MessageBox_OK_Show("Place at least 3 points (3点以上の点を置いてください", "message");
+    ShowMsgDlg_OK("Place at least 3 points (3点以上の点を置いてください", "message");
     return;
   }
 
-  //step compute plane  
+  //step compute plane
   m_plane_pos = CalcCentroid(m_cps);
   EMat3f A = CalcCovMatrix(m_cps);
   Eigen::SelfAdjointEigenSolver<Eigen::Matrix3f> solver(A);
@@ -353,7 +357,7 @@ void ModeRefSplitByPlane::GeneratePlaneFromPoints()
   m_plane_norm = solver.eigenvectors().col(minidx); //最も分散が小さい方向
   if (m_plane_norm.norm() != 0) m_plane_norm.normalize();
 
-  //generate plane mesh 
+  //generate plane mesh
   const EVec3f c = ImageCore::GetInst()->GetCuboid();
   std::vector<EVec3f> Vs(4);
   std::vector<TPoly> Ps = { TPoly(0, 1, 2), TPoly(0, 2, 3) };
@@ -398,9 +402,7 @@ void ModeRefSplitByPlane::GeneratePlaneFromPoints()
   m_plane_x += (-m_plane_x.dot(m_plane_norm)) * m_plane_norm;
   if (m_plane_x.norm() != 0) m_plane_x.normalize();
   m_plane_y = m_plane_norm.cross(m_plane_x);
-
 }
-
 
 
 
@@ -412,13 +414,13 @@ void ModeRefSplitByPlane::FlipPlaneNormal()
 }
 
 
-void ModeRefSplitByPlane::SplitVolumeByPlane() 
+
+void ModeRefSplitByPlane::SplitVolumeByPlane()
 {
   int W, H, D, WH, WHD;
   std::tie(W, H, D, WH, WHD) = ImageCore::GetInst()->GetResolution5();
   const EVec3f pitch = ImageCore::GetInst()->GetPitch();
   byte* flg3d = ImageCore::GetInst()->m_vol_flag.GetVolumePtr();
-
 
 #pragma omp parallel for
   for (int z = 0; z < D; ++z)
@@ -429,7 +431,7 @@ void ModeRefSplitByPlane::SplitVolumeByPlane()
       {
         const int I = x + y * W + z * WH;
         if (flg3d[I] == 0) continue;
-        EVec3f p((x + 0.5f) * pitch[0], 
+        EVec3f p((x + 0.5f) * pitch[0],
                  (y + 0.5f) * pitch[1],
                  (z + 0.5f) * pitch[2]);
         float d = m_plane_norm.dot(p - m_plane_pos);
@@ -442,12 +444,16 @@ void ModeRefSplitByPlane::SplitVolumeByPlane()
   RedrawScene();
 }
 
+
+
 inline bool isInCube(const EVec3f& p, const EVec3f& cube)
 {
-  return 0 <= p[0] && p[0] <= cube[0] && 
-         0 <= p[1] && p[1] <= cube[1] && 
+  return 0 <= p[0] && p[0] <= cube[0] &&
+         0 <= p[1] && p[1] <= cube[1] &&
          0 <= p[2] && p[2] <= cube[2] ;
 }
+
+
 
 inline float CalcHeight(
   const EVec3f &piv,
@@ -473,7 +479,7 @@ inline float CalcHeight(
 
 
 
-void ModeRefSplitByPlane::AnalysisWithCurrentPlane(std::string fname) 
+void ModeRefSplitByPlane::AnalysisWithCurrentPlane(std::string fname)
 {
   const EVec3i reso  = ImageCore::GetInst()->GetResolution();
   const EVec3f pitch = ImageCore::GetInst()->GetPitch();
@@ -509,11 +515,10 @@ void ModeRefSplitByPlane::AnalysisWithCurrentPlane(std::string fname)
   OglImage2D oglimg_height;
   oglimg_height.Allocate(W, H);
   int WH = W * H;
-  
-  float max_height = 0;
-  for (int i = 0; i < WH; ++i) 
-    max_height = std::max(max_height, img_height[i]);
 
+  float max_height = 0;
+  for (int i = 0; i < WH; ++i)
+    max_height = std::max(max_height, img_height[i]);
 
   for (int i = 0; i < WH; ++i)
   {
@@ -535,5 +540,4 @@ void ModeRefSplitByPlane::AnalysisWithCurrentPlane(std::string fname)
   std::string fname2 = fname + "_height.png";
   SaveImageGray(fname1, W, H, img_val.data());
   oglimg_height.SaveAs(fname2.c_str());
-
 }

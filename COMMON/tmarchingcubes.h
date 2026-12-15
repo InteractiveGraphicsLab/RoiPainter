@@ -6,10 +6,6 @@
 #include <set>
 #include "tmesh.h"
 
-
-
-namespace marchingcubes
-{
 //
 // Marching cubes法
 // threshold と 画素値が同じ場合に複数頂点が一点に縮退する場合がある．
@@ -35,6 +31,5 @@ TMesh GenSurfaceFromMask(
     const EVec3f& pitch,
     const byte* mask,
     const std::set<int>& mask_ids);
-};
 
 #endif

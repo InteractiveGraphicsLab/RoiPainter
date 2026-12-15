@@ -1,4 +1,4 @@
-#pragma unmanaged 
+#pragma unmanaged
 #include "ModeSegPixPaint.h"
 #include "ModeCommonTools.h"
 #include "ImageCore.h"
@@ -10,10 +10,11 @@
 #include "FormMain.h"
 #include "FormVisParam.h"
 #include "FormSegPixPaint.h"
-#include "CliMessageBox.h"
-#pragma unmanaged 
+#include "formutil.h"
+#pragma unmanaged
 
 using namespace RoiPainter4D;
+
 
 
 ModeSegPixPaint::ModeSegPixPaint()
@@ -29,6 +30,7 @@ ModeSegPixPaint::ModeSegPixPaint()
 }
 
 
+
 ModeSegPixPaint::~ModeSegPixPaint()
 {
 }
@@ -38,7 +40,7 @@ ModeSegPixPaint::~ModeSegPixPaint()
 bool ModeSegPixPaint::CanEndMode()
 {
   if (!m_b_modified) return true;
-  return ShowMsgDlgYesNo(MESSAGE_TRUSH_LEAVE, "Leaving?");
+  return ShowMsgDlg_YesNo(MESSAGE_TRUSH_LEAVE, "Leaving?");
 }
 
 
@@ -56,18 +58,18 @@ void ModeSegPixPaint::FinishSegmentation()
   //このタイミングでisModified = false (しないとcanEndModeでダイアログが表示される)
   m_b_modified = false;
   ModeCore::GetInst()->ModeSwitch(MODE_VIS_MASK);
-  formMain_RedrawMainPanel();
+  FormMain_RedrawMainPanel();
 }
 
 
 
 void ModeSegPixPaint::CancelSegmentation()
 {
-  if (!m_b_modified || ShowMsgDlgYesNo("現在の分割結果を破棄してよいですか\nDo you want to cancel current segmentation?", "cancel?"))
+  if (!m_b_modified || ShowMsgDlg_YesNo("現在の分割結果を破棄してよいですか\nDo you want to cancel current segmentation?", "cancel?"))
   {
     m_b_modified = false;
     ModeCore::GetInst()->ModeSwitch(MODE_VIS_NORMAL);
-    formMain_RedrawMainPanel();
+    FormMain_RedrawMainPanel();
   }
 }
 
@@ -80,7 +82,7 @@ void ModeSegPixPaint::StartMode()
   m_b_paintpixels = m_b_drawlasso = m_b_modified = false;
 
   //show dialog
-  formSegPixPaint_Show();
+  FormSegPixPaint_Show();
 
   //initialzie vFlg
   ImageCore::GetInst()->InitializeFlg4dByMask();
@@ -134,7 +136,7 @@ void ModeSegPixPaint::LBtnDown(const EVec2i &p, OglForCLI *ogl)
 
   if (IsShiftKeyOn())
   {
-    if (formSegPixPaint_bLassoMode() || formSegPixPaint_bLassoAllMode())
+    if (FormSegPixPaint_bLassoMode() || FormSegPixPaint_bLassoAllMode())
     {
       m_b_drawlasso = false;
 
@@ -144,7 +146,7 @@ void ModeSegPixPaint::LBtnDown(const EVec2i &p, OglForCLI *ogl)
 
       if (m_trgt_crssecid != CRSSEC_NON) m_b_drawlasso = true;
     }
-		else 
+    else
     {
       m_b_paintpixels = true;
     }
@@ -162,7 +164,7 @@ void ModeSegPixPaint::RBtnDown(const EVec2i &p, OglForCLI *ogl)
   m_bR = true;
   if (IsShiftKeyOn())
   {
-    if ( formSegPixPaint_bLassoMode() || formSegPixPaint_bLassoAllMode())
+    if ( FormSegPixPaint_bLassoMode() || FormSegPixPaint_bLassoAllMode())
     {
       m_b_drawlasso = false;
 
@@ -172,7 +174,7 @@ void ModeSegPixPaint::RBtnDown(const EVec2i &p, OglForCLI *ogl)
 
       if(m_trgt_crssecid != CRSSEC_NON) m_b_drawlasso = true;
     }
-		else 
+    else
     {
       m_b_paintpixels = true;
     }
@@ -185,31 +187,30 @@ void ModeSegPixPaint::RBtnDown(const EVec2i &p, OglForCLI *ogl)
 
 
 
-
 void ModeSegPixPaint::LBtnUp(const EVec2i &p, OglForCLI *ogl)
 {
   std::vector<byte*> &flg4d = ImageCore::GetInst()->m_flg4d;
   const EVec3i   reso  = ImageCore::GetInst()->GetReso();
   const EVec3f  pitch  = ImageCore::GetInst()->GetPitch();
-  const int  frame_idx = formVisParam_getframeI();
+  const int  frame_idx = FormVisParam_getframeI();
   const int num_frames = ImageCore::GetInst()->GetNumFrames();
 
   if ( m_b_paintpixels )
   {
-    for ( auto itr : m_paintvoxels) 
+    for ( auto itr : m_paintvoxels)
     {
       if ( flg4d[frame_idx][ itr[3] ] == 1) flg4d[frame_idx][ itr[3] ] = 255;
     }
     m_b_modified = true;
     UpdateImageCoreVisVolumes();
   }
-  else if ( m_b_drawlasso && formSegPixPaint_bLassoMode())
+  else if ( m_b_drawlasso && FormSegPixPaint_bLassoMode())
   {
     AddVoxelsInsideLasso(m_trgt_crssecid, reso, pitch, m_lasso, m_bL, flg4d[frame_idx] );
     m_b_modified = true;
     UpdateImageCoreVisVolumes();
   }
-  else if ( m_b_drawlasso && formSegPixPaint_bLassoAllMode())
+  else if ( m_b_drawlasso && FormSegPixPaint_bLassoAllMode())
   {
     for (int i = 0; i < num_frames; i++) {
       AddVoxelsInsideLasso(m_trgt_crssecid, reso, pitch, m_lasso, m_bL, flg4d[i]);
@@ -224,7 +225,7 @@ void ModeSegPixPaint::LBtnUp(const EVec2i &p, OglForCLI *ogl)
   m_b_paintpixels = m_b_drawlasso = false;
 
   ogl->BtnUp();
-  formMain_RedrawMainPanel();
+  FormMain_RedrawMainPanel();
 }
 
 
@@ -235,10 +236,9 @@ void ModeSegPixPaint::RBtnUp(const EVec2i &p, OglForCLI *ogl)
   const EVec3i   reso  = ImageCore::GetInst()->GetReso();
   const EVec3f  pitch  = ImageCore::GetInst()->GetPitch();
 
-  const int frame_idx = formVisParam_getframeI();
+  const int frame_idx = FormVisParam_getframeI();
 
   const int num_frames = ImageCore::GetInst()->GetNumFrames();
-
 
   if (m_b_paintpixels)
   {
@@ -249,13 +249,13 @@ void ModeSegPixPaint::RBtnUp(const EVec2i &p, OglForCLI *ogl)
     UpdateImageCoreVisVolumes();
     m_b_modified = true;
   }
-  else if (m_b_drawlasso && formSegPixPaint_bLassoMode())
+  else if (m_b_drawlasso && FormSegPixPaint_bLassoMode())
   {
     AddVoxelsInsideLasso(m_trgt_crssecid, reso, pitch, m_lasso, m_bL, flg4d[frame_idx] );
     UpdateImageCoreVisVolumes();
     m_b_modified = true;
   }
-  else if (m_b_drawlasso && formSegPixPaint_bLassoAllMode())
+  else if (m_b_drawlasso && FormSegPixPaint_bLassoAllMode())
   {
     for (int i = 0; i < num_frames; i++) {
       AddVoxelsInsideLasso(m_trgt_crssecid, reso, pitch, m_lasso, m_bL, flg4d[i]);
@@ -270,7 +270,7 @@ void ModeSegPixPaint::RBtnUp(const EVec2i &p, OglForCLI *ogl)
   m_bR = m_b_paintpixels = m_b_drawlasso = false;
   ogl->BtnUp();
 
-  formMain_RedrawMainPanel();
+  FormMain_RedrawMainPanel();
 }
 
 
@@ -282,11 +282,12 @@ void ModeSegPixPaint::MBtnDown(const EVec2i &p, OglForCLI *ogl)
 }
 
 
+
 void ModeSegPixPaint::MBtnUp(const EVec2i &p, OglForCLI *ogl)
 {
   m_bM = false;
   ogl->BtnUp();
-  formMain_RedrawMainPanel();
+  FormMain_RedrawMainPanel();
 }
 
 
@@ -302,7 +303,7 @@ void ModeSegPixPaint::MouseMove(const EVec2i &p, OglForCLI *ogl)
     if (PickCrssec(ray_pos, ray_dir, pos) == CRSSEC_NON) return;
     std::vector<byte*>  &flg4d = ImageCore::GetInst()->m_flg4d;
     const EVec4i      vox = ImageCore::GetInst()->GetVoxelIndexXYZI(pos);
-    const int   frame_idx = formVisParam_getframeI();
+    const int   frame_idx = FormVisParam_getframeI();
 
     if ( m_bL && flg4d[frame_idx][ vox[3] ] == 1  ) m_paintvoxels.push_back( vox );
     if (!m_bL && flg4d[frame_idx][ vox[3] ] == 255) m_paintvoxels.push_back( vox );
@@ -319,8 +320,9 @@ void ModeSegPixPaint::MouseMove(const EVec2i &p, OglForCLI *ogl)
     ogl->MouseMove(p);
   }
 
-  formMain_RedrawMainPanel();
+  FormMain_RedrawMainPanel();
 }
+
 
 
 void ModeSegPixPaint::MouseWheel(const EVec2i &p, short z_delta, OglForCLI *ogl)
@@ -328,8 +330,9 @@ void ModeSegPixPaint::MouseWheel(const EVec2i &p, short z_delta, OglForCLI *ogl)
   if(!WheelingCrssec(p, z_delta, ogl) ) {
     ogl->ZoomCamera(z_delta * 0.1f);
   }
-  formMain_RedrawMainPanel();
+  FormMain_RedrawMainPanel();
 }
+
 
 
 void ModeSegPixPaint::LBtnDclk(const EVec2i &p, OglForCLI *ogl) {}
@@ -338,13 +341,12 @@ void ModeSegPixPaint::MBtnDclk(const EVec2i &p, OglForCLI *ogl) {}
 void ModeSegPixPaint::KeyDown(int nChar) {}
 void ModeSegPixPaint::KeyUp(int nChar) {}
 
-
 void ModeSegPixPaint::DrawScene(const EVec3f &cam_pos, const EVec3f &cam_cnt)
 {
   BindAllVolumes();
   DrawCrossSectionsVisFore(!IsSpaceKeyOn());
 
-  if (formVisParam_bRendVol())
+  if (FormVisParam_bRendVol())
   {
     DrawVolumeVisFore(!IsSpaceKeyOn(), cam_pos, cam_cnt);
   }
@@ -352,7 +354,7 @@ void ModeSegPixPaint::DrawScene(const EVec3f &cam_pos, const EVec3f &cam_cnt)
   const EVec3f pitch = ImageCore::GetInst()->GetPitch();
   if (m_b_paintpixels) c_DrawCubes(m_paintvoxels, pitch, m_bL);
 
-  if (m_b_drawlasso) 
+  if (m_b_drawlasso)
   {
     EVec3f ofset = (cam_pos - cam_cnt).normalized() * 0.5;
     glPushMatrix();
@@ -360,8 +362,8 @@ void ModeSegPixPaint::DrawScene(const EVec3f &cam_pos, const EVec3f &cam_cnt)
     DrawPolyLine( EVec3f(0.2f, 0.4f, 1.0f), 3, m_lasso, true);
     glPopMatrix();
   }
-
 }
 
 
-#pragma managed 
+
+#pragma managed

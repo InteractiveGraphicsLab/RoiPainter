@@ -6,7 +6,7 @@
 #include "CrssecCore.h"
 
 #pragma managed
-#include "CliMessageBox.h"
+#include "formutil.h"
 #include "FormMain.h"
 #include "FormVisParam.h"
 #include "FormSegSwallowOrgans.h"
@@ -17,8 +17,9 @@
 #include <fstream>
 #include <iomanip> //setw用(obj出力時のファイル名）
 
-
 using namespace RoiPainter4D;
+
+
 
 /////////////////////////////////////////////////////////////////
 /////////ModeSegSwallowOrgans////////////////////////////////////
@@ -55,7 +56,7 @@ void ModeSegSwallowOrgans::StartMode()
   m_b_vismesh_transparent = false;
 
   auto c = ImageCore::GetInst()->GetCuboidF();
-  int cprate = FormSegSwqllowOrgans_GetCpSize();
+  int cprate = FormSegSwallowOrgans_GetCpSize();
   m_handle_len = c[0] * 0.03f * cprate;
   m_handle_wid = c[0] * 0.03f * cprate * 0.04f;
   m_cp_radi    = c[0] * 0.0015f * cprate;
@@ -88,7 +89,7 @@ bool ModeSegSwallowOrgans::CanEndMode()
   if (!m_meshseq.IsInitialized())
     return true;
   else return
-    ShowMsgDlgYesNo(MESSAGE_TRUSH_LEAVE, "Leaving?");
+    ShowMsgDlg_YesNo(MESSAGE_TRUSH_LEAVE, "Leaving?");
 }
 
 
@@ -107,7 +108,7 @@ void ModeSegSwallowOrgans::FinishSegmentation()
   m_meshseq.Clear();
 
   ModeCore::GetInst()->ModeSwitch(MODE_VIS_MASK);
-  formMain_RedrawMainPanel();
+  FormMain_RedrawMainPanel();
 }
 
 
@@ -115,10 +116,10 @@ void ModeSegSwallowOrgans::FinishSegmentation()
 void ModeSegSwallowOrgans::CancelSegmentation()
 {
   if (!m_meshseq.IsInitialized() ||
-    ShowMsgDlgYesNo(MESSAGE_TRUSH_LEAVE, "cancel?"))
+    ShowMsgDlg_YesNo(MESSAGE_TRUSH_LEAVE, "cancel?"))
   {
     ModeCore::GetInst()->ModeSwitch(MODE_VIS_NORMAL);
-    formMain_RedrawMainPanel();
+    FormMain_RedrawMainPanel();
   }
 }
 
@@ -152,14 +153,14 @@ void ModeSegSwallowOrgans::FillInMesh()
                  (v_bin[i] == 1) ? 255 : 1;
     }
 
-    formMain_SetProgressValue(f / (float)num_frames);
+    FormMain_SetProgressValue(f / (float)num_frames);
     std::cout << "fillInMesh " << f << "/" << num_frames << "\n";
   }
   delete[] v_bin;
 
-  formMain_SetProgressValue(0);
+  FormMain_SetProgressValue(0);
   UpdateImageCoreVisVolumes();
-  formMain_RedrawMainPanel();
+  FormMain_RedrawMainPanel();
 }
 
 
@@ -171,10 +172,10 @@ void ModeSegSwallowOrgans::CopyCurrentMeshToOtherFrames()
     "現在frameの形状を全フレームにコピーしてよいですか？\n"
     "この処理を行うとここまでのundoができなくなります";
 
-  if (!ShowMsgDlgYesNo(MESSAGE_FOR_COPY, "Message"))
+  if (!ShowMsgDlg_YesNo(MESSAGE_FOR_COPY, "Message"))
     return;
 
-  const int frame_idx = formVisParam_getframeI();
+  const int frame_idx = FormVisParam_getframeI();
   m_meshseq.CopyOneFrameToTheOtherAllFrames(frame_idx);
   m_manip_log.clear();
   m_undo_piv = -1;
@@ -188,10 +189,12 @@ void ModeSegSwallowOrgans::SaveCageMeshSequenceObj(std::string fname, bool b_cag
 }
 
 
+
 void ModeSegSwallowOrgans::SaveCageMeshSequenceTxt(std::string fname, bool b_cage)
 {
   m_meshseq.ExportCageMeshSequenceAsTxt(fname, b_cage);
 }
+
 
 
 void ModeSegSwallowOrgans::LoadCageSequence(std::string fname)
@@ -199,8 +202,9 @@ void ModeSegSwallowOrgans::LoadCageSequence(std::string fname)
   m_meshseq.ImportCageSequenceFromTxt(fname);
   m_manip_log.clear();
   m_undo_piv = -1;
-  formMain_RedrawMainPanel();
+  FormMain_RedrawMainPanel();
 }
+
 
 
 void ModeSegSwallowOrgans::LoadNewMeshAndCage
@@ -231,8 +235,10 @@ void ModeSegSwallowOrgans::LoadNewMeshAndCage
   m_undo_piv = -1;
 
   FormSegSwallowOrgans_UpdateList();
-  formMain_RedrawMainPanel();
+  FormMain_RedrawMainPanel();
 }
+
+
 
 //ある階層で変形した結果を、次の階層のcageに適用する関数
 //1. 新しく obj (次の階層のケージ)を読み込み、
@@ -275,7 +281,7 @@ void ModeSegSwallowOrgans::LBtnDown(const EVec2i& p, OglForCLI* ogl)
 {
   m_bL = true;
 
-  const int frame_idx = formVisParam_getframeI();
+  const int frame_idx = FormVisParam_getframeI();
   EVec3f ray_p, ray_d;
   ogl->GetCursorRay(p, ray_p, ray_d);
 
@@ -311,7 +317,7 @@ void ModeSegSwallowOrgans::LBtnDown(const EVec2i& p, OglForCLI* ogl)
       m_b_draw_selectionrect = true;
       for (int i = 0; i < 4; ++i) m_selectrect[i] = EVec3f(0, 0, 0);
 
-      formMain_RedrawMainPanel();
+      FormMain_RedrawMainPanel();
     }
   }
   else
@@ -334,7 +340,7 @@ void ModeSegSwallowOrgans::LBtnUp(const EVec2i& p, OglForCLI* ogl)
 
   if (m_draghandle_id != OHDL_NON)
   {
-    const int frameidx = formVisParam_getframeI();
+    const int frameidx = FormVisParam_getframeI();
     auto verts = m_meshseq.GetCageVertices(frameidx);
 
     if (m_undo_piv < (int)m_manip_log.size() - 1)
@@ -349,7 +355,7 @@ void ModeSegSwallowOrgans::LBtnUp(const EVec2i& p, OglForCLI* ogl)
 
   if (m_b_draw_selectionrect && m_meshseq.IsInitialized())
   {
-    m_meshseq.SelectCageVtxByRect(formVisParam_getframeI(), m_initpt, p, ogl);
+    m_meshseq.SelectCageVtxByRect(FormVisParam_getframeI(), m_initpt, p, ogl);
     FormSegSwallowOrgans_SetNumSelectVtx(m_meshseq.GetNumSelectedVtx());
     FormSegSwallowTimeline_RedrawPanel();
 
@@ -362,8 +368,8 @@ void ModeSegSwallowOrgans::LBtnUp(const EVec2i& p, OglForCLI* ogl)
 
   m_bL = false;
   ogl->BtnUp();
-  formMain_setCursorDefault();
-  formMain_RedrawMainPanel();
+  FormMain_setCursorDefault();
+  FormMain_RedrawMainPanel();
 }
 
 
@@ -373,7 +379,7 @@ void ModeSegSwallowOrgans::RBtnDown(const EVec2i& p, OglForCLI* ogl)
   if (m_draghandle_id != OHDL_NON)
   {
     //Translateのドラッグ中の右クリックキャンセル
-    const int frame_idx = formVisParam_getframeI();
+    const int frame_idx = FormVisParam_getframeI();
     m_meshseq.SetCageVertices(frame_idx, m_cagevtx_prev);
 
     m_draghandle_id = OHDL_NON;
@@ -386,12 +392,16 @@ void ModeSegSwallowOrgans::RBtnDown(const EVec2i& p, OglForCLI* ogl)
   m_bR = true;
 }
 
+
+
 void ModeSegSwallowOrgans::RBtnUp(const EVec2i& p, OglForCLI* ogl)
 {
   m_bR = false;
   ogl->BtnUp();
-  formMain_RedrawMainPanel();
+  FormMain_RedrawMainPanel();
 }
+
+
 
 void ModeSegSwallowOrgans::MBtnDown(const EVec2i& p, OglForCLI* ogl)
 {
@@ -399,30 +409,32 @@ void ModeSegSwallowOrgans::MBtnDown(const EVec2i& p, OglForCLI* ogl)
   ogl->BtnDown_Zoom(p);
 }
 
+
+
 void ModeSegSwallowOrgans::MBtnUp(const EVec2i& p, OglForCLI* ogl)
 {
   m_bM = false;
   ogl->BtnUp();
-  formMain_RedrawMainPanel();
+  FormMain_RedrawMainPanel();
 }
 
 
 
 void ModeSegSwallowOrgans::MouseMove(const EVec2i& p, OglForCLI* ogl)
 {
-  const int frame_idx = formVisParam_getframeI();
+  const int frame_idx = FormVisParam_getframeI();
   const int mode_trs  = FormSegSwallowOrgans_ModeTransRotScale();
   EVec3f ray_pos, ray_dir, pos;
   ogl->GetCursorRay(p, ray_pos, ray_dir);
 
   if (!m_bL && !m_bR && !m_bM)
   {
-    formMain_setCursorDefault();
+    FormMain_setCursorDefault();
     if (IsShiftKeyOn() && m_meshseq.IsInitialized() && m_meshseq.GetNumSelectedVtx() > 0)
     {
       const EVec3f c  = m_meshseq.GetSelectedVtxCentroid(frame_idx);
       auto tmp_draghandle_id = PickHandle(c, m_handle_len, m_handle_wid, ray_pos, ray_dir, mode_trs);
-      if (tmp_draghandle_id != OHDL_NON) formMain_setCursorNESW();
+      if (tmp_draghandle_id != OHDL_NON) FormMain_setCursorNESW();
     }
     return;
   }
@@ -442,7 +454,6 @@ void ModeSegSwallowOrgans::MouseMove(const EVec2i& p, OglForCLI* ogl)
 
     if (FormSegSwallowOrgans_bFitCrssec()) FitCrssecToSelectedCageVtx();
     FormSegSwallowTimeline_RedrawPanel();
-
   }
   else if (m_b_draw_selectionrect)
   {
@@ -465,8 +476,9 @@ void ModeSegSwallowOrgans::MouseMove(const EVec2i& p, OglForCLI* ogl)
   }
 
   m_prevpt = p;
-  formMain_RedrawMainPanel();
+  FormMain_RedrawMainPanel();
 }
+
 
 
 void ModeSegSwallowOrgans::MouseWheel(
@@ -476,15 +488,15 @@ void ModeSegSwallowOrgans::MouseWheel(
 {
   if (!WheelingCrssec(p, z_delta, ogl))
     ogl->ZoomCamera(z_delta * 0.1f);
-  formMain_RedrawMainPanel();
+  FormMain_RedrawMainPanel();
 }
+
 
 
 void ModeSegSwallowOrgans::LBtnDclk(const EVec2i& p, OglForCLI* ogl) {}
 void ModeSegSwallowOrgans::RBtnDclk(const EVec2i& p, OglForCLI* ogl) {}
 void ModeSegSwallowOrgans::MBtnDclk(const EVec2i& p, OglForCLI* ogl) {}
 void ModeSegSwallowOrgans::KeyUp(int nChar) {}
-
 
 void ModeSegSwallowOrgans::KeyDown(int nChar)
 {
@@ -526,6 +538,7 @@ void ModeSegSwallowOrgans::SelectedCageVtx_Clear()
 }
 
 
+
 static int VIS_COL_MAX = 5;
 static float diff_vis[5][4] = {
   {0.9f,0.5f,0.5f,0.2f},
@@ -534,6 +547,8 @@ static float diff_vis[5][4] = {
   {0.3f,0.9f,0.4f,0.2f},
   {0.5f,0.5f,0.9f,0.2f},
 };
+
+
 
 static float ambi_vis[5][4] = {
   {0.7f,0.5f,0.5f,0.2f},
@@ -545,18 +560,15 @@ static float ambi_vis[5][4] = {
 static float spec[4] = { 0.9f,0.9f,0.9f,0.2f };
 static float shin[1] = { 54.0f };
 
-
-
-
 void ModeSegSwallowOrgans::DrawScene(
   const EVec3f& cam_pos,
   const EVec3f& cam_center)
 {
-  const int    frame_idx = formVisParam_getframeI();
+  const int    frame_idx = FormVisParam_getframeI();
   const EVec3f cuboid    = ImageCore::GetCuboid();
 
   BindAllVolumes();
-  
+
   DrawCrossSectionsNormal();
 
   if (m_b_draw_cutstroke)
@@ -564,7 +576,6 @@ void ModeSegSwallowOrgans::DrawScene(
 
   if (m_b_draw_selectionrect)
     DrawPolyLine(EVec3f(1, 1, 0), 3, m_selectrect, true);
-
 
   glEnable(GL_LIGHT0);
   glEnable(GL_LIGHT1);
@@ -587,18 +598,18 @@ void ModeSegSwallowOrgans::DrawScene(
     const bool vis_all = !FormSegSwallowOrgans_bShowOnlySelectedPts();
     DrawCageWithCPs(c, vis_all, m_cp_radi, m_meshseq.GetSelectedCageVtxVec());
   }
-  
+
   bool draw_bound      = FormSegSwallowOrgans_bVisBound();
   bool draw_surf_trans = FormSegSwallowOrgans_bVisSurfTrans();
   bool draw_surf_solid = FormSegSwallowOrgans_bVisSurfSolid();
   bool draw_vismeshes  = FormSegSwallowOrgans_bVisMeshes();
-  const bool b_xy = formVisParam_bPlaneXY();
-  const bool b_yz = formVisParam_bPlaneYZ();
-  const bool b_zx = formVisParam_bPlaneZX();
+  const bool b_xy = FormVisParam_bPlaneXY();
+  const bool b_yz = FormVisParam_bPlaneYZ();
+  const bool b_zx = FormVisParam_bPlaneZX();
 
   if (!IsSpaceKeyOn() && (draw_bound || draw_surf_trans))
   {
-    //draw cage & mesh 
+    //draw cage & mesh
     glDisable(GL_CULL_FACE);
     glDepthMask(false);
     glEnable(GL_BLEND);
@@ -659,8 +670,8 @@ void ModeSegSwallowOrgans::DrawScene(
     }
   }
 
-  //draw volume 
-  if (formVisParam_bRendVol())
+  //draw volume
+  if (FormVisParam_bRendVol())
   {
     DrawVolumeVisMask(!IsShiftKeyOn(), cam_pos, cam_center);
   }
@@ -675,10 +686,10 @@ void ModeSegSwallowOrgans::RegistPointGroup()
   int group_idx = -1;
   for (int i = 0; i < NUM_POINT_GROUPS; ++i)
     if (m_groups[i].m_ids.size() == 0)
-    {
-      group_idx = i;
-      break;
-    }
+  {
+    group_idx = i;
+    break;
+  }
 
   if (group_idx == -1)
   {
@@ -709,7 +720,7 @@ void  ModeSegSwallowOrgans::CheckoutPointGroup(int idx)
     if (FormSegSwallowOrgans_bFitCrssec()) FitCrssecToSelectedCageVtx();
   }
 
-  formMain_RedrawMainPanel();
+  FormMain_RedrawMainPanel();
 }
 
 
@@ -726,9 +737,8 @@ void  ModeSegSwallowOrgans::DeletePointGroup(int idx)
     m_groups[idx].m_ids.clear();
 
     FormSegSwallowOrgans_UpdateList();
-    formMain_RedrawMainPanel();
+    FormMain_RedrawMainPanel();
   }
-
 }
 
 
@@ -766,7 +776,7 @@ void  ModeSegSwallowOrgans::LoadPointGroup(std::string fname)
   ifs.close();
 
   FormSegSwallowOrgans_UpdateList();
-  formMain_RedrawMainPanel();
+  FormMain_RedrawMainPanel();
 }
 
 
@@ -803,10 +813,14 @@ std::vector<EVec3f> ModeSegSwallowOrgans::SelectedCageVtx_GetCentroidSeq()
   return m_meshseq.GetSelectedVtxCentroidSeq();
 }
 
+
+
 std::vector<std::vector<EVec3f>> ModeSegSwallowOrgans::SelectedCageVtx_GetSeq()
 {
   return m_meshseq.GetSelectedVtxSeq();
 }
+
+
 
 std::vector<std::vector<EVec3f>> ModeSegSwallowOrgans::SelectedCageVtx_Get1RingSeq()
 {
@@ -816,7 +830,7 @@ std::vector<std::vector<EVec3f>> ModeSegSwallowOrgans::SelectedCageVtx_Get1RingS
 
 
 //ここでもm_manip_logに登録を行いたいが、現在はdlgのmouse moveで呼ぶ実装なので
- //この操作はundoできないことにする
+//この操作はundoできないことにする
 void ModeSegSwallowOrgans::SelectedCageVtx_Move(
   int frame_idx,
   int dim_xyz,
@@ -826,15 +840,20 @@ void ModeSegSwallowOrgans::SelectedCageVtx_Move(
 }
 
 
+
 void ModeSegSwallowOrgans::SelectedCageVtx_Smoothing(std::vector<int> trgt_fids)
 {
   m_meshseq.SelectedCageVtx_Smoothing(trgt_fids);
 }
 
+
+
 void ModeSegSwallowOrgans::SelectedCageVtx_CopyLeft(std::vector<int> trgt_fids)
 {
   m_meshseq.SelectedCageVtx_CopyFromLeft(trgt_fids);
 }
+
+
 
 void ModeSegSwallowOrgans::SelectedCageVtx_CopyRight(std::vector<int> trgt_fids)
 {
@@ -842,16 +861,18 @@ void ModeSegSwallowOrgans::SelectedCageVtx_CopyRight(std::vector<int> trgt_fids)
 }
 
 
+
 void ModeSegSwallowOrgans::FitCrssecToSelectedCageVtx()
 {
   if (!FormSegSwallowOrgans_bFitCrssec()) return;
   if (m_meshseq.GetNumSelectedVtx() <= 0) return;
 
-  const int    frame_idx = formVisParam_getframeI();
+  const int    frame_idx = FormVisParam_getframeI();
   const EVec3f cuboid = ImageCore::GetInst()->GetCuboidF();
   const EVec3f gc = m_meshseq.GetSelectedVtxCentroid(frame_idx);
   CrssecCore::FitCrssecToPosition(cuboid, gc, CRSSEC_NON); //3枚とも動かす
 }
+
 
 
 void ModeSegSwallowOrgans::UndoCpManipulation()
@@ -864,6 +885,7 @@ void ModeSegSwallowOrgans::UndoCpManipulation()
     m_undo_piv -= 1;
   }
 }
+
 
 
 void ModeSegSwallowOrgans::RedoCpManipulation()

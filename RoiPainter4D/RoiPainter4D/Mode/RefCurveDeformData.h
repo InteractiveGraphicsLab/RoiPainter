@@ -11,6 +11,8 @@
 #include <stdexcept>
 #include <string>
 
+
+
 // Data transformations shared by the form, the mode and regression tests.
 namespace RefCurveDeformData
 {
@@ -25,6 +27,8 @@ namespace RefCurveDeformData
     return quoted + "'";
   }
 
+
+
   inline void WriteCurve(std::ostream& out, const PlanarCurve& curve, int frame_idx)
   {
     for (int i = 0; i < curve.GetNumCPs(); ++i)
@@ -34,6 +38,8 @@ namespace RefCurveDeformData
           << p[0] << ", " << p[1] << ", " << p[2] << ", " << frame_idx << "]\n";
     }
   }
+
+
 
   inline bool WriteConfig(
       std::ostream& out, const std::string& input_dir, const std::string& output_dir,
@@ -57,10 +63,10 @@ namespace RefCurveDeformData
     for (const auto& frame : curves)
       for (const auto& curve : frame)
         if (!valid_curve(curve))
-        {
-          error = "A curve contains invalid coordinates.";
-          return false;
-        }
+    {
+      error = "A curve contains invalid coordinates.";
+      return false;
+    }
     for (const auto& shared : shared_curves)
     {
       if (shared.GetNumFrames() != (int)curves.size())
@@ -70,10 +76,10 @@ namespace RefCurveDeformData
       }
       for (int fi = 0; fi < (int)curves.size(); ++fi)
         if (!valid_curve(shared.GetCurve(fi)))
-        {
-          error = "A shared curve contains invalid coordinates.";
-          return false;
-        }
+      {
+        error = "A shared curve contains invalid coordinates.";
+        return false;
+      }
     }
 
     // Keep the existing backend schema and write UTF-8 paths supplied by the form.
@@ -98,6 +104,8 @@ namespace RefCurveDeformData
     return true;
   }
 
+
+
   inline std::vector<short> DownsampleMask(
       const byte* mask, const EVec3i& reso, int stride, byte target_mask_id)
   {
@@ -114,21 +122,23 @@ namespace RefCurveDeformData
     for (int z = 0; z < d; ++z)
       for (int y = 0; y < h; ++y)
         for (int x = 0; x < w; ++x)
-        {
-          long long matches = 0;
-          for (int c = 0; c < stride; ++c)
-            for (int b = 0; b < stride; ++b)
-              for (int a = 0; a < stride; ++a)
-              {
-                const int idx = (z * stride + c) * reso[1] * reso[0]
-                              + (y * stride + b) * reso[0] + x * stride + a;
-                if (mask[idx] == target_mask_id) ++matches;
-              }
-          sampled[z * h * w + y * w + x] =
-              matches * 100 >= samples_per_voxel * 49 ? 255 : 0;
-        }
+    {
+      long long matches = 0;
+      for (int c = 0; c < stride; ++c)
+        for (int b = 0; b < stride; ++b)
+          for (int a = 0; a < stride; ++a)
+      {
+        const int idx = (z * stride + c) * reso[1] * reso[0]
+                      + (y * stride + b) * reso[0] + x * stride + a;
+        if (mask[idx] == target_mask_id) ++matches;
+      }
+      sampled[z * h * w + y * w + x] =
+          matches * 100 >= samples_per_voxel * 49 ? 255 : 0;
+    }
     return sampled;
   }
+
+
 
   // Compare numeric runs by value, so frame2 precedes frame10.
   inline bool FrameFileNameLess(const std::string& left, const std::string& right)

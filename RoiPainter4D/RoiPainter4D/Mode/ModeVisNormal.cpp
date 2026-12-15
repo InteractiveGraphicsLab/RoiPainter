@@ -13,9 +13,12 @@
 
 using namespace RoiPainter4D;
 
+
+
 ModeVisNormal::~ModeVisNormal()
 {
 }
+
 
 
 ModeVisNormal::ModeVisNormal()
@@ -27,19 +30,22 @@ ModeVisNormal::ModeVisNormal()
 }
 
 
+
 bool ModeVisNormal::CanEndMode()
 {
   return true;
 }
 
 
+
 void ModeVisNormal::StartMode()
 {
   std::cout << "ModeVisNormal...startMode----------\n";
   m_bL = m_bR = m_bM = false;
-  formVisNorm_Show();
+  FormVisNorm_Show();
   std::cout << "ModeVisNormal...startMode DONE-----\n";
 }
+
 
 
 void ModeVisNormal::LBtnDown(const EVec2i &p, OglForCLI *ogl)
@@ -58,6 +64,7 @@ void ModeVisNormal::LBtnDown(const EVec2i &p, OglForCLI *ogl)
 }
 
 
+
 void ModeVisNormal::LBtnUp(const EVec2i &p, OglForCLI *ogl)
 {
   if (m_b_draw_cutstroke)
@@ -69,8 +76,9 @@ void ModeVisNormal::LBtnUp(const EVec2i &p, OglForCLI *ogl)
   m_b_draw_cutstroke = false;
   m_bL = false;
   ogl->BtnUp();
-  formMain_RedrawMainPanel();
+  FormMain_RedrawMainPanel();
 }
+
 
 
 void ModeVisNormal::RBtnDown(const EVec2i &p, OglForCLI *ogl)
@@ -80,12 +88,14 @@ void ModeVisNormal::RBtnDown(const EVec2i &p, OglForCLI *ogl)
 }
 
 
+
 void ModeVisNormal::RBtnUp(const EVec2i &p, OglForCLI *ogl)
 {
   m_bR = false;
   ogl->BtnUp();
-  formMain_RedrawMainPanel();
+  FormMain_RedrawMainPanel();
 }
+
 
 
 void ModeVisNormal::MBtnDown(const EVec2i &p, OglForCLI *ogl)
@@ -95,59 +105,60 @@ void ModeVisNormal::MBtnDown(const EVec2i &p, OglForCLI *ogl)
 }
 
 
+
 void ModeVisNormal::MBtnUp(const EVec2i &p, OglForCLI *ogl)
 {
   m_bM = false;
   ogl->BtnUp();
-  formMain_RedrawMainPanel();
+  FormMain_RedrawMainPanel();
 }
+
 
 
 void ModeVisNormal::LBtnDclk(const EVec2i &p, OglForCLI *ogl) {}
 void ModeVisNormal::RBtnDclk(const EVec2i &p, OglForCLI *ogl) {}
 void ModeVisNormal::MBtnDclk(const EVec2i &p, OglForCLI *ogl) {}
 
-
 void ModeVisNormal::MouseMove(const EVec2i &p, OglForCLI *ogl)
 {
   EVec3f ray_pos, ray_dir, pos;
   ogl->GetCursorRay(p, ray_pos, ray_dir);
   CRSSEC_ID id = PickCrssec( ray_pos, ray_dir, pos);
-  
+
   if(id != CRSSEC_NON)
   {
-    int frame_idx = formVisParam_getframeI();
+    int frame_idx = FormVisParam_getframeI();
     short v = ImageCore::GetInst()->GetVoxelValue(frame_idx, pos);
-    formVisNorm_setVoxelVis(v);
+    FormVisNorm_setVoxelVis(v);
   }
 
   if ( m_b_draw_cutstroke )
   {
     m_stroke.push_back(ray_pos + 0.1f * ray_dir);
-    formMain_RedrawMainPanel();
+    FormMain_RedrawMainPanel();
   }
   else if (m_bL || m_bR || m_bM)
   {
     ogl->MouseMove(p);
-    formMain_RedrawMainPanel();
+    FormMain_RedrawMainPanel();
   }
 }
+
 
 
 void ModeVisNormal::MouseWheel(const EVec2i &p, short z_delta, OglForCLI *ogl)
 {
-  if(!WheelingCrssec(p, z_delta, ogl) ) 
+  if(!WheelingCrssec(p, z_delta, ogl) )
   {
     ogl->ZoomCamera(z_delta * 0.1f);
   }
-  formMain_RedrawMainPanel();
+  FormMain_RedrawMainPanel();
 }
+
 
 
 void ModeVisNormal::KeyDown(int nChar) {}
 void ModeVisNormal::KeyUp(int nChar) {}
-
-
 
 void ModeVisNormal::DrawScene(const EVec3f &cam_pos, const EVec3f &cam_cnt)
 {
@@ -159,7 +170,7 @@ void ModeVisNormal::DrawScene(const EVec3f &cam_pos, const EVec3f &cam_cnt)
     DrawPolyLine( EVec3f(1,1,0), 3, m_stroke, false);
   }
 
-  if ( formVisParam_bRendVol() )
+  if ( FormVisParam_bRendVol() )
   {
     DrawVolumeNormal(cam_pos, cam_cnt);
   }

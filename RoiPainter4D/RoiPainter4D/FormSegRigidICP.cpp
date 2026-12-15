@@ -3,7 +3,7 @@
 #include "FormVisParam.h"
 #include "FormMain.h"
 #include "FormLoadFrameIdx.h"
-#include "CliMessageBox.h"
+#include "formutil.h"
 
 #pragma unmanaged
 #include "Mode\ModeSegRigidIcp.h"
@@ -13,12 +13,14 @@
 using namespace RoiPainter4D;
 using namespace System::Runtime::InteropServices;
 
+
+
 void FormSegRigidICP::InitializeParameters()
 {
   trackbar_setisoValue_->SetRange(FormVisParam::GetInst()->GetWinLvMin(), FormVisParam::GetInst()->GetWinLvMax());
   trackbar_setisoValue_->Value = trackbar_setisoValue_->Minimum;
   textbox_setisovalue_->Text   = FormVisParam::GetInst()->GetWinLvMin().ToString();
-  
+
   b_loaded_source_surface_     = false;
   b_generated_all_isosurfaces_ = false;
 
@@ -30,7 +32,6 @@ void FormSegRigidICP::InitializeParameters()
   radiobutton_rotate_    ->Enabled    = false;
   radiobutton_translate_ ->Enabled    = false;
   radiobutton_transpivot_->Enabled    = false;
-
 }
 
 
@@ -46,49 +47,43 @@ void FormSegRigidICP::ReusePrevIsoSurface( const int isovalue )
 
 System::Void FormSegRigidICP::BtnGenIsoSurfClick(System::Object^  sender, System::EventArgs^  e)
 {
-	b_generated_all_isosurfaces_ = true;
+  b_generated_all_isosurfaces_ = true;
 
-	if (b_loaded_source_surface_)
+  if (b_loaded_source_surface_)
   {
     button_runicp_range_->Enabled = true;
     button_runicp_current_->Enabled = true;
     button_runicp_allPara_->Enabled = true;
   }
 
-	ModeSegRigidIcp::GetInst()->GenIsoSurface(trackbar_setisoValue_->Value, true);
-	formMain_RedrawMainPanel();
+  ModeSegRigidIcp::GetInst()->GenIsoSurface(trackbar_setisoValue_->Value, true);
+  FormMain_RedrawMainPanel();
 }
-
 
 
 
 System::Void FormSegRigidICP::BtnLoadSurfaceClick(System::Object^  sender, System::EventArgs^  e)
 {
-	OpenFileDialog^ dlg = gcnew OpenFileDialog();
-	dlg->Filter = "obj files(*.obj;)|*.obj;";
-	dlg->Multiselect = false;
+  std::string fname;
+  if (!ShowOpenFileDlg("obj files(*.obj;)|*.obj;", fname)) return;
 
-	if (dlg->ShowDialog() == System::Windows::Forms::DialogResult::Cancel) return;
-
-	if (b_generated_all_isosurfaces_)
+  if (b_generated_all_isosurfaces_)
   {
     button_runicp_range_->Enabled = true;
     button_runicp_current_->Enabled = true;
     button_runicp_allPara_->Enabled = true;
   }
 
-	b_loaded_source_surface_ = true;
-	button_finish_->Enabled = true;
+  b_loaded_source_surface_ = true;
+  button_finish_->Enabled = true;
   button_finish_currentframe->Enabled = true;
-	radiobutton_rotate_    ->Enabled = true;
-	radiobutton_translate_ ->Enabled = true;
-	radiobutton_transpivot_->Enabled = true;
+  radiobutton_rotate_    ->Enabled = true;
+  radiobutton_translate_ ->Enabled = true;
+  radiobutton_transpivot_->Enabled = true;
 
-	IntPtr mptr = Marshal::StringToHGlobalAnsi(dlg->FileName);
-	std::string fname = static_cast<const char*>(mptr.ToPointer());
-	ModeSegRigidIcp::GetInst()->LoadSrcSurface(fname);
+  ModeSegRigidIcp::GetInst()->LoadSrcSurface(fname);
 
-	formMain_RedrawMainPanel();
+  FormMain_RedrawMainPanel();
 }
 
 
@@ -97,7 +92,7 @@ System::Void FormSegRigidICP::BtnRunICPClick(System::Object^  sender, System::Ev
 {
   const int num_frames = ImageCore::GetInst()->GetNumFrames();
 
-  int startI = formVisParam_getframeI();
+  int startI = FormVisParam_getframeI();
   int endI   = num_frames - 1;
 
   FormLoadFrameIdx ^modal = gcnew FormLoadFrameIdx(num_frames, startI, endI);
@@ -105,45 +100,45 @@ System::Void FormSegRigidICP::BtnRunICPClick(System::Object^  sender, System::Ev
   modal->setIndex(startI, endI);
   modal->Close();
 
-  int   numLv    = 6;		// m_spin_ICPnumLv.GetPos32();
-  float rejScale = 2.5;	// (float)m_spin_ICPrejectScale.GetPos32();
+  int   numLv    = 6;   // m_spin_ICPnumLv.GetPos32();
+  float rejScale = 2.5; // (float)m_spin_ICPrejectScale.GetPos32();
   ModeSegRigidIcp::GetInst()->PerformTracking(rejScale, numLv, startI, endI, false);
-  formMain_RedrawMainPanel();
+  FormMain_RedrawMainPanel();
 }
+
 
 
 System::Void FormSegRigidICP::BtnRunICPAllParaClick(System::Object^  sender, System::EventArgs^  e)
 {
   const int num_frames = ImageCore::GetInst()->GetNumFrames();
 
-  int startI = formVisParam_getframeI();
+  int startI = FormVisParam_getframeI();
   int endI   = num_frames - 1;
 
-  int   numLv    = 6;		// m_spin_ICPnumLv.GetPos32();
-  float rejScale = 2.5;	// (float)m_spin_ICPrejectScale.GetPos32();
+  int   numLv    = 6;   // m_spin_ICPnumLv.GetPos32();
+  float rejScale = 2.5; // (float)m_spin_ICPrejectScale.GetPos32();
   ModeSegRigidIcp::GetInst()->PerformTracking(rejScale, numLv, startI, endI, true);
 
-  formMain_RedrawMainPanel();
+  FormMain_RedrawMainPanel();
 }
 
 
 
-System::Void FormSegRigidICP::BtnRunICPCurrentClick(System::Object^  sender, System::EventArgs^  e) 
+System::Void FormSegRigidICP::BtnRunICPCurrentClick(System::Object^  sender, System::EventArgs^  e)
 {
-  const int cur_frames = formVisParam_getframeI();
-  
-  int   numLv    = 6;		// m_spin_ICPnumLv.GetPos32();
-  float rejScale = 2.5;	// (float)m_spin_ICPrejectScale.GetPos32();
+  const int cur_frames = FormVisParam_getframeI();
+
+  int   numLv    = 6;   // m_spin_ICPnumLv.GetPos32();
+  float rejScale = 2.5; // (float)m_spin_ICPrejectScale.GetPos32();
   ModeSegRigidIcp::GetInst()->PerformTracking(rejScale, numLv, cur_frames, cur_frames, false);
 
-  formMain_RedrawMainPanel();
+  FormMain_RedrawMainPanel();
 }
-
 
 
 
 System::Void FormSegRigidICP::BtnFinishandStoreCurrentFrameClick(
-    System::Object^  sender, 
+    System::Object^  sender,
     System::EventArgs^  e
 )
 {
@@ -156,24 +151,16 @@ System::Void FormSegRigidICP::BtnFinishandStoreCurrentFrameClick(
 
 static void ExportICPMatrixSequence()
 {
-	SaveFileDialog^ dlg = gcnew SaveFileDialog();
-  dlg->Title  = "Save Transform matrix ";
-	dlg->Filter = "TransformMatrix file (*.txt;)|*.txt;";
-	dlg->AddExtension = true;
-	dlg->DefaultExt = "txt";
-	dlg->CheckFileExists = false;
-	
-  if (  dlg->ShowDialog() != System::Windows::Forms::DialogResult::Cancel)
-  {
-	  IntPtr mptr = System::Runtime::InteropServices::Marshal::StringToHGlobalAnsi(dlg->FileName);
-    std::string fname = static_cast<const char*>(mptr.ToPointer());
-	  ModeSegRigidIcp::GetInst()->ExportMatrixSequence(fname);
-  }
+  std::string fname;
+  if (!ShowSaveFileDlg("TransformMatrix file (*.txt;)|*.txt;", fname, "Save Transform matrix ")) return;
+
+  ModeSegRigidIcp::GetInst()->ExportMatrixSequence(fname);
 }
 
 
+
 System::Void FormSegRigidICP::button_export_mats__Click(
-    System::Object^  sender, 
+    System::Object^  sender,
     System::EventArgs^  e)
 {
   ExportICPMatrixSequence();
@@ -182,34 +169,30 @@ System::Void FormSegRigidICP::button_export_mats__Click(
 
 
 System::Void FormSegRigidICP::button_import_mats__Click(
-    System::Object^  sender, 
+    System::Object^  sender,
     System::EventArgs^  e)
 {
-  OpenFileDialog^ dlg = gcnew OpenFileDialog();
-  dlg->Title       = "Open Transform matrix ";
-	dlg->Filter      = "TransformMatrix file (*.txt;)|*.txt;";
-  dlg->Multiselect = false;
-  if (dlg->ShowDialog() == System::Windows::Forms::DialogResult::Cancel) return;
-
-  IntPtr mptr = Marshal::StringToHGlobalAnsi(dlg->FileName);
-  std::string fname = static_cast<const char*>(mptr.ToPointer());
+  std::string fname;
+  if (!ShowOpenFileDlg("TransformMatrix file (*.txt;)|*.txt;", fname, "Open Transform matrix ")) return;
   ModeSegRigidIcp::GetInst()->ImportMatrixSequence(fname);
 }
 
 
+
 System::Void FormSegRigidICP::BtnFinishandStoreAllFrameClick(
-    System::Object^  sender, 
+    System::Object^  sender,
     System::EventArgs^  e)
 {
   button_finish_->Enabled = false;
   button_finish_currentframe->Enabled = false;
 
-  if( ShowMsgDlgYesNo( "Export rigid trans matrix as backup?", "export?") ) 
+  if( ShowMsgDlg_YesNo( "Export rigid trans matrix as backup?", "export?") )
   {
     ExportICPMatrixSequence();
   }
   ModeSegRigidIcp::GetInst()->FinishSegmentation(true);
 }
+
 
 
 System::Void FormSegRigidICP::BtnCancelClick(System::Object^  sender, System::EventArgs^  e)
@@ -218,34 +201,53 @@ System::Void FormSegRigidICP::BtnCancelClick(System::Object^  sender, System::Ev
 }
 
 
-System::Void FormSegRigidICP::TextBoxSetIsoValueTextChanged(System::Object^  sender, System::EventArgs^  e)
+
+void FormSegRigidICP::TextboxIsoValueChangedLeave(bool b_Leave)
 {
   int x;
   if (Int32::TryParse(textbox_setisovalue_->Text, x))
   {
-    if (x < trackbar_setisoValue_->Minimum)
-    {
-      x = trackbar_setisoValue_->Minimum;
-      textbox_setisovalue_->Text = (x).ToString();
-    }
-    else if (x > trackbar_setisoValue_->Maximum)
-    {
-      x = trackbar_setisoValue_->Maximum;
-      textbox_setisovalue_->Text = (x).ToString();
-    }
-    trackbar_setisoValue_->Value = x;
+    x = Crop(trackbar_setisoValue_->Minimum, trackbar_setisoValue_->Maximum, x);
   }
   else
   {
-    textbox_setisovalue_->Text = trackbar_setisoValue_->Value.ToString();
+    x = trackbar_setisoValue_->Value;
   }
+  trackbar_setisoValue_->Value = x;
+  if (b_Leave) textbox_setisovalue_->Text = x.ToString();
 }
+
+
+
+System::Void FormSegRigidICP::TextBoxSetIsoValueTextChanged(System::Object^  sender, System::EventArgs^  e)
+{
+  TextboxIsoValueChangedLeave(false);
+}
+
+
+
+System::Void FormSegRigidICP::TextBoxSetIsoValueLeave(System::Object^  sender, System::EventArgs^  e)
+{
+  TextboxIsoValueChangedLeave(true);
+}
+
+
+
+// Enter キーで確定する（フォーカスを次のコントロールへ移し Leave を発生させる）
+System::Void FormSegRigidICP::TextBox_KeyDown(System::Object^  sender, System::Windows::Forms::KeyEventArgs^  e)
+{
+  if (e->KeyCode != System::Windows::Forms::Keys::Enter) return;
+  e->SuppressKeyPress = true;
+  this->SelectNextControl((System::Windows::Forms::Control^)sender, true, true, true, true);
+}
+
 
 
 System::Void FormSegRigidICP::TrackBarSetIsoValueScroll(System::Object^  sender, System::EventArgs^  e)
 {
   textbox_setisovalue_->Text = trackbar_setisoValue_->Value.ToString();
 }
+
 
 
 System::Void FormSegRigidICP::btnGenTest_Click(System::Object^  sender, System::EventArgs^  e)
@@ -255,7 +257,7 @@ System::Void FormSegRigidICP::btnGenTest_Click(System::Object^  sender, System::
   button_runicp_current_->Enabled = false;
   button_runicp_allPara_->Enabled = false;
 
-  ModeSegRigidIcp::GetInst()->GenIsoSurface(trackbar_setisoValue_->Value, false, formVisParam_getframeI());
-  formMain_RedrawMainPanel();
+  ModeSegRigidIcp::GetInst()->GenIsoSurface(trackbar_setisoValue_->Value, false, FormVisParam_getframeI());
+  FormMain_RedrawMainPanel();
 }
 

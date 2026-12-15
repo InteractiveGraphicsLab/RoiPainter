@@ -9,7 +9,7 @@
 #include "FormPlaceCPs.h"
 #include "FormMain.h"
 #include "FormVisParam.h"
-#include "CliMessageBox.h"
+#include "formutil.h"
 #pragma unmanaged
 
 #include "tmath.h"
@@ -18,12 +18,13 @@
 #include "tmarchingcubes.h"
 
 using namespace RoiPainter4D;
-using namespace marchingcubes;
 
 
-ModePlaceCps::~ModePlaceCps() 
+
+ModePlaceCps::~ModePlaceCps()
 {
 }
+
 
 
 ModePlaceCps::ModePlaceCps()
@@ -34,13 +35,15 @@ ModePlaceCps::ModePlaceCps()
 }
 
 
-bool ModePlaceCps::CanEndMode() 
-{ 
-  return true; 
+
+bool ModePlaceCps::CanEndMode()
+{
+  return true;
 }
 
 
-void ModePlaceCps::StartMode() 
+
+void ModePlaceCps::StartMode()
 {
   m_bL = m_bR = m_bM = false;
   m_b_draw_stroke = false;
@@ -50,7 +53,7 @@ void ModePlaceCps::StartMode()
   //show dialog
   FormPlaceCPs_InitParam();
   FormPlaceCPs_Show();
-  
+
   //initialize vFlg & 4D volume (cpu) --> vis volume (gpu)
   ImageCore::GetInst()->InitializeFlg4dByMask();
   UpdateImageCoreVisVolumes();
@@ -62,12 +65,11 @@ void ModePlaceCps::StartMode()
   m_isosurfaces       = std::vector<TMesh>(num_frames);
   m_cps               = std::vector<std::vector<EVec3f>>(num_frames);
   m_template_rottrans = std::vector<EMat4f             >(num_frames);
-
 }
 
 
 
-void ModePlaceCps::FinishSegmentation() 
+void ModePlaceCps::FinishSegmentation()
 {
   const int num_frame = ImageCore::GetInst()->GetNumFrames();
   const int num_voxel = ImageCore::GetInst()->GetNumVoxels();
@@ -75,7 +77,6 @@ void ModePlaceCps::FinishSegmentation()
   const EVec3f  pitch = ImageCore::GetInst()->GetPitch();
 
   std::vector<byte*>& flg4d = ImageCore::GetInst()->m_flg4d;
-
 
   byte* flgInOut = new byte[num_voxel];
 
@@ -94,41 +95,40 @@ void ModePlaceCps::FinishSegmentation()
     }
 
     //progressbar
-    formMain_SetProgressValue((float) f / num_frame);
+    FormMain_SetProgressValue((float) f / num_frame);
     std::cout << "fillInMesh " << f << "\n";
   }
   delete[] flgInOut;
-  formMain_SetProgressValue(0);
+  FormMain_SetProgressValue(0);
 
   ImageCore::GetInst()->SetForegroundAsNewMask();
 
   ModeCore::GetInst()->ModeSwitch(MODE_VIS_MASK);
-  formMain_RedrawMainPanel();
+  FormMain_RedrawMainPanel();
 }
 
 
 
-
-void ModePlaceCps::CancelSegmentation() 
+void ModePlaceCps::CancelSegmentation()
 {
   ModeCore::GetInst()->ModeSwitch(MODE_VIS_MASK);
-  RoiPainter4D::formMain_RedrawMainPanel();
+  RoiPainter4D::FormMain_RedrawMainPanel();
 }
 
 
 
 //表示されているplaneと isosurfaceをピッキングして、近い点を返す
 bool ModePlaceCps::PickPlanesIsosurf(
-    const EVec3f& ray_pos, 
-    const EVec3f& ray_dir, 
+    const EVec3f& ray_pos,
+    const EVec3f& ray_dir,
     EVec3f& pos)
 {
-  const int fidx = formVisParam_getframeI();
+  const int fidx = FormVisParam_getframeI();
   if (fidx < 0 || m_isosurfaces.size() <= fidx ) return false;
 
   EVec3f p1, p2;
   bool pick1 = PickCrssec(ray_pos, ray_dir, p1);
-  bool pick2 = FormPlaceCPs_VisIsoSurface() && 
+  bool pick2 = FormPlaceCPs_VisIsoSurface() &&
                m_isosurfaces[fidx].PickByRay(ray_pos, ray_dir, p2);
 
   if (!pick1 && !pick2) return false;
@@ -139,8 +139,8 @@ bool ModePlaceCps::PickPlanesIsosurf(
     pos = (ray_pos - p1).norm() < (ray_pos - p2).norm() ? p1 : p2;
 
   return true;
-
 }
+
 
 
 //return -1 if fails
@@ -168,6 +168,7 @@ static int pick_cps(
 }
 
 
+
 static bool pick_to_erase_cps(
     const EVec3f& ray_pos,
     const EVec3f& ray_dir,
@@ -188,7 +189,7 @@ static bool pick_to_erase_cps(
 void ModePlaceCps::LBtnDown(const EVec2i& p, OglForCLI* ogl)
 {
   m_bL = true;
-  
+
   if (IsCtrKeyOn())
   {
     m_stroke.clear();
@@ -196,18 +197,18 @@ void ModePlaceCps::LBtnDown(const EVec2i& p, OglForCLI* ogl)
   }
   else if (IsShiftKeyOn())
   {
-    const int f = formVisParam_getframeI();
+    const int f = FormVisParam_getframeI();
 
     EVec3f ray_pos, ray_dir, pos;
     ogl->GetCursorRay(p, ray_pos, ray_dir);
-    
+
     //pick cps to drag
     m_drag_cpid = pick_cps(ray_pos, ray_dir, m_cps[f], m_cp_rad);
     if (m_drag_cpid != -1) return;
 
     m_drag_tmpcpid = pick_cps(ray_pos, ray_dir, m_template_cps, m_cp_rad);
     if (m_drag_tmpcpid != -1) return;
-    
+
     //pick template --> pick planes/isosurface
     if (m_template.PickByRay(ray_pos, ray_dir, pos))
     {
@@ -225,7 +226,7 @@ void ModePlaceCps::LBtnDown(const EVec2i& p, OglForCLI* ogl)
     ogl->BtnDown_Trans(p);
   }
 
-  formMain_RedrawMainPanel();
+  FormMain_RedrawMainPanel();
 }
 
 
@@ -244,7 +245,7 @@ void ModePlaceCps::LBtnUp(const EVec2i& p, OglForCLI* ogl)
   m_drag_tmpcpid = -1;
 
   ogl->BtnUp();
-  formMain_RedrawMainPanel();
+  FormMain_RedrawMainPanel();
 }
 
 
@@ -255,17 +256,17 @@ void ModePlaceCps::RBtnDown(const EVec2i& p, OglForCLI* ogl)
 
   if (IsShiftKeyOn())
   {
-    const int f = formVisParam_getframeI();
+    const int f = FormVisParam_getframeI();
     EVec3f ray_pos, ray_dir;
     ogl->GetCursorRay(p, ray_pos, ray_dir);
 
     if (pick_to_erase_cps(ray_pos, ray_dir, m_cp_rad, m_cps[f]))
     {
-      formMain_RedrawMainPanel();
+      FormMain_RedrawMainPanel();
     }
     else if (pick_to_erase_cps(ray_pos, ray_dir, m_cp_rad, m_template_cps))
     {
-      formMain_RedrawMainPanel();
+      FormMain_RedrawMainPanel();
     }
   }
   else
@@ -275,12 +276,15 @@ void ModePlaceCps::RBtnDown(const EVec2i& p, OglForCLI* ogl)
 }
 
 
+
 void ModePlaceCps::RBtnUp(const EVec2i& p, OglForCLI* ogl)
 {
   m_bR = false;
   ogl->BtnUp();
-  RoiPainter4D::formMain_RedrawMainPanel();
+  RoiPainter4D::FormMain_RedrawMainPanel();
 }
+
+
 
 void ModePlaceCps::MBtnDown(const EVec2i& p, OglForCLI* ogl)
 {
@@ -288,17 +292,20 @@ void ModePlaceCps::MBtnDown(const EVec2i& p, OglForCLI* ogl)
   ogl->BtnDown_Zoom(p);
 }
 
+
+
 void ModePlaceCps::MBtnUp(const EVec2i& p, OglForCLI* ogl)
 {
   m_bM = false;
   ogl->BtnUp();
-  RoiPainter4D::formMain_RedrawMainPanel();
+  RoiPainter4D::FormMain_RedrawMainPanel();
 }
+
+
 
 void ModePlaceCps::LBtnDclk(const EVec2i& p, OglForCLI* ogl) {}
 void ModePlaceCps::RBtnDclk(const EVec2i& p, OglForCLI* ogl) {}
 void ModePlaceCps::MBtnDclk(const EVec2i& p, OglForCLI* ogl) {}
-
 
 void ModePlaceCps::MouseMove(const EVec2i& p, OglForCLI* ogl)
 {
@@ -315,7 +322,7 @@ void ModePlaceCps::MouseMove(const EVec2i& p, OglForCLI* ogl)
   {
     if (PickPlanesIsosurf(ray_pos, ray_dir, pos))
     {
-      m_cps[formVisParam_getframeI()][m_drag_cpid] = pos;
+      m_cps[FormVisParam_getframeI()][m_drag_cpid] = pos;
     }
   }
   else if (m_drag_tmpcpid != -1)
@@ -330,29 +337,31 @@ void ModePlaceCps::MouseMove(const EVec2i& p, OglForCLI* ogl)
     ogl->MouseMove(p);
   }
 
-  formMain_RedrawMainPanel();
+  FormMain_RedrawMainPanel();
 }
+
 
 
 void ModePlaceCps::MouseWheel(const EVec2i& p, short z_delta, OglForCLI* ogl)
 {
   if (!WheelingCrssec(p, z_delta, ogl))
     ogl->ZoomCamera(z_delta * 0.1f);
-  formMain_RedrawMainPanel();
+  FormMain_RedrawMainPanel();
 }
+
 
 
 void ModePlaceCps::KeyDown(int nChar)
 {
-  formMain_RedrawMainPanel();
+  FormMain_RedrawMainPanel();
 }
+
+
 
 void ModePlaceCps::KeyUp(int nChar) {}
 
-
-
 static void DrawColoredCPs(
-    const TMesh &cp_mesh,  
+    const TMesh &cp_mesh,
     const std::vector<EVec3f> &cps)
 {
   static const int NUM_COL = 9;
@@ -374,13 +383,13 @@ static void DrawColoredCPs(
 }
 
 
+
 static float COLOR_HY[4] = { 0.3f, 0.4f, 0.1f, 0.3f };
 static float COLOR_RB[4] = { 0.8f, 0.2f, 0.8f, 0.3f };
 
-
-void ModePlaceCps::DrawScene(const EVec3f& cam_pos, const EVec3f& cam_cnt) 
+void ModePlaceCps::DrawScene(const EVec3f& cam_pos, const EVec3f& cam_cnt)
 {
-  const int frame_idx = formVisParam_getframeI();
+  const int frame_idx = FormVisParam_getframeI();
 
   if (frame_idx < 0 || m_isosurfaces.size() <= frame_idx || m_cps.size() <= frame_idx)
   {
@@ -390,7 +399,7 @@ void ModePlaceCps::DrawScene(const EVec3f& cam_pos, const EVec3f& cam_cnt)
 
   BindAllVolumes();
   DrawCrossSectionsNormal();
-  
+
   if (m_b_draw_stroke)
   {
     DrawPolyLine(EVec3f(1, 1, 0), 3, m_stroke, false);
@@ -421,7 +430,7 @@ void ModePlaceCps::DrawScene(const EVec3f& cam_pos, const EVec3f& cam_cnt)
     }
   }
 
-  if (formVisParam_bRendVol())
+  if (FormVisParam_bRendVol())
   {
     DrawVolumeNormal(cam_pos, cam_cnt);
   }
@@ -453,9 +462,10 @@ static void GenIsoSurfHalf(
 }
 
 
+
 void ModePlaceCps::GenIsoSurface(
-    const int  isovalue, 
-    const bool do_all_frame, 
+    const int  isovalue,
+    const bool do_all_frame,
     const int  frame_idx)
 {
   const int num_frames = ImageCore::GetInst()->GetNumFrames();
@@ -481,7 +491,7 @@ void ModePlaceCps::GenIsoSurface(
         GenIsoSurfHalf(reso, pitch, volume, isovalue, m_isosurfaces[i]);
       else
         m_isosurfaces[i] = MarchingCubes(reso, pitch, volume, isovalue);
-      
+
       std::cout << "isoSurfGen " << i << "/" << num_frames << "\n";
     }
   }
@@ -496,13 +506,11 @@ void ModePlaceCps::GenIsoSurface(
 
     std::cout << "isoSurfGen1Frame " << frame_idx << " / " << num_frames << "\n";
   }
-
 }
 
 
 
-
-void ModePlaceCps::ExportControlPoints(std::string fname) 
+void ModePlaceCps::ExportControlPoints(std::string fname)
 {
   std::ofstream ofs(fname.c_str());
   if (!ofs.is_open())
@@ -525,7 +533,7 @@ void ModePlaceCps::ExportControlPoints(std::string fname)
 
 
 
-void ModePlaceCps::ImportControlPoints(std::string fname) 
+void ModePlaceCps::ImportControlPoints(std::string fname)
 {
   std::ifstream ifs(fname);
 
@@ -538,14 +546,14 @@ void ModePlaceCps::ImportControlPoints(std::string fname)
   std::string str;
   int num_frame;
   ifs >> str >> num_frame;
-  
+
   if (ImageCore::GetInst()->GetNumFrames() != num_frame)
   {
     std::cout << "wrong num of frames...";
     ifs.close();
     return;
   }
-  
+
   m_cps.clear();
   m_cps.resize(num_frame);
   for (int f = 0; f < num_frame; ++f)
@@ -560,7 +568,7 @@ void ModePlaceCps::ImportControlPoints(std::string fname)
   }
   ifs.close();
 
-  formMain_RedrawMainPanel();
+  FormMain_RedrawMainPanel();
 }
 
 
@@ -569,7 +577,7 @@ void ModePlaceCps::LoadTemplateMesh(std::string fname)
 {
   m_template_cps.clear();
   m_template.Init(fname.c_str());
-  
+
   EVec3f minbb, maxbb;
   m_template.GetBoundingBox(minbb, maxbb);
   m_template.Translate(EVec3f(-maxbb[0]*1.2f,0,0));
@@ -577,12 +585,10 @@ void ModePlaceCps::LoadTemplateMesh(std::string fname)
 
 
 
-
 void ModePlaceCps::FitTemplateUsingCPs(bool modify_scale)
 {
   const int num_frame = ImageCore::GetInst()->GetNumFrames();
   m_template_rottrans.resize(num_frame);
-
 
   for (int f = 0; f < num_frame; ++f)
   {
@@ -597,7 +603,6 @@ void ModePlaceCps::FitTemplateUsingCPs(bool modify_scale)
     }
   }
 }
-
 
 
 

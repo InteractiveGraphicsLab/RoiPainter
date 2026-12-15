@@ -4,10 +4,12 @@
 #include "ModeInterface.h"
 #include <vector>
 
+
+
 //-----------------------------------------------
-// (*) User Interface 
+// (*) User Interface
 // + Standard Camera Rot/Trans/Zoom
-// 
+//
 // (*) vol_flg[i]
 // not used
 //-----------------------------------------------
@@ -20,10 +22,10 @@ class ModeVisNormal : public ModeInterface
   ModeVisNormal();
 public:
   ~ModeVisNormal();
-  static ModeVisNormal* GetInst() 
-  { 
-    static ModeVisNormal p; 
-    return &p; 
+  static ModeVisNormal* GetInst()
+  {
+    static ModeVisNormal p;
+    return &p;
   }
 
   // overload functions ---------------------------------------------
@@ -45,5 +47,7 @@ public:
   void StartMode();
   void DrawScene(const EVec3f &cam_pos, const EVec3f &cam_cnt);
 };
+
+
 
 #endif

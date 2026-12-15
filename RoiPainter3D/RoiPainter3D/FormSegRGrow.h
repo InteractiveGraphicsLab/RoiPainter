@@ -1,27 +1,31 @@
 #pragma once
 
+
+
 namespace RoiPainter3D {
+  using namespace System;
+  using namespace System::ComponentModel;
+  using namespace System::Collections;
+  using namespace System::Windows::Forms;
+  using namespace System::Data;
+  using namespace System::Drawing;
 
-	using namespace System;
-	using namespace System::ComponentModel;
-	using namespace System::Collections;
-	using namespace System::Windows::Forms;
-	using namespace System::Data;
-	using namespace System::Drawing;
 
-	/// <summary>
-	/// FormSegRGrow の概要
-	/// </summary>
-	public ref class FormSegRGrow : public System::Windows::Forms::Form
-	{
+
+  /// <summary>
+  /// FormSegRGrow の概要
+  /// </summary>
+  public ref class FormSegRGrow : public System::Windows::Forms::Form
+  {
   private:
     static FormSegRGrow^ m_singleton;
     FormSegRGrow(void)
-		{
-			InitializeComponent();
-		}
+    {
+      InitializeComponent();
+      this->ControlBox = false;
+    }
   public:
-    static FormSegRGrow^ getInst()
+    static FormSegRGrow^ GetInst()
     {
       if (m_singleton == nullptr) m_singleton = gcnew FormSegRGrow();
       return m_singleton;
@@ -29,21 +33,21 @@ namespace RoiPainter3D {
 
     void InitAllItems(short volMin, short volMax);
     bool DoLimitIteration(){ return checkBox_limititeration->Checked; }
-    int  GetMaxIteration() { return trackBar_maxiteration->Value; } 
+    int  GetMaxIteration() { return trackBar_maxiteration->Value; }
 
-	protected:
-		/// <summary>
-		/// 使用中のリソースをすべてクリーンアップします。
-		/// </summary>
-		~FormSegRGrow()
-		{
-			if (components)
-			{
-				delete components;
-			}
-		}
+  protected:
+    /// <summary>
+    /// 使用中のリソースをすべてクリーンアップします。
+    /// </summary>
+    ~FormSegRGrow()
+    {
+      if (components)
+      {
+        delete components;
+      }
+    }
 
-  private: 
+  private:
     System::Windows::Forms::Label^  label1;
     System::Windows::Forms::Label^  label2;
     System::Windows::Forms::Label^  label3;
@@ -64,20 +68,19 @@ namespace RoiPainter3D {
     System::Windows::Forms::TrackBar^  trackBar_maxiteration;
     System::Windows::Forms::TextBox^  textBox_maxiteration;
 
-
-	private:
-		/// <summary>
-		/// 必要なデザイナー変数です。
-		/// </summary>
-		System::ComponentModel::Container ^components;
+  private:
+    /// <summary>
+    /// 必要なデザイナー変数です。
+    /// </summary>
+    System::ComponentModel::Container ^components;
 
 #pragma region Windows Form Designer generated code
-		/// <summary>
-		/// デザイナー サポートに必要なメソッドです。このメソッドの内容を
-		/// コード エディターで変更しないでください。
-		/// </summary>
-		void InitializeComponent(void)
-		{
+    /// <summary>
+    /// デザイナー サポートに必要なメソッドです。このメソッドの内容を
+    /// コード エディターで変更しないでください。
+    /// </summary>
+    void InitializeComponent(void)
+    {
       this->label1 = (gcnew System::Windows::Forms::Label());
       this->label2 = (gcnew System::Windows::Forms::Label());
       this->trackbar_min = (gcnew System::Windows::Forms::TrackBar());
@@ -102,9 +105,9 @@ namespace RoiPainter3D {
       this->groupBox->SuspendLayout();
       (cli::safe_cast<System::ComponentModel::ISupportInitialize^>(this->trackBar_maxiteration))->BeginInit();
       this->SuspendLayout();
-      // 
+      //
       // label1
-      // 
+      //
       this->label1->AutoSize = true;
       this->label1->Font = (gcnew System::Drawing::Font(L"メイリオ", 9.75F, System::Drawing::FontStyle::Regular, System::Drawing::GraphicsUnit::Point,
         static_cast<System::Byte>(128)));
@@ -112,10 +115,10 @@ namespace RoiPainter3D {
       this->label1->Name = L"label1";
       this->label1->Size = System::Drawing::Size(191, 20);
       this->label1->TabIndex = 0;
-      this->label1->Text = L"L-dblclik : Place/delete Seed";
-      // 
+      this->label1->Text = L"L-dblclick : Place/delete Seed";
+      //
       // label2
-      // 
+      //
       this->label2->AutoSize = true;
       this->label2->Font = (gcnew System::Drawing::Font(L"メイリオ", 9.75F, System::Drawing::FontStyle::Regular, System::Drawing::GraphicsUnit::Point,
         static_cast<System::Byte>(128)));
@@ -124,27 +127,27 @@ namespace RoiPainter3D {
       this->label2->Size = System::Drawing::Size(210, 20);
       this->label2->TabIndex = 1;
       this->label2->Text = L"L-drag   : select and move seed";
-      // 
+      //
       // trackbar_min
-      // 
+      //
       this->trackbar_min->Location = System::Drawing::Point(12, 39);
       this->trackbar_min->Name = L"trackbar_min";
       this->trackbar_min->Size = System::Drawing::Size(206, 45);
       this->trackbar_min->TabIndex = 2;
       this->trackbar_min->TickStyle = System::Windows::Forms::TickStyle::None;
       this->trackbar_min->Scroll += gcnew System::EventHandler(this, &FormSegRGrow::trackbar_min_Scroll);
-      // 
+      //
       // trackbar_max
-      // 
+      //
       this->trackbar_max->Location = System::Drawing::Point(12, 90);
       this->trackbar_max->Name = L"trackbar_max";
       this->trackbar_max->Size = System::Drawing::Size(206, 45);
       this->trackbar_max->TabIndex = 3;
       this->trackbar_max->TickStyle = System::Windows::Forms::TickStyle::None;
       this->trackbar_max->Scroll += gcnew System::EventHandler(this, &FormSegRGrow::trackBar_max_Scroll);
-      // 
+      //
       // label3
-      // 
+      //
       this->label3->AutoSize = true;
       this->label3->Font = (gcnew System::Drawing::Font(L"メイリオ", 9.75F, System::Drawing::FontStyle::Regular, System::Drawing::GraphicsUnit::Point,
         static_cast<System::Byte>(128)));
@@ -153,9 +156,9 @@ namespace RoiPainter3D {
       this->label3->Size = System::Drawing::Size(32, 20);
       this->label3->TabIndex = 1;
       this->label3->Text = L"min";
-      // 
+      //
       // label4
-      // 
+      //
       this->label4->AutoSize = true;
       this->label4->Font = (gcnew System::Drawing::Font(L"メイリオ", 9.75F, System::Drawing::FontStyle::Regular, System::Drawing::GraphicsUnit::Point,
         static_cast<System::Byte>(128)));
@@ -164,25 +167,29 @@ namespace RoiPainter3D {
       this->label4->Size = System::Drawing::Size(36, 20);
       this->label4->TabIndex = 4;
       this->label4->Text = L"max";
-      // 
+      //
       // textBox_min
-      // 
+      //
       this->textBox_min->Location = System::Drawing::Point(46, 18);
       this->textBox_min->Name = L"textBox_min";
       this->textBox_min->Size = System::Drawing::Size(54, 19);
       this->textBox_min->TabIndex = 5;
       this->textBox_min->TextChanged += gcnew System::EventHandler(this, &FormSegRGrow::textBox_min_TextChanged);
-      // 
+      this->textBox_min->Leave += gcnew System::EventHandler(this, &FormSegRGrow::textBox_min_Leave);
+      this->textBox_min->KeyDown += gcnew System::Windows::Forms::KeyEventHandler(this, &FormSegRGrow::TextBox_KeyDown);
+      //
       // textBox_max
-      // 
+      //
       this->textBox_max->Location = System::Drawing::Point(46, 69);
       this->textBox_max->Name = L"textBox_max";
       this->textBox_max->Size = System::Drawing::Size(54, 19);
       this->textBox_max->TabIndex = 6;
       this->textBox_max->TextChanged += gcnew System::EventHandler(this, &FormSegRGrow::textBox_max_TextChanged);
-      // 
+      this->textBox_max->Leave += gcnew System::EventHandler(this, &FormSegRGrow::textBox_max_Leave);
+      this->textBox_max->KeyDown += gcnew System::Windows::Forms::KeyEventHandler(this, &FormSegRGrow::TextBox_KeyDown);
+      //
       // groupBox
-      // 
+      //
       this->groupBox->Controls->Add(this->textBox_min);
       this->groupBox->Controls->Add(this->textBox_max);
       this->groupBox->Controls->Add(this->label3);
@@ -195,9 +202,9 @@ namespace RoiPainter3D {
       this->groupBox->TabIndex = 7;
       this->groupBox->TabStop = false;
       this->groupBox->Text = L"Threshold (閾値)";
-      // 
+      //
       // btn_thresholding
-      // 
+      //
       this->btn_thresholding->Font = (gcnew System::Drawing::Font(L"メイリオ", 9.75F, System::Drawing::FontStyle::Bold, System::Drawing::GraphicsUnit::Point,
         static_cast<System::Byte>(128)));
       this->btn_thresholding->ImageAlign = System::Drawing::ContentAlignment::MiddleLeft;
@@ -209,9 +216,9 @@ namespace RoiPainter3D {
       this->btn_thresholding->TextAlign = System::Drawing::ContentAlignment::MiddleLeft;
       this->btn_thresholding->UseVisualStyleBackColor = true;
       this->btn_thresholding->Click += gcnew System::EventHandler(this, &FormSegRGrow::btn_thresholding_Click);
-      // 
+      //
       // btn_rgrow8
-      // 
+      //
       this->btn_rgrow8->Font = (gcnew System::Drawing::Font(L"メイリオ", 9.75F, System::Drawing::FontStyle::Bold, System::Drawing::GraphicsUnit::Point,
         static_cast<System::Byte>(128)));
       this->btn_rgrow8->Location = System::Drawing::Point(8, 224);
@@ -222,9 +229,9 @@ namespace RoiPainter3D {
       this->btn_rgrow8->TextAlign = System::Drawing::ContentAlignment::MiddleLeft;
       this->btn_rgrow8->UseVisualStyleBackColor = true;
       this->btn_rgrow8->Click += gcnew System::EventHandler(this, &FormSegRGrow::btn_rgrow6_Click);
-      // 
+      //
       // btn_rgrow26
-      // 
+      //
       this->btn_rgrow26->Font = (gcnew System::Drawing::Font(L"メイリオ", 9.75F, System::Drawing::FontStyle::Bold, System::Drawing::GraphicsUnit::Point,
         static_cast<System::Byte>(128)));
       this->btn_rgrow26->Location = System::Drawing::Point(8, 253);
@@ -235,9 +242,9 @@ namespace RoiPainter3D {
       this->btn_rgrow26->TextAlign = System::Drawing::ContentAlignment::MiddleLeft;
       this->btn_rgrow26->UseVisualStyleBackColor = true;
       this->btn_rgrow26->Click += gcnew System::EventHandler(this, &FormSegRGrow::btn_rgrow26_Click);
-      // 
+      //
       // btn_erode
-      // 
+      //
       this->btn_erode->Font = (gcnew System::Drawing::Font(L"メイリオ", 9.75F, System::Drawing::FontStyle::Bold, System::Drawing::GraphicsUnit::Point,
         static_cast<System::Byte>(128)));
       this->btn_erode->Location = System::Drawing::Point(34, 343);
@@ -247,9 +254,9 @@ namespace RoiPainter3D {
       this->btn_erode->Text = L"erode";
       this->btn_erode->UseVisualStyleBackColor = true;
       this->btn_erode->Click += gcnew System::EventHandler(this, &FormSegRGrow::btn_erode_Click);
-      // 
+      //
       // btn_fillhole
-      // 
+      //
       this->btn_fillhole->Font = (gcnew System::Drawing::Font(L"メイリオ", 9.75F, System::Drawing::FontStyle::Bold, System::Drawing::GraphicsUnit::Point,
         static_cast<System::Byte>(128)));
       this->btn_fillhole->Location = System::Drawing::Point(184, 343);
@@ -259,9 +266,9 @@ namespace RoiPainter3D {
       this->btn_fillhole->Text = L"fillhole";
       this->btn_fillhole->UseVisualStyleBackColor = true;
       this->btn_fillhole->Click += gcnew System::EventHandler(this, &FormSegRGrow::btn_fillhole_Click);
-      // 
+      //
       // btn_dilate
-      // 
+      //
       this->btn_dilate->Font = (gcnew System::Drawing::Font(L"メイリオ", 9.75F, System::Drawing::FontStyle::Bold, System::Drawing::GraphicsUnit::Point,
         static_cast<System::Byte>(128)));
       this->btn_dilate->Location = System::Drawing::Point(109, 343);
@@ -271,9 +278,9 @@ namespace RoiPainter3D {
       this->btn_dilate->Text = L"dilate";
       this->btn_dilate->UseVisualStyleBackColor = true;
       this->btn_dilate->Click += gcnew System::EventHandler(this, &FormSegRGrow::btn_dilate_Click);
-      // 
+      //
       // btn_finish
-      // 
+      //
       this->btn_finish->Font = (gcnew System::Drawing::Font(L"メイリオ", 9.75F, System::Drawing::FontStyle::Bold, System::Drawing::GraphicsUnit::Point,
         static_cast<System::Byte>(128)));
       this->btn_finish->Location = System::Drawing::Point(89, 380);
@@ -283,9 +290,9 @@ namespace RoiPainter3D {
       this->btn_finish->Text = L"End ＆ Store Region";
       this->btn_finish->UseVisualStyleBackColor = true;
       this->btn_finish->Click += gcnew System::EventHandler(this, &FormSegRGrow::btn_finish_Click);
-      // 
+      //
       // checkBox_limititeration
-      // 
+      //
       this->checkBox_limititeration->AutoSize = true;
       this->checkBox_limititeration->Location = System::Drawing::Point(8, 297);
       this->checkBox_limititeration->Name = L"checkBox_limititeration";
@@ -293,26 +300,26 @@ namespace RoiPainter3D {
       this->checkBox_limititeration->TabIndex = 15;
       this->checkBox_limititeration->Text = L"Limit growth iteration";
       this->checkBox_limititeration->UseVisualStyleBackColor = true;
-      // 
+      //
       // trackBar_maxiteration
-      // 
+      //
       this->trackBar_maxiteration->Location = System::Drawing::Point(64, 314);
       this->trackBar_maxiteration->Name = L"trackBar_maxiteration";
       this->trackBar_maxiteration->Size = System::Drawing::Size(187, 45);
       this->trackBar_maxiteration->TabIndex = 7;
       this->trackBar_maxiteration->TickStyle = System::Windows::Forms::TickStyle::None;
       this->trackBar_maxiteration->Scroll += gcnew System::EventHandler(this, &FormSegRGrow::trackBar_maxiteration_Scroll);
-      // 
+      //
       // textBox_maxiteration
-      // 
+      //
       this->textBox_maxiteration->Location = System::Drawing::Point(6, 315);
       this->textBox_maxiteration->Name = L"textBox_maxiteration";
       this->textBox_maxiteration->ReadOnly = true;
       this->textBox_maxiteration->Size = System::Drawing::Size(54, 19);
       this->textBox_maxiteration->TabIndex = 7;
-      // 
+      //
       // FormSegRGrow
-      // 
+      //
       this->AutoScaleDimensions = System::Drawing::SizeF(6, 12);
       this->AutoScaleMode = System::Windows::Forms::AutoScaleMode::Font;
       this->ClientSize = System::Drawing::Size(263, 424);
@@ -338,29 +345,34 @@ namespace RoiPainter3D {
       (cli::safe_cast<System::ComponentModel::ISupportInitialize^>(this->trackBar_maxiteration))->EndInit();
       this->ResumeLayout(false);
       this->PerformLayout();
-
     }
 #pragma endregion
-private: 
-  System::Void textBox_min_TextChanged(System::Object^  sender, System::EventArgs^  e) ;
-  System::Void trackbar_min_Scroll(System::Object^  sender, System::EventArgs^  e) ;
-  System::Void textBox_max_TextChanged(System::Object^  sender, System::EventArgs^  e); 
-  System::Void trackBar_max_Scroll(System::Object^  sender, System::EventArgs^  e) ;
-  System::Void btn_thresholding_Click(System::Object^  sender, System::EventArgs^  e) ;
-  System::Void btn_rgrow6_Click(System::Object^  sender, System::EventArgs^  e) ;
-  System::Void btn_rgrow26_Click(System::Object^  sender, System::EventArgs^  e) ;
-  System::Void btn_erode_Click(System::Object^  sender, System::EventArgs^  e) ;
-  System::Void btn_dilate_Click(System::Object^  sender, System::EventArgs^  e) ;
-  System::Void btn_fillhole_Click(System::Object^  sender, System::EventArgs^  e); 
-  System::Void btn_finish_Click(System::Object^  sender, System::EventArgs^  e) ;
-  System::Void trackBar_maxiteration_Scroll(System::Object^  sender, System::EventArgs^  e) ;
+  private:
+    System::Void textBox_min_TextChanged(System::Object^  sender, System::EventArgs^  e) ;
+    System::Void TextBox_KeyDown(System::Object^  sender, System::Windows::Forms::KeyEventArgs^  e);
+    System::Void textBox_min_Leave(System::Object^  sender, System::EventArgs^  e);
+    void TextboxMinChangedLeave(bool b_Leave);
+    System::Void trackbar_min_Scroll(System::Object^  sender, System::EventArgs^  e) ;
+    System::Void textBox_max_TextChanged(System::Object^  sender, System::EventArgs^  e);
+    System::Void textBox_max_Leave(System::Object^  sender, System::EventArgs^  e);
+    void TextboxMaxChangedLeave(bool b_Leave);
+    System::Void trackBar_max_Scroll(System::Object^  sender, System::EventArgs^  e) ;
+    System::Void btn_thresholding_Click(System::Object^  sender, System::EventArgs^  e) ;
+    System::Void btn_rgrow6_Click(System::Object^  sender, System::EventArgs^  e) ;
+    System::Void btn_rgrow26_Click(System::Object^  sender, System::EventArgs^  e) ;
+    System::Void btn_erode_Click(System::Object^  sender, System::EventArgs^  e) ;
+    System::Void btn_dilate_Click(System::Object^  sender, System::EventArgs^  e) ;
+    System::Void btn_fillhole_Click(System::Object^  sender, System::EventArgs^  e);
+    System::Void btn_finish_Click(System::Object^  sender, System::EventArgs^  e) ;
+    System::Void trackBar_maxiteration_Scroll(System::Object^  sender, System::EventArgs^  e) ;
   };
 
-  inline void formSegRGrow_Show() { FormSegRGrow::getInst()->Show(); }
-  inline void formSegRGrow_Hide() { FormSegRGrow::getInst()->Hide(); }
-  inline void formSegRGrow_InitAllItems(short volMin, short volMax) { FormSegRGrow::getInst()->InitAllItems(volMin, volMax); }
 
-  inline bool formSetRGrow_DoLimitIteration(){ return FormSegRGrow::getInst()->DoLimitIteration(); }
-  inline int  formSetRGrow_GetMaxIteration() { return FormSegRGrow::getInst()->GetMaxIteration(); } 
 
+  inline void FormSegRGrow_Show() { FormSegRGrow::GetInst()->Show(); }
+  inline void FormSegRGrow_Hide() { FormSegRGrow::GetInst()->Hide(); }
+  inline void FormSegRGrow_InitAllItems(short volMin, short volMax) { FormSegRGrow::GetInst()->InitAllItems(volMin, volMax); }
+
+  inline bool FormSegRGrow_DoLimitIteration(){ return FormSegRGrow::GetInst()->DoLimitIteration(); }
+  inline int  FormSegRGrow_GetMaxIteration() { return FormSegRGrow::GetInst()->GetMaxIteration(); }
 }

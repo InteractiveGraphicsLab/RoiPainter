@@ -16,7 +16,8 @@
 #include "tcolor.h"
 
 using namespace RoiPainter3D;
-using namespace marchingcubes;
+
+
 
 ModeMdlPlaceLandmarks::ModeMdlPlaceLandmarks()
 {
@@ -24,17 +25,18 @@ ModeMdlPlaceLandmarks::ModeMdlPlaceLandmarks()
 }
 
 
-static int PickLandmark(const EVec3f& ray_pos, const EVec3f& ray_dir, const std::vector<EVec3f>& lmk, const float lmk_radius) 
+
+static int PickLandmark(const EVec3f& ray_pos, const EVec3f& ray_dir, const std::vector<EVec3f>& lmk, const float lmk_radius)
 {
   float min_depth = FLT_MAX;
   int min_ID = -1;
 
-  for (int i = 0; i < lmk.size(); i++) 
+  for (int i = 0; i < lmk.size(); i++)
   {
     if (DistRayAndPoint(ray_pos, ray_dir, lmk[i]) > lmk_radius) continue;
 
     float d = (ray_pos - lmk[i]).norm();
-    if (d < min_depth) 
+    if (d < min_depth)
     {
       min_ID = i;
       min_depth = d;
@@ -44,16 +46,18 @@ static int PickLandmark(const EVec3f& ray_pos, const EVec3f& ray_dir, const std:
 }
 
 
+
 static void PickToEraseLandmark(
-  const EVec3f& ray_pos, 
-  const EVec3f& ray_dir, 
-  std::vector<EVec3f>& lmk, 
-  const float lmk_radius) 
+  const EVec3f& ray_pos,
+  const EVec3f& ray_dir,
+  std::vector<EVec3f>& lmk,
+  const float lmk_radius)
 {
   int id = PickLandmark(ray_pos, ray_dir, lmk, lmk_radius);
   if (id != -1)
     lmk.erase(lmk.begin() + id);
 }
+
 
 
 void ModeMdlPlaceLandmarks::LBtnUp(const EVec2i& p, OglForCLI* ogl)
@@ -65,25 +69,28 @@ void ModeMdlPlaceLandmarks::LBtnUp(const EVec2i& p, OglForCLI* ogl)
 }
 
 
-void ModeMdlPlaceLandmarks::RBtnUp(const EVec2i& p, OglForCLI* ogl) 
+
+void ModeMdlPlaceLandmarks::RBtnUp(const EVec2i& p, OglForCLI* ogl)
 {
   m_bR = false;
   ogl->BtnUp();
 }
 
 
-void ModeMdlPlaceLandmarks::MBtnUp(const EVec2i& p, OglForCLI* ogl) 
+
+void ModeMdlPlaceLandmarks::MBtnUp(const EVec2i& p, OglForCLI* ogl)
 {
   m_bM = false;
   ogl->BtnUp();
 }
 
 
-void ModeMdlPlaceLandmarks::LBtnDown(const EVec2i& p, OglForCLI* ogl) 
+
+void ModeMdlPlaceLandmarks::LBtnDown(const EVec2i& p, OglForCLI* ogl)
 {
   m_bL = true;
-  
-  if (IsShiftKeyOn()) 
+
+  if (IsShiftKeyOn())
   {
     EVec3f rayPos, rayDir, pos;
     ogl->GetCursorRay(p, rayPos, rayDir);
@@ -91,59 +98,60 @@ void ModeMdlPlaceLandmarks::LBtnDown(const EVec2i& p, OglForCLI* ogl)
     m_drag_lmk_ID = PickLandmark(rayPos, rayDir, m_lmk, m_lmk_radius);
     if (m_drag_lmk_ID != -1) return;
 
-    if (PickIsoSurface(rayPos, rayDir, pos)) 
+    if (PickIsoSurface(rayPos, rayDir, pos))
     {
       m_lmk.push_back(pos);
       m_drag_lmk_ID = (int)m_lmk.size() - 1;
     }
-  } 
-  else 
+  }
+  else
   {
     ogl->BtnDown_Trans(p);
   }
-
 }
 
 
-void ModeMdlPlaceLandmarks::RBtnDown(const EVec2i& p, OglForCLI* ogl) 
+
+void ModeMdlPlaceLandmarks::RBtnDown(const EVec2i& p, OglForCLI* ogl)
 {
   m_bR = true;
-  if (IsShiftKeyOn()) 
+  if (IsShiftKeyOn())
   {
     EVec3f ray_pos, ray_dir, pos;
     ogl->GetCursorRay(p, ray_pos, ray_dir);
     PickToEraseLandmark(ray_pos, ray_dir, m_lmk, m_lmk_radius);
     RedrawScene();
-  } 
-  else 
+  }
+  else
   {
     ogl->BtnDown_Rot(p);
   }
 }
 
 
-void ModeMdlPlaceLandmarks::MBtnDown(const EVec2i& p, OglForCLI* ogl) 
+
+void ModeMdlPlaceLandmarks::MBtnDown(const EVec2i& p, OglForCLI* ogl)
 {
   m_bM = true;
   ogl->BtnDown_Zoom(p);
 }
 
 
+
 void ModeMdlPlaceLandmarks::LBtnDclk(const EVec2i& p, OglForCLI* ogl) {}
 void ModeMdlPlaceLandmarks::RBtnDclk(const EVec2i& p, OglForCLI* ogl) {}
 void ModeMdlPlaceLandmarks::MBtnDclk(const EVec2i& p, OglForCLI* ogl) {}
 
-
-void ModeMdlPlaceLandmarks::MouseMove(const EVec2i& p, OglForCLI* ogl) 
+void ModeMdlPlaceLandmarks::MouseMove(const EVec2i& p, OglForCLI* ogl)
 {
   if (!m_bL && !m_bR && !m_bM) return;
   EVec3f ray_pos, ray_dir, pos;
   ogl->GetCursorRay(p, ray_pos, ray_dir);
 
-  if (m_drag_lmk_ID != -1) 
+  if (m_drag_lmk_ID != -1)
   {
-    if (PickIsoSurface(ray_pos, ray_dir, pos)) 
-		m_lmk[m_drag_lmk_ID] = pos;
+    if (PickIsoSurface(ray_pos, ray_dir, pos))
+      m_lmk[m_drag_lmk_ID] = pos;
   }
 
   ogl->MouseMove(p);
@@ -151,11 +159,11 @@ void ModeMdlPlaceLandmarks::MouseMove(const EVec2i& p, OglForCLI* ogl)
 }
 
 
+
 void ModeMdlPlaceLandmarks::MouseWheel(const EVec2i& p, short z_delta, OglForCLI* ogl) {}
 
 void ModeMdlPlaceLandmarks::KeyDown(int nChar) {}
 void ModeMdlPlaceLandmarks::KeyUp(int nChar) {}
-
 
 bool ModeMdlPlaceLandmarks::CanLeaveMode()
 {
@@ -163,22 +171,24 @@ bool ModeMdlPlaceLandmarks::CanLeaveMode()
 }
 
 
+
 void ModeMdlPlaceLandmarks::StartMode()
 {
   ImageCore::GetInst()->InitializeVolFlgByLockedMask();
 
   m_bL = m_bR = m_bM = false;
-  formMdlPlaceLMKs_Show();
+  FormMdlPlaceLMKs_Show();
 
   m_drag_lmk_ID = -1;
   m_lmk_radius = ImageCore::GetInst()->GetPitch()[0];
   m_lmk_mesh.InitAsSphere(m_lmk_radius, 10, 10);
 
-  formVisParam_UnlockPitchBox();
+  FormVisParam_UnlockPitchBox();
 }
 
 
-void ModeMdlPlaceLandmarks::FinishSegmentation() 
+
+void ModeMdlPlaceLandmarks::FinishSegmentation()
 {
   ImageCore::GetInst()->SetForegroundAsNewMask();
   ModeCore::GetInst()->ModeSwitch(MODE_VIS_MASK);
@@ -186,7 +196,8 @@ void ModeMdlPlaceLandmarks::FinishSegmentation()
 }
 
 
-static void DrawColoredLandmark(const TMesh& lmk_mesh, const std::vector<EVec3f>& lmk) 
+
+static void DrawColoredLandmark(const TMesh& lmk_mesh, const std::vector<EVec3f>& lmk)
 {
   static const int NUM_COL = 9;
   static float COLOR[9][4] = {
@@ -195,7 +206,7 @@ static void DrawColoredLandmark(const TMesh& lmk_mesh, const std::vector<EVec3f>
     {0.5f, 0.0f, 0.0f, 0.5f}, {0.0f, 0.5f, 0.0f, 0.5f}, {0.0f, 0.0f, 0.5f, 0.5f}
   };
 
-  for (int i = 0; i < lmk.size(); i++) 
+  for (int i = 0; i < lmk.size(); i++)
   {
     float* c = COLOR[i % NUM_COL];
     glPushMatrix();
@@ -207,8 +218,8 @@ static void DrawColoredLandmark(const TMesh& lmk_mesh, const std::vector<EVec3f>
 }
 
 
-static float COLOR_HY[4] = { 0.3f, 0.4f, 0.1f, 0.3f };
 
+static float COLOR_HY[4] = { 0.3f, 0.4f, 0.1f, 0.3f };
 
 void ModeMdlPlaceLandmarks::DrawScene(const EVec3f& cam_pos, const EVec3f& cam_center)
 {
@@ -221,16 +232,16 @@ void ModeMdlPlaceLandmarks::DrawScene(const EVec3f& cam_pos, const EVec3f& cam_c
 
   m_isosurface.DrawFlat(COLOR_HY, COLOR_HY, C_WHITE, C_SHIN64);
 
-  if (formVisParam_bRendVol())
+  if (FormVisParam_bRendVol())
   {
-    bool on_manip = formVisParam_bOnManip() || m_bL || m_bR || m_bM;
+    bool on_manip = FormVisParam_bOnManip() || m_bL || m_bR || m_bM;
     DrawVolume_Standard(cam_pos, cam_center, on_manip);
   }
-
 }
 
 
-static void GenIsoSurfaceHalf(const EVec3i reso, const EVec3f pitch, const short* volume, const int isovalue, TMesh& mesh) 
+
+static void GenIsoSurfaceHalf(const EVec3i reso, const EVec3f pitch, const short* volume, const int isovalue, TMesh& mesh)
 {
   const int W = reso[0], H = reso[1], D = reso[2];
   const int hW = W / 2, hH = H / 2, hD = D / 2;
@@ -248,7 +259,8 @@ static void GenIsoSurfaceHalf(const EVec3i reso, const EVec3f pitch, const short
 }
 
 
-void ModeMdlPlaceLandmarks::GenIsoSurface(const int isovalue) 
+
+void ModeMdlPlaceLandmarks::GenIsoSurface(const int isovalue)
 {
   m_isovalue = isovalue;
 
@@ -265,7 +277,8 @@ void ModeMdlPlaceLandmarks::GenIsoSurface(const int isovalue)
 }
 
 
-bool ModeMdlPlaceLandmarks::PickIsoSurface(const EVec3f& ray_pos, const EVec3f& ray_dir, EVec3f& pos) 
+
+bool ModeMdlPlaceLandmarks::PickIsoSurface(const EVec3f& ray_pos, const EVec3f& ray_dir, EVec3f& pos)
 {
   EVec3f p;
   bool pick = m_isosurface.PickByRay(ray_pos, ray_dir, p);
@@ -275,26 +288,28 @@ bool ModeMdlPlaceLandmarks::PickIsoSurface(const EVec3f& ray_pos, const EVec3f& 
 }
 
 
-void ModeMdlPlaceLandmarks::ExportLandmarks(std::string fname) 
+
+void ModeMdlPlaceLandmarks::ExportLandmarks(std::string fname)
 {
   std::ofstream ofs(fname.c_str());
-  if (!ofs.is_open()) 
+  if (!ofs.is_open())
   {
     std::cout << "error when opening " << fname << "\n";
     return;
   }
 
   ofs << (int)m_lmk.size() << "\n";
-  for (int i = 0; i < m_lmk.size(); i++) 
+  for (int i = 0; i < m_lmk.size(); i++)
     WriteToFstream(ofs, m_lmk[i]);
   ofs.close();
 }
 
 
-void ModeMdlPlaceLandmarks::ImportLandmarks(std::string fname) 
+
+void ModeMdlPlaceLandmarks::ImportLandmarks(std::string fname)
 {
   std::ifstream ifs(fname);
-  if (ifs.fail()) 
+  if (ifs.fail())
   {
     std::cout << "error when opening " << "\n";
     return;
@@ -305,7 +320,7 @@ void ModeMdlPlaceLandmarks::ImportLandmarks(std::string fname)
 
   ifs >> num_lmk;
   m_lmk.resize(num_lmk);
-  for (int i = 0; i < m_lmk.size(); i++) 
+  for (int i = 0; i < m_lmk.size(); i++)
     ReadFromFstream(ifs, m_lmk[i]);
   ifs.close();
   RedrawScene();

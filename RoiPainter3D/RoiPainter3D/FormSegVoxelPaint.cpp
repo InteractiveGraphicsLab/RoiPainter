@@ -7,8 +7,9 @@
 
 #pragma managed
 
-
 using namespace RoiPainter3D;
+
+
 
 System::Void FormSegVoxelPaint::rbtn_paint_CheckedChanged(System::Object^  sender, System::EventArgs^  e) {
   RedrawScene();

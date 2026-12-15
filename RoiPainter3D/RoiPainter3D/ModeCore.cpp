@@ -32,7 +32,7 @@ using namespace RoiPainter3D;
 ModeCore::ModeCore()
 {
   std::cout << "ModeCore Constructor\n";
-  m_mode    = ModeVisNormal::getInst();
+  m_mode    = ModeVisNormal::GetInst();
   m_mode_id = MODE_VIS_NORMAL;
   std::cout << "ModeCore Constructor Done \n";
 }
@@ -48,9 +48,9 @@ void ModeCore::ModeSwitch(MODE_ID m)
 
   if (!m_mode->CanLeaveMode()) return;
 
-  if      (m == MODE_VIS_MASK      ) { m_mode = ModeVisMask         ::getInst(); m_mode_id = m; }
+  if      (m == MODE_VIS_MASK      ) { m_mode = ModeVisMask         ::GetInst(); m_mode_id = m; }
   else if (m == MODE_SEG_REGGROW   ) { m_mode = ModeSegRGrow        ::GetInst(); m_mode_id = m; }
-  else if (m == MODE_SEG_GCUT      ) { m_mode = ModeSegGCut         ::getInst(); m_mode_id = m; }
+  else if (m == MODE_SEG_GCUT      ) { m_mode = ModeSegGCut         ::GetInst(); m_mode_id = m; }
   else if (m == MODE_SEG_VOXPAINT  ) { m_mode = ModeSegVoxelPaint   ::GetInst(); m_mode_id = m; }
   else if (m == MODE_SEG_PARAWIRE  ) { m_mode = ModeSegParallelWires::GetInst(); m_mode_id = m; }
   else if (m == MODE_REF_STRKTRIM  ) { m_mode = ModeRefStrokeTrim   ::GetInst(); m_mode_id = m; }
@@ -58,19 +58,19 @@ void ModeCore::ModeSwitch(MODE_ID m)
   else if (m == MODE_SEG_LCLRGROW  ) { m_mode = ModeSegLocalRGrow   ::GetInst(); m_mode_id = m; }
   else if (m == MODE_REF_SPLITPLANE) { m_mode = ModeRefSplitByPlane ::GetInst(); m_mode_id = m; }
   else if (m == MODE_MDL_PLACELMK  ) { m_mode = ModeMdlPlaceLandmarks    ::GetInst(); m_mode_id = m; }
-  else	                             { m_mode = ModeVisNormal::getInst(); m_mode_id = MODE_VIS_NORMAL; }
+  else	                             { m_mode = ModeVisNormal::GetInst(); m_mode_id = MODE_VIS_NORMAL; }
 
   //// Hide all Forms
-  formVisNorm_Hide();
-  formVisMask_Hide();
-  formSegRGrow_Hide();
-  formSegGCut_Hide();
-  formSegVoxelPaint_Hide();
-  formRefStrokeTrim_Hide();
+  FormVisNorm_Hide();
+  FormVisMask_Hide();
+  FormSegRGrow_Hide();
+  FormSegGCut_Hide();
+  FormSegVoxelPaint_Hide();
+  FormRefStrokeTrim_Hide();
   FormSegParallelWires_Hide();
-  formSegLocalRGrow_Hide();
-  formRefSplitByPlane_Hide();
-  formMdlPlaceLMKs_Hide();
+  FormSegLocalRGrow_Hide();
+  FormRefSplitByPlane_Hide();
+  FormMdlPlaceLMKs_Hide();
  
   // start new mode
   m_mode->StartMode();

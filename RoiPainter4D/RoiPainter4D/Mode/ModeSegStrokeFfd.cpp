@@ -3,20 +3,21 @@
 #include "ModeSegStrokeFfd.h"
 #include "ModeCommonTools.h"
 
-#include "ImageCore.h"        
-#include "CrssecCore.h"       
-#include "ModeCore.h"       
-#include "DeformByStroke.h" 
+#include "ImageCore.h"
+#include "CrssecCore.h"
+#include "ModeCore.h"
+#include "DeformByStroke.h"
 #include <fstream>
 
 #pragma managed
-#include "CliMessageBox.h"
+#include "formutil.h"
 #include "FormMain.h"     // Main Window
 #include "FormVisParam.h" // 右上のダイアログ
 #include "FormSegStrokeFfd.h"
 #pragma unmanaged
 
 using namespace RoiPainter4D;
+
 
 
 ModeSegStrokeFfd::~ModeSegStrokeFfd() {}
@@ -30,13 +31,13 @@ ModeSegStrokeFfd::ModeSegStrokeFfd()
 }
 
 
-static bool b_in_FinishAndStore = false;
 
+static bool b_in_FinishAndStore = false;
 
 bool ModeSegStrokeFfd::CanEndMode()
 {
   if( b_in_FinishAndStore) return true;
-  return ShowMsgDlgYesNo(MESSAGE_TRUSH_LEAVE, "Leaving?");
+  return ShowMsgDlg_YesNo(MESSAGE_TRUSH_LEAVE, "Leaving?");
 }
 
 
@@ -62,7 +63,6 @@ void ModeSegStrokeFfd::StartMode()
   m_select_info.Clear();
 
   m_history = std::stack<SnapShot>();
-
 
   ImageCore::GetInst()->InitializeFlg4dByMask();
 
@@ -96,12 +96,12 @@ void ModeSegStrokeFfd::FinishSegmentation()
                  (flgInOut[i] == 1) ? 255 : 1;
     }
 
-    formMain_SetProgressValue((float)f / num_frames);
+    FormMain_SetProgressValue((float)f / num_frames);
     std::cout << "fillInMesh " << f << "\n";
   }
   delete[] flgInOut;
 
-  formMain_SetProgressValue(0);
+  FormMain_SetProgressValue(0);
 
   if (!bForeVoxelExist_flg4())
   {
@@ -111,11 +111,9 @@ void ModeSegStrokeFfd::FinishSegmentation()
 
   ImageCore::GetInst()->SetForegroundAsNewMask();
   ModeCore::GetInst()->ModeSwitch(MODE_VIS_MASK);
-  formMain_RedrawMainPanel();
+  FormMain_RedrawMainPanel();
   b_in_FinishAndStore = false;
 }
-
-
 
 
 
@@ -123,7 +121,7 @@ PlanarCurveSelectionInfo ModeSegStrokeFfd::PickCpAtCurrentFrame(
   const EVec3f& ray_pos,
   const EVec3f& ray_dir)
 {
-  const int frame_idx = formVisParam_getframeI();
+  const int frame_idx = FormVisParam_getframeI();
   const float CP_RAD = m_cp_rate * FormSegStrokeFfd_CpSize();
   const bool  ONLY_SELECTED = FormSegStrokeFfd_GetShowOnlySelectedStroke();
 
@@ -158,13 +156,10 @@ PlanarCurveSelectionInfo ModeSegStrokeFfd::PickCpAtCurrentFrame(
 
 
 
-
-
-
 void ModeSegStrokeFfd::LBtnDown(const EVec2i& p, OglForCLI* ogl)
 {
   m_bL = true;
-  const int frame_idx  = formVisParam_getframeI();
+  const int frame_idx  = FormVisParam_getframeI();
   const SFFD_MODE mode = FormSegStrokeFfd_GetDeformMode();
   const EVec3f    cube = ImageCore::GetInst()->GetCuboidF();
   const bool vis_selectstr_only = FormSegStrokeFfd_GetShowOnlySelectedStroke();
@@ -180,7 +175,7 @@ void ModeSegStrokeFfd::LBtnDown(const EVec2i& p, OglForCLI* ogl)
       auto info = PickCpAtCurrentFrame(ray_pos, ray_dir);
       CRSSEC_ID crssec_id = PickCrssec(ray_pos, ray_dir, pos);
 
-      if (info.selected ) 
+      if (info.selected )
       {
         //picking成功 - このcurve/CPを選択状態に
         m_select_info = info;
@@ -218,7 +213,7 @@ void ModeSegStrokeFfd::LBtnDown(const EVec2i& p, OglForCLI* ogl)
       {
         //clear selection
         m_select_info.Clear();
-      } 
+      }
     }
     else
     {
@@ -248,14 +243,14 @@ void ModeSegStrokeFfd::LBtnDown(const EVec2i& p, OglForCLI* ogl)
   }
 
   m_prevpt = m_initpt = p;
-  formMain_RedrawMainPanel();
+  FormMain_RedrawMainPanel();
 }
 
 
 
 void ModeSegStrokeFfd::LBtnUp(const EVec2i& p, OglForCLI* ogl)
 {
-  const int frame_idx = formVisParam_getframeI();
+  const int frame_idx = FormVisParam_getframeI();
   const SFFD_MODE mode = FormSegStrokeFfd_GetDeformMode();
 
   if (mode == SFFD_STROKE && m_select_info.selected && m_select_info.is_shared)
@@ -275,7 +270,7 @@ void ModeSegStrokeFfd::LBtnUp(const EVec2i& p, OglForCLI* ogl)
   m_draghandle_id = OHDL_NON;
   ogl->BtnUp();
 
-  formMain_RedrawMainPanel();
+  FormMain_RedrawMainPanel();
 }
 
 
@@ -283,7 +278,7 @@ void ModeSegStrokeFfd::LBtnUp(const EVec2i& p, OglForCLI* ogl)
 void ModeSegStrokeFfd::RBtnDown(const EVec2i& p, OglForCLI* ogl)
 {
   m_bR = true;
-  const int       frame_idx  = formVisParam_getframeI();
+  const int       frame_idx  = FormVisParam_getframeI();
   const SFFD_MODE mode       = FormSegStrokeFfd_GetDeformMode();
   const bool vis_selstr_only = FormSegStrokeFfd_GetShowOnlySelectedStroke();
   EVec3f ray_pos, ray_dir, pos;
@@ -296,7 +291,7 @@ void ModeSegStrokeFfd::RBtnDown(const EVec2i& p, OglForCLI* ogl)
 
     if (info.selected && info.is_shared)
     {
-      if (ShowMsgDlgYesNo("All-frame曲線を解除しますか？\n（自動補間された曲線は削除されます）", "Unlock?"))
+      if (ShowMsgDlg_YesNo("All-frame曲線を解除しますか？\n（自動補間された曲線は削除されます）", "Unlock?"))
       {
         Do_RecordSnapShot();
         MakeSelectedStroke_Unshared();
@@ -341,14 +336,14 @@ void ModeSegStrokeFfd::RBtnDown(const EVec2i& p, OglForCLI* ogl)
   }
 
   m_prevpt = m_initpt = p;
-  formMain_RedrawMainPanel();
+  FormMain_RedrawMainPanel();
 }
 
 
 
 void ModeSegStrokeFfd::RBtnUp(const EVec2i& p, OglForCLI* ogl)
 {
-  const int frame_idx = formVisParam_getframeI();
+  const int frame_idx = FormVisParam_getframeI();
 
   if (FormSegStrokeFfd_GetDeformMode() == SFFD_CAGE)
   {
@@ -360,7 +355,7 @@ void ModeSegStrokeFfd::RBtnUp(const EVec2i& p, OglForCLI* ogl)
   m_b_draw_selectionrect = false;
   m_bR = false;
   ogl->BtnUp();
-  formMain_RedrawMainPanel();
+  FormMain_RedrawMainPanel();
 }
 
 
@@ -372,21 +367,23 @@ void ModeSegStrokeFfd::MBtnDown(const EVec2i& p, OglForCLI* ogl)
 }
 
 
+
 void ModeSegStrokeFfd::MBtnUp(const EVec2i& p, OglForCLI* ogl)
 {
   m_bM = false;
   ogl->BtnUp();
-  formMain_RedrawMainPanel();
+  FormMain_RedrawMainPanel();
 }
+
 
 
 void ModeSegStrokeFfd::MouseMove(const EVec2i& p, OglForCLI* ogl)
 {
   if (!m_bL && !m_bR && !m_bM) return;
 
-  const int  frame_idx = formVisParam_getframeI();
+  const int  frame_idx = FormVisParam_getframeI();
   const SFFD_MODE mode = FormSegStrokeFfd_GetDeformMode();
-  
+
   if (mode == SFFD_STROKE && IsShiftKeyOn() && m_bL)
   {
     EVec3f ray_pos, ray_dir, pos;
@@ -437,8 +434,9 @@ void ModeSegStrokeFfd::MouseMove(const EVec2i& p, OglForCLI* ogl)
   }
 
   m_prevpt = p;
-  formMain_RedrawMainPanel();
+  FormMain_RedrawMainPanel();
 }
+
 
 
 void ModeSegStrokeFfd::MouseWheel(
@@ -450,8 +448,9 @@ void ModeSegStrokeFfd::MouseWheel(
   {
     ogl->ZoomCamera(z_delta * 0.1f);
   }
-  formMain_RedrawMainPanel();
+  FormMain_RedrawMainPanel();
 }
+
 
 
 void ModeSegStrokeFfd::LBtnDclk(const EVec2i& p, OglForCLI* ogl)
@@ -468,6 +467,7 @@ void ModeSegStrokeFfd::LBtnDclk(const EVec2i& p, OglForCLI* ogl)
 }
 
 
+
 void ModeSegStrokeFfd::RBtnDclk(const EVec2i& p, OglForCLI* ogl)
 {
   const SFFD_MODE mode = FormSegStrokeFfd_GetDeformMode();
@@ -479,11 +479,10 @@ void ModeSegStrokeFfd::RBtnDclk(const EVec2i& p, OglForCLI* ogl)
 }
 
 
+
 void ModeSegStrokeFfd::MBtnDclk(const EVec2i& p, OglForCLI* ogl) {}
 
-
 void ModeSegStrokeFfd::KeyUp(int nChar) {}
-
 
 void ModeSegStrokeFfd::KeyDown(int nChar)
 {
@@ -493,7 +492,7 @@ void ModeSegStrokeFfd::KeyDown(int nChar)
   }
   else if (nChar == VK_F2)
   {
-    FormSegStrokeFfd_SwithDeformMode();
+    FormSegStrokeFfd_SwitchDeformMode();
   }
   else if (nChar == VK_F3)
   {
@@ -530,38 +529,33 @@ void ModeSegStrokeFfd::KeyDown(int nChar)
 //  m_meshseq.SetCageVtxSelected(ids);
 //}
 
-
-
-
-
 void ModeSegStrokeFfd::DrawScene(
   const EVec3f& cam_pos,
   const EVec3f& cam_cnt)
 {
-  const int frame_idx = formVisParam_getframeI();
+  const int frame_idx = FormVisParam_getframeI();
   const EVec3f cuboid = ImageCore::GetCuboid();
   const float CP_RAD = m_cp_rate * FormSegStrokeFfd_CpSize();
 
-  // bind volumes 
+  // bind volumes
   BindAllVolumes();
   DrawCrossSectionsNormal();
 
-  if (formVisParam_bRendVol())
+  if (FormVisParam_bRendVol())
   {
     DrawVolumeVisMask(!IsShiftKeyOn(), cam_pos, cam_cnt);
   }
-
 
   //Draw Cross Section (Highlight at mesh intersection)
   glDisable(GL_CULL_FACE);
   glDepthMask(false);
   glEnable(GL_BLEND);
-  
+
   if (!IsSpaceKeyOn())
   {
-    const bool b_xy = formVisParam_bPlaneXY();
-    const bool b_yz = formVisParam_bPlaneYZ();
-    const bool b_zx = formVisParam_bPlaneZX();
+    const bool b_xy = FormVisParam_bPlaneXY();
+    const bool b_yz = FormVisParam_bPlaneYZ();
+    const bool b_zx = FormVisParam_bPlaneZX();
     //シェーダには [0,1] で渡す（平面を表示しないときは -1）
     float crssec_x_01 = b_yz ? CrssecCore::GetPlanePosition(CRSSEC_YZ, cuboid) / cuboid[0] : -1;
     float crssec_y_01 = b_zx ? CrssecCore::GetPlanePosition(CRSSEC_ZX, cuboid) / cuboid[1] : -1;
@@ -594,7 +588,7 @@ void ModeSegStrokeFfd::DrawScene(
       frame_idx, m_select_info,
       VIS_ONLY_SEL, VIS_CP, true, CP_RAD,
       m_curves[frame_idx], m_shared_curves);
-  
+
     if (IsCtrKeyOn() && m_meshseq.GetNumSelectedVtx() > 0)
     {
       // draw handle
@@ -626,6 +620,7 @@ void ModeSegStrokeFfd::DrawScene(
 }
 
 
+
 void ModeSegStrokeFfd::Deform()
 {
   float alpha, beta, gamma;
@@ -641,13 +636,13 @@ void ModeSegStrokeFfd::Deform()
     return;
   }
 
-  const int frame_idx = formVisParam_getframeI();
+  const int frame_idx = FormVisParam_getframeI();
   if (m_meshseq.IsInitialized())
   {
     std::cout << "Deforming...\n";
-    
+
     std::vector<std::vector<EVec3f>> curves;
-    for (const auto& c : m_curves[frame_idx]) 
+    for (const auto& c : m_curves[frame_idx])
     {
       curves.push_back(c.GetCurve());
     }
@@ -656,17 +651,17 @@ void ModeSegStrokeFfd::Deform()
       curves.push_back(sc.GetCurve(frame_idx).GetCurve());
     }
 
-
     Do_RecordSnapShot();
     for (int i = 0; i < 20; ++i)
     {
       DeformByStroke::Deform(m_meshseq, curves, frame_idx, alpha, beta, gamma);
-      formMain_RedrawMainPanel();
+      FormMain_RedrawMainPanel();
     }
     std::cout << "Deformed.\n";
   }
-  formMain_ActivateMainForm();
+  FormMain_ActivateMainForm();
 }
+
 
 
 void ModeSegStrokeFfd::LoadMeshAndCage(const std::string& fpath_mesh, const std::string& fpath_cage)
@@ -675,9 +670,10 @@ void ModeSegStrokeFfd::LoadMeshAndCage(const std::string& fpath_mesh, const std:
   const EVec3f cuboid  = ImageCore::GetInst()->GetCuboidF();
   m_meshseq.Clear();
   m_meshseq.Initialize(num_frames, cuboid, fpath_mesh, fpath_cage);
-  formMain_RedrawMainPanel();
-  formMain_ActivateMainForm();
+  FormMain_RedrawMainPanel();
+  FormMain_ActivateMainForm();
 }
+
 
 
 void ModeSegStrokeFfd::SaveMeshAndCage(const std::string& fpath_mesh, const std::string& fpath_cage)
@@ -685,7 +681,7 @@ void ModeSegStrokeFfd::SaveMeshAndCage(const std::string& fpath_mesh, const std:
   m_meshseq.ExportCageMeshSequenceAsObj(fpath_mesh, false);
   m_meshseq.ExportCageMeshSequenceAsObj(fpath_cage, true);
   std::cout << "Saved mesh and cage.\n";
-  formMain_ActivateMainForm();
+  FormMain_ActivateMainForm();
 }
 
 
@@ -704,7 +700,7 @@ void ModeSegStrokeFfd::SaveState(const std::string& _fpath)
   file << "ModeSegStrokeFfd_State\n";
   file << "NumFrames: " << std::to_string(num_frames) + "\n";
 
-  //normal curves 
+  //normal curves
   for (int fi = 0; fi < num_frames; ++fi)
   {
     file << "Frame: " << std::to_string(fi) + "\n";
@@ -728,7 +724,7 @@ void ModeSegStrokeFfd::SaveState(const std::string& _fpath)
     file << "Num_Verts: " << std::to_string(verts.size()) + "\n";
     for (const auto& v : verts)
     {
-      file << std::to_string(v[0]) + " " 
+      file << std::to_string(v[0]) + " "
             + std::to_string(v[1]) + " "
             + std::to_string(v[2]) + "\n";
     }
@@ -736,8 +732,9 @@ void ModeSegStrokeFfd::SaveState(const std::string& _fpath)
   file.close();
 
   std::cout << "Save as: " + _fpath + "\n";
-  formMain_ActivateMainForm();
+  FormMain_ActivateMainForm();
 }
+
 
 
 // TODO 使いまわしがあるので後で一部関数化
@@ -763,7 +760,7 @@ void ModeSegStrokeFfd::LoadState(const std::string& fpath)
 
   if (_num_frames != num_frames) return;
 
-  //normal curves 
+  //normal curves
   for (int fi = 0; fi < num_frames; ++fi)
   {
     int fidx, num_curves;
@@ -799,7 +796,6 @@ void ModeSegStrokeFfd::LoadState(const std::string& fpath)
     sc.UpdateNonManipCurves();
   }
 
-
   //CageVerts: n
   if (!ReadNextLine(file, line, ss)) return;
   int _num_frames1 = 0;
@@ -820,30 +816,30 @@ void ModeSegStrokeFfd::LoadState(const std::string& fpath)
       ss >> x >> y >> z;
       verts.push_back(EVec3f(x, y, z));
     }
-    
+
     m_meshseq.SetCageVertices(fi, verts);
   }
 
   file.close();
-  formMain_RedrawMainPanel();
-  formMain_ActivateMainForm();
+  FormMain_RedrawMainPanel();
+  FormMain_ActivateMainForm();
 }
-
 
 
 
 // 現在の状態をスナップショットとして history.undo に保存し，history.redo をクリアする
 void ModeSegStrokeFfd::Do_RecordSnapShot()
 {
-  const int frame_idx = formVisParam_getframeI();
+  const int frame_idx = FormVisParam_getframeI();
   const auto& cage_verts = m_meshseq.GetCageVertices(frame_idx);
   m_history.push({ frame_idx, m_curves, m_shared_curves, cage_verts});
 }
 
 
+
 void ModeSegStrokeFfd::Undo_LoadSnapShot()
 {
-  const int frame_idx = formVisParam_getframeI();
+  const int frame_idx = FormVisParam_getframeI();
   if (m_history.empty())
   {
     std::cout << "No more undo.\n";
@@ -852,7 +848,7 @@ void ModeSegStrokeFfd::Undo_LoadSnapShot()
 
   if (m_history.top().frame_idx != frame_idx)
   {
-    if (!ShowMsgDlgYesNo("undo for different frame", "異なるframeのUndoをしてよいですか？"))
+    if (!ShowMsgDlg_YesNo("undo for different frame", "異なるframeのUndoをしてよいですか？"))
       return;
   }
 
@@ -862,28 +858,28 @@ void ModeSegStrokeFfd::Undo_LoadSnapShot()
   m_shared_curves = snap.shared_curves;
   m_meshseq.SetCageVertices(frame_idx, snap.cage_verts);
 
-  formMain_RedrawMainPanel();
-  formMain_ActivateMainForm();
+  FormMain_RedrawMainPanel();
+  FormMain_ActivateMainForm();
 }
 
 
 
 void ModeSegStrokeFfd::CopyFromPrevFrame()
 {
-  const int frame_idx = formVisParam_getframeI();
+  const int frame_idx = FormVisParam_getframeI();
   if (frame_idx <= 0) return;
   std::cout << "Copy from previous frame.\n";
   Do_RecordSnapShot();
   m_curves[frame_idx] = m_curves[frame_idx - 1];
-  formMain_RedrawMainPanel();
-  formMain_ActivateMainForm();
+  FormMain_RedrawMainPanel();
+  FormMain_ActivateMainForm();
 }
 
 
 
 void ModeSegStrokeFfd::CopyCageToAllFrames()
 {
-  const int frame_idx = formVisParam_getframeI();
+  const int frame_idx = FormVisParam_getframeI();
   const int num_frames = ImageCore::GetInst()->GetNumFrames();
   if (frame_idx < 0) return;
   std::vector<EVec3f>& verts = m_meshseq.GetCageVertices(frame_idx);
@@ -892,15 +888,15 @@ void ModeSegStrokeFfd::CopyCageToAllFrames()
     if (i == frame_idx) continue;
     m_meshseq.SetCageVertices(i, verts, true);
   }
-  formMain_RedrawMainPanel();
-  formMain_ActivateMainForm();
+  FormMain_RedrawMainPanel();
+  FormMain_ActivateMainForm();
 }
 
 
 
 void ModeSegStrokeFfd::MakeSelectedStroke_Shared()
 {
-  const int frame_idx = formVisParam_getframeI();
+  const int frame_idx = FormVisParam_getframeI();
   const int num_frames = ImageCore::GetInst()->GetNumFrames();
 
   bool tf = !m_select_info.selected ||
@@ -914,15 +910,15 @@ void ModeSegStrokeFfd::MakeSelectedStroke_Shared()
   curves.erase(curves.begin() + m_select_info.curve_idx);
   m_shared_curves.push_back(SharedCurves(num_frames, frame_idx, src));
 
-  formMain_RedrawMainPanel();
-  formMain_ActivateMainForm();
+  FormMain_RedrawMainPanel();
+  FormMain_ActivateMainForm();
 }
 
 
 
 void ModeSegStrokeFfd::FlipSelectedStrokeNormalSide()
 {
-  const int frame_idx = formVisParam_getframeI();
+  const int frame_idx = FormVisParam_getframeI();
   const int cidx = m_select_info.curve_idx;
 
   if (m_select_info.selected && m_select_info.is_shared && cidx != -1)
@@ -933,15 +929,15 @@ void ModeSegStrokeFfd::FlipSelectedStrokeNormalSide()
   {
     m_curves[frame_idx][cidx].FlipNormal();
   }
-  formMain_RedrawMainPanel();
-  formMain_ActivateMainForm();
+  FormMain_RedrawMainPanel();
+  FormMain_ActivateMainForm();
 }
 
 
 
 void ModeSegStrokeFfd::MakeSelectedStroke_Unshared()
 {
-  const int frame_idx = formVisParam_getframeI();
+  const int frame_idx = FormVisParam_getframeI();
   const int num_frames = ImageCore::GetInst()->GetNumFrames();
 
   bool tf = !m_select_info.selected ||
@@ -959,9 +955,10 @@ void ModeSegStrokeFfd::MakeSelectedStroke_Unshared()
   }
 
   m_shared_curves.erase(m_shared_curves.begin() + m_select_info.curve_idx);
-  formMain_RedrawMainPanel();
-  formMain_ActivateMainForm();
+  FormMain_RedrawMainPanel();
+  FormMain_ActivateMainForm();
 }
+
 
 
 void ModeSegStrokeFfd::ClearSelectionInfo()
@@ -974,20 +971,20 @@ void ModeSegStrokeFfd::ClearSelectionInfo()
 /*
 void ModeSegStrokeFfd::LockSelectedStroke()
 {
-  const int frame_idx = formVisParam_getframeI();
+  const int frame_idx = FormVisParam_getframeI();
   DeformationStrokes& dstrokes = m_strokes[frame_idx];
   dstrokes.Lock_SelStroke();
   UpdateSharedStroke();
-  formMain_RedrawMainPanel();
+  FormMain_RedrawMainPanel();
 }
 
 
 void ModeSegStrokeFfd::UnlockSelectedStroke()
 {
-  const int frame_idx = formVisParam_getframeI();
+  const int frame_idx = FormVisParam_getframeI();
   DeformationStrokes& dstrokes = m_strokes[frame_idx];
   dstrokes.Unlock_SelStroke();
   UpdateSharedStroke();
-  formMain_RedrawMainPanel();
+  FormMain_RedrawMainPanel();
 }
 */

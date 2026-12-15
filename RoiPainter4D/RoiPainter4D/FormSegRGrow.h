@@ -1,5 +1,7 @@
 #pragma once
 
+
+
 namespace RoiPainter4D {
   using namespace System;
   using namespace System::ComponentModel;
@@ -7,6 +9,8 @@ namespace RoiPainter4D {
   using namespace System::Windows::Forms;
   using namespace System::Data;
   using namespace System::Drawing;
+
+
 
   /// <summary>
   /// FormSegRGrow の概要
@@ -23,31 +27,31 @@ namespace RoiPainter4D {
       this->MaximizeBox = false;
     }
 
-private:
-  System::Windows::Forms::Button^ btn_runThresholding;
-  System::Windows::Forms::Button^ btn_runRegionGrow;
-  System::Windows::Forms::Button^ btn_erode;
-  System::Windows::Forms::Button^ btn_dilate;
-  System::Windows::Forms::Button^ btn_fillHole;
-  System::Windows::Forms::Button^ btn_ok;
-  System::Windows::Forms::Button^ btn_cancel;
-  System::Windows::Forms::Button^ btn_runThresholding_1frame;
-  System::Windows::Forms::Button^ btn_runRegionGrow_1frame;
+  private:
+    System::Windows::Forms::Button^ btn_runThresholding;
+    System::Windows::Forms::Button^ btn_runRegionGrow;
+    System::Windows::Forms::Button^ btn_erode;
+    System::Windows::Forms::Button^ btn_dilate;
+    System::Windows::Forms::Button^ btn_fillHole;
+    System::Windows::Forms::Button^ btn_ok;
+    System::Windows::Forms::Button^ btn_cancel;
+    System::Windows::Forms::Button^ btn_runThresholding_1frame;
+    System::Windows::Forms::Button^ btn_runRegionGrow_1frame;
 
-  System::Windows::Forms::Label^ minThreshLabel;
-  System::Windows::Forms::Label^ maxThreshLabel;
-  System::Windows::Forms::TextBox^ minThreshTextBox;
-  System::Windows::Forms::TextBox^ maxThreshTextBox;
+    System::Windows::Forms::Label^ minThreshLabel;
+    System::Windows::Forms::Label^ maxThreshLabel;
+    System::Windows::Forms::TextBox^ minThreshTextBox;
+    System::Windows::Forms::TextBox^ maxThreshTextBox;
 
-  System::Windows::Forms::TrackBar^ minThresholdBar;
-  System::Windows::Forms::TrackBar^ maxThresholdBar;
-  System::Windows::Forms::GroupBox^ groupBox1;
-  System::Windows::Forms::GroupBox^ groupBox2;
-  System::Windows::Forms::Label^ label1;
-  System::Windows::Forms::Label^ label2;
-  System::Windows::Forms::Label^ label3;
-  System::Windows::Forms::Label^ label4;
-  System::Windows::Forms::Label^ label5;
+    System::Windows::Forms::TrackBar^ minThresholdBar;
+    System::Windows::Forms::TrackBar^ maxThresholdBar;
+    System::Windows::Forms::GroupBox^ groupBox1;
+    System::Windows::Forms::GroupBox^ groupBox2;
+    System::Windows::Forms::Label^ label1;
+    System::Windows::Forms::Label^ label2;
+    System::Windows::Forms::Label^ label3;
+    System::Windows::Forms::Label^ label4;
+    System::Windows::Forms::Label^ label5;
 
     static FormSegRGrow^ m_singleton;
 
@@ -58,7 +62,6 @@ private:
       }
       return m_singleton;
     }
-
 
   protected:
     /// <summary>
@@ -114,9 +117,9 @@ private:
       this->groupBox1->SuspendLayout();
       this->groupBox2->SuspendLayout();
       this->SuspendLayout();
-      // 
+      //
       // btn_runThresholding
-      // 
+      //
       this->btn_runThresholding->Font = (gcnew System::Drawing::Font(L"游ゴシック", 9.75F, System::Drawing::FontStyle::Bold, System::Drawing::GraphicsUnit::Point,
         static_cast<System::Byte>(128)));
       this->btn_runThresholding->Location = System::Drawing::Point(14, 22);
@@ -127,9 +130,9 @@ private:
       this->btn_runThresholding->Text = L"Threshold";
       this->btn_runThresholding->UseVisualStyleBackColor = true;
       this->btn_runThresholding->Click += gcnew System::EventHandler(this, &FormSegRGrow::btn_runThresholding_Click);
-      // 
+      //
       // btn_runRegionGrow
-      // 
+      //
       this->btn_runRegionGrow->Font = (gcnew System::Drawing::Font(L"游ゴシック", 9.75F, System::Drawing::FontStyle::Bold, System::Drawing::GraphicsUnit::Point,
         static_cast<System::Byte>(128)));
       this->btn_runRegionGrow->Location = System::Drawing::Point(14, 55);
@@ -140,9 +143,9 @@ private:
       this->btn_runRegionGrow->Text = L"Region Grow";
       this->btn_runRegionGrow->UseVisualStyleBackColor = true;
       this->btn_runRegionGrow->Click += gcnew System::EventHandler(this, &FormSegRGrow::btn_runRegionGrow_Click);
-      // 
+      //
       // btn_erode
-      // 
+      //
       this->btn_erode->Font = (gcnew System::Drawing::Font(L"游ゴシック", 9.75F, System::Drawing::FontStyle::Bold, System::Drawing::GraphicsUnit::Point,
         static_cast<System::Byte>(128)));
       this->btn_erode->Location = System::Drawing::Point(14, 90);
@@ -153,9 +156,9 @@ private:
       this->btn_erode->Text = L"erode";
       this->btn_erode->UseVisualStyleBackColor = true;
       this->btn_erode->Click += gcnew System::EventHandler(this, &FormSegRGrow::btn_erode_Click);
-      // 
+      //
       // btn_dilate
-      // 
+      //
       this->btn_dilate->Font = (gcnew System::Drawing::Font(L"游ゴシック", 9.75F, System::Drawing::FontStyle::Bold, System::Drawing::GraphicsUnit::Point,
         static_cast<System::Byte>(128)));
       this->btn_dilate->Location = System::Drawing::Point(14, 113);
@@ -166,9 +169,9 @@ private:
       this->btn_dilate->Text = L"dilate";
       this->btn_dilate->UseVisualStyleBackColor = true;
       this->btn_dilate->Click += gcnew System::EventHandler(this, &FormSegRGrow::btn_dilate_Click);
-      // 
+      //
       // btn_fillHole
-      // 
+      //
       this->btn_fillHole->Font = (gcnew System::Drawing::Font(L"游ゴシック", 9.75F, System::Drawing::FontStyle::Bold, System::Drawing::GraphicsUnit::Point,
         static_cast<System::Byte>(128)));
       this->btn_fillHole->Location = System::Drawing::Point(14, 136);
@@ -179,9 +182,9 @@ private:
       this->btn_fillHole->Text = L"fill hole";
       this->btn_fillHole->UseVisualStyleBackColor = true;
       this->btn_fillHole->Click += gcnew System::EventHandler(this, &FormSegRGrow::btn_fillHole_Click);
-      // 
+      //
       // btn_ok
-      // 
+      //
       this->btn_ok->Font = (gcnew System::Drawing::Font(L"游ゴシック", 12, System::Drawing::FontStyle::Bold, System::Drawing::GraphicsUnit::Point,
         static_cast<System::Byte>(128)));
       this->btn_ok->Location = System::Drawing::Point(8, 314);
@@ -192,9 +195,9 @@ private:
       this->btn_ok->Text = L"Finish and Store";
       this->btn_ok->UseVisualStyleBackColor = true;
       this->btn_ok->Click += gcnew System::EventHandler(this, &FormSegRGrow::btn_ok_Click);
-      // 
+      //
       // btn_cancel
-      // 
+      //
       this->btn_cancel->Font = (gcnew System::Drawing::Font(L"游ゴシック", 12, System::Drawing::FontStyle::Bold, System::Drawing::GraphicsUnit::Point,
         static_cast<System::Byte>(128)));
       this->btn_cancel->Location = System::Drawing::Point(182, 314);
@@ -205,9 +208,9 @@ private:
       this->btn_cancel->Text = L"Cancel";
       this->btn_cancel->UseVisualStyleBackColor = true;
       this->btn_cancel->Click += gcnew System::EventHandler(this, &FormSegRGrow::btn_cancel_Click);
-      // 
+      //
       // minThreshLabel
-      // 
+      //
       this->minThreshLabel->AutoSize = true;
       this->minThreshLabel->Font = (gcnew System::Drawing::Font(L"游ゴシック", 9.75F, System::Drawing::FontStyle::Bold, System::Drawing::GraphicsUnit::Point,
         static_cast<System::Byte>(128)));
@@ -216,9 +219,9 @@ private:
       this->minThreshLabel->Size = System::Drawing::Size(32, 17);
       this->minThreshLabel->TabIndex = 8;
       this->minThreshLabel->Text = L"min";
-      // 
+      //
       // maxThreshLabel
-      // 
+      //
       this->maxThreshLabel->AutoSize = true;
       this->maxThreshLabel->Font = (gcnew System::Drawing::Font(L"游ゴシック", 9.75F, System::Drawing::FontStyle::Bold, System::Drawing::GraphicsUnit::Point,
         static_cast<System::Byte>(128)));
@@ -227,27 +230,31 @@ private:
       this->maxThreshLabel->Size = System::Drawing::Size(35, 17);
       this->maxThreshLabel->TabIndex = 9;
       this->maxThreshLabel->Text = L"max";
-      // 
+      //
       // minThreshTextBox
-      // 
+      //
       this->minThreshTextBox->Font = (gcnew System::Drawing::Font(L"MS UI Gothic", 9));
       this->minThreshTextBox->Location = System::Drawing::Point(47, 97);
       this->minThreshTextBox->Name = L"minThreshTextBox";
       this->minThreshTextBox->Size = System::Drawing::Size(54, 19);
       this->minThreshTextBox->TabIndex = 0;
       this->minThreshTextBox->TextChanged += gcnew System::EventHandler(this, &FormSegRGrow::minThreshTextBox_TextChanged);
-      // 
+      this->minThreshTextBox->Leave += gcnew System::EventHandler(this, &FormSegRGrow::minThreshTextBox_Leave);
+      this->minThreshTextBox->KeyDown += gcnew System::Windows::Forms::KeyEventHandler(this, &FormSegRGrow::TextBox_KeyDown);
+      //
       // maxThreshTextBox
-      // 
+      //
       this->maxThreshTextBox->Font = (gcnew System::Drawing::Font(L"MS UI Gothic", 9));
       this->maxThreshTextBox->Location = System::Drawing::Point(47, 118);
       this->maxThreshTextBox->Name = L"maxThreshTextBox";
       this->maxThreshTextBox->Size = System::Drawing::Size(54, 19);
       this->maxThreshTextBox->TabIndex = 1;
       this->maxThreshTextBox->TextChanged += gcnew System::EventHandler(this, &FormSegRGrow::maxThreshTextBox_TextChanged);
-      // 
+      this->maxThreshTextBox->Leave += gcnew System::EventHandler(this, &FormSegRGrow::maxThreshTextBox_Leave);
+      this->maxThreshTextBox->KeyDown += gcnew System::Windows::Forms::KeyEventHandler(this, &FormSegRGrow::TextBox_KeyDown);
+      //
       // minThresholdBar
-      // 
+      //
       this->minThresholdBar->Location = System::Drawing::Point(106, 95);
       this->minThresholdBar->Name = L"minThresholdBar";
       this->minThresholdBar->Size = System::Drawing::Size(156, 45);
@@ -255,9 +262,9 @@ private:
       this->minThresholdBar->TabStop = false;
       this->minThresholdBar->TickStyle = System::Windows::Forms::TickStyle::None;
       this->minThresholdBar->Scroll += gcnew System::EventHandler(this, &FormSegRGrow::minThreshold_Scroll);
-      // 
+      //
       // maxThresholdBar
-      // 
+      //
       this->maxThresholdBar->Location = System::Drawing::Point(106, 117);
       this->maxThresholdBar->Name = L"maxThresholdBar";
       this->maxThresholdBar->Size = System::Drawing::Size(156, 45);
@@ -265,9 +272,9 @@ private:
       this->maxThresholdBar->TabStop = false;
       this->maxThresholdBar->TickStyle = System::Windows::Forms::TickStyle::None;
       this->maxThresholdBar->Scroll += gcnew System::EventHandler(this, &FormSegRGrow::maxThreshold_Scroll);
-      // 
+      //
       // btn_runThresholding_1frame
-      // 
+      //
       this->btn_runThresholding_1frame->Font = (gcnew System::Drawing::Font(L"游ゴシック", 9.75F, System::Drawing::FontStyle::Bold, System::Drawing::GraphicsUnit::Point,
         static_cast<System::Byte>(128)));
       this->btn_runThresholding_1frame->Location = System::Drawing::Point(13, 22);
@@ -277,9 +284,9 @@ private:
       this->btn_runThresholding_1frame->Text = L"Threshold";
       this->btn_runThresholding_1frame->UseVisualStyleBackColor = true;
       this->btn_runThresholding_1frame->Click += gcnew System::EventHandler(this, &FormSegRGrow::btn_runThresholding_1frame_Click);
-      // 
+      //
       // btn_runRegionGrow_1frame
-      // 
+      //
       this->btn_runRegionGrow_1frame->Font = (gcnew System::Drawing::Font(L"游ゴシック", 9.75F, System::Drawing::FontStyle::Bold, System::Drawing::GraphicsUnit::Point,
         static_cast<System::Byte>(128)));
       this->btn_runRegionGrow_1frame->Location = System::Drawing::Point(13, 55);
@@ -290,9 +297,9 @@ private:
       this->btn_runRegionGrow_1frame->Text = L"Region Grow";
       this->btn_runRegionGrow_1frame->UseVisualStyleBackColor = true;
       this->btn_runRegionGrow_1frame->Click += gcnew System::EventHandler(this, &FormSegRGrow::btn_runRegionGrow_1frame_Click);
-      // 
+      //
       // groupBox1
-      // 
+      //
       this->groupBox1->Controls->Add(this->btn_fillHole);
       this->groupBox1->Controls->Add(this->btn_dilate);
       this->groupBox1->Controls->Add(this->btn_erode);
@@ -307,9 +314,9 @@ private:
       this->groupBox1->TabIndex = 18;
       this->groupBox1->TabStop = false;
       this->groupBox1->Text = L"All frame";
-      // 
+      //
       // groupBox2
-      // 
+      //
       this->groupBox2->Controls->Add(this->btn_runRegionGrow_1frame);
       this->groupBox2->Controls->Add(this->btn_runThresholding_1frame);
       this->groupBox2->Font = (gcnew System::Drawing::Font(L"游ゴシック", 9.75F, System::Drawing::FontStyle::Bold, System::Drawing::GraphicsUnit::Point,
@@ -320,9 +327,9 @@ private:
       this->groupBox2->TabIndex = 19;
       this->groupBox2->TabStop = false;
       this->groupBox2->Text = L"Current frame";
-      // 
+      //
       // label1
-      // 
+      //
       this->label1->AutoSize = true;
       this->label1->Font = (gcnew System::Drawing::Font(L"游ゴシック", 9.75F, System::Drawing::FontStyle::Bold, System::Drawing::GraphicsUnit::Point,
         static_cast<System::Byte>(128)));
@@ -331,9 +338,9 @@ private:
       this->label1->Size = System::Drawing::Size(73, 17);
       this->label1->TabIndex = 20;
       this->label1->Text = L"Threshold";
-      // 
+      //
       // label2
-      // 
+      //
       this->label2->AutoSize = true;
       this->label2->Font = (gcnew System::Drawing::Font(L"游ゴシック", 9.75F, System::Drawing::FontStyle::Bold, System::Drawing::GraphicsUnit::Point,
         static_cast<System::Byte>(128)));
@@ -342,9 +349,9 @@ private:
       this->label2->Size = System::Drawing::Size(227, 17);
       this->label2->TabIndex = 20;
       this->label2->Text = L"Shift + L-click : ADD control point";
-      // 
+      //
       // label3
-      // 
+      //
       this->label3->AutoSize = true;
       this->label3->Font = (gcnew System::Drawing::Font(L"游ゴシック", 9.75F, System::Drawing::FontStyle::Bold, System::Drawing::GraphicsUnit::Point,
         static_cast<System::Byte>(128)));
@@ -353,9 +360,9 @@ private:
       this->label3->Size = System::Drawing::Size(233, 17);
       this->label3->TabIndex = 21;
       this->label3->Text = L"Shift + L-drag : move control point";
-      // 
+      //
       // label4
-      // 
+      //
       this->label4->AutoSize = true;
       this->label4->Font = (gcnew System::Drawing::Font(L"游ゴシック", 9.75F, System::Drawing::FontStyle::Bold, System::Drawing::GraphicsUnit::Point,
         static_cast<System::Byte>(128)));
@@ -364,9 +371,9 @@ private:
       this->label4->Size = System::Drawing::Size(250, 17);
       this->label4->TabIndex = 22;
       this->label4->Text = L"Shift + R-click : DELETE control point";
-      // 
+      //
       // label5
-      // 
+      //
       this->label5->AutoSize = true;
       this->label5->Font = (gcnew System::Drawing::Font(L"游ゴシック", 9.75F, System::Drawing::FontStyle::Regular, System::Drawing::GraphicsUnit::Point,
         static_cast<System::Byte>(128)));
@@ -375,9 +382,9 @@ private:
       this->label5->Size = System::Drawing::Size(162, 17);
       this->label5->TabIndex = 23;
       this->label5->Text = L"Ctrl + L-drag : cut stroke";
-      // 
+      //
       // FormSegRGrow
-      // 
+      //
       this->AutoScaleDimensions = System::Drawing::SizeF(7, 13);
       this->AutoScaleMode = System::Windows::Forms::AutoScaleMode::Font;
       this->ClientSize = System::Drawing::Size(276, 353);
@@ -407,7 +414,6 @@ private:
       this->groupBox2->ResumeLayout(false);
       this->ResumeLayout(false);
       this->PerformLayout();
-
     }
 #pragma endregion
 
@@ -422,18 +428,25 @@ private:
   private: System::Void minThreshold_Scroll(System::Object^  sender, System::EventArgs^  e);
   private: System::Void maxThreshold_Scroll(System::Object^  sender, System::EventArgs^  e);
   private: System::Void minThreshTextBox_TextChanged(System::Object^  sender, System::EventArgs^  e);
+  private: System::Void minThreshTextBox_Leave(System::Object^  sender, System::EventArgs^  e);
+  private: void TextboxMinThreshChangedLeave(bool b_Leave);
   private: System::Void maxThreshTextBox_TextChanged(System::Object^  sender, System::EventArgs^  e);
+  private: System::Void TextBox_KeyDown(System::Object^  sender, System::Windows::Forms::KeyEventArgs^  e);
+  private: System::Void maxThreshTextBox_Leave(System::Object^  sender, System::EventArgs^  e);
+  private: void TextboxMaxThreshChangedLeave(bool b_Leave);
 
   private: System::Void btn_runThresholding_1frame_Click(System::Object^  sender, System::EventArgs^  e);
   private: System::Void btn_runRegionGrow_1frame_Click(System::Object^  sender, System::EventArgs^  e);
   private: System::Void FormSegRGrow_Load(System::Object^  sender, System::EventArgs^  e) {
-  }
-};
+    }
+  };
 
-  inline void formSegRGrow_Show() { FormSegRGrow::GetInst()->Show(); }
-  inline void formSegRGrow_Hide() { FormSegRGrow::GetInst()->Hide(); }
-  inline void formSegRGrow_InitAllItems(int volmin, int volmax)
-  { 
-    FormSegRGrow::GetInst()->InitAllItems(volmin, volmax); 
+
+
+  inline void FormSegRGrow_Show() { FormSegRGrow::GetInst()->Show(); }
+  inline void FormSegRGrow_Hide() { FormSegRGrow::GetInst()->Hide(); }
+  inline void FormSegRGrow_InitAllItems(int volmin, int volmax)
+  {
+    FormSegRGrow::GetInst()->InitAllItems(volmin, volmax);
   }
 }

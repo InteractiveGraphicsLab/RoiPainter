@@ -1,29 +1,30 @@
 #pragma once
 
+
+
 namespace RoiPainter4D {
+  using namespace System;
+  using namespace System::ComponentModel;
+  using namespace System::Collections;
+  using namespace System::Windows::Forms;
+  using namespace System::Data;
+  using namespace System::Drawing;
 
-	using namespace System;
-	using namespace System::ComponentModel;
-	using namespace System::Collections;
-	using namespace System::Windows::Forms;
-	using namespace System::Data;
-	using namespace System::Drawing;
 
-	/// <summary>
-	/// FormSegSwallowOrganTimeline の概要
-	/// </summary>
-	public ref class FormSegSwallowOrganTimeline : public System::Windows::Forms::Form
-	{
 
+  /// <summary>
+  /// FormSegSwallowOrganTimeline の概要
+  /// </summary>
+  public ref class FormSegSwallowOrganTimeline : public System::Windows::Forms::Form
+  {
     Bitmap^ m_background;
     static FormSegSwallowOrganTimeline^ m_singleton;
-    
+
     bool m_bLbtn;
     int  m_pick_fi, m_pick_xyz;
-    int  m_selectx0, m_selectx1; 
+    int  m_selectx0, m_selectx1;
 
-  private: 
-
+  private:
 
   public:
     static FormSegSwallowOrganTimeline^ GetInst() {
@@ -39,24 +40,23 @@ namespace RoiPainter4D {
     }
 
     void InitChart(int num_frames);
-    
 
-	private:
-		FormSegSwallowOrganTimeline(void);
+  private:
+    FormSegSwallowOrganTimeline(void);
 
-	protected:
-		/// <summary>
-		/// 使用中のリソースをすべてクリーンアップします。
-		/// </summary>
-		~FormSegSwallowOrganTimeline()
-		{
-			if (components)
-			{
-				delete components;
-			}
-		}
+  protected:
+    /// <summary>
+    /// 使用中のリソースをすべてクリーンアップします。
+    /// </summary>
+    ~FormSegSwallowOrganTimeline()
+    {
+      if (components)
+      {
+        delete components;
+      }
+    }
 
-  private: 
+  private:
     System::Windows::Forms::Panel^     m_panel;
     System::Windows::Forms::Label^     label1;
     System::Windows::Forms::Label^     label2;
@@ -69,19 +69,19 @@ namespace RoiPainter4D {
 
   protected:
 
-	private:
-		/// <summary>
-		/// 必要なデザイナー変数です。
-		/// </summary>
-		System::ComponentModel::Container ^components;
+  private:
+    /// <summary>
+    /// 必要なデザイナー変数です。
+    /// </summary>
+    System::ComponentModel::Container ^components;
 
 #pragma region Windows Form Designer generated code
-		/// <summary>
-		/// デザイナー サポートに必要なメソッドです。このメソッドの内容を
-		/// コード エディターで変更しないでください。
-		/// </summary>
-		void InitializeComponent(void)
-		{
+    /// <summary>
+    /// デザイナー サポートに必要なメソッドです。このメソッドの内容を
+    /// コード エディターで変更しないでください。
+    /// </summary>
+    void InitializeComponent(void)
+    {
       this->m_panel = (gcnew System::Windows::Forms::Panel());
       this->m_btn_smoothing = (gcnew System::Windows::Forms::Button());
       this->m_btm_copyfromleft = (gcnew System::Windows::Forms::Button());
@@ -93,9 +93,9 @@ namespace RoiPainter4D {
       this->label3 = (gcnew System::Windows::Forms::Label());
       (cli::safe_cast<System::ComponentModel::ISupportInitialize^>(this->m_updown_yaxisscale))->BeginInit();
       this->SuspendLayout();
-      // 
+      //
       // m_panel
-      // 
+      //
       this->m_panel->Anchor = static_cast<System::Windows::Forms::AnchorStyles>((((System::Windows::Forms::AnchorStyles::Top | System::Windows::Forms::AnchorStyles::Bottom)
         | System::Windows::Forms::AnchorStyles::Left)
         | System::Windows::Forms::AnchorStyles::Right));
@@ -110,9 +110,9 @@ namespace RoiPainter4D {
       this->m_panel->MouseMove += gcnew System::Windows::Forms::MouseEventHandler(this, &FormSegSwallowOrganTimeline::m_panel_MouseMove);
       this->m_panel->MouseUp += gcnew System::Windows::Forms::MouseEventHandler(this, &FormSegSwallowOrganTimeline::m_panel_MouseUp);
       this->m_panel->Resize += gcnew System::EventHandler(this, &FormSegSwallowOrganTimeline::m_panel_Resize);
-      // 
+      //
       // m_btn_smoothing
-      // 
+      //
       this->m_btn_smoothing->Anchor = static_cast<System::Windows::Forms::AnchorStyles>((System::Windows::Forms::AnchorStyles::Bottom | System::Windows::Forms::AnchorStyles::Right));
       this->m_btn_smoothing->Location = System::Drawing::Point(223, 292);
       this->m_btn_smoothing->Name = L"m_btn_smoothing";
@@ -122,9 +122,9 @@ namespace RoiPainter4D {
       this->m_btn_smoothing->UseVisualStyleBackColor = true;
       this->m_btn_smoothing->Click += gcnew System::EventHandler(this, &FormSegSwallowOrganTimeline::m_btn_smoothing_Click);
       this->m_btn_smoothing->Resize += gcnew System::EventHandler(this, &FormSegSwallowOrganTimeline::m_btn_smoothing_Resize);
-      // 
+      //
       // m_btm_copyfromleft
-      // 
+      //
       this->m_btm_copyfromleft->Anchor = static_cast<System::Windows::Forms::AnchorStyles>((System::Windows::Forms::AnchorStyles::Bottom | System::Windows::Forms::AnchorStyles::Right));
       this->m_btm_copyfromleft->Location = System::Drawing::Point(304, 292);
       this->m_btm_copyfromleft->Name = L"m_btm_copyfromleft";
@@ -134,9 +134,9 @@ namespace RoiPainter4D {
       this->m_btm_copyfromleft->UseVisualStyleBackColor = true;
       this->m_btm_copyfromleft->Click += gcnew System::EventHandler(this, &FormSegSwallowOrganTimeline::m_btm_copyfromleft_Click);
       this->m_btm_copyfromleft->Resize += gcnew System::EventHandler(this, &FormSegSwallowOrganTimeline::m_btn_smoothing_Resize);
-      // 
+      //
       // m_btn_copyfromright
-      // 
+      //
       this->m_btn_copyfromright->Anchor = static_cast<System::Windows::Forms::AnchorStyles>((System::Windows::Forms::AnchorStyles::Bottom | System::Windows::Forms::AnchorStyles::Right));
       this->m_btn_copyfromright->Location = System::Drawing::Point(413, 292);
       this->m_btn_copyfromright->Name = L"m_btn_copyfromright";
@@ -146,9 +146,9 @@ namespace RoiPainter4D {
       this->m_btn_copyfromright->UseVisualStyleBackColor = true;
       this->m_btn_copyfromright->Click += gcnew System::EventHandler(this, &FormSegSwallowOrganTimeline::m_btn_copyfromright_Click);
       this->m_btn_copyfromright->Resize += gcnew System::EventHandler(this, &FormSegSwallowOrganTimeline::m_btn_smoothing_Resize);
-      // 
+      //
       // label1
-      // 
+      //
       this->label1->Anchor = static_cast<System::Windows::Forms::AnchorStyles>((System::Windows::Forms::AnchorStyles::Bottom | System::Windows::Forms::AnchorStyles::Left));
       this->label1->AutoSize = true;
       this->label1->Font = (gcnew System::Drawing::Font(L"MS UI Gothic", 10.2F, System::Drawing::FontStyle::Bold, System::Drawing::GraphicsUnit::Point,
@@ -159,9 +159,9 @@ namespace RoiPainter4D {
       this->label1->Size = System::Drawing::Size(211, 28);
       this->label1->TabIndex = 3;
       this->label1->Text = L"shift+L drag : select sequence\r\n       L-drag : move cp";
-      // 
+      //
       // m_updown_yaxisscale
-      // 
+      //
       this->m_updown_yaxisscale->Anchor = static_cast<System::Windows::Forms::AnchorStyles>((System::Windows::Forms::AnchorStyles::Bottom | System::Windows::Forms::AnchorStyles::Right));
       this->m_updown_yaxisscale->DecimalPlaces = 1;
       this->m_updown_yaxisscale->Increment = System::Decimal(gcnew cli::array< System::Int32 >(4) { 1, 0, 0, 65536 });
@@ -173,9 +173,9 @@ namespace RoiPainter4D {
       this->m_updown_yaxisscale->TabIndex = 4;
       this->m_updown_yaxisscale->Value = System::Decimal(gcnew cli::array< System::Int32 >(4) { 1, 0, 0, 0 });
       this->m_updown_yaxisscale->ValueChanged += gcnew System::EventHandler(this, &FormSegSwallowOrganTimeline::m_updown_yaxisscale_ValueChanged);
-      // 
+      //
       // label2
-      // 
+      //
       this->label2->Anchor = static_cast<System::Windows::Forms::AnchorStyles>((System::Windows::Forms::AnchorStyles::Bottom | System::Windows::Forms::AnchorStyles::Right));
       this->label2->AutoSize = true;
       this->label2->Font = (gcnew System::Drawing::Font(L"MS UI Gothic", 10.2F, System::Drawing::FontStyle::Bold, System::Drawing::GraphicsUnit::Point,
@@ -186,9 +186,9 @@ namespace RoiPainter4D {
       this->label2->Size = System::Drawing::Size(89, 14);
       this->label2->TabIndex = 3;
       this->label2->Text = L"y-axis scale";
-      // 
+      //
       // m_checkbox_showmulticps
-      // 
+      //
       this->m_checkbox_showmulticps->Anchor = static_cast<System::Windows::Forms::AnchorStyles>((System::Windows::Forms::AnchorStyles::Bottom | System::Windows::Forms::AnchorStyles::Right));
       this->m_checkbox_showmulticps->AutoSize = true;
       this->m_checkbox_showmulticps->Checked = true;
@@ -199,9 +199,9 @@ namespace RoiPainter4D {
       this->m_checkbox_showmulticps->TabIndex = 5;
       this->m_checkbox_showmulticps->Text = L"show multi pts";
       this->m_checkbox_showmulticps->UseVisualStyleBackColor = true;
-      // 
+      //
       // label3
-      // 
+      //
       this->label3->Anchor = static_cast<System::Windows::Forms::AnchorStyles>((System::Windows::Forms::AnchorStyles::Bottom | System::Windows::Forms::AnchorStyles::Right));
       this->label3->AutoSize = true;
       this->label3->Font = (gcnew System::Drawing::Font(L"MS UI Gothic", 9.75F, System::Drawing::FontStyle::Regular, System::Drawing::GraphicsUnit::Point,
@@ -212,9 +212,9 @@ namespace RoiPainter4D {
       this->label3->Size = System::Drawing::Size(168, 13);
       this->label3->TabIndex = 3;
       this->label3->Text = L"all selected pts or 1-ring pts";
-      // 
+      //
       // FormSegSwallowOrganTimeline
-      // 
+      //
       this->AutoScaleDimensions = System::Drawing::SizeF(6, 12);
       this->AutoScaleMode = System::Windows::Forms::AutoScaleMode::Font;
       this->ClientSize = System::Drawing::Size(704, 340);
@@ -233,11 +233,10 @@ namespace RoiPainter4D {
       (cli::safe_cast<System::ComponentModel::ISupportInitialize^>(this->m_updown_yaxisscale))->EndInit();
       this->ResumeLayout(false);
       this->PerformLayout();
-
     }
 #pragma endregion
-  private: 
-    System::Void m_panel_Paint(System::Object^  sender, System::Windows::Forms::PaintEventArgs^  e); 
+  private:
+    System::Void m_panel_Paint(System::Object^  sender, System::Windows::Forms::PaintEventArgs^  e);
     System::Void m_btn_smoothing_Resize(System::Object^  sender, System::EventArgs^  e);
     System::Void m_panel_Resize(System::Object^  sender, System::EventArgs^  e) ;
     System::Void m_panel_MouseDown(System::Object^  sender, System::Windows::Forms::MouseEventArgs^  e);
@@ -247,22 +246,29 @@ namespace RoiPainter4D {
     System::Void m_btm_copyfromleft_Click(System::Object^  sender, System::EventArgs^  e) ;
     System::Void m_btn_copyfromright_Click(System::Object^  sender, System::EventArgs^  e) ;
     System::Void m_updown_yaxisscale_ValueChanged(System::Object^  sender, System::EventArgs^  e);
-};
+  };
+
+
 
   inline void FormSegSwallowTimeline_RedrawPanel(){
     FormSegSwallowOrganTimeline::GetInst()->RepaintPanel();
   }
 
+
+
   inline void FormSegSwallowTimeline_StartMode( int num_frames ){
     FormSegSwallowOrganTimeline::GetInst()->InitChart( num_frames );
   }
+
+
 
   inline void FormSegSwallowTimeline_Hide() {
     FormSegSwallowOrganTimeline::GetInst()->Hide();
   }
 
+
+
   inline void FormSegSwallowTimeline_Show() {
     FormSegSwallowOrganTimeline::GetInst()->Show();
   }
-
 }

@@ -6,17 +6,19 @@
 #include "OperationLogger.h"
 #include <vector>
 
+
+
 class ModeRefStrokeTrim : public ModeInterface
 {
-	bool m_b_modified ;
-	bool m_b_drawingstroke;
-	int  m_trgt_maskid ;
+  bool m_b_modified ;
+  bool m_b_drawingstroke;
+  int  m_trgt_maskid ;
 
   int  m_undo_idx, m_redo_max;
   unsigned short *m_undo_vol;
 
-	std::vector<EVec2i> m_stroke2d;
-	std::vector<EVec3f> m_stroke3d;
+  std::vector<EVec2i> m_stroke2d;
+  std::vector<EVec3f> m_stroke3d;
 
   //only for user study
   OperationLogger m_logger;
@@ -25,9 +27,9 @@ class ModeRefStrokeTrim : public ModeInterface
 public:
   ~ModeRefStrokeTrim();
 
-  static ModeRefStrokeTrim* GetInst() { 
-    static ModeRefStrokeTrim p; 
-    return &p; 
+  static ModeRefStrokeTrim* GetInst() {
+    static ModeRefStrokeTrim p;
+    return &p;
   }
 
   // overload functions ---------------------------------------------
@@ -57,6 +59,7 @@ public:
 private:
   void UpdateVolFlgByStroke( OglForCLI *ogl);
 };
+
 
 
 #endif

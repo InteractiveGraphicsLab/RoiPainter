@@ -5,8 +5,9 @@
 #include "ModeInterface.h"
 
 
+
 //-----------------------------------------------
-// (*) User Interface 
+// (*) User Interface
 // shift + L drag : paint voxel / drawa lasso for foreground
 // shift + R drag : paint voxel / drawa lasso for background
 //
@@ -15,7 +16,6 @@
 // 1   : backgroupd
 // 255 : foreground (highlighted in Green)
 //-----------------------------------------------
-
 
 class ModeSegPixPaint : public ModeInterface
 {
@@ -62,8 +62,9 @@ public:
 
   void FinishSegmentation();
   void CancelSegmentation();
-
 };
+
+
 
 #endif
 

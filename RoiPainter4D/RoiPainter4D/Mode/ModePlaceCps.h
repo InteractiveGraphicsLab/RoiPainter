@@ -8,8 +8,10 @@
 #include <vector>
 #include <set>
 
+
+
 //-----------------------------------------------
-// (*) User Interface 
+// (*) User Interface
 // shift + L click : place control point
 // shift + L drag  : move  control point
 // shift + R click : remove control point
@@ -19,7 +21,6 @@
 // 1   : backgroupd
 // 255 : foreground (highlighted in Green)
 //-----------------------------------------------
-
 
 class ModePlaceCps : public ModeInterface
 {
@@ -32,17 +33,16 @@ class ModePlaceCps : public ModeInterface
   std::vector<EVec3f> m_stroke;
 
   //control points
-  int m_drag_cpid; //-1 if nothing 
+  int m_drag_cpid; //-1 if nothing
   std::vector<std::vector<EVec3f>> m_cps;
   float m_cp_rad;
   TMesh m_cp_mesh;
 
   //template mesh
   TMesh m_template;
-  int m_drag_tmpcpid; //-1 if nothing 
+  int m_drag_tmpcpid; //-1 if nothing
   std::vector<EVec3f> m_template_cps;
   std::vector<EMat4f> m_template_rottrans;//rigid transform
-
 
   ModePlaceCps();
 public:
@@ -83,6 +83,7 @@ public:
 private:
   bool PickPlanesIsosurf(const EVec3f &ray_pos, const EVec3f &ray_dir, EVec3f &pos);
 };
+
 
 
 #endif

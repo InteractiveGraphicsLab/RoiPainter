@@ -4,8 +4,10 @@
 
 #include "ModeInterface.h"
 
+
+
 //-----------------------------------------------
-// (*) User Interface 
+// (*) User Interface
 // shift + L click : place control point
 // shift + L drag  : move  control point
 // shift + R click : remove control point
@@ -18,7 +20,7 @@
 
 class ModeSegRGrow : public ModeInterface
 {
-  //control points 
+  //control points
   float m_cp_radius;
   int   m_drag_cpid; //-1 when false
   std::vector<CtrlPt4D> m_cps;
@@ -35,7 +37,7 @@ public:
   ~ModeSegRGrow();
 
   static ModeSegRGrow* GetInst() { static ModeSegRGrow p; return &p; }
-  
+
   // overload functions ---------------------------------------------
   MODE_ID GetModeID() { return MODE_SEG_REGGROW; }
 
@@ -73,5 +75,7 @@ public:
 private:
   int PickControlPoints(const EVec3f &ray_pos, const EVec3f &ray_dir);
 };
+
+
 
 #endif

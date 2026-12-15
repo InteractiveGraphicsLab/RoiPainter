@@ -6,26 +6,28 @@
 #include "OglForCLI.h"
 
 #pragma managed
-#include "CliMessageBox.h"
+#include "formutil.h"
 #pragma unmanaged
 
 #pragma warning(disable : 4996)
+
+
 
 ///////////////////////////////////////////////////////////////////////////////
 //class DeformableMesh/////////////////////////////////////////////////////////
 ///////////////////////////////////////////////////////////////////////////////
 
-using namespace RoiPainter4D;
+
 
 //float CagedMeshSequence::m_HANDLE_WIDTH  = 1.0;
 //float CagedMeshSequence::m_HANDLE_LENGTH = 1.0;
 //float CagedMeshSequence::m_CP_RADIUS     = 1.0;
 
-
 CagedMeshSequence::CagedMeshSequence()
 {
   m_harmcoord = 0;
 }
+
 
 
 //clean up field
@@ -50,19 +52,20 @@ void CagedMeshSequence::Clear()
 }
 
 
+
 void CagedMeshSequence::Copy( const CagedMeshSequence &src)
 {
   Clear();
 
-  m_cages      = src.m_cages; 
-  m_meshes     = src.m_meshes; 
-  m_cagevtx_hl = src.m_cagevtx_hl; 
+  m_cages      = src.m_cages;
+  m_meshes     = src.m_meshes;
+  m_cagevtx_hl = src.m_cagevtx_hl;
 
   if ( m_meshes.size() != 0 )
   {
     int n_cagevtx = m_cages .front().GetNumVerts();
     int n_meshvtx = m_meshes.front().GetNumVerts();
-    
+
     m_harmcoord = new float*[n_meshvtx];
 
     for ( int i = 0; i < n_meshvtx; ++i )
@@ -74,10 +77,10 @@ void CagedMeshSequence::Copy( const CagedMeshSequence &src)
 }
 
 
-static const char* MESSAGE_REUSE = 
+
+static const char* MESSAGE_REUSE =
   "前計算結果が利用できます．利用しますか？\n"
   "The precomp data is available. Do you want to use it.";
-
 
 static const char* MESSAGE_FAILLOADING =
 "objファイル読み込みに失敗しました. fails to load Obj file";
@@ -101,7 +104,7 @@ bool t_LoadMeshAndCage(
     mesh.GetBoundingBox(bbmin, bbmax);
     float sx = bbmin[0], sy = bbmin[1], sz = bbmin[2];
     float ex = bbmax[0], ey = bbmax[1], ez = bbmax[2];
-    //gen cube 
+    //gen cube
     std::vector<EVec3f> vs = {
       EVec3f(sx,sy,sz), EVec3f(ex,sy,sz), EVec3f(ex,ey,sz), EVec3f(sx,ey,sz),
       EVec3f(sx,sy,ez), EVec3f(ex,sy,ez), EVec3f(ex,ey,ez), EVec3f(sx,ey,ez) };
@@ -130,7 +133,7 @@ bool t_LoadMeshAndCage(
 
 
 void CagedMeshSequence::Initialize(
-    const int num_frames, 
+    const int num_frames,
     const EVec3f &cuboid,
     const std::string& mesh_path,
     const std::string& cage_path)
@@ -151,11 +154,9 @@ void CagedMeshSequence::Initialize(
     m_cages[i] = cage;
   }
 
-  
   const int path_i = (int)mesh_path.find_last_of("\\") + 1;
   const std::string tmp = mesh_path.substr(path_i);
   const std::string precomp_path = cage_path + "." + tmp + ".hmnccdprecomp";
-
 
   //compute harmonic coordinate
   m_harmcoord = new float* [mesh.GetNumVerts()];
@@ -175,9 +176,8 @@ void CagedMeshSequence::Initialize(
 
     if (n_mesh_vtx == mesh.GetNumVerts() &&
       n_cage_vtx == cage.GetNumVerts() &&
-      ShowMsgDlgYesNo(MESSAGE_REUSE, "Reuse Precomputation?"))
+      ShowMsgDlg_YesNo(MESSAGE_REUSE, "Reuse Precomputation?"))
     {
-
       for (int i = 0; i < mesh.GetNumVerts(); ++i)
         for (int j = 0; j < cage.GetNumVerts(); ++j)
           fread(&(m_harmcoord[i][j]), sizeof(float), 1, fp);
@@ -211,23 +211,21 @@ void CagedMeshSequence::Initialize(
 
 
 
-
-
-void CagedMeshSequence::UpdateMeshShape ( int frame_idx) 
+void CagedMeshSequence::UpdateMeshShape ( int frame_idx)
 {
-  if ( frame_idx < 0 || (int)m_cages.size() <= frame_idx  ) return; 
+  if ( frame_idx < 0 || (int)m_cages.size() <= frame_idx  ) return;
 
   const int num_meshvtx = m_meshes[frame_idx].GetNumVerts();
   const int num_cagevtx = m_cages [frame_idx].GetNumVerts();
-  
+
   const EVec3f* cagevtx = m_cages [frame_idx].m_verts.data();
   EVec3f* meshvtx       = m_meshes[frame_idx].m_verts.data();
 
-#pragma omp parallel for 
+#pragma omp parallel for
   for ( int i = 0; i < num_meshvtx; ++i)
   {
     float x=0, y=0, z=0;
-    for ( int j=0; j < num_cagevtx; ++j) 
+    for ( int j=0; j < num_cagevtx; ++j)
     {
       x += m_harmcoord[i][j] * cagevtx[j][0];
       y += m_harmcoord[i][j] * cagevtx[j][1];
@@ -241,23 +239,28 @@ void CagedMeshSequence::UpdateMeshShape ( int frame_idx)
 }
 
 
+
 //
 //GETTERs
 //
-TMesh CagedMeshSequence::GetMesh( int frame_idx){ 
+TMesh CagedMeshSequence::GetMesh( int frame_idx){
   if ( frame_idx < 0 || (int)m_meshes.size() <= frame_idx) return TMesh();
-  return m_meshes[frame_idx]; 
+  return m_meshes[frame_idx];
 }
+
+
 
 TMesh CagedMeshSequence::GetCage(int frame_idx) {
   if (frame_idx < 0 || (int)m_cages.size() <= frame_idx) return TMesh();
   return m_cages[frame_idx];
 }
 
+
+
 int  CagedMeshSequence::GetNumSelectedVtx() const
 {
   int sum = 0;
-  for ( const auto &it : m_cagevtx_hl ) if( it ) ++sum; 
+  for ( const auto &it : m_cagevtx_hl ) if( it ) ++sum;
   return sum;
 }
 
@@ -268,36 +271,40 @@ int CagedMeshSequence::GetNumMeshVertex() const {
   return m_meshes[0].GetNumVerts();
 }
 
+
+
 int CagedMeshSequence::GetNumCageVertex() const {
   return (int)m_cagevtx_hl.size();
 }
 
 
 
-EVec3f CagedMeshSequence::GetMeshVertex( 
-    const int frame_idx, 
+EVec3f CagedMeshSequence::GetMeshVertex(
+    const int frame_idx,
     const int vtx_idx)
 {
-  bool tf = frame_idx < 0 || (int)m_meshes.size() <= frame_idx || 
+  bool tf = frame_idx < 0 || (int)m_meshes.size() <= frame_idx ||
             vtx_idx   < 0 || m_meshes[frame_idx].GetNumVerts() <= vtx_idx;
-    
-  if ( tf ) 
+
+  if ( tf )
     return EVec3f(0,0,0);
   else
     return m_meshes[frame_idx].m_verts[vtx_idx];
 }
 
 
+
 EVec3f CagedMeshSequence::GetCageVertex(const int frame_idx, const int vtx_idx)
 {
-  bool tf = frame_idx < 0 || (int)m_cages.size() <= frame_idx || 
+  bool tf = frame_idx < 0 || (int)m_cages.size() <= frame_idx ||
             vtx_idx   < 0 || m_cages[frame_idx].GetNumVerts() <= vtx_idx;
-    
-  if ( tf ) 
+
+  if ( tf )
     return EVec3f(0,0,0);
   else
     return m_cages[frame_idx].m_verts[vtx_idx];
 }
+
 
 
 std::vector<EVec3f> CagedMeshSequence::GetMeshVertices(const int frame_idx) const
@@ -315,19 +322,21 @@ std::vector<EVec3f> CagedMeshSequence::GetMeshVertices(const int frame_idx) cons
 }
 
 
+
 std::vector<EVec3f> CagedMeshSequence::GetCageVertices(const int frame_idx) const
 {
-  if (frame_idx < 0 || (int)m_cages.size() <= frame_idx) 
+  if (frame_idx < 0 || (int)m_cages.size() <= frame_idx)
     return std::vector<EVec3f>();
-  
+
   int n = m_cages[frame_idx].GetNumVerts();
   std::vector<EVec3f> verts(n);
 
-  for (int i = 0; i < n; ++i) 
+  for (int i = 0; i < n; ++i)
     verts[i] = m_cages[frame_idx].m_verts[i];
 
   return verts;
 }
+
 
 
 void CagedMeshSequence::SetCageVertices(
@@ -340,7 +349,7 @@ void CagedMeshSequence::SetCageVertices(
   int n = m_cages[frame_idx].GetNumVerts();
   if ( n != (int)verts.size()) return;
 
-  for (int i = 0; i < n; ++i) 
+  for (int i = 0; i < n; ++i)
     m_cages[frame_idx].m_verts[i] = verts[i];
 
   if (doUpdateShape) UpdateMeshShape(frame_idx);
@@ -348,18 +357,16 @@ void CagedMeshSequence::SetCageVertices(
 
 
 
-
-
-void  CagedMeshSequence::SetCageVertex ( 
-    const int frame_idx, 
-    const int vtx_idx, 
-    EVec3f pos, 
+void  CagedMeshSequence::SetCageVertex (
+    const int frame_idx,
+    const int vtx_idx,
+    EVec3f pos,
     bool doUpdateShape
     )
 {
-  bool tf = frame_idx < 0 || (int)m_cages.size() <= frame_idx || 
+  bool tf = frame_idx < 0 || (int)m_cages.size() <= frame_idx ||
             vtx_idx   < 0 || m_cages[frame_idx].GetNumVerts() <= vtx_idx;
-  if ( tf ) 
+  if ( tf )
     return;
 
   m_cages[frame_idx].m_verts[vtx_idx] = pos;
@@ -371,16 +378,16 @@ void  CagedMeshSequence::SetCageVertex (
 void  CagedMeshSequence::SetSelectedCageVtxPos(const int frame_idx, const int dim_xyz, float pos)
 {
   const int num_frames = (int) m_cages.size();
-  
+
   if ( frame_idx < 0 || num_frames <= frame_idx ) return;
   if ( dim_xyz < 0 || 3 <= dim_xyz ) return;
 
   EVec3f c = GetSelectedVtxCentroid( frame_idx );
   float ofst = pos - c[dim_xyz];
-    
+
   for ( int i = 0; i < (int)m_cagevtx_hl.size(); ++i )
   {
-    if ( m_cagevtx_hl[i] ) 
+    if ( m_cagevtx_hl[i] )
     {
       m_cages[frame_idx].m_verts[i][dim_xyz] += ofst;
     }
@@ -390,8 +397,7 @@ void  CagedMeshSequence::SetSelectedCageVtxPos(const int frame_idx, const int di
 
 
 
-
-// 1 2 3 4 5 6 7   
+// 1 2 3 4 5 6 7
 // 1 ----- 5
 //   1/4 2/4 3/4
 
@@ -412,16 +418,17 @@ void CagedMeshSequence::SelectedCageVtx_Smoothing(
     float t = (fid - fid_start ) / (float)(fid_end - fid_start);
     for ( int i = 0; i < (int)m_cagevtx_hl.size(); ++i )
     {
-      if ( m_cagevtx_hl[i] ) 
+      if ( m_cagevtx_hl[i] )
       {
-        m_cages[fid].m_verts[i] = 
-          (1-t) * m_cages[fid_start].m_verts[i] + 
+        m_cages[fid].m_verts[i] =
+          (1-t) * m_cages[fid_start].m_verts[i] +
            t * m_cages[fid_end  ].m_verts[i];
       }
     }
     UpdateMeshShape( fid );
   }
 }
+
 
 
 void CagedMeshSequence::SelectedCageVtx_CopyFromLeft(
@@ -437,13 +444,13 @@ void CagedMeshSequence::SelectedCageVtx_CopyFromLeft(
   {
     for ( int i = 0; i < (int)m_cagevtx_hl.size(); ++i )
     {
-      if ( m_cagevtx_hl[i] ) 
+      if ( m_cagevtx_hl[i] )
         m_cages[fid].m_verts[i] = m_cages[trgt_fid].m_verts[i];
     }
     UpdateMeshShape( fid );
   }
-
 }
+
 
 
 void CagedMeshSequence::SelectedCageVtx_CopyFromRight(const std::vector<int> trgt_fids)
@@ -458,7 +465,7 @@ void CagedMeshSequence::SelectedCageVtx_CopyFromRight(const std::vector<int> trg
   {
     for ( int i = 0; i < (int)m_cagevtx_hl.size(); ++i )
     {
-      if ( m_cagevtx_hl[i] ) 
+      if ( m_cagevtx_hl[i] )
         m_cages[fid].m_verts[i] = m_cages[trgt_fid].m_verts[i];
     }
     UpdateMeshShape( fid );
@@ -467,12 +474,9 @@ void CagedMeshSequence::SelectedCageVtx_CopyFromRight(const std::vector<int> trg
 
 
 
-
-
-
 void CagedMeshSequence::SetCageVtxSelected( std::set<int> &ids){
-  for( auto &it : ids ) 
-    if( 0 <= it && it < m_cagevtx_hl.size() ) 
+  for( auto &it : ids )
+    if( 0 <= it && it < m_cagevtx_hl.size() )
       m_cagevtx_hl[it] = true;
 }
 
@@ -489,27 +493,24 @@ std::set<int> CagedMeshSequence::GetSelectedCageVtxSet()
 
 
 
-
-
-
 // 2D screen上に描かれたrectangle内部の頂点を選択状態にする
 // rectの外の頂点については選択状態を解除しない
 void CagedMeshSequence::SelectCageVtxByRect(
-    const int frame_idx, 
-    const EVec2i p0, 
-    const EVec2i p1, 
+    const int frame_idx,
+    const EVec2i p0,
+    const EVec2i p1,
     OglForCLI *ogl,
     const int select_mode)
 {
-  if ( frame_idx < 0 || (int)m_cages.size() <= frame_idx  ) return; 
+  if ( frame_idx < 0 || (int)m_cages.size() <= frame_idx  ) return;
 
   if (!ogl->IsDrawing()) ogl->OglMakeCurrent();
 
   double mat_mv[16], mat_proj[16];
-	int mat_viewport[4];
-	glGetDoublev (GL_MODELVIEW_MATRIX , mat_mv);
-	glGetDoublev (GL_PROJECTION_MATRIX, mat_proj);
-	glGetIntegerv(GL_VIEWPORT, mat_viewport);
+  int mat_viewport[4];
+  glGetDoublev (GL_MODELVIEW_MATRIX , mat_mv);
+  glGetDoublev (GL_PROJECTION_MATRIX, mat_proj);
+  glGetIntegerv(GL_VIEWPORT, mat_viewport);
 
   const int num_cagevtx = m_cages[frame_idx].GetNumVerts();
   const int minx = std::min(p0[0], p1[0]), maxx = std::max(p0[0], p1[0]);
@@ -520,11 +521,11 @@ void CagedMeshSequence::SelectCageVtxByRect(
     const EVec3f &v = m_cages[frame_idx].m_verts[i];
     double x,y,z;
 
-		gluProject(v[0], v[1], v[2], mat_mv, mat_proj, mat_viewport, &x, &y, &z);
+    gluProject(v[0], v[1], v[2], mat_mv, mat_proj, mat_viewport, &x, &y, &z);
     y = mat_viewport[3] - y;
-		
+
     if ( minx <= x && x <= maxx && miny <= y && y <= maxy )
-		{
+    {
       if ((select_mode == 0) || (select_mode == 1))
       {
         m_cagevtx_hl[i] = select_mode;
@@ -536,25 +537,23 @@ void CagedMeshSequence::SelectCageVtxByRect(
     }
   }
 
-	if (!ogl->IsDrawing()) wglMakeCurrent(NULL, NULL);
+  if (!ogl->IsDrawing()) wglMakeCurrent(NULL, NULL);
 }
 
 
 
-
-
 // pick to select cage vertex
-void CagedMeshSequence::SelectCageVtxByPick( 
-    const int    frame_idx, 
-    const EVec3f &ray_pos, 
+void CagedMeshSequence::SelectCageVtxByPick(
+    const int    frame_idx,
+    const EVec3f &ray_pos,
     const EVec3f &ray_dir,
     const float  cp_rad,
     const int select_mode)
 {
-  if ( frame_idx < 0 || m_cages.size() <= frame_idx  ) return; 
+  if ( frame_idx < 0 || m_cages.size() <= frame_idx  ) return;
 
   const TMesh &cage = m_cages[frame_idx];
-  
+
   float mindist = FLT_MAX;
   int   minidx  = -1;
 
@@ -563,13 +562,13 @@ void CagedMeshSequence::SelectCageVtxByPick(
     const EVec3f &vertex = cage.m_verts[i];
     if ( DistRayAndPoint( ray_pos, ray_dir, vertex) > cp_rad)
       continue;
-    
+
     float d = Dist(vertex, ray_pos);
     if ( d < mindist )
     {
       mindist = d;
       minidx = i;
-    }   
+    }
   }
 
   if (minidx != -1)
@@ -587,8 +586,6 @@ void CagedMeshSequence::SelectCageVtxByPick(
 
 
 
-
-
 void CagedMeshSequence::ClearSelectedVtx()
 {
   for ( auto& it : m_cagevtx_hl) it = 0;
@@ -596,16 +593,15 @@ void CagedMeshSequence::ClearSelectedVtx()
 
 
 
-
 EVec3f CagedMeshSequence::GetSelectedVtxCentroid( const int frame_idx ) const
 {
   EVec3f gc(0,0,0);
-  if ( frame_idx < 0 || (int)m_cages.size() <= frame_idx  ) return gc; 
+  if ( frame_idx < 0 || (int)m_cages.size() <= frame_idx  ) return gc;
 
   int num = 0;
   for ( int i = 0; i < (int)m_cagevtx_hl.size(); ++i )
   {
-    if ( m_cagevtx_hl[i] ) 
+    if ( m_cagevtx_hl[i] )
     {
       gc += m_cages[frame_idx].m_verts[i];
       num ++;
@@ -615,7 +611,6 @@ EVec3f CagedMeshSequence::GetSelectedVtxCentroid( const int frame_idx ) const
   if ( num == 0 ) return gc;
   else return gc/(float)num;
 }
-
 
 
 
@@ -629,7 +624,6 @@ std::vector<EVec3f> CagedMeshSequence::GetSelectedVtxCentroidSeq()
   }
   return centroids;
 }
-
 
 
 
@@ -649,6 +643,7 @@ std::vector<std::vector<EVec3f>> CagedMeshSequence::GetSelectedVtxSeq()
 }
 
 
+
 std::vector<std::vector<EVec3f>> CagedMeshSequence::GetSelectVtx1RingSeq()
 {
   std::vector<std::vector<EVec3f>> vert_seq( m_cages.size() );
@@ -659,11 +654,11 @@ std::vector<std::vector<EVec3f>> CagedMeshSequence::GetSelectVtx1RingSeq()
   {
     if ( !m_cagevtx_hl[i] ) continue;
     for ( auto &it : m_cages.front().m_ring_verts[i] )
-      vid.insert(it); 
+      vid.insert(it);
   }
   for ( int fi = 0; fi < (int) m_cages.size(); ++fi)
   {
-    for ( auto it : vid ) 
+    for ( auto it : vid )
       vert_seq[fi].push_back( m_cages[fi].m_verts[it] );
   }
   return vert_seq;
@@ -671,28 +666,26 @@ std::vector<std::vector<EVec3f>> CagedMeshSequence::GetSelectVtx1RingSeq()
 
 
 
-
 //Move all selected vertices---------------------------------------------------
 //translate, rotate, or scaling with respect to the gravity center
 void CagedMeshSequence::TranslateSelectedVerts(
-    const int frame_idx, 
-    const EVec2i &p0, 
-    const EVec2i &p1, 
+    const int frame_idx,
+    const EVec2i &p0,
+    const EVec2i &p1,
     ORTHO_HANDLE_ID handle_id,
     OglForCLI* ogl)
 {
-  if ( frame_idx < 0 || (int)m_cages.size() <= frame_idx  ) return; 
-
+  if ( frame_idx < 0 || (int)m_cages.size() <= frame_idx  ) return;
 
   const EVec3f gc = GetSelectedVtxCentroid( frame_idx );
-  
+
   EVec3f ray_p0, ray_p1, ray_d0, ray_d1;
   ogl->GetCursorRay(p0, ray_p0, ray_d0);
   ogl->GetCursorRay(p1, ray_p1, ray_d1);
 
-  float coef = Dist( gc    , ogl->GetCamPos() ) / 
+  float coef = Dist( gc    , ogl->GetCamPos() ) /
                Dist( ray_p0, ogl->GetCamPos() );
-  
+
   EVec3f trans = coef * (ray_p1 - ray_p0);
   if ( handle_id == OHDL_X ) trans[1] = trans[2] = 0;
   if ( handle_id == OHDL_Y ) trans[0] = trans[2] = 0;
@@ -710,74 +703,72 @@ void CagedMeshSequence::TranslateSelectedVerts(
 
 
 
-
 void CagedMeshSequence::RotateSelectedVerts(
-    const int frame_idx, 
-    const EVec2i &p0, 
-    const EVec2i &p1, 
+    const int frame_idx,
+    const EVec2i &p0,
+    const EVec2i &p1,
     ORTHO_HANDLE_ID handle_id,
     float handle_len,
     OglForCLI* ogl)
 {
-
-  if ( frame_idx < 0 || (int)m_cages.size() <= frame_idx  ) return; 
+  if ( frame_idx < 0 || (int)m_cages.size() <= frame_idx  ) return;
   // std::cout << "RotateSelectedVerts\n";
 
   const EVec3f gc = GetSelectedVtxCentroid( frame_idx );
-  
+
   EVec3f ray_p0, ray_p1, ray_d0, ray_d1;
   ogl->GetCursorRay(p0, ray_p0, ray_d0);
   ogl->GetCursorRay(p1, ray_p1, ray_d1);
 
-  float coef = Dist( gc    , ogl->GetCamPos() ) / 
+  float coef = Dist( gc    , ogl->GetCamPos() ) /
                Dist( ray_p0, ogl->GetCamPos() );
-  
+
   EVec3f eye_ray = (ogl->GetCamCenter() - ogl->GetCamPos()).normalized();
   EVec3f trans = coef * (ray_p1 - ray_p0);
-  
+
   EMat3f dR; // = CalcObjectRotationMatrixByMouseDragF(ogl, dx, dy, 0.007f);
 
-  if ( handle_id == OHDL_XY ) 
+  if ( handle_id == OHDL_XY )
   {
     trans[2] = 0;
     float theta = trans.norm() / handle_len;
     if( trans.cross(eye_ray).z() < 0 ) theta *= -1;
     dR = Eigen::AngleAxisf(theta, EVec3f(0,0,1));
   }
-  if ( handle_id == OHDL_YZ ) 
+  if ( handle_id == OHDL_YZ )
   {
     trans[0] = 0;
     float theta = trans.norm() / handle_len;
     if( trans.cross(eye_ray).x() < 0 ) theta *= -1;
     dR = Eigen::AngleAxisf(theta, EVec3f(1,0,0));
   }
-  if ( handle_id == OHDL_ZX ) 
+  if ( handle_id == OHDL_ZX )
   {
     trans[1] = 0;
     float theta = trans.norm() / handle_len;
     if( trans.cross(eye_ray).y() < 0 ) theta *= -1;
     dR = Eigen::AngleAxisf(theta, EVec3f(0,1,0));
   }
-  
+
   TMesh &c = m_cages[frame_idx];
- 
+
   for ( int i = 0; i < (int)m_cagevtx_hl.size(); ++i )
   {
     if ( m_cagevtx_hl[i] ) c.m_verts[i] = dR * (c.m_verts[i] - gc) + gc ;
   }
-    
+
   UpdateMeshShape( frame_idx );
 }
 
 
 
 void CagedMeshSequence::ScaleSelectedVerts(
-    const int frame_idx, 
-    const EVec2i &p0, 
-    const EVec2i &p1, 
+    const int frame_idx,
+    const EVec2i &p0,
+    const EVec2i &p1,
     OglForCLI* ogl)
 {
-  if ( frame_idx < 0 || (int)m_cages.size() <= frame_idx  ) return; 
+  if ( frame_idx < 0 || (int)m_cages.size() <= frame_idx  ) return;
 
   TMesh  &c = m_cages[frame_idx];
   const EVec3f gc = GetSelectedVtxCentroid( frame_idx );
@@ -812,6 +803,7 @@ void CagedMeshSequence::TranlateCage(const int frame_idx, const EVec3f& trans)
 }
 
 
+
 void CagedMeshSequence::RotateCage(const int frame_idx, const EVec3f &center, const EMat3f& R)
 {
   if (frame_idx == -1)
@@ -831,6 +823,7 @@ void CagedMeshSequence::RotateCage(const int frame_idx, const EVec3f &center, co
     UpdateMeshShape(frame_idx);
   }
 }
+
 
 
 void CagedMeshSequence::ScaleCage(const int frame_idx, const EVec3f& center, const float s)
@@ -857,7 +850,7 @@ void CagedMeshSequence::ScaleCage(const int frame_idx, const EVec3f& center, con
 
 void CagedMeshSequence::CopyOneFrameToTheOtherAllFrames( const int frame_idx )
 {
-  if ( frame_idx < 0 || (int)m_cages.size() <= frame_idx  ) return; 
+  if ( frame_idx < 0 || (int)m_cages.size() <= frame_idx  ) return;
 
   for ( int i=0; i < (int) m_cages.size(); ++i)
   {
@@ -871,7 +864,7 @@ void CagedMeshSequence::CopyOneFrameToTheOtherAllFrames( const int frame_idx )
 
 void CagedMeshSequence::ImportCageSequenceFromTxt(
     std::string fname,
-    bool modify_num_frame // if true --> modify frame num 
+    bool modify_num_frame // if true --> modify frame num
     )
 {
   if (!IsInitialized()) return;
@@ -885,12 +878,11 @@ void CagedMeshSequence::ImportCageSequenceFromTxt(
     ShowMsgDlg_OK("file open error", "err");
     return ;
   }
-  
+
   std::string str;
   int tmp_numframe, tmp_numverts;
   ifs >> str >> tmp_numframe >> tmp_numverts;
 
-  
   if (modify_num_frame && tmp_numframe != num_frames)
   {
     // frame
@@ -906,9 +898,7 @@ void CagedMeshSequence::ImportCageSequenceFromTxt(
       m_cages[i] = c;
     }
     num_frames = (int)m_cages.size();
-
   }
-
 
   if ( tmp_numframe != num_frames || tmp_numverts != num_verts )
   {
@@ -931,8 +921,6 @@ void CagedMeshSequence::ImportCageSequenceFromTxt(
   }
   ifs.close();
 }
-
-
 
 
 
@@ -961,8 +949,8 @@ void CagedMeshSequence::ExportCageMeshSequenceAsTxt(std::string fname, bool b_ca
     }
   }
   ofs.close();
-
 }
+
 
 
 void CagedMeshSequence::ExportCageMeshSequenceAsObj(std::string fname, bool b_cage)
@@ -983,11 +971,9 @@ void CagedMeshSequence::ExportCageMeshSequenceAsObj(std::string fname, bool b_ca
 
 
 
-
 ///////////////////////////////////////////////////////////
 //rendering ///////////////////////////////////////////////
 ///////////////////////////////////////////////////////////
-
 
 void DrawMeshWithCrossecHL(
   const TMesh& mesh,
@@ -1021,6 +1007,7 @@ void DrawMeshWithCrossecHL(
 }
 
 
+
 void DrawCageWithCPs(
   const TMesh& mesh,
   bool  allmesh,
@@ -1028,7 +1015,6 @@ void DrawCageWithCPs(
   const std::vector<int>& vtx_hl
 )
 {
-
   static float GRAY[4] = { 0.5f, 0.5f, 0.5f, 0.5f };
   static float RED[4] = { 1.0f, 0.0f, 0.0f, 0.5f };
   static float SHIN64[1] = { 64 };
@@ -1053,7 +1039,6 @@ void DrawCageWithCPs(
       TMesh::DrawSphere(mesh.m_verts[i], cp_radius, GRAY, GRAY, GRAY, SHIN64);
   }
 }
-
 
 
 

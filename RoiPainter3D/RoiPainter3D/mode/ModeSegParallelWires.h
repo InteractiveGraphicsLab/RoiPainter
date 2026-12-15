@@ -2,14 +2,16 @@
 #define MODE_MODESEGPARALLELWIRES_H_
 #pragma unmanaged
 
+
+
 // class ModeSegVoxelPaint
-// 
+//
 // Segmetation by placing multiple wires (spline curve)
 
-// User interface 
-// 
-// Browsing : 
-//  select plane (xy, yz, or zx) by dialog 
+// User interface
+//
+// Browsing :
+//  select plane (xy, yz, or zx) by dialog
 //  mouse wheel (or up/down key) to move the plane
 //
 // Wire placement
@@ -19,13 +21,14 @@
 //  # otherwise --> add cp at the end
 //
 //  Shift M/R click to remove CP
-//  
-//  If the user places more than three control points --> the system generates a closed curve 
-
+//
+//  If the user places more than three control points --> the system generates a closed curve
 
 #include "ModeInterface.h"
 #include "kcurves.h"
 #include <vector>
+
+
 
 class SplineWire
 {
@@ -42,7 +45,7 @@ private:
   static float m_cp_radius;
 
 public:
-  SplineWire( PLANE_ID plane_id );  
+  SplineWire( PLANE_ID plane_id );
   SplineWire(const SplineWire& src) : m_plane_id (src.m_plane_id){
     m_cps = src.m_cps;
     m_curve = src.m_curve;
@@ -54,7 +57,7 @@ public:
   void MoveCP(const int idx, const EVec3f &p);
   int  PickCP       ( const EVec3f &ray_pos, const EVec3f &ray_dir);
   void PickToEraseCP( const EVec3f &ray_pos, const EVec3f &ray_dir);
-  
+
   //rendering
   void DrawCPs() const;
   void DrawWire(const EVec3f &offset, const EVec3f &color, float width) const;
@@ -65,14 +68,13 @@ public:
   static void SetCtrlPtRadius(float r){
     m_cp_radius = r;
   }
-  
+
   void exportCpInfo(std::ofstream &ofs) const;
   void importCpInfo(std::ifstream &ifs) ;
-  
+
 private:
   void UpdateCurveFromCPs( );
 };
-
 
 
 
@@ -85,22 +87,21 @@ private:
   std::vector<SplineWire> m_wires_xy;
   std::vector<SplineWire> m_wires_yz;
   std::vector<SplineWire> m_wires_zx;
-  
+
   //dragging wire id , cp id
-	EVec2i m_draging_cpid;
-  
-  int m_planexy_idx, m_planeyz_idx, m_planezx_idx; 
-  
+  EVec2i m_draging_cpid;
+
+  int m_planexy_idx, m_planeyz_idx, m_planezx_idx;
+
 private:
   ModeSegParallelWires();
 
 public:
   ~ModeSegParallelWires();
 
-
-  static ModeSegParallelWires* GetInst() { 
-    static ModeSegParallelWires p; 
-    return &p; 
+  static ModeSegParallelWires* GetInst() {
+    static ModeSegParallelWires p;
+    return &p;
   }
 
   // overload functions ---------------------------------------------
@@ -135,6 +136,7 @@ public:
 private:
   CRSSEC_ID GetCurrentTrgtPlane();
 };
+
 
 
 #endif
