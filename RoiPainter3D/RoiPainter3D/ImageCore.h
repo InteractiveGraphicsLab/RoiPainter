@@ -19,6 +19,7 @@
 #include "tmath.h"
 #include "tmesh.h"
 #include "MaskData.h"
+#include <cstddef>
 #include <vector>
 #include <string>
 #include <iostream>
@@ -38,6 +39,7 @@ private:
 	EVec3f      m_pitch;
   EVec2i      m_vol_minmax ;
 	std::string m_filepath   ;
+  std::size_t m_volume_revision = 0;
 
   std::vector<MaskData> m_mask_data     ;
 	int m_active_maskid; // -1:none, 0...:maskID
@@ -92,8 +94,14 @@ public:
   int         GetNumVoxels() const { return m_reso[0] * m_reso[1] * m_reso[2]; }
   EVec2i      GetVolMinMax() const { return m_vol_minmax; }
   EVec3f      GetPitch    () const { return m_pitch; }
+  std::size_t GetVolumeRevision() const { return m_volume_revision; }
 
-  void   SetPitch(const EVec3f pitch) { m_pitch = pitch; }
+  void SetPitch(const EVec3f pitch)
+  {
+    if (m_pitch == pitch) return;
+    m_pitch = pitch;
+    ++m_volume_revision;
+  }
 
 
   //position --> voxel index

@@ -62,7 +62,6 @@ TMesh::~TMesh()
   Clear();
 }
 
-
 void TMesh::Clear()
 {
   if (m_vVerts  != nullptr) delete[] m_vVerts;

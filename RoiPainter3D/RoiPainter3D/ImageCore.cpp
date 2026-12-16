@@ -409,6 +409,7 @@ bool ImageCore::LoadVolume(vector<string> fnames, string fext)
 		(fnames.size() >  1 && ( fext == "bmp" || fext == "BMP"	         ) ) ? 11 :
 		(fnames.size() >  1 && ( fext == "tif" || fext == "TIF"	         ) ) ? 11 : -1;
 	
+	++m_volume_revision;
 	if ( m_vol_orig  ) delete[] m_vol_orig  ;
 	if ( m_vol_origgm) delete[] m_vol_origgm;
 	m_vol_orig   = 0;
