@@ -1028,6 +1028,89 @@ void ImageCore::InitializeFlg4dByMask(const int trgt_maskid)
 
 
 
+// m_flg4d の erosion / dilation / fill hole
+// m_flg4d : 0:background (never change), 1:background, 255:foreground
+void ImageCore::Flg4d_ErodeOne(const int frame_idx)
+{
+  Erode3D(m_reso, m_flg4d[frame_idx]);
+}
+
+
+
+void ImageCore::Flg4d_ErodeAll()
+{
+  const int num_frames = (int)m_flg4d.size();
+#pragma omp parallel for
+  for (int fi = 0; fi < num_frames; ++fi)
+    Erode3D(m_reso, m_flg4d[fi]);
+}
+
+
+
+void ImageCore::Flg4d_DilateAll()
+{
+  const int num_frames = (int)m_flg4d.size();
+#pragma omp parallel for
+  for (int fi = 0; fi < num_frames; ++fi)
+    Dilate3D(m_reso, m_flg4d[fi]);
+}
+
+
+
+void ImageCore::Flg4d_FillHoleAll()
+{
+  const int num_frames = (int)m_flg4d.size();
+  const int num_voxels = m_reso[0] * m_reso[1] * m_reso[2];
+
+  std::cout << "RunFillHole3D_EachFrame...\n";
+
+  byte* flgs = new byte[num_voxels];
+
+  for (int fi = 0; fi < num_frames; fi++)
+  {
+    byte* flg3d = m_flg4d[fi];
+
+#pragma omp parallel for
+    for (int vi = 0; vi < num_voxels; ++vi)
+      flgs[vi] = (flg3d[vi] == 255) ? 255 : 0;
+
+    FillHole3D(m_reso, flgs);
+
+#pragma omp parallel for
+    for (int i = 0; i < num_voxels; ++i)
+      if (flg3d[i] == 1)
+        flg3d[i] = (flgs[i] == 255) ? 255 : 1;
+
+    ReportProgress(fi / float(num_frames));
+  }
+  ReportProgress(0);
+
+  delete[] flgs;
+
+  std::cout << "...DONE...\n";
+}
+
+
+
+bool ImageCore::IsForeVoxelExist_Flg4d() const
+{
+  const int num_frames = (int)m_flg4d.size();
+  const int num_voxels = m_reso[0] * m_reso[1] * m_reso[2];
+
+  bool b_foreexist = false;
+
+  for (int fi = 0; fi < num_frames && !b_foreexist; ++fi)
+  {
+    for (int i = 0; i < num_voxels && !b_foreexist; ++i)
+    {
+      if (m_flg4d[fi][i] == 255) b_foreexist = true;
+    }
+  }
+  return b_foreexist;
+}
+
+
+
 // ImageCore が持つボリュームを bind する（TEXTURE0, 2, 3, 6）
 void ImageCore::BindVolumes()
 {

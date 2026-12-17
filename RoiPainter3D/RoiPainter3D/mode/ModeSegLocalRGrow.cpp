@@ -643,7 +643,7 @@ void ModeSegLocalRGrow::MouseWheel(const EVec2i &p, short z_delta, OglForCLI *og
   }
   else if( pickcrssec )
   {
-    PickToMoveCrossSecByWheeling(p, ogl, (short) (3 * z_delta) ) ;
+    WheelingCrssec(p, (short) (3 * z_delta), ogl ) ;
     //m_logger.Add("WHEELCRSSEC");
   }
   else

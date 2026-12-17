@@ -1,3 +1,4 @@
+#version 120
 uniform sampler3D u_img3_vol ;
 uniform sampler3D u_img3_gMag ;
 uniform sampler3D u_img3_flg ;
@@ -7,19 +8,21 @@ uniform sampler1D u_img1_psu ;
 uniform sampler1D u_img1_mskC;
 
 uniform float     u_alpha      ;
-uniform int       u_doPsuedo   ;
+uniform bool      u_doPsuedo   ;
+uniform bool      u_useGMag    ;
+uniform bool      u_doHL       ;
 uniform vec4      u_texCdOfst  ; //(x,y,z,0)
 uniform vec4      u_eyePos     ;
-uniform int       u_doOtherROIs; // show other ROIs
+uniform bool      u_doOtherROIs; // show other ROIs
 
-varying vec4 worldCoord;
+varying vec3 worldCoord;
 
 
 vec3 calcGradDir( const float pivC, vec3  texCd     )
 {
-  float px = pivC - texture3D( u_img3_vol, texCd + u_texCdOfst.xww)+ 0.001;
-  float py = pivC - texture3D( u_img3_vol, texCd + u_texCdOfst.wxw);
-  float pz = pivC - texture3D( u_img3_vol, texCd + u_texCdOfst.wwx);
+  float px = pivC - texture3D( u_img3_vol, texCd + u_texCdOfst.xww).x+ 0.001;
+  float py = pivC - texture3D( u_img3_vol, texCd + u_texCdOfst.wxw).x;
+  float pz = pivC - texture3D( u_img3_vol, texCd + u_texCdOfst.wwx).x;
   return normalize( vec3( px, py,pz ) );
 }
 
@@ -51,26 +54,29 @@ void main(void)
 {
   float imgI   = texture3D( u_img3_vol , gl_TexCoord[0].xyz ).x;
   float imgFlg = texture3D( u_img3_flg , gl_TexCoord[0].xyz ).x;
-  float imgGM  = texture3D( u_img3_gMag, gl_TexCoord[0].xyz ).x;
 
   //defould color and trans
-	gl_FragColor.xyz = u_doPsuedo ? texture1D( u_img1_psu, imgI ).xyz : 
+  gl_FragColor.xyz = u_doPsuedo ? texture1D( u_img1_psu, imgI ).xyz : 
                                   vec3( imgI, imgI, imgI );
-	gl_FragColor.w = u_alpha * texture1D( u_img1_tf, imgI ).x * 
-	                            texture1D( u_img1_tf, imgGM).y ;
+  gl_FragColor.w = u_alpha * texture1D( u_img1_tf, imgI ).x;
+  if( u_useGMag )
+  {
+    float imgGM = texture3D( u_img3_gMag, gl_TexCoord[0].xyz ).x;
+    gl_FragColor.w *= texture1D( u_img1_tf, imgGM ).y;
+  }
 
 
   bool isForeVoxel = imgFlg > 1-COEF_1_255; // imgFlg = 255
-  
-	if( isForeVoxel )
-	{
+
+  if( u_doHL && isForeVoxel )
+  {
     //foreground
-		gl_FragColor.xyz = vec3(0,1,0);
-		gl_FragColor.w = 1.0;
-	}
+    gl_FragColor.xyz = vec3(0,1,0);
+    gl_FragColor.w = 1.0;
+  }
   else if ( u_doOtherROIs )
   {
-    float maskID  = texture3D( u_img3_mask, gl_TexCoord[0].xyz );
+    float maskID  = texture3D( u_img3_mask, gl_TexCoord[0].xyz ).x;
     if (maskID > COEF_1_255_2 )
     {
       //mask color

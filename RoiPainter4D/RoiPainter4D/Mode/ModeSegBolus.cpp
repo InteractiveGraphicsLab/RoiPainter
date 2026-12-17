@@ -101,7 +101,7 @@ void ModeSegBolus::CancelSegmentation()
 
 void ModeSegBolus::FinishSegmentation()
 {
-  if (!bForeVoxelExist_flg4())
+  if (!ImageCore::GetInst()->IsForeVoxelExist_Flg4d())
   {
     ShowMsgDlg_OK(MESSAGE_NO_FOREGROUND, "no foreground");
     return;
@@ -476,7 +476,7 @@ void ModeSegBolus::DrawScene(const EVec3f &cam_pos, const EVec3f &cam_cnt)
     if( FormSegBolus_IsNormalVolRend() )
       DrawVolumeNormal(cam_pos, cam_cnt);
     else
-      DrawVolumeVisFore(!IsSpaceKeyOn(), cam_pos, cam_cnt);
+      DrawVolumeVisFore(cam_pos, cam_cnt);
   }
 
   //draw OBB of active cylinder
@@ -693,7 +693,7 @@ void ModeSegBolus::RunThresholdingInCylinderAllFrame(const short minv, const sho
 
 void ModeSegBolus::RunErosionOneFrame()
 {
-  RunErosion3D_OneFrame_flg4(FormVisParam_getframeI());
+  ImageCore::GetInst()->Flg4d_ErodeOne(FormVisParam_getframeI());
   UpdateImageCoreVisVolumes();
   FormMain_RedrawMainPanel();
   m_b_modified = true;
@@ -703,7 +703,7 @@ void ModeSegBolus::RunErosionOneFrame()
 
 void ModeSegBolus::RunErosionAllFrame()
 {
-  RunErosion3D_AllFrame_flg4();
+  ImageCore::GetInst()->Flg4d_ErodeAll();
   UpdateImageCoreVisVolumes();
   FormMain_RedrawMainPanel();
   m_b_modified = true;

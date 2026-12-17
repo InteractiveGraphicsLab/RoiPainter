@@ -193,6 +193,15 @@ public:
   // m_flg4d[i]==255 --> m_mask4d[i] = new_mask_id
   void SetForegroundAsNewMask();
 
+  // m_flg4d の erosion / dilation / fill hole（0:変更しない, 1:背景, 255:前景）
+  void Flg4d_ErodeOne(const int frame_idx);
+  void Flg4d_ErodeAll();
+  void Flg4d_DilateAll();
+  void Flg4d_FillHoleAll();
+
+  // m_flg4d に前景（255）があるか
+  bool IsForeVoxelExist_Flg4d() const;
+
   void BindVolumes();
 
   std::vector<float> Calc8bitHistogram_visvol();

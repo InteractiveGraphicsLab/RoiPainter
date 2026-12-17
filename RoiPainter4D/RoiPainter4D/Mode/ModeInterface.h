@@ -108,16 +108,29 @@ protected:
     bool do_coarse_rend_onmanip = true);
 
   void DrawVolumeVisMask(
-    bool do_hilight, //mask可視化 on/off
     const EVec3f& cam_pos,
     const EVec3f& cam_cnt,
     bool do_coarse_rend_onmanip = true);
 
   void DrawVolumeVisFore(
-    bool is_hilight, //fore可視化 on/off
     const EVec3f& cam_pos,
     const EVec3f& cam_cnt,
     bool do_coarse_rend_onmanip = true);
+
+  // 描画に使うボリュームと伝達関数の画像をすべて bind する
+  static void BindAllVolumes();
+
+  // 断面のピック
+  static CRSSEC_ID PickCrssec(const EVec3f& ray_pos, const EVec3f& ray_dir, EVec3f& pos);
+  static CRSSEC_ID PickCrssec(const CRSSEC_ID trgt_id,
+    const EVec3f& ray_pos, const EVec3f& ray_dir, EVec3f& pos);
+
+  // ホイールで断面を動かす（ピックに成功したら動かして true を返す）
+  static bool WheelingCrssec(const EVec2i& p, short z_delta, OglForCLI* ogl);
+
+  // マウスのドラッグ量 (dx, dy) から、カメラから見た物体の回転と平行移動を計算する
+  static EMat3f CalcObjectRotationMatrixByMouseDrag(OglForCLI* ogl, int cursor_dx, int cursor_dy, float coef = 0.007f);
+  static EVec3f CalcObjectTransVectorByMouseDrag   (OglForCLI* ogl, int cursor_dx, int cursor_dy, float coef = 0.1f);
 
 private:
 };

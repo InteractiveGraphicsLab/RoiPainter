@@ -330,7 +330,7 @@ void FormVisParam::ChangeFrameI(int ofst)
     FormSegSwallowTimeline_RedrawPanel();
   }
 
-  ImageCore::GetInst()->UpdateVisVolume(winLevelMinBar->Value, winLevelMaxBar->Value, timeSlider->Value);
+  UpdateImageCoreVisVolumes();
 }
 
 
@@ -362,7 +362,7 @@ System::Void FormVisParam::winLevelMinBar_MouseUp(
   winLevelMinTextBox->Text = winLevelMinBar->Value.ToString();
   winLevelMinTextBox->Refresh();
 
-  ImageCore::GetInst()->UpdateVisVolume(winLevelMinBar->Value, winLevelMaxBar->Value, timeSlider->Value);
+  UpdateImageCoreVisVolumes();
   UpdateHistogramBmp();
   RedrawTransFuncPictBox();
   FormMain::GetInst()->RedrawMainPanel();
@@ -377,7 +377,7 @@ System::Void FormVisParam::winLevelMaxBar_MouseUp(
   winLevelMaxTextBox->Text = winLevelMaxBar->Value.ToString();
   winLevelMaxTextBox->Refresh();
 
-  ImageCore::GetInst()->UpdateVisVolume(winLevelMinBar->Value, winLevelMaxBar->Value, timeSlider->Value);
+  UpdateImageCoreVisVolumes();
   UpdateHistogramBmp();
   RedrawTransFuncPictBox();
   FormMain::GetInst()->RedrawMainPanel();
@@ -431,7 +431,7 @@ void FormVisParam::InitAllItemsForNewImg()
   sliceBar->SetRange(128, 512);
   sliceBar->Value = 256;
 
-  ImageCore::GetInst()->UpdateVisVolume(winLevelMinBar->Value, winLevelMaxBar->Value, timeSlider->Value);
+  UpdateImageCoreVisVolumes();
   UpdateHistogramBmp();
 
   RedrawTransFuncPictBox();
@@ -485,4 +485,15 @@ System::Void FormVisParam::TextBox_KeyDown(System::Object^  sender, System::Wind
   if (e->KeyCode != System::Windows::Forms::Keys::Enter) return;
   e->SuppressKeyPress = true;
   this->SelectNextControl((System::Windows::Forms::Control^)sender, true, true, true, true);
+}
+
+
+
+void UpdateImageCoreVisVolumes()
+{
+  //4D volume (cpu) --> vis volume (gpu)
+  const int fi = FormVisParam_getframeI();
+  const int winlv_min = FormVisParam_getWinLvMin();
+  const int winlv_max = FormVisParam_getWinLvMax();
+  ImageCore::GetInst()->UpdateVisVolume(winlv_min, winlv_max, fi);
 }

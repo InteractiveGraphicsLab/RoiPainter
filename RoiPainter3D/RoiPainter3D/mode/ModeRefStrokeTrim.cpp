@@ -293,7 +293,7 @@ void ModeRefStrokeTrim::MouseMove(const EVec2i &p, OglForCLI *ogl)
 
 void ModeRefStrokeTrim::MouseWheel(const EVec2i &p, short zDelta, OglForCLI *ogl)
 {
-  if( PickToMoveCrossSecByWheeling(p, ogl, zDelta ) )
+  if( WheelingCrssec(p, zDelta, ogl ) )
   {
     m_logger.Add("WHEELCRSSEC");
   }

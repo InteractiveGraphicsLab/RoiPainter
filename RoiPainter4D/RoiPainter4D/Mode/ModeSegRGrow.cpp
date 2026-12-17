@@ -45,7 +45,7 @@ bool ModeSegRGrow::CanEndMode()
 
 void ModeSegRGrow::FinishSegmentation()
 {
-  if (!bForeVoxelExist_flg4())
+  if (!ImageCore::GetInst()->IsForeVoxelExist_Flg4d())
   {
     ShowMsgDlg_OK(MESSAGE_NO_FOREGROUND, "no foreground");
     return;
@@ -274,7 +274,7 @@ void ModeSegRGrow::DrawScene(const EVec3f &cam_pos, const EVec3f &cam_cnt)
 
   if ( FormVisParam_bRendVol() )
   {
-    DrawVolumeVisFore(!IsSpaceKeyOn(), cam_pos, cam_cnt);
+    DrawVolumeVisFore(cam_pos, cam_cnt);
   }
 
   //control points
@@ -491,7 +491,7 @@ void ModeSegRGrow::RunRegionGrow3D_OneFrame(const short minv, const short maxv, 
 
 void ModeSegRGrow::RunErosion3D_AllFrame()
 {
-  RunErosion3D_AllFrame_flg4();
+  ImageCore::GetInst()->Flg4d_ErodeAll();
   UpdateImageCoreVisVolumes();
   FormMain_RedrawMainPanel();
 }
@@ -500,7 +500,7 @@ void ModeSegRGrow::RunErosion3D_AllFrame()
 
 void ModeSegRGrow::RunDilation3D_AllFrame()
 {
-  RunDilation3D_AllFrame_flg4();
+  ImageCore::GetInst()->Flg4d_DilateAll();
   UpdateImageCoreVisVolumes();
   FormMain_RedrawMainPanel();
 }
@@ -509,7 +509,7 @@ void ModeSegRGrow::RunDilation3D_AllFrame()
 
 void ModeSegRGrow::RunFillHole3D_AllFrame()
 {
-  RunFillHole3D_AllFrame_flg4();
+  ImageCore::GetInst()->Flg4d_FillHoleAll();
   UpdateImageCoreVisVolumes();
   FormMain_RedrawMainPanel();
 }

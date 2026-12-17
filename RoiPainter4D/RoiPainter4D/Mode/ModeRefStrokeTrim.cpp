@@ -278,7 +278,7 @@ void ModeRefStrokeTrim::DrawScene(const EVec3f &cam_pos, const EVec3f &cam_cnt)
   if (m_b_draw_trimstroke)
     DrawPolyLine( EVec3f(1,0,1), 4, m_stroke3d, true);
 
-  DrawVolumeVisFore(true, cam_pos, cam_cnt, FormRefStrokeTrim_bUseRoughRend());
+  DrawVolumeVisFore(cam_pos, cam_cnt, FormRefStrokeTrim_bUseRoughRend());
 }
 
 

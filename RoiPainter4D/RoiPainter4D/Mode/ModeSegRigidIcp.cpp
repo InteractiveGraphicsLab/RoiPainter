@@ -83,7 +83,7 @@ void ModeSegRigidIcp::FinishSegmentation(const bool b_storeallframes)
     FillInMesh(frame_idx, frame_idx);
   }
 
-  if ( !bForeVoxelExist_flg4() )
+  if ( !ImageCore::GetInst()->IsForeVoxelExist_Flg4d() )
   {
     ShowMsgDlg_OK(MESSAGE_NO_FOREGROUND, "no foreground");
     return;
@@ -293,7 +293,7 @@ void ModeSegRigidIcp::MouseMove(const EVec2i &p, OglForCLI *ogl)
     // pos' = dR (R x + t - piv) + piv = dR R x + dR t - dR piv + piv
     EMat4d& mat = m_icpmats[frameI];
 
-    EMat3d dR   = CalcObjectRotationMatrixByMouseDrag(ogl, dx, dy, 0.007);
+    EMat3d dR   = CalcObjectRotationMatrixByMouseDrag(ogl, dx, dy).cast<double>();
     EVec3d piv  = Mult( mat, m_handle_pivot.cast<double>());
     EMat3d R    = mat.block<3, 3>(0, 0);
     EVec3d t    = mat.block<3, 1>(0, 3);
@@ -303,7 +303,7 @@ void ModeSegRigidIcp::MouseMove(const EVec2i &p, OglForCLI *ogl)
   }
   else if (m_b_trans_srcsurf)
   {
-    EVec3d t = CalcObjectTransVectorByMouseDrag(ogl, dx, dy, 0.1);
+    EVec3d t = CalcObjectTransVectorByMouseDrag(ogl, dx, dy).cast<double>();
     m_icpmats[frameI].block<3, 1>(0, 3) += t;
     m_b_modified = true;
   }
@@ -312,7 +312,7 @@ void ModeSegRigidIcp::MouseMove(const EVec2i &p, OglForCLI *ogl)
     // piv  = R * handle_piv + t (Rとtは ICPMatの回転・移動成分)
     // piv' = R * handle_piv + t + dt
     //      = R * (handle_piv + Rinv dt ) * t -->Rinv * dt だけ handle_piv を移動
-    EVec3d t = CalcObjectTransVectorByMouseDrag(ogl, dx, dy, 0.1);
+    EVec3d t = CalcObjectTransVectorByMouseDrag(ogl, dx, dy).cast<double>();
     EMat4d Minv = m_icpmats[frameI].inverse();
     m_handle_pivot += MultOnlyRot( Minv, t).cast<float>();
     m_b_modified = true;
@@ -402,7 +402,7 @@ void ModeSegRigidIcp::DrawScene(const EVec3f &cam_pos, const EVec3f &cam_cnt)
 
   if (FormVisParam_bRendVol())
   {
-    DrawVolumeVisFore(!IsSpaceKeyOn(), cam_pos, cam_cnt);
+    DrawVolumeVisFore(cam_pos, cam_cnt);
   }
 }
 

@@ -135,7 +135,7 @@ void ModeVisMask::DrawScene(const EVec3f &cam_pos, const EVec3f &cam_cnt)
 
   if ( FormVisParam_bRendVol() )
   {
-    DrawVolumeVisMask(!IsShiftKeyOn(), cam_pos, cam_cnt);
+    DrawVolumeVisMask(cam_pos, cam_cnt);
   }
 }
 

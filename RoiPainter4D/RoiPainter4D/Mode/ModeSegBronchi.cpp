@@ -220,7 +220,7 @@ void ModeSegBronchi::DrawScene(const EVec3f& cam_pos, const EVec3f& cam_cnt)
 
   if (FormVisParam_bRendVol())
   {
-    DrawVolumeVisFore(!IsSpaceKeyOn(), cam_pos, cam_cnt);
+    DrawVolumeVisFore(cam_pos, cam_cnt);
   }
 
   if (DEBUG_DRAWSCENE) std::cout << ".........end drawScene\n";

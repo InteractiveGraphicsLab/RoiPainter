@@ -10,6 +10,7 @@
 
 
 class OglForCLI;
+class TMesh;
 
 #define ONMOVE_SLICE_RATE 0.5
 
@@ -72,6 +73,31 @@ public:
   //this function is called just after switch the mode
   virtual void StartMode() = 0;
   virtual void DrawScene(const EVec3f &cam_pos, const EVec3f &cam_center) = 0;
+
+protected:
+  // 描画に使うボリュームと伝達関数の画像をすべて bind する（描画の前に呼ぶ）
+  static void BindAllVolumes();
+
+  // 断面の描画
+  static void DrawCrsSec_Standard();
+  static void DrawCrsSec_Segmentation();
+  static void DrawCrsSec_Mask();
+  static void DrawCrsSec_LocalRegionGrow();
+  static void DrawSuface_Segmenation(const TMesh& mesh);
+
+  // ボリュームの描画
+  static void DrawVolume_Standard       (const EVec3f& cam_pos, const EVec3f& cam_cnt, bool b_coarse_render);
+  static void DrawVolume_Segmentation   (const EVec3f& cam_pos, const EVec3f& cam_cnt, bool b_coarse_render);
+  static void DrawVolume_Mask           (const EVec3f& cam_pos, const EVec3f& cam_cnt, bool b_coarse_render);
+  static void DrawVolume_LocalRegionGrow(const EVec3f& cam_pos, const EVec3f& cam_cnt, bool b_coarse_render);
+
+  // 断面のピック
+  static CRSSEC_ID PickCrssec(const EVec3f& ray_pos, const EVec3f& ray_dir, EVec3f* pos);
+  static CRSSEC_ID PickCrsSec(const EVec3f& ray_pos, const EVec3f& ray_dir, EVec3f* pos, const bool b_xy, const bool b_yz, const bool b_zx);
+  static CRSSEC_ID PickCrsSec(const CRSSEC_ID trgt_id, const EVec3f& ray_pos, const EVec3f& ray_dir, EVec3f* pos);
+
+  // ホイールで断面を動かす（ピックに成功したら動かして true を返す）
+  static bool WheelingCrssec(const EVec2i& p, short z_delta, OglForCLI* ogl);
 };
 
 

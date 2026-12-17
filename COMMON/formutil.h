@@ -210,5 +210,16 @@ inline bool ShowMsgDlg_YesNo(const char* text, const char* caption)
 
 
 
+//------------------------------------------------------------------
+// よく使うメッセージ（UTF-8）
+//------------------------------------------------------------------
+static const char* MESSAGE_NO_FOREGROUND =
+"前景領域がありません\n No foreground voxel exist\n";
+
+static const char* MESSAGE_TRUSH_LEAVE =
+"現在の分割結果を破棄してモードを変更しますか？\n Do you want to trush the current data and leave this mode?";
+
+
+
 #pragma managed(pop)
 #endif

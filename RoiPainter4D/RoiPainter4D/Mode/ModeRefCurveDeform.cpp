@@ -434,7 +434,7 @@ void ModeRefCurveDeform::DrawScene(
 
   if (IsMKeyOn())
   {
-    DrawVolumeVisMask(!IsShiftKeyOn(), cam_pos, cam_cnt);
+    DrawVolumeVisMask(cam_pos, cam_cnt);
   }
 
   glDepthMask(true);

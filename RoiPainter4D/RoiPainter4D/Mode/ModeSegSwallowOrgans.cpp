@@ -98,7 +98,7 @@ void ModeSegSwallowOrgans::FinishSegmentation()
 {
   FillInMesh();
 
-  if (!bForeVoxelExist_flg4())
+  if (!ImageCore::GetInst()->IsForeVoxelExist_Flg4d())
   {
     ShowMsgDlg_OK(MESSAGE_NO_FOREGROUND, "no foreground");
     return;
@@ -673,7 +673,7 @@ void ModeSegSwallowOrgans::DrawScene(
   //draw volume
   if (FormVisParam_bRendVol())
   {
-    DrawVolumeVisMask(!IsShiftKeyOn(), cam_pos, cam_center);
+    DrawVolumeVisMask(cam_pos, cam_center);
   }
 }
 

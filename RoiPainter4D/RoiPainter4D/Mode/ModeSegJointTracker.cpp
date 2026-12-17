@@ -317,7 +317,7 @@ void ModeSegJointTracker::MouseMove(const EVec2i &p, OglForCLI *ogl)
 
     if ( rotbone1 || rotbone2 || rotobj )
     {
-      EMat3f rot = CalcObjectRotationMatrixByMouseDragF( ogl, dx, dy );
+      EMat3f rot = CalcObjectRotationMatrixByMouseDrag( ogl, dx, dy );
       m_handle_rot = rot * m_handle_rot;
 
       if (      rotbone1 ) {
@@ -334,7 +334,7 @@ void ModeSegJointTracker::MouseMove(const EVec2i &p, OglForCLI *ogl)
     }
     else if ( trsbone1 || trsbone2 || trsobj )
     {
-      EVec3f trans = CalcObjectTransVectorByMouseDragF( ogl, dx, dy);
+      EVec3f trans = CalcObjectTransVectorByMouseDrag( ogl, dx, dy);
       std::cout << trans.transpose() << "\n";
       if (      trsbone1 ) t_TransRigidMat( trans, m_mats_bone1[frame_idx] ) ;
       else if ( trsbone2 ) t_TransRigidMat( trans, m_mats_bone2[frame_idx] ) ;
@@ -490,7 +490,7 @@ void ModeSegJointTracker::DrawScene(
 
   if (FormVisParam_bRendVol())
   {
-    DrawVolumeVisFore(!IsSpaceKeyOn(), cam_pos, cam_cnt);
+    DrawVolumeVisFore(cam_pos, cam_cnt);
   }
 }
 

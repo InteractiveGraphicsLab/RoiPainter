@@ -36,7 +36,7 @@ public:
   }
   ~GlslShaderVolume() {}
 
-  // b_vis_other_rois と b_highlight は、使うシェーダ（GLSL）が持っている方だけが効く
+  // b_vis_other_rois・b_highlight・b_use_gmag は、使うシェーダ（GLSL）が持っているものだけが効く
   void Bind
   (
     int UnitID_vol ,//3D volume
@@ -51,7 +51,8 @@ public:
     EVec3f camPos,
     bool   doPsuedo,         //do use psuedo color
     bool   b_vis_other_rois, //visualize other rois (u_doOtherROIs)
-    bool   b_highlight       //highlight foreground (u_doHL)
+    bool   b_highlight,      //highlight foreground (u_doHL)
+    bool   b_use_gmag        //use gradient magnitude for opacity (u_useGMag)
   );
 
   void Unbind()

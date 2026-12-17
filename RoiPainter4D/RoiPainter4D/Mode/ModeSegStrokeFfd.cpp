@@ -103,7 +103,7 @@ void ModeSegStrokeFfd::FinishSegmentation()
 
   FormMain_SetProgressValue(0);
 
-  if (!bForeVoxelExist_flg4())
+  if (!ImageCore::GetInst()->IsForeVoxelExist_Flg4d())
   {
     ShowMsgDlg_OK(MESSAGE_NO_FOREGROUND, "no foreground");
     return;
@@ -543,7 +543,7 @@ void ModeSegStrokeFfd::DrawScene(
 
   if (FormVisParam_bRendVol())
   {
-    DrawVolumeVisMask(!IsShiftKeyOn(), cam_pos, cam_cnt);
+    DrawVolumeVisMask(cam_pos, cam_cnt);
   }
 
   //Draw Cross Section (Highlight at mesh intersection)

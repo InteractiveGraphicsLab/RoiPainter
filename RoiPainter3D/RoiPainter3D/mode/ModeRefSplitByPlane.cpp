@@ -291,7 +291,7 @@ void ModeRefSplitByPlane::MouseMove(const EVec2i& p, OglForCLI* ogl)
 
 void ModeRefSplitByPlane::MouseWheel(const EVec2i& p, short zDelta, OglForCLI* ogl)
 {
-  if (!PickToMoveCrossSecByWheeling(p, ogl, zDelta))
+  if (!WheelingCrssec(p, zDelta, ogl))
     ogl->ZoomCamera(zDelta * 0.1f);
   RedrawScene();
 }

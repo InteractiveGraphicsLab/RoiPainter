@@ -1,3 +1,4 @@
+#version 120
 uniform float u_cuboid_w;
 uniform float u_cuboid_h;
 uniform float u_cuboid_d;
@@ -8,15 +9,13 @@ uniform float u_crssec_y_01;
 uniform float u_crssec_z_01;
 
 
-varying vec4 worldCoord;
+varying vec3 worldCoord;
 varying vec3 worldNormal;
 
 
 //phone shading parameters
 const vec3  basecolor = vec3( 0.8, 0.8, 0);
 const vec3  lightPos  = vec3( 5000, 5000, 1000);
-const vec3  Ks        = vec3( 0.6 , 0.6 , 0.2 );
-const float Shin      = 128.0;
 
 const float offset = 0.003;
 

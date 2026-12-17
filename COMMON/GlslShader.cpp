@@ -46,7 +46,7 @@ static int ReadShaderSource(GLuint shader, const char *file)
 }
 
 //by Tokoi Sensei
-static void PrintShaderInfoLog(GLuint shader)
+static void PrintShaderInfoLog(GLuint shader, const char* fname)
 {
   GLsizei bufSize;
 
@@ -61,7 +61,7 @@ static void PrintShaderInfoLog(GLuint shader)
 
       /* シェーダのコンパイル時のログの内容を取得する */
       glGetShaderInfoLog(shader, bufSize, &length, infoLog);
-      std::cout << "InfoLog:\n";
+      std::cout << "InfoLog (" << fname << "):\n";
       std::cout <<  infoLog << "\n\n";
       free(infoLog);
     }
@@ -95,16 +95,18 @@ bool InitializeShader(
   glGetShaderiv(vertShaderId, GL_COMPILE_STATUS, &isCompiled);
   if (isCompiled == GL_FALSE) {
     std::cout << "Compile error in vertex shader.\n";
-    PrintShaderInfoLog(vertShaderId);
+    PrintShaderInfoLog(vertShaderId, vtxFname);
     return false;
   }
+  PrintShaderInfoLog(vertShaderId, vtxFname); // コンパイルが成功しても、警告があれば表示する
   glCompileShader(fragShaderId);
   glGetShaderiv(fragShaderId, GL_COMPILE_STATUS, &isCompiled);
   if (isCompiled == GL_FALSE) {
     std::cout << "Compile error in fragment shader.\n";
-    PrintShaderInfoLog(fragShaderId);
+    PrintShaderInfoLog(fragShaderId, frgFname);
     return false;
   }
+  PrintShaderInfoLog(fragShaderId, frgFname); // コンパイルが成功しても、警告があれば表示する
 
 
   // generate program object 
@@ -148,7 +150,8 @@ void GlslShaderVolume::Bind
   EVec3f camPos  ,
   bool doPsuedo  ,
   bool b_vis_other_rois,
-  bool b_highlight
+  bool b_highlight,
+  bool b_use_gmag
 )
 {
   if (!m_b_initialized)
@@ -168,6 +171,7 @@ void GlslShaderVolume::Bind
   glUniform1i(glGetUniformLocation(m_gl_program, "u_doPsuedo" ), doPsuedo ? 1 : 0);
   glUniform1i(glGetUniformLocation(m_gl_program, "u_doOtherROIs"), b_vis_other_rois ? 1 : 0);
   glUniform1i(glGetUniformLocation(m_gl_program, "u_doHL"       ), b_highlight      ? 1 : 0);
+  glUniform1i(glGetUniformLocation(m_gl_program, "u_useGMag"    ), b_use_gmag       ? 1 : 0);
   glUniform4f(glGetUniformLocation(m_gl_program, "u_texCdOfst"), (GLfloat)1.0 / reso[0], (GLfloat)1.0 / reso[1], (GLfloat)1.0 / reso[2], 0);
   glUniform4f(glGetUniformLocation(m_gl_program, "u_eyePos"   ), (GLfloat)camPos[0], (GLfloat)camPos[1], (GLfloat)camPos[2], 0);
 }

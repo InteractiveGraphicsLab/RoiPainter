@@ -65,7 +65,6 @@ void ModeInterface::DrawCrossSectionsVisFore(bool do_hilight)
 
 static void DrawVolumeSlices(
   const bool    is_manipulation,
-  const bool    do_hilight,
   const EVec3f& cam_pos,
   const EVec3f& cam_cnt,
   GlslShaderVolume& shader
@@ -81,7 +80,7 @@ static void DrawVolumeSlices(
 
   shader.Bind(0, 1, 2, 3, 4, 5, 6, alpha,
               ImageCore::GetReso(),
-              cam_pos, b_pseudo, false, !IsSpaceKeyOn());
+              cam_pos, b_pseudo, false, !IsSpaceKeyOn(), false);
 
   DrawCuboidSlices(num_slice, cam_pos, cam_cnt, ImageCore::GetCuboid());
 
@@ -101,13 +100,12 @@ void ModeInterface::DrawVolumeNormal(
   static GlslShaderVolume shader("shader/volVtx.glsl", "shader/volFlg.glsl");
   bool is_manip = (FormVisParam_bOnManip() || m_bL || m_bR || m_bM)
                 && do_coarse_rend_onmanip;
-  DrawVolumeSlices(is_manip, false, cam_pos, cam_cnt, shader);
+  DrawVolumeSlices(is_manip, cam_pos, cam_cnt, shader);
 }
 
 
 
 void ModeInterface::DrawVolumeVisMask(
-  bool do_hilight,
   const EVec3f& cam_pos,
   const EVec3f& cam_cnt,
   bool do_coarse_rend_onmanip)
@@ -115,13 +113,12 @@ void ModeInterface::DrawVolumeVisMask(
   static GlslShaderVolume shader("shader/volVtx.glsl", "shader/volFlg_Msk.glsl");
   bool is_manip = (FormVisParam_bOnManip() || m_bL || m_bR || m_bM)
                 && do_coarse_rend_onmanip;
-  DrawVolumeSlices(is_manip, do_hilight, cam_pos, cam_cnt, shader);
+  DrawVolumeSlices(is_manip, cam_pos, cam_cnt, shader);
 }
 
 
 
 void ModeInterface::DrawVolumeVisFore(
-  bool do_hilight,
   const EVec3f& cam_pos,
   const EVec3f& cam_cnt,
   bool do_coarse_rend_onmanip)
@@ -129,9 +126,115 @@ void ModeInterface::DrawVolumeVisFore(
   static GlslShaderVolume shader("shader/volVtx.glsl", "shader/volFlg_Seg.glsl");
   bool is_manip = (FormVisParam_bOnManip() || m_bL || m_bR || m_bM)
                 && do_coarse_rend_onmanip;
-  DrawVolumeSlices(is_manip, do_hilight, cam_pos, cam_cnt, shader);
+  DrawVolumeSlices(is_manip, cam_pos, cam_cnt, shader);
 }
 
 
 
+///////////////////////////////////////////////////////////////////////////////
+//Bind / Pick ////////////////////////////////////////////////////////////////
 
+void ModeInterface::BindAllVolumes()
+{
+  glActiveTextureARB(GL_TEXTURE4);
+  FormVisParam_bindTfImg();
+  glActiveTextureARB(GL_TEXTURE5);
+  FormVisParam_bindPsuImg();
+
+  ImageCore::GetInst()->BindVolumes();  // TEXTURE0, 2, 3, 6
+}
+
+
+
+CRSSEC_ID ModeInterface::PickCrssec(const EVec3f& ray_pos, const EVec3f& ray_dir, EVec3f& pos)
+{
+  return CrssecCore::PickCrssec(
+    FormVisParam_bPlaneXY(),
+    FormVisParam_bPlaneYZ(),
+    FormVisParam_bPlaneZX(),
+    true,
+    ImageCore::GetInst()->GetCuboidF(), ray_pos, ray_dir, pos);
+}
+
+
+
+CRSSEC_ID ModeInterface::PickCrssec(
+  const CRSSEC_ID trgt_id,
+  const EVec3f& ray_pos,
+  const EVec3f& ray_dir,
+  EVec3f& pos)
+{
+  const EVec3f c = ImageCore::GetInst()->GetCuboidF();
+
+  bool bxy = false, byz = false, bzx = false;
+  if (trgt_id == CRSSEC_XY) bxy = true;
+  else if (trgt_id == CRSSEC_YZ) byz = true;
+  else if (trgt_id == CRSSEC_ZX) bzx = true;
+  else return CRSSEC_NON;
+
+  return CrssecCore::PickCrssec(bxy, byz, bzx, false, c, ray_pos, ray_dir, pos);
+}
+
+
+
+bool ModeInterface::WheelingCrssec(const EVec2i& p, short z_delta, OglForCLI* ogl)
+{
+  EVec3f ray_pos, ray_dir, pos;
+  ogl->GetCursorRay(p, ray_pos, ray_dir);
+  CRSSEC_ID id = PickCrssec(ray_pos, ray_dir, pos);
+
+  if (id != CRSSEC_NON)
+  {
+    CrssecCore::MoveCrssec(
+      ImageCore::GetInst()->GetReso(),
+      ImageCore::GetInst()->GetPitch(), id, z_delta);
+  }
+  return id != CRSSEC_NON;
+}
+
+
+
+///////////////////////////////////////////////////////////////////////////////
+//Object manipulation by mouse drag ///////////////////////////////////////////
+
+// マウスのドラッグ量から、カメラから見た物体の回転を計算する
+EMat3f ModeInterface::CalcObjectRotationMatrixByMouseDrag(
+  OglForCLI* ogl,
+  int cursor_dx, //mouse move distance
+  int cursor_dy, //mouse move distance
+  float coef
+)
+{
+  EVec3f cam_pos = ogl->GetCamPos();
+  EVec3f cam_cnt = ogl->GetCamCenter();
+  EVec3f cam_up = ogl->GetCamUp();
+  EVec3f xdir = (cam_cnt - cam_pos).cross(cam_up);
+  xdir.normalize();
+
+  float dx = coef * cursor_dx;
+  float dy = coef * cursor_dy;
+  EMat3f R1(Eigen::AngleAxisf(dy, xdir));
+  EMat3f R2(Eigen::AngleAxisf(dx, cam_up));
+  return R1 * R2;
+}
+
+
+
+// マウスのドラッグ量から、画面の右・上方向への平行移動を計算する
+EVec3f ModeInterface::CalcObjectTransVectorByMouseDrag(
+  OglForCLI* ogl,
+  int cursor_dx, //mouse move distance
+  int cursor_dy, //mouse move distance
+  float coef
+)
+{
+  EVec3f cam_pos = ogl->GetCamPos();
+  EVec3f cam_cnt = ogl->GetCamCenter();
+  EVec3f cam_up = ogl->GetCamUp();
+  EVec3f xdir = (cam_cnt - cam_pos).cross(cam_up);
+  xdir.normalize();
+
+  float dx = coef * cursor_dx;
+  float dy = -coef * cursor_dy;
+  return dx * xdir + dy * cam_up;
+}

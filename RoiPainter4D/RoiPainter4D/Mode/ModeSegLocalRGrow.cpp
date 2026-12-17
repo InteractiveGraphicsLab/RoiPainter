@@ -43,7 +43,7 @@ ModeSegLocalRGrow::~ModeSegLocalRGrow()
 
 void ModeSegLocalRGrow::FinishSegmentation()
 {
-  if (!bForeVoxelExist_flg4())
+  if (!ImageCore::GetInst()->IsForeVoxelExist_Flg4d())
   {
     ShowMsgDlg_OK(MESSAGE_NO_FOREGROUND, "no foreground");
     return;
@@ -451,7 +451,7 @@ void ModeSegLocalRGrow::DrawScene(
 
   if ( FormVisParam_bRendVol() )
   {
-    DrawVolumeVisFore(!IsSpaceKeyOn(), cam_pos, cam_cnt);
+    DrawVolumeVisFore(cam_pos, cam_cnt);
   }
 
   const int num_seeds  = (int) m_seeds.size();

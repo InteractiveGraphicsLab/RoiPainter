@@ -658,3 +658,6 @@ namespace RoiPainter4D {
   inline void  FormVisParam_bindPsuImg()  { FormVisParam::GetInst()->BindImgPsu(); }
 }
 
+// ImageCore の表示用ボリュームを、FormVisParam の今のフレームと階調で更新する
+void UpdateImageCoreVisVolumes();
+

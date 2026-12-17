@@ -47,7 +47,7 @@ bool ModeSegPixPaint::CanEndMode()
 
 void ModeSegPixPaint::FinishSegmentation()
 {
-  if (!bForeVoxelExist_flg4())
+  if (!ImageCore::GetInst()->IsForeVoxelExist_Flg4d())
   {
     ShowMsgDlg_OK(MESSAGE_NO_FOREGROUND, "no foreground");
     return;
@@ -348,7 +348,7 @@ void ModeSegPixPaint::DrawScene(const EVec3f &cam_pos, const EVec3f &cam_cnt)
 
   if (FormVisParam_bRendVol())
   {
-    DrawVolumeVisFore(!IsSpaceKeyOn(), cam_pos, cam_cnt);
+    DrawVolumeVisFore(cam_pos, cam_cnt);
   }
 
   const EVec3f pitch = ImageCore::GetInst()->GetPitch();
