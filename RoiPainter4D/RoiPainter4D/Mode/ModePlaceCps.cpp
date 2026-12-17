@@ -1,6 +1,6 @@
 #pragma unmanaged
 #include "ModePlaceCps.h"
-#include "ModeCommonTools.h"
+#include "OglForCLI.h"
 #include "ModeCore.h"
 #include "ImageCore.h"
 #include "CrssecCore.h"

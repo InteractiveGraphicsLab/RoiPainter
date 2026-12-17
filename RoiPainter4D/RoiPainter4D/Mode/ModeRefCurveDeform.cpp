@@ -1,7 +1,6 @@
 #pragma unmanaged
 
 #include "ModeRefCurveDeform.h"
-#include "ModeCommonTools.h"
 
 #include "OglForCLI.h"
 #include "ImageCore.h"

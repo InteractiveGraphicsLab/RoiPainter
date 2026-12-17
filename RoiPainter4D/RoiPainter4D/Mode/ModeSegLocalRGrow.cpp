@@ -2,7 +2,7 @@
 #include "ModeSegLocalRGrow.h"
 #include "ImageCore.h"
 #include "ModeCore.h"
-#include "ModeCommonTools.h"
+#include "OglForCLI.h"
 
 #include "tqueue.h"
 #include <fstream>

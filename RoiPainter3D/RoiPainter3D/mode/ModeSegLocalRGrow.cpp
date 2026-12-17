@@ -1,6 +1,5 @@
 #pragma unmanaged
 #include "ModeSegLocalRGrow.h"
-#include "ModeCommonTools.h"
 #include "ImageCore.h"
 #include "ModeCore.h"
 #include "tmesh.h"

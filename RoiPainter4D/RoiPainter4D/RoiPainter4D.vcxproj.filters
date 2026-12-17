@@ -129,9 +129,6 @@
     <ClCompile Include="FormSegBronchi.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
-    <ClCompile Include="Mode\ModeCommonTools.cpp">
-      <Filter>Mode</Filter>
-    </ClCompile>
     <ClCompile Include="..\..\3rdParty\dcmtk\tdcmtk.cpp">
       <Filter>3rdparty</Filter>
     </ClCompile>
@@ -280,9 +277,6 @@
     </ClInclude>
     <ClInclude Include="FormSegBronchi.h">
       <Filter>ヘッダー ファイル</Filter>
-    </ClInclude>
-    <ClInclude Include="Mode\ModeCommonTools.h">
-      <Filter>Mode</Filter>
     </ClInclude>
     <ClInclude Include="..\..\3rdParty\dcmtk\tdcmtk.h">
       <Filter>3rdparty</Filter>

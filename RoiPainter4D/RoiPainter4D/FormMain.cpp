@@ -39,7 +39,6 @@
 #include "Mode/ModeSegStrokeFfd.h"
 #include "Mode/ModePlaceCps.h"
 #include "Mode/ModeRefCurveDeform.h"
-#include "Mode/ModeCommonTools.h"
 #include <string>
 #include <vector>
 #pragma managed

@@ -12,7 +12,7 @@
 #include "ImageCore.h"
 #include "CrssecCore.h"
 #include "ModeCore.h"
-#include "ModeCommonTools.h"
+#include "OglForCLI.h"
 
 using namespace RoiPainter4D;
 

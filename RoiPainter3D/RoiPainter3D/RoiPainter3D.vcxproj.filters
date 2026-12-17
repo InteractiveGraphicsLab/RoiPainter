@@ -111,9 +111,6 @@
     <ClInclude Include="FormSubView.h">
       <Filter>Forms</Filter>
     </ClInclude>
-    <ClInclude Include="mode\ModeCommonTools.h">
-      <Filter>MODE</Filter>
-    </ClInclude>
     <ClInclude Include="mode\ModeInterface.h">
       <Filter>MODE</Filter>
     </ClInclude>
@@ -230,9 +227,6 @@
       <Filter>MODE</Filter>
     </ClCompile>
     <ClCompile Include="mode\ModeSegParallelWires.cpp">
-      <Filter>MODE</Filter>
-    </ClCompile>
-    <ClCompile Include="mode\ModeCommonTools.cpp">
       <Filter>MODE</Filter>
     </ClCompile>
     <ClCompile Include="mode\ModeInterface.cpp">

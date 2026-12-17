@@ -1,7 +1,7 @@
 #pragma unmanaged
 #include "ModeVisMask.h"
 #include "ImageCore.h"
-#include "ModeCommonTools.h"
+#include "OglForCLI.h"
 
 #pragma managed
 #include "FormMain.h"

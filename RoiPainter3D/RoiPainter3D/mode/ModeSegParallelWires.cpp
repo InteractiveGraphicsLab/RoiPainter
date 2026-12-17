@@ -1,6 +1,5 @@
 #pragma unmanaged
 #include "ModeSegParallelWires.h"
-#include "ModeCommonTools.h"
 #include "ImageCore.h"
 #include "CrssecCore.h"
 #include "tvolumeutil.h"

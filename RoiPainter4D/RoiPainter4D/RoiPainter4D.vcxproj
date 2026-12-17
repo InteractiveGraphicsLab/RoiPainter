@@ -188,7 +188,6 @@
     <ClCompile Include="ImageCore.cpp" />
     <ClCompile Include="ModeCore.cpp" />
     <ClCompile Include="..\..\COMMON\GlslShader.cpp" />
-    <ClCompile Include="Mode\ModeCommonTools.cpp" />
     <ClCompile Include="Mode\ModeRefCurveDeform.cpp" />
     <ClCompile Include="Mode\ModeInterface.cpp" />
     <ClCompile Include="Mode\ModePlaceCps.cpp" />
@@ -288,7 +287,6 @@
     <ClInclude Include="ImageCore.h" />
     <ClInclude Include="ModeCore.h" />
     <ClInclude Include="..\..\COMMON\GlslShader.h" />
-    <ClInclude Include="Mode\ModeCommonTools.h" />
     <ClInclude Include="Mode\ModeRefCurveDeform.h" />
     <ClInclude Include="Mode\RefCurveDeformData.h" />
     <ClInclude Include="Mode\ModeInterface.h" />

@@ -1,6 +1,6 @@
 #pragma unmanaged
 #include "ModeSegBronchi.h"
-#include "ModeCommonTools.h"
+#include "OglForCLI.h"
 #include "ImageCore.h"
 #include "ModeCore.h"
 #include "CrssecCore.h"

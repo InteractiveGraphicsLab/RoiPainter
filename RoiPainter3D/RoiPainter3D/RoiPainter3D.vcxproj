@@ -232,7 +232,6 @@
     <ClInclude Include="ImageCore.h" />
     <ClInclude Include="ModeCore.h" />
     <ClInclude Include="..\..\COMMON\GlslShader.h" />
-    <ClInclude Include="mode\ModeCommonTools.h" />
     <ClInclude Include="mode\ModeInterface.h" />
     <ClInclude Include="mode\ModeMdlPlaceLandmarks.h" />
     <ClInclude Include="mode\ModeRefSplitByPlane.h" />
@@ -278,7 +277,6 @@
     <ClCompile Include="ImageCore.cpp" />
     <ClCompile Include="ModeCore.cpp" />
     <ClCompile Include="..\..\COMMON\GlslShader.cpp" />
-    <ClCompile Include="mode\ModeCommonTools.cpp" />
     <ClCompile Include="mode\ModeInterface.cpp" />
     <ClCompile Include="mode\ModeMdlPlaceLandmarks.cpp" />
     <ClCompile Include="mode\ModeRefSplitByPlane.cpp" />

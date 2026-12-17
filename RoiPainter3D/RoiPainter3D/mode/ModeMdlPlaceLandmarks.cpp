@@ -1,7 +1,6 @@
 #pragma unmanaged
 #include "ModeMdlPlaceLandmarks.h"
 #include "OglForCLI.h"
-#include "ModeCommonTools.h"
 #include "ImageCore.h"
 #include "ModeCore.h"
 

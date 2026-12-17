@@ -1,6 +1,6 @@
 #pragma unmanaged
 #include "ModeSegJointTracker.h"
-#include "ModeCommonTools.h"
+#include "OglForCLI.h"
 #include "tmarchingcubes.h"
 
 #pragma managed

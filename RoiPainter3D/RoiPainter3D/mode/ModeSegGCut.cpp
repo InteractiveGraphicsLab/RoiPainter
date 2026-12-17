@@ -1,6 +1,5 @@
 #pragma unmanaged
 #include "ModeSegGCut.h"
-#include "ModeCommonTools.h"
 #include "ImageCore.h"
 #include "ModeCore.h"
 #include "CrssecCore.h"
