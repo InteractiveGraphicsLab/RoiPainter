@@ -782,9 +782,9 @@ void ModeSegGCut::RunGraphCutWsdLv(float lambda)
 
   std::vector<EVec4i> cp_f_idx, cp_b_idx;
   for (const auto& c : m_cps_fore)
-    cp_f_idx.push_back(ImageCore::GetVoxelIndex4i(c));
+    cp_f_idx.push_back(ImageCore::GetVoxelIdx4i(c));
   for (const auto& c : m_cps_back)
-    cp_b_idx.push_back(ImageCore::GetVoxelIndex4i(c));
+    cp_b_idx.push_back(ImageCore::GetVoxelIdx4i(c));
 
   // ひとつのノードに二つ以上の前景・背景制御点が配置されていたら、分割する
   if ( t_wsd_CheckAndSolveConflictCP(W, H, D, cp_f_idx, cp_b_idx, m_vol_wsdid) )

@@ -73,7 +73,7 @@ void ModeSegBronchi::StartMode()
 
   const int    num_frames = ImageCore::GetNumFrames();
   const int    num_voxels = ImageCore::GetNumVoxels();
-  const EVec3i reso  = ImageCore::GetReso();
+  const EVec3i reso  = ImageCore::GetResolution();
   const EVec3f pitch = ImageCore::GetPitch();
   //initialize vFlg
   ImageCore::InitializeFlg4dByMask();
@@ -89,7 +89,7 @@ void ModeSegBronchi::StartMode()
   ChangeImg(num_frames, num_voxels);
 
   FormSegBronchi_Show();
-  EVec2i vol_minmax = ImageCore::GetVolumeMinMax();
+  EVec2i vol_minmax = ImageCore::GetVolMinMax();
   FormSegBronchi_InitAllItems(vol_minmax[0], vol_minmax[1]);
   FormMain_RedrawMainPanel();
 
@@ -611,7 +611,7 @@ void ModeSegBronchi::LoGFilter(const int ksize, const double sigma)
   }
 
   //LoGフィルタ処理
-  const EVec3i reso = ImageCore::GetReso();
+  const EVec3i reso = ImageCore::GetResolution();
   const int X = reso[0];
   const int Y = reso[1];
   const int Z = reso[2];
@@ -661,7 +661,7 @@ void ModeSegBronchi::LoGFilter(const int ksize, const double sigma)
   const int fi = FormVisParam_getframeI();
   const int winlv_min = FormVisParam_getWinLvMin();
   const int winlv_max = FormVisParam_getWinLvMax();
-  ImageCore::UpdateVisVolume(winlv_min, winlv_max, fi);
+  ImageCore::UpdateOGLVolume(winlv_min, winlv_max, fi);
 
   FormMain_RedrawMainPanel();
 
@@ -687,7 +687,7 @@ void ModeSegBronchi::ChangeImg(const int num_frames, const int num_voxels)
   const int fi = FormVisParam_getframeI();
   const int winlv_min = FormVisParam_getWinLvMin();
   const int winlv_max = FormVisParam_getWinLvMax();
-  ImageCore::UpdateVisVolume(winlv_min, winlv_max, fi);
+  ImageCore::UpdateOGLVolume(winlv_min, winlv_max, fi);
 }
 
 
@@ -725,7 +725,7 @@ void ModeSegBronchi::SaveCp(std::string fname)
 {
   const int num_frames = ImageCore::GetNumFrames();
   const int frame_digit = (int)std::to_string(num_frames).length();
-  const EVec3i reso = ImageCore::GetReso();
+  const EVec3i reso = ImageCore::GetResolution();
   const EVec3i int_dgt = EVec3i((int)std::to_string(reso[0]).length(),
                                 (int)std::to_string(reso[1]).length(),
                                 (int)std::to_string(reso[2]).length());
@@ -1113,7 +1113,7 @@ public:
 
 void ModeSegBronchi::UpdatePath(const int frame_idx, TreeObj* trgt_cp, bool path_to_parent)
 {
-  EVec3i reso  = ImageCore::GetReso();
+  EVec3i reso  = ImageCore::GetResolution();
   EVec3f pitch = ImageCore::GetPitch();
 
   //元画像利用
@@ -1232,7 +1232,7 @@ void ModeSegBronchi::RunOneFrameRegionGrow(
   //short* img3d = ImageCore::m_img4d[frame_idx];
 
   byte*  flg3d = ImageCore::m_flg4d[frame_idx];
-  const EVec3i reso = ImageCore::GetReso();
+  const EVec3i reso = ImageCore::GetResolution();
   const int W  = reso[0];
   const int H  = reso[1];
   const int D  = reso[2];

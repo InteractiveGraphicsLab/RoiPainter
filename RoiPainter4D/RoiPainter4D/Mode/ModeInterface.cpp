@@ -23,7 +23,7 @@ using namespace RoiPainter4D;
 static void DrawCrossSections(GlslShader &shader, bool do_hilight)
 {
   glColor3d(1, 1, 1);
-  shader.BindCrssec(0, 1, 2, 3, 6, ImageCore::GetReso(), false, do_hilight);
+  shader.BindCrssec(0, 1, 2, 3, 6, ImageCore::GetResolution(), false, do_hilight);
   CrssecCore::DrawCrssec(FormVisParam_bPlaneXY(),
                          FormVisParam_bPlaneYZ(),
                          FormVisParam_bPlaneZX(),
@@ -75,7 +75,7 @@ static void DrawVolumeSlices(
   glEnable(GL_BLEND);
 
   shader.BindVolume(0, 1, 2, 3, 4, 5, 6, alpha,
-              ImageCore::GetReso(),
+              ImageCore::GetResolution(),
               cam_pos, b_pseudo, false, !IsSpaceKeyOn(), false);
 
   DrawCuboidSlices(num_slice, cam_pos, cam_cnt, ImageCore::GetCuboid());
@@ -149,12 +149,19 @@ void ModeInterface::DrawMeshWithCrossecHL(
 
 void ModeInterface::BindAllVolumes()
 {
+  //bind volumes ---------------------------------------
+  glActiveTextureARB(GL_TEXTURE0);
+  ImageCore::m_vol.BindOgl();
+  glActiveTextureARB(GL_TEXTURE2);
+  ImageCore::m_vol_flg.BindOgl(false);
+  glActiveTextureARB(GL_TEXTURE3);
+  ImageCore::m_vol_mask.BindOgl(false);
   glActiveTextureARB(GL_TEXTURE4);
   FormVisParam_bindTfImg();
   glActiveTextureARB(GL_TEXTURE5);
   FormVisParam_bindPsuImg();
-
-  ImageCore::BindVolumes();  // TEXTURE0, 2, 3, 6
+  glActiveTextureARB(GL_TEXTURE6);
+  ImageCore::m_img_maskcolor.BindOgl(false);
 }
 
 
@@ -199,7 +206,7 @@ bool ModeInterface::WheelingCrssec(const EVec2i& p, short z_delta, OglForCLI* og
   if (id != CRSSEC_NON)
   {
     CrssecCore::MoveCrssec(
-      ImageCore::GetReso(),
+      ImageCore::GetResolution(),
       ImageCore::GetPitch(), id, z_delta);
   }
   return id != CRSSEC_NON;

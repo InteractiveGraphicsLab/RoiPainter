@@ -165,7 +165,6 @@ void ModeVisMask::DrawScene(
   if (m_bDrawStr) DrawPolyLine(EVec3f(1,1,0), 3, m_stroke);
 
   DrawCrssecMask(!IsSpaceKeyOn());
-  ImageCore::DrawMaskSurfaces();
 
   if ( FormVisParam_bRendVol() )
   {

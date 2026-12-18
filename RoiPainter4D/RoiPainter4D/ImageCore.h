@@ -38,10 +38,10 @@ class MaskData
 public:
   std::string m_name;
   EVec3i m_color;
-  double m_alpha;
+  float  m_alpha;
   bool   m_b_locked;
 
-  MaskData(std::string name, EVec3i color, double alpha, bool b_locked = false)
+  MaskData(std::string name, EVec3i color, float alpha, bool b_locked = false)
   {
     m_name     = name;
     m_color    = color;
@@ -55,23 +55,23 @@ public:
 class ImageCore
 {
 private:
-  static EVec3i m_reso         ; //解像度 x,y,z
-  static EVec3f m_pitch        ; //pitch  x,y,z
-  static EVec2i m_volume_minmax;
+  static EVec3i m_reso      ; //解像度 x,y,z
+  static EVec3f m_pitch     ; //pitch  x,y,z
+  static EVec2i m_vol_minmax;
 
   static int                    m_active_maskid; // selected mask id ( -1:none, 0...:mask_id)
   static std::vector<MaskData>  m_mask_data    ;
 
+  // 進捗を知らせる関数（Form 側からセットしてもらう。）
+  static void (*m_progress_func)(float);
+
+public:
   //3D volume to send GPU
   static OglImage3D m_vol;
   static OglImage3D m_vol_flg;
   static OglImage3D m_vol_mask;
   static OglImage1D m_img_maskcolor; // func: maskID  --> color
 
-  // 進捗を知らせる関数（Form 側からセットしてもらう。）
-  static void (*m_progress_func)(float);
-
-public:
   //4D volumes (CPUに保持)
   static std::vector< byte*  > m_flg4d ; //flag volume (典型例 0:locked, 1:背景,  255前景)
   static std::vector< byte*  > m_mask4d; //mask volume (mask id)
@@ -83,7 +83,7 @@ public:
   static void SetProgressFunc(void (*progress_func)(float)) { m_progress_func = progress_func; }
 
   //Image IO
-  static void load4DCT(std::vector<std::string> &files, std::vector<std::vector<std::string>> &filesInDirs, LOAD_FILE_TYPE type);
+  static void Load4DCT(std::vector<std::string> &files, std::vector<std::vector<std::string>> &filesInDirs, LOAD_FILE_TYPE type);
   static void SaveImg4D_traw3dss(std::string fname);
   static void SaveImg4D_mha     (std::string fname);
 
@@ -96,26 +96,26 @@ public:
   static void SaveMask_Mha   (std::string fname);
 
   //Mesh (Mask) IO ----------------
-  static void importObjOne(const std::string& fname, const int frameI);
-  static void importObjAll(const std::vector<std::string>& fnames);
+  static void ImportObjOne(const std::string& fname, const int frameI);
+  static void ImportObjAll(const std::vector<std::string>& fnames);
   static void ExportMaskCentroid(const std::string& fname);
   static void ExportMaskEigenvalue(const std::string& fname);
 
   // Mask Operation ----------------
-  static void SelectedMsk_delete();
-  static void SelectedMsk_merge(const int& trgtMaskID);
-  static void SelectedMsk_erodeOne(const int frameI);
-  static void SelectedMsk_dilateOne(const int frameI);
-  static void SelectedMsk_fillHoleOne(const int frameI);
-  static void SelectedMsk_erodeAll();
-  static void SelectedMsk_dilateAll();
-  static void SelectedMsk_fillHoleAll();
-  static void SelectedMsk_expObjOne(const std::string& fname, const int& frameI);
-  static void SelectedMsk_expObjAll(const std::string& fname);
-  static void SelectedMsk_SetColor(const EVec3i color);
-  static void SelectedMsk_SetLocked(const bool   tf);
-  static void SelectedMsk_SetAlpha(const float  alpha);
-  static void SetSelectMaskId(const int    idx);
+  static void ActiveMask_Delete();
+  static void ActiveMask_Merge(const int& trgtMaskID);
+  static void ActiveMask_ErodeOne   (const int frameI);
+  static void ActiveMask_DilateOne  (const int frameI);
+  static void ActiveMask_FillHoleOne(const int frameI);
+  static void ActiveMask_ErodeAll();
+  static void ActiveMask_DilateAll();
+  static void ActiveMask_FillHoleAll();
+  static void ActiveMask_ExpObjOne(const std::string& fname, const int& frameI);
+  static void ActiveMask_ExpObjAll(const std::string& fname);
+  static void ActiveMask_SetColor(const EVec3i color);
+  static void ActiveMask_SetLocked(const bool   tf);
+  static void ActiveMask_SetAlpha(const float  alpha);
+  static void SetActiveMaskID(const int idx);
 
   static const std::vector<MaskData>& GetMaskData() { return m_mask_data; }
 
@@ -126,14 +126,14 @@ public:
     for (int i = 0; i < (int)m_mask_data.size(); ++i) table[i] = m_mask_data[i].m_b_locked ? 1 : 0;
     return table;
   }
-  static int   GetSelectMaskIdx() { return m_active_maskid; }
+  static int  GetActiveMaskID() { return m_active_maskid; }
 
   // 4D Image Get Info -------------------------
-  static EVec2i GetVolumeMinMax() { return m_volume_minmax;}
-  static EVec3i GetReso()  { return m_reso; }
-  static EVec3f GetPitch() { return m_pitch; }
-  static int    GetNumVoxels() { return m_reso[0] * m_reso[1] * m_reso[2]; }
-  static int    GetNumFrames() { return (int)m_img4d.size(); }
+  static EVec2i GetVolMinMax () { return m_vol_minmax; }
+  static EVec3i GetResolution() { return m_reso; }
+  static EVec3f GetPitch     () { return m_pitch; }
+  static int    GetNumVoxels () { return m_reso[0] * m_reso[1] * m_reso[2]; }
+  static int    GetNumFrames () { return (int)m_img4d.size(); }
 
   //return tapple {width, height, depth, num_voxel}
   static std::tuple<int, int, int> GetResolution3() {
@@ -155,26 +155,24 @@ public:
     m_pitch = pitch;
   }
 
-  static int GetVoxelIndex(const EVec3f& position) {
-    const int x = Crop(0, m_reso[0] - 1, (int)(position[0] / m_pitch[0]));
-    const int y = Crop(0, m_reso[1] - 1, (int)(position[1] / m_pitch[1]));
-    const int z = Crop(0, m_reso[2] - 1, (int)(position[2] / m_pitch[2]));
-    return x + y * m_reso[0] + z * m_reso[0] * m_reso[1];
-  }
-
-  static EVec4i GetVoxelIndexXYZI(const EVec3f& position) {
+  //position --> voxel index (x, y, z, i)
+  static EVec4i GetVoxelIdx4i(const EVec3f& position) {
     const int x = Crop(0, m_reso[0] - 1, (int)(position[0] / m_pitch[0]));
     const int y = Crop(0, m_reso[1] - 1, (int)(position[1] / m_pitch[1]));
     const int z = Crop(0, m_reso[2] - 1, (int)(position[2] / m_pitch[2]));
     return EVec4i(x, y, z, x + y * m_reso[0] + z * m_reso[0] * m_reso[1]);
   }
 
+  static int GetVoxelIndex(const EVec3f& position) {
+    return GetVoxelIdx4i(position)[3];
+  }
+
   static short GetVoxelValue(const int frameI, const EVec3f& position) {
     return m_img4d[frameI][GetVoxelIndex(position)];
   }
 
-  static void UpdateVisVolume(int winlv_min, int winlv_max, int frame_idx);
-  static void UpdateImgMaskColor();
+  static void UpdateOGLVolume(int winlv_min, int winlv_max, int frame_idx);
+  static void UpdateOGLMaskColorImg();
 
   // m_flg4d Operation ----------------------
 
@@ -193,8 +191,6 @@ public:
 
   // m_flg4d に前景（255）があるか
   static bool IsForeVoxelExist_Flg4d();
-
-  static void BindVolumes();
 
   static std::vector<float> Calc8bitHistogram_visvol();
 

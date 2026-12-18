@@ -1000,9 +1000,9 @@ static void s_LocalRegionGrow
   //1 seed --> seed pixel (最初と最後の二点 + ポリラインをsampling
   std::deque<EVec4i> Q;
 
-  Q.push_back( ImageCore::GetVoxelIndex4i( seed.m_cps.front() ) );
+  Q.push_back( ImageCore::GetVoxelIdx4i( seed.m_cps.front() ) );
   if ( Q.size() >= 2)
-    Q.push_back( ImageCore::GetVoxelIndex4i( seed.m_cps.back () ) );
+    Q.push_back( ImageCore::GetVoxelIdx4i( seed.m_cps.back () ) );
 
   float len = pitch.norm() * 2;
   for (int i = 1; i < seed.m_cps.size(); ++i)
@@ -1014,7 +1014,7 @@ static void s_LocalRegionGrow
 
     for (float step_len = 0; step_len < length; step_len += pitch[0] * 0.5f)
     {
-      EVec4i voxidx = ImageCore::GetVoxelIndex4i(p1 + step_len * dir);
+      EVec4i voxidx = ImageCore::GetVoxelIdx4i(p1 + step_len * dir);
 
       if ( seed.m_min_v <= vol[voxidx[3]] && vol[voxidx[3]] <= seed.m_max_v)
         Q.push_back( voxidx );

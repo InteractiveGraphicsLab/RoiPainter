@@ -415,7 +415,7 @@ void ModeRefCurveDeform::DrawScene(
   const float CP_RAD  = m_cp_rate * (float) FormRefCurveDeform_GetCpSize();
   const int frame_idx = FormVisParam_getframeI();
   ValidateSelectionForFrame(frame_idx);
-  //ImageCore::UpdateImgMaskColor();
+  //ImageCore::UpdateOGLMaskColorImg();
 
   BindAllVolumes();
   DrawCrssecNormal();
@@ -516,7 +516,7 @@ void ModeRefCurveDeform::RebuildMeshSequence(
     const std::vector<const byte*>& masks, bool imported)
 {
   const int num_frames = ImageCore::GetNumFrames();
-  const EVec3i reso = ImageCore::GetReso();
+  const EVec3i reso = ImageCore::GetResolution();
   const EVec3f pitch = ImageCore::GetPitch();
   const int stride = FormRefCurveDeform_GetMcStride();
   if (num_frames <= 0 || masks.size() != num_frames ||
@@ -596,7 +596,7 @@ void ModeRefCurveDeform::FinishSegmentation()
   const int    num_frames = ImageCore::GetNumFrames();
   const auto&  mask_data  = ImageCore::GetMaskData();
   const int    num_voxels = ImageCore::GetNumVoxels();
-  const EVec3i reso       = ImageCore::GetReso();
+  const EVec3i reso       = ImageCore::GetResolution();
   const EVec3f pitch      = ImageCore::GetPitch();
 
   if (m_target_mask_id <= 0 || mask_data.size() <= m_target_mask_id) return;
@@ -1063,7 +1063,7 @@ bool ModeRefCurveDeform::ImportMeshSequenceFromMha(
   error.clear();
   const int num_frames = ImageCore::GetNumFrames();
   const int num_voxels = ImageCore::GetNumVoxels();
-  const EVec3i expected_reso = ImageCore::GetReso();
+  const EVec3i expected_reso = ImageCore::GetResolution();
   const EVec3f expected_pitch = ImageCore::GetPitch();
   if (num_frames <= 0 || file_paths.size() != num_frames || num_voxels <= 0 ||
       m_target_mask_id <= 0 || m_target_mask_id > 255)

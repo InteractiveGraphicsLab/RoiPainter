@@ -73,7 +73,7 @@ void ModePlaceCps::FinishSegmentation()
 {
   const int num_frame = ImageCore::GetNumFrames();
   const int num_voxel = ImageCore::GetNumVoxels();
-  const EVec3i  reso  = ImageCore::GetReso();
+  const EVec3i  reso  = ImageCore::GetResolution();
   const EVec3f  pitch = ImageCore::GetPitch();
 
   std::vector<byte*>& flg4d = ImageCore::m_flg4d;
@@ -477,7 +477,7 @@ void ModePlaceCps::GenIsoSurface(
   }
   m_isovalue = isovalue;
 
-  const EVec3i reso  = ImageCore::GetReso();
+  const EVec3i reso  = ImageCore::GetResolution();
   const EVec3f pitch = ImageCore::GetPitch();
   bool do_halfen = reso[0] % 2 == 0 && reso[1] % 2 == 0 && reso[2] % 2 == 0;
 

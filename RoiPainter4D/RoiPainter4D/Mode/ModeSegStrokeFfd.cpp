@@ -78,7 +78,7 @@ void ModeSegStrokeFfd::FinishSegmentation()
   b_in_FinishAndStore = true;
   const int     num_voxels  = ImageCore::GetNumVoxels();
   const int     num_frames  = ImageCore::GetNumFrames();
-  const EVec3i  reso   = ImageCore::GetReso();
+  const EVec3i  reso   = ImageCore::GetResolution();
   const EVec3f  pitch  = ImageCore::GetPitch();
 
   byte* flgInOut = new byte[num_voxels];

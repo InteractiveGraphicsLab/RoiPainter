@@ -418,7 +418,7 @@ void ModeSegRigidIcp::GenIsoSurface(
   m_isosurfaces.resize(num_frames);
   m_isovalue = isovalue;
 
-  const EVec3i reso   = ImageCore::GetReso();
+  const EVec3i reso   = ImageCore::GetResolution();
   const EVec3f pitch  = ImageCore::GetPitch();
   const std::vector<short*> &vols = ImageCore::m_img4d;
   if (do_all_frame) //all
@@ -621,7 +621,7 @@ void ModeSegRigidIcp::FillInMesh(
 
   const int     num_voxels  = ImageCore::GetNumVoxels();
   const int     num_frames  = ImageCore::GetNumFrames();
-  const EVec3i  resolution  = ImageCore::GetReso();
+  const EVec3i  resolution  = ImageCore::GetResolution();
   const EVec3f  pitch       = ImageCore::GetPitch();
   std::vector<byte*> &flg4d = ImageCore::m_flg4d;
 

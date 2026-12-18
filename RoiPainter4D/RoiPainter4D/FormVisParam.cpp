@@ -398,9 +398,9 @@ System::Void FormVisParam::scrollTime(
 void FormVisParam::InitAllItemsForNewImg()
 {
   int    frameN = ImageCore::GetNumFrames();
-  EVec3i reso   = ImageCore::GetReso();
+  EVec3i reso   = ImageCore::GetResolution();
   EVec3f pitch  = ImageCore::GetPitch();
-  EVec2i winLv  = ImageCore::GetVolumeMinMax();
+  EVec2i winLv  = ImageCore::GetVolMinMax();
 
   std::cout << "New4DCTLoaded frameN=" << frameN << "\n";
 
@@ -493,5 +493,5 @@ void UpdateImageCoreVisVolumes()
   const int fi = FormVisParam_getframeI();
   const int winlv_min = FormVisParam_getWinLvMin();
   const int winlv_max = FormVisParam_getWinLvMax();
-  ImageCore::UpdateVisVolume(winlv_min, winlv_max, fi);
+  ImageCore::UpdateOGLVolume(winlv_min, winlv_max, fi);
 }

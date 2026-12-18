@@ -124,7 +124,7 @@ bool ImageCore::LoadVolume(std::vector<std::string> fnames, std::string fext, bo
   m_vol_mask.SetAllZero();
 
   m_mask_data.clear();
-  m_mask_data.push_back( MaskData("bckGrnd", EVec3i(0,0,0), 0, 0 ) );
+  m_mask_data.push_back( MaskData("bckGrnd", EVec3i(0,0,0), 0 ) );
 
   m_vol_minmax  << minV, maxV;
 
@@ -191,35 +191,8 @@ void ImageCore::UpdateOGLMaskColorImg()
     m_img_maskcolor[4 * i + 1] = m_mask_data[i].m_color[1];
     m_img_maskcolor[4 * i + 2] = m_mask_data[i].m_color[2];
     m_img_maskcolor[4 * i + 3] = (int)(m_mask_data[i].m_alpha * 255);
-
-    if (m_mask_data[i].m_b_drawsurface) m_img_maskcolor[4 * i + 3] = 0;
   }
   m_img_maskcolor.SetUpdated();
-}
-
-
-
-void  ImageCore::DrawMaskSurfaces()
-{
-  for (int i = 0; i < (int)m_mask_data.size(); ++i)
-  {
-    glEnable( GL_LIGHTING );
-    glEnable( GL_LIGHT0 );
-    glEnable( GL_LIGHT1 );
-    glEnable( GL_LIGHT2 );
-    glDisable(GL_CULL_FACE);
-    glEnable( GL_BLEND );
-
-    if( m_mask_data[i].m_b_drawsurface )
-    {
-      float  a  = (float)m_mask_data[i].m_alpha;
-      EVec3i cd = m_mask_data[i].m_color;
-      EVec4f c( cd[0]/500.0f, cd[1]/500.0f, cd[2]/500.0f, a);
-      static float spec[4] = {0.5f,0.5f,0.5f, 1};
-      m_mask_data[i].m_surface.Draw(c.data(), c.data(), spec, C_SHIN64);
-    }
-    glDisable( GL_BLEND );
-  }
 }
 
 
@@ -271,7 +244,7 @@ bool ImageCore::LoadMask(const char *fname)
 
     std::cout << nLen << " " << name << "\n";
 
-    m_mask_data.push_back( MaskData(std::string(name), EVec3i(col[0],col[1],col[2]), alpha, 0, lock?true:false) );
+    m_mask_data.push_back( MaskData(std::string(name), EVec3i(col[0],col[1],col[2]), (float)alpha, lock?true:false) );
 
     delete[] name;
   }
@@ -292,6 +265,11 @@ void ImageCore::FlipMaskInZ()
 void ImageCore::SaveMask( const char* fname)
 {
   FILE* fp = fopen(fname, "wb");
+  if (fp == 0)
+  {
+    ShowMsgDlg_OK("ファイルを保存できませんでした. fails to save file", "caution");
+    return;
+  }
 
   //save mask image
   int version = 0;
@@ -307,7 +285,8 @@ void ImageCore::SaveMask( const char* fname)
   for( const auto &it : m_mask_data )
   {
     int iLock = it.m_b_locked;
-    fwrite(&it.m_alpha      , sizeof(double), 1, fp);
+    const double alpha = it.m_alpha;  // ファイル上は double
+    fwrite(&alpha           , sizeof(double), 1, fp);
     fwrite(it.m_color.data(), sizeof(int)   , 3, fp);
     fwrite(&iLock, sizeof(int), 1, fp);
 
@@ -397,8 +376,6 @@ void ImageCore::MergeMaskIDs (std::set<int> &ids)
     m_mask_data.erase(m_mask_data.begin() + *it);
   }
 
-  merge_maskdata.m_surface.Clear();
-  merge_maskdata.m_b_drawsurface = false;
   m_mask_data.push_back( merge_maskdata );
 }
 
@@ -711,13 +688,10 @@ void ImageCore::SetForegroundAsNewMask()
   }
   m_vol_mask.SetUpdated();
 
-  //initial color
-  static int c = 1;
-  c++;
-  //store new region
-  m_mask_data.push_back(
-    MaskData("region", MASK_COLORS[c%NUM_MASK_COLORS], 0.1, false, true)
-  );
+  //store new region (色は MASK_COLORS を順に使う)
+  static int color_idx = 0;
+  m_mask_data.push_back(MaskData("region", MASK_COLORS[color_idx % NUM_MASK_COLORS], 0.1f, true));
+  ++color_idx;
 }
 
 
@@ -730,7 +704,7 @@ void ImageCore::ActiveMask_SetLocked(const bool tf)
 
 
 
-void ImageCore::ActiveMask_SetAlpha(const double alpha)
+void ImageCore::ActiveMask_SetAlpha(const float alpha)
 {
   if( m_active_maskid < 0 || m_mask_data.size() <= m_active_maskid ) return;
   m_mask_data[m_active_maskid].m_alpha = alpha;
@@ -742,33 +716,6 @@ void ImageCore::ActiveMask_SetColor(const EVec3i &c)
 {
   if( m_active_maskid < 0 || m_mask_data.size() <= m_active_maskid ) return;
   m_mask_data[m_active_maskid].m_color = c;
-}
-
-
-
-void ImageCore::ActiveMask_SetRendSurf(const bool tf)
-{
-  if( m_active_maskid < 0 || m_mask_data.size() <= m_active_maskid ) return;
-  MaskData &trgtMsk = m_mask_data[m_active_maskid];
-
-  trgtMsk.m_b_drawsurface = tf;
-
-  if( tf == true && !trgtMsk.m_surface.IsInitialized())
-  {
-    trgtMsk.m_surface = GenSurfaceFromMask(m_reso, m_pitch, m_vol_mask.GetVolumePtr(), (byte)m_active_maskid);
-    trgtMsk.m_surface.Smoothing(2);
-  }
-}
-
-
-
-void  ImageCore::ClearMaskSurface(int trgtid)
-{
-  if( trgtid < 0 || m_mask_data.size() <= trgtid ) return;
-  MaskData &trgtMsk = m_mask_data[trgtid];
-
-  trgtMsk.m_b_drawsurface = false;
-  trgtMsk.m_surface.Clear();
 }
 
 

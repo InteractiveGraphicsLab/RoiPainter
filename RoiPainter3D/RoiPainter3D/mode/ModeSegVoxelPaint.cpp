@@ -296,7 +296,7 @@ void ModeSegVoxelPaint::MouseMove(const EVec2i &p, OglForCLI *ogl)
   if ( m_b_paintmode )
   {
     if ( PickCrssec(ray_pos, ray_dir, pos) == CRSSEC_NON) return;
-    EVec4i vi = ImageCore::GetVoxelIndex4i(pos);
+    EVec4i vi = ImageCore::GetVoxelIdx4i(pos);
 
     if( m_bL && vFlg[vi[3]] == 1 ) m_paint_voxels.push_back( vi );
     if(!m_bL && vFlg[vi[3]] ==255) m_paint_voxels.push_back( vi );

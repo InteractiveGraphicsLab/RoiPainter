@@ -344,7 +344,7 @@ void ModeRefStrokeTrim::UpdateVolFlgByStroke(OglForCLI &ogl)
   if (!ogl.IsDrawing()) ogl.OglMakeCurrent();
 
   std::vector<byte*> &img4D_flg = ImageCore::m_flg4d;
-  const EVec3i  reso  = ImageCore::GetReso();
+  const EVec3i  reso  = ImageCore::GetResolution();
   const EVec3f  pitch = ImageCore::GetPitch();
   const int     WH    = reso[0] * reso[1];
   const int     fi    = FormVisParam_getframeI();

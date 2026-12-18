@@ -99,7 +99,7 @@ void ModeSegLocalRGrow::StartMode()
   ImageCore::InitializeFlg4dByMask();
 
   //show dialog
-  EVec2i minmax = ImageCore::GetVolumeMinMax();
+  EVec2i minmax = ImageCore::GetVolMinMax();
   EVec3f cube = ImageCore::GetCuboid();
   float max_radius = max3(cube[0], cube[1], cube[2]);
 

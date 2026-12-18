@@ -57,7 +57,7 @@ void ModeSegJointTracker::StartMode()
   m_b_transrot = false;
   FormSegJointTracker_Show();
 
-  EVec2i minmax = ImageCore::GetVolumeMinMax();
+  EVec2i minmax = ImageCore::GetVolMinMax();
   FormSegJointTracker_InitializeItems(minmax[0], minmax[1]);
 
   //isosurface
@@ -500,7 +500,7 @@ void ModeSegJointTracker::DrawScene(
 void ModeSegJointTracker::IsoSurf_Generate(short isovalue )
 {
   const int num_frames = ImageCore::GetNumFrames();
-  const EVec3i reso    = ImageCore::GetReso();
+  const EVec3i reso    = ImageCore::GetResolution();
   const EVec3f pitch   = ImageCore::GetPitch();
 
   //1. clear

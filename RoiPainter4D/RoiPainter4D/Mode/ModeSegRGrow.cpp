@@ -87,7 +87,7 @@ void ModeSegRGrow::StartMode()
 
   //show dialog
   FormSegRGrow_Show();
-  EVec2i minmax = ImageCore::GetVolumeMinMax();
+  EVec2i minmax = ImageCore::GetVolMinMax();
   FormSegRGrow_InitAllItems(minmax[0], minmax[1]);
 
   //4D volume (cpu) --> vis volume (gpu)

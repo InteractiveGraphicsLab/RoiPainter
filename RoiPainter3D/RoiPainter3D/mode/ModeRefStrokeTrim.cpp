@@ -145,7 +145,6 @@ void ModeRefStrokeTrim::finishSegmentation()
   {
     if( msk3d[i] == m_trgt_maskid && flg3d[i] != 255 ) msk3d[i] = 0;
   }
-  ImageCore::ClearMaskSurface(m_trgt_maskid);
 
   //トリムされた領域を新しい領域として追加
   bool bTrimRegionExist = false;

@@ -114,7 +114,6 @@ void ModeRefSplitByPlane::finishSegmentation()
   {
     if (msk3d[i] == m_trgt_maskid && flg3d[i] != 255) msk3d[i] = 0;
   }
-  ImageCore::ClearMaskSurface(m_trgt_maskid);
 
   //トリムされた領域を新しい領域として追加
   bool bTrimRegionExist = false;
@@ -500,7 +499,7 @@ void ModeRefSplitByPlane::AnalysisWithCurrentPlane(std::string fname)
     for (int x = 0; x < W; ++x)
     {
       EVec3f pos = piv + x * px * m_plane_x + y * py * m_plane_y;
-      EVec4i vox_idx = ImageCore::GetVoxelIndex4i(pos);
+      EVec4i vox_idx = ImageCore::GetVoxelIdx4i(pos);
       if (!isInCube(pos, cube))continue;
 
       int I = y * W + x;

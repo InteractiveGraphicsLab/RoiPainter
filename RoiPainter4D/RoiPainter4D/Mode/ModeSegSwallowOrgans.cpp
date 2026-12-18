@@ -132,7 +132,7 @@ void ModeSegSwallowOrgans::FillInMesh()
     return;
   }
 
-  const EVec3i        reso  = ImageCore::GetReso();
+  const EVec3i        reso  = ImageCore::GetResolution();
   const EVec3f        pitch = ImageCore::GetPitch();
   std::vector<byte*>& flg4d = ImageCore::m_flg4d;
 

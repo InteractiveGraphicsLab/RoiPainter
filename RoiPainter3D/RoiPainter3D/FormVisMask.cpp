@@ -117,7 +117,7 @@ System::Void FormVisMask::trackbar_alpha_Scroll (
     System::Object^  sender,
     System::EventArgs^  e)
 {
-  ImageCore::ActiveMask_SetAlpha( trackbar_alpha->Value / 100.0);
+  ImageCore::ActiveMask_SetAlpha( trackbar_alpha->Value / 100.0f);
   RedrawScene();
 }
 

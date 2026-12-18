@@ -190,7 +190,7 @@ void ModeSegPixPaint::RBtnDown(const EVec2i &p, OglForCLI *ogl)
 void ModeSegPixPaint::LBtnUp(const EVec2i &p, OglForCLI *ogl)
 {
   std::vector<byte*> &flg4d = ImageCore::m_flg4d;
-  const EVec3i   reso  = ImageCore::GetReso();
+  const EVec3i   reso  = ImageCore::GetResolution();
   const EVec3f  pitch  = ImageCore::GetPitch();
   const int  frame_idx = FormVisParam_getframeI();
   const int num_frames = ImageCore::GetNumFrames();
@@ -233,7 +233,7 @@ void ModeSegPixPaint::LBtnUp(const EVec2i &p, OglForCLI *ogl)
 void ModeSegPixPaint::RBtnUp(const EVec2i &p, OglForCLI *ogl)
 {
   std::vector<byte*> &flg4d = ImageCore::m_flg4d;
-  const EVec3i   reso  = ImageCore::GetReso();
+  const EVec3i   reso  = ImageCore::GetResolution();
   const EVec3f  pitch  = ImageCore::GetPitch();
 
   const int frame_idx = FormVisParam_getframeI();
@@ -302,7 +302,7 @@ void ModeSegPixPaint::MouseMove(const EVec2i &p, OglForCLI *ogl)
   {
     if (PickCrssec(ray_pos, ray_dir, pos) == CRSSEC_NON) return;
     std::vector<byte*>  &flg4d = ImageCore::m_flg4d;
-    const EVec4i      vox = ImageCore::GetVoxelIndexXYZI(pos);
+    const EVec4i      vox = ImageCore::GetVoxelIdx4i(pos);
     const int   frame_idx = FormVisParam_getframeI();
 
     if ( m_bL && flg4d[frame_idx][ vox[3] ] == 1  ) m_paintvoxels.push_back( vox );

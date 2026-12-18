@@ -272,7 +272,7 @@ void ModeSegRGrow::RunRegionGrow6(short minv, short maxv)
   TQueue<EVec4i> Q;
   for ( const auto cp : m_cps)
   {
-    EVec4i p = ImageCore::GetVoxelIndex4i(cp);
+    EVec4i p = ImageCore::GetVoxelIdx4i(cp);
     const int vi = p[3];
     if ( vflg[vi] != 0 && minv <= vol[vi] && vol[vi] <= maxv)
     {
@@ -331,7 +331,7 @@ void ModeSegRGrow::RunRegionGrow26(short minV, short maxV)
   TQueue<EVec4i> Q;
   for ( const auto cp : m_cps)
   {
-    EVec4i p = ImageCore::GetVoxelIndex4i(cp);
+    EVec4i p = ImageCore::GetVoxelIdx4i(cp);
     const int I = p[3];
 
     if ( vflg[I] != 0 && minV <= vol[I] && vol[I] <= maxV)

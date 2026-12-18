@@ -16,7 +16,7 @@ System::Void FormSelectMskId::initList() {
   m_bListInit = true;
 
   const auto &maskData       = ImageCore::GetMaskData();
-  const int  &maskSelectedId = ImageCore::GetSelectMaskIdx();
+  const int  &maskSelectedId = ImageCore::GetActiveMaskID();
 
   //初期化
   maskList->Rows->Clear();

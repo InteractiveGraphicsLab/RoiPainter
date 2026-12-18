@@ -547,7 +547,7 @@ System::Void  FormMain::file_dcm3d_Click(
   if (!ShowOpenFileDlgMulti("3d dcm files(*.dcm;*)|*.dcm;*", fNames)) return;
 
   std::vector<std::vector<std::string>> tmp;
-  ImageCore::load4DCT(fNames, tmp, FT_DCM3D);
+  ImageCore::Load4DCT(fNames, tmp, FT_DCM3D);
   FormVisParam::GetInst()->InitAllItemsForNewImg();
   InitCameraPosition();
   ModeCore::ModeSwitch(MODE_VIS_NORMAL);
@@ -562,7 +562,7 @@ System::Void FormMain::file_traw3d_Click(System::Object^ sender, System::EventAr
   if (!ShowOpenFileDlgMulti("traw3d files(*.traw3D_ss)|*.traw3D_ss", fNames)) return;
 
   std::vector<std::vector<std::string>> tmp;
-  ImageCore::load4DCT(fNames, tmp, FT_TRAW3D);
+  ImageCore::Load4DCT(fNames, tmp, FT_TRAW3D);
   FormVisParam::GetInst()->InitAllItemsForNewImg();
   InitCameraPosition();
   RedrawMainPanel();
@@ -576,7 +576,7 @@ System::Void FormMain::file_mha_Click( System::Object^ sender, System::EventArgs
   if (!ShowOpenFileDlgMulti("mha files(*.mha)|*.mha", fNames)) return;
 
   std::vector<std::vector<std::string>> tmp;
-  ImageCore::load4DCT(fNames, tmp, FT_MHA);
+  ImageCore::Load4DCT(fNames, tmp, FT_MHA);
   FormVisParam::GetInst()->InitAllItemsForNewImg();
   InitCameraPosition();
   RedrawMainPanel();
@@ -592,7 +592,7 @@ System::Void FormMain::file_raw8bit_Click(
   if (!ShowOpenFileDlgMulti("3d 8bit raw (*.raw)|*.raw", fNames)) return;
 
   std::vector<std::vector<std::string>> tmp;
-  ImageCore::load4DCT(fNames, tmp, FT_RAW8BIT);
+  ImageCore::Load4DCT(fNames, tmp, FT_RAW8BIT);
   FormVisParam::GetInst()->InitAllItemsForNewImg();
   InitCameraPosition();
   RedrawMainPanel();
@@ -675,7 +675,7 @@ System::Void FormMain::file_dcm2D_Click
   }
 
   //3. load file
-  ImageCore::load4DCT(std::vector<std::string>(), fnamesInDirs_trimmed, FT_DCM2D);
+  ImageCore::Load4DCT(std::vector<std::string>(), fnamesInDirs_trimmed, FT_DCM2D);
   FormVisParam::GetInst()->InitAllItemsForNewImg();
   InitCameraPosition();
   RedrawMainPanel();
@@ -803,7 +803,7 @@ System::Void FormMain::exportMaskCentroidcsvToolStripMenuItem_Click(System::Obje
   int trgtId = modal->getTrgtID();
   modal->Close();
 
-  ImageCore::SetSelectMaskId(trgtId);
+  ImageCore::SetActiveMaskID(trgtId);
 
   // save csv
   std::string fpath;
@@ -826,7 +826,7 @@ System::Void FormMain::exportMaskEigenvaluecsvToolStripMenuItem_Click(System::Ob
   int trgtId = modal->getTrgtID();
   modal->Close();
 
-  ImageCore::SetSelectMaskId(trgtId);
+  ImageCore::SetActiveMaskID(trgtId);
 
   // save csv
   std::string fpath;
