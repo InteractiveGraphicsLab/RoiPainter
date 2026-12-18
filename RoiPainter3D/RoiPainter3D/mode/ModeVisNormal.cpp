@@ -146,11 +146,11 @@ void ModeVisNormal::MouseMove(const EVec2i &p, OglForCLI *ogl)
 
 
 
-void ModeVisNormal::MouseWheel(const EVec2i &p, short zDelta, OglForCLI *ogl)
+void ModeVisNormal::MouseWheel(const EVec2i &p, short z_delta, OglForCLI *ogl)
 {
-  if( !WheelingCrssec(p, zDelta, ogl ) )
+  if( !WheelingCrssec(p, z_delta, ogl ) )
   {
-    ogl->ZoomCamera(zDelta * 0.1f);
+    ogl->ZoomCamera(z_delta * 0.1f);
   }
   RedrawScene();
 }

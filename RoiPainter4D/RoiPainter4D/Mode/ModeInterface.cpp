@@ -11,7 +11,8 @@
 #include "GlslShader.h"
 #include "tmesh.h"
 
-#define ONMOVE_SLICE_RATE 0.2
+// マウス操作中に粗く描くときのスライス枚数の割合
+static constexpr double ONMOVE_SLICE_RATE = 0.2;
 
 using namespace RoiPainter4D;
 

@@ -74,7 +74,7 @@ public:
   virtual void RBtnDclk  (const EVec2i &p, OglForCLI *ogl) = 0;
   virtual void MBtnDclk  (const EVec2i &p, OglForCLI *ogl) = 0;
   virtual void MouseMove (const EVec2i &p, OglForCLI *ogl) = 0;
-  virtual void MouseWheel(const EVec2i &p, short zDelta, OglForCLI *ogl) = 0;
+  virtual void MouseWheel(const EVec2i &p, short z_delta, OglForCLI *ogl) = 0;
 
   virtual void KeyDown(int nChar) = 0;
   virtual void KeyUp  (int nChar) = 0;

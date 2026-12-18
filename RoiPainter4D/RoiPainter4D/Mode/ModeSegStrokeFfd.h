@@ -75,7 +75,7 @@ public:
   void RBtnDclk  (const EVec2i& p, OglForCLI* ogl);
   void MBtnDclk  (const EVec2i& p, OglForCLI* ogl);
   void MouseMove (const EVec2i& p, OglForCLI* ogl);
-  void MouseWheel(const EVec2i& p, short zDelta, OglForCLI* ogl);
+  void MouseWheel(const EVec2i& p, short z_delta, OglForCLI* ogl);
 
   void KeyDown(int nChar);
   void KeyUp(int nChar);

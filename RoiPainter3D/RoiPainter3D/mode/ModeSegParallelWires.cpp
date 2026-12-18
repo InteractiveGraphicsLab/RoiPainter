@@ -389,7 +389,7 @@ void ModeSegParallelWires::MouseMove (const EVec2i &p, OglForCLI *ogl)
 
 void ModeSegParallelWires::MouseWheel(
     const EVec2i &p,
-    short zDelta,
+    short z_delta,
     OglForCLI *ogl)
 {
   EVec3f ray_pos, ray_dir, pos;
@@ -407,21 +407,21 @@ void ModeSegParallelWires::MouseWheel(
 
   if ( trgt_id == CRSSEC_XY )
   {
-    m_planexy_idx += (zDelta>0)?1:-1;
+    m_planexy_idx += (z_delta>0)?1:-1;
     m_planexy_idx = Crop<int>(0, D-1,m_planexy_idx);
 
     CrssecCore::SetPlanePosition(CRSSEC_XY, (m_planexy_idx + 0.5f) * pitch[2], cuboid);
   }
   else if (trgt_id == CRSSEC_YZ)
   {
-    m_planeyz_idx += (zDelta>0)?1:-1;
+    m_planeyz_idx += (z_delta>0)?1:-1;
     m_planeyz_idx = Crop<int>(0, W-1,m_planeyz_idx);
 
     CrssecCore::SetPlanePosition(CRSSEC_YZ, (m_planeyz_idx + 0.5f) * pitch[0], cuboid);
   }
   else if (trgt_id == CRSSEC_ZX)
   {
-    m_planezx_idx += (zDelta>0)?1:-1;
+    m_planezx_idx += (z_delta>0)?1:-1;
     m_planezx_idx = Crop<int>(0, H-1,m_planezx_idx);
 
     CrssecCore::SetPlanePosition(CRSSEC_ZX, (m_planezx_idx + 0.5f) * pitch[1], cuboid);
