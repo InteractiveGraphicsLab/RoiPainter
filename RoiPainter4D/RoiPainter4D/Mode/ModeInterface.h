@@ -18,7 +18,7 @@ enum MODE_ID
   MODE_VIS_NORMAL    , // ModeVisNormal
   MODE_VIS_MASK      , // ModeVisMask
 
-  MODE_REF_STRKTRIM ,  // ModeRefStrkTrim
+  MODE_REF_STRKTRIM ,  // ModeRefStrokeTrim
   MODE_REF_CURVEDEFORM,// ModeRefCurveDeform, FormRefCurveDeform (by Yuki Kimura, 2024)
 
   MODE_SEG_PIXPAINT ,  // ModeSegPixPaint
@@ -39,22 +39,6 @@ enum MODE_ID
 };
 
 
-
-//refactoring 4/15
-//ModeVisNormal
-//ModeVisMask
-//ModeSegRGrow
-//ModeSegLocalRegionGrow
-//ModeSegBolus (Local Region Grow cylinder)
-//ModeSegPixelPaint
-//ModeSegICP
-//ModeRefTrim
-//ModePlaceCPS
-//
-//MODE_REF_CURVEDEFORM
-//MODE_SEG_SWALLOW
-//MODE_SEG_BRONCHI
-//MODE_SEG_STROKEFFD
 
 class ModeInterface
 {
@@ -88,13 +72,6 @@ public:
   virtual void DrawScene(const EVec3f &cam_pos, const EVec3f &cam_center) = 0;
 
 protected:
-
-  enum REND_MODE
-  {
-    RM_NORMAL ,
-    RM_HILIGHT,
-    RM_MASK
-  };
 
   //Render Cross sections (should be called acter BindAllVolumes)
   static void DrawCrssecNormal();
@@ -134,14 +111,12 @@ protected:
   static CRSSEC_ID PickCrssec(const CRSSEC_ID trgt_id,
     const EVec3f& ray_pos, const EVec3f& ray_dir, EVec3f& pos);
 
-  // ホイールで断面を動かす（ピックに成功したら動かして true を返す）
-  static bool WheelingCrssec(const EVec2i& p, short z_delta, OglForCLI* ogl);
+  // ホイール：断面をピックできたら動かして true、できなければカメラをズームして false を返す
+  static bool WheelingCrssecOrZoom(const EVec2i& p, short z_delta, OglForCLI* ogl);
 
   // マウスのドラッグ量 (dx, dy) から、カメラから見た物体の回転と平行移動を計算する
   static EMat3f CalcObjectRotationMatrixByMouseDrag(OglForCLI* ogl, int cursor_dx, int cursor_dy, float coef = 0.007f);
   static EVec3f CalcObjectTransVectorByMouseDrag   (OglForCLI* ogl, int cursor_dx, int cursor_dy, float coef = 0.1f);
-
-private:
 };
 
 
@@ -211,7 +186,6 @@ inline bool IsSKeyOn  ()   { return GetKeyState(0x53) < 0; }
 //inline bool IsZKeyOn  ()   { return GetKeyState(0x5A) < 0; }
 //inline bool IsTabKeyOn  (){ return GetKeyState( VK_TAB     ) < 0 ; }
 
-// Common functions for Mode*.cpp
 
 #endif
 

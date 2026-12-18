@@ -357,8 +357,7 @@ void ModeSegJointTracker::MouseWheel(
     short z_delta,
     OglForCLI *ogl)
 {
-  if(!WheelingCrssec(p, z_delta, ogl) )
-    ogl->ZoomCamera(z_delta * 0.1f);
+  WheelingCrssecOrZoom(p, z_delta, ogl);
   FormMain_RedrawMainPanel();
 }
 void ModeSegJointTracker::KeyDown(int nChar){}

@@ -344,8 +344,7 @@ void ModePlaceCps::MouseMove(const EVec2i& p, OglForCLI* ogl)
 
 void ModePlaceCps::MouseWheel(const EVec2i& p, short z_delta, OglForCLI* ogl)
 {
-  if (!WheelingCrssec(p, z_delta, ogl))
-    ogl->ZoomCamera(z_delta * 0.1f);
+  WheelingCrssecOrZoom(p, z_delta, ogl);
   FormMain_RedrawMainPanel();
 }
 
@@ -603,36 +602,3 @@ void ModePlaceCps::FitTemplateUsingCPs(bool modify_scale)
     }
   }
 }
-
-
-
-/*
-
-//Eigen solver test
-static void EigenSolverTest()
-{
-  EMat3f M;
-  M << 1, 2, 3,
-    2, -1, 5,
-    3, 5, 2;
-
-  Eigen::SelfAdjointEigenSolver<EMat3f> eigensolver(M);
-
-  if (eigensolver.info() == Eigen::Success)
-  {
-    EMat3f V = eigensolver.eigenvectors();
-    EVec3f d = eigensolver.eigenvalues();
-
-    EMat3f D;
-    D << d[0], 0, 0,
-      0, d[1], 0,
-      0, 0, d[2];
-
-    std::cout << "vis\n";
-    std::cout << V * V.transpose() << " -- \n\n"; //matrix (v0,v1,v2)
-    std::cout << V.transpose() * V << " -- \n\n"; //matrix (v0,v1,v2)
-    std::cout << V * D * V.transpose() << "\n\n";
-  }
-}
-
-*/

@@ -1,9 +1,9 @@
 #pragma unmanaged
-
 #include "ModeVisNormal.h"
 #include "OglForCLI.h"
 #include "ImageCore.h"
 #include "CrssecCore.h"
+#include <iostream>
 
 #pragma managed
 #include "FormMain.h"
@@ -15,17 +15,10 @@ using namespace RoiPainter4D;
 
 
 
-ModeVisNormal::~ModeVisNormal()
-{
-}
-
-
-
 ModeVisNormal::ModeVisNormal()
 {
   std::cout << "ModeVisNormal...\n";
-  m_bL = m_bR = m_bM = false;
-  m_b_draw_cutstroke = false;
+  m_b_draw_stroke = false;
   std::cout << "ModeVisNormal done\n";
 }
 
@@ -40,10 +33,8 @@ bool ModeVisNormal::CanEndMode()
 
 void ModeVisNormal::StartMode()
 {
-  std::cout << "ModeVisNormal...startMode----------\n";
   m_bL = m_bR = m_bM = false;
   FormVisNorm_Show();
-  std::cout << "ModeVisNormal...startMode DONE-----\n";
 }
 
 
@@ -52,10 +43,10 @@ void ModeVisNormal::LBtnDown(const EVec2i &p, OglForCLI *ogl)
 {
   m_bL = true;
 
-  if (IsCtrlKeyOn() )
+  if (IsCtrlKeyOn())
   {
     m_stroke.clear();
-    m_b_draw_cutstroke = true;
+    m_b_draw_stroke = true;
   }
   else
   {
@@ -67,13 +58,13 @@ void ModeVisNormal::LBtnDown(const EVec2i &p, OglForCLI *ogl)
 
 void ModeVisNormal::LBtnUp(const EVec2i &p, OglForCLI *ogl)
 {
-  if (m_b_draw_cutstroke)
+  if (m_b_draw_stroke)
   {
     EVec3f cuboid = ImageCore::GetCuboid();
     CrssecCore::GenerateCurvedCrssec(cuboid, ogl->GetCamPos(), m_stroke);
   }
 
-  m_b_draw_cutstroke = false;
+  m_b_draw_stroke = false;
   m_bL = false;
   ogl->BtnUp();
   FormMain_RedrawMainPanel();
@@ -115,24 +106,20 @@ void ModeVisNormal::MBtnUp(const EVec2i &p, OglForCLI *ogl)
 
 
 
-void ModeVisNormal::LBtnDclk(const EVec2i &p, OglForCLI *ogl) {}
-void ModeVisNormal::RBtnDclk(const EVec2i &p, OglForCLI *ogl) {}
-void ModeVisNormal::MBtnDclk(const EVec2i &p, OglForCLI *ogl) {}
-
 void ModeVisNormal::MouseMove(const EVec2i &p, OglForCLI *ogl)
 {
   EVec3f ray_pos, ray_dir, pos;
   ogl->GetCursorRay(p, ray_pos, ray_dir);
-  CRSSEC_ID id = PickCrssec( ray_pos, ray_dir, pos);
+  CRSSEC_ID id = PickCrssec(ray_pos, ray_dir, pos);
 
-  if(id != CRSSEC_NON)
+  if (id != CRSSEC_NON)
   {
     int frame_idx = FormVisParam_getframeI();
     short v = ImageCore::GetVoxelValue(frame_idx, pos);
     FormVisNorm_setVoxelVis(v);
   }
 
-  if ( m_b_draw_cutstroke )
+  if (m_b_draw_stroke)
   {
     m_stroke.push_back(ray_pos + 0.1f * ray_dir);
     FormMain_RedrawMainPanel();
@@ -148,31 +135,25 @@ void ModeVisNormal::MouseMove(const EVec2i &p, OglForCLI *ogl)
 
 void ModeVisNormal::MouseWheel(const EVec2i &p, short z_delta, OglForCLI *ogl)
 {
-  if(!WheelingCrssec(p, z_delta, ogl) )
-  {
-    ogl->ZoomCamera(z_delta * 0.1f);
-  }
+  WheelingCrssecOrZoom(p, z_delta, ogl);
   FormMain_RedrawMainPanel();
 }
 
 
 
-void ModeVisNormal::KeyDown(int nChar) {}
-void ModeVisNormal::KeyUp(int nChar) {}
-
-void ModeVisNormal::DrawScene(const EVec3f &cam_pos, const EVec3f &cam_cnt)
+void ModeVisNormal::DrawScene(const EVec3f &cam_pos, const EVec3f &cam_center)
 {
   BindAllVolumes();
   DrawCrssecNormal();
 
-  if ( m_b_draw_cutstroke )
+  if (m_b_draw_stroke)
   {
-    DrawPolyLine( EVec3f(1,1,0), 3, m_stroke, false);
+    DrawPolyLine(EVec3f(1, 1, 0), 3, m_stroke);
   }
 
-  if ( FormVisParam_bRendVol() )
+  if (FormVisParam_bRendVol())
   {
-    DrawVolumeNormal(cam_pos, cam_cnt);
+    DrawVolumeNormal(cam_pos, cam_center);
   }
 }
 

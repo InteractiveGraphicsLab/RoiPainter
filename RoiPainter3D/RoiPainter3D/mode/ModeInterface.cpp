@@ -205,9 +205,9 @@ CRSSEC_ID ModeInterface::PickCrssec(const EVec3f& ray_pos, const EVec3f& ray_dir
 
 
 
-//pickingに成功したら そのcross sectionを動かして trueを返す
-//失敗したらfalseを返す
-bool ModeInterface::WheelingCrssec(const EVec2i& p, short z_delta, OglForCLI* ogl)
+// 断面をピックできたら断面を動かして true を返す
+// できなかったらカメラをズームして false を返す
+bool ModeInterface::WheelingCrssecOrZoom(const EVec2i& p, short z_delta, OglForCLI* ogl)
 {
   EVec3f ray_pos, ray_dir, pos;
   ogl->GetCursorRay(p, ray_pos, ray_dir);
@@ -216,6 +216,9 @@ bool ModeInterface::WheelingCrssec(const EVec2i& p, short z_delta, OglForCLI* og
   EVec3i reso = ImageCore::GetResolution();
   EVec3f pitch = ImageCore::GetPitch();
 
-  if (id != CRSSEC_NON) CrssecCore::MoveCrssec(reso, pitch, id, (IsAltKeyOn()) ? 3 * z_delta : z_delta);
+  if (id != CRSSEC_NON) 
+    CrssecCore::MoveCrssec(reso, pitch, id, (IsAltKeyOn()) ? 3 * z_delta : z_delta);
+  else  
+    ogl->ZoomCamera(z_delta * 0.1f);
   return id != CRSSEC_NON;
 }

@@ -93,8 +93,8 @@ protected:
   static CRSSEC_ID PickCrssec(const EVec3f& ray_pos, const EVec3f& ray_dir, EVec3f& pos);
   static CRSSEC_ID PickCrssec(const CRSSEC_ID trgt_id, const EVec3f& ray_pos, const EVec3f& ray_dir, EVec3f& pos);
 
-  // ホイールで断面を動かす（ピックに成功したら動かして true を返す）
-  static bool WheelingCrssec(const EVec2i& p, short z_delta, OglForCLI* ogl);
+  // ホイール：断面をピックできたら動かして true、できなければカメラをズームして false を返す
+  static bool WheelingCrssecOrZoom(const EVec2i& p, short z_delta, OglForCLI* ogl);
 };
 
 

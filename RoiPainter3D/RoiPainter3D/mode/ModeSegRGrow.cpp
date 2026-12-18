@@ -199,10 +199,7 @@ void ModeSegRGrow::MouseMove(const EVec2i &p, OglForCLI *ogl)
 
 void ModeSegRGrow::MouseWheel(const EVec2i &p, short z_delta, OglForCLI *ogl)
 {
-  if( !WheelingCrssec(p, z_delta, ogl ) )
-  {
-    ogl->ZoomCamera(z_delta * 0.1f);
-  }
+  WheelingCrssecOrZoom(p, z_delta, ogl);
   RedrawScene();
 }
 

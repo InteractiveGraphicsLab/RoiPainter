@@ -223,8 +223,7 @@ void ModeRefStrokeTrim::MouseMove(const EVec2i &p, OglForCLI *ogl)
 
 void ModeRefStrokeTrim::MouseWheel(const EVec2i &p, short z_delta,  OglForCLI *ogl)
 {
-  bool wheeling = WheelingCrssec ( p, z_delta, ogl);
-  if (!wheeling ) ogl->ZoomCamera(z_delta * 0.1f);
+  WheelingCrssecOrZoom(p, z_delta, ogl);
   FormMain_RedrawMainPanel();
 }
 

@@ -410,9 +410,9 @@ void ModeSegLocalRGrow::MouseWheel(const EVec2i &p, short z_delta, OglForCLI *og
     SelectSeed_RunInterpolation();
     FormSegLocalRGrow_UpdateSeedSelection();
   }
-  else if(!WheelingCrssec(p, z_delta, ogl) )
+  else
   {
-    ogl->ZoomCamera(z_delta * 0.1f);
+    WheelingCrssecOrZoom(p, z_delta, ogl);
   }
 
   FormMain_RedrawMainPanel();
