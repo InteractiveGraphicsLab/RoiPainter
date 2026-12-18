@@ -8,15 +8,6 @@ using namespace System;
 
 
 
-static std::string n_getFileName(const std::string &filePath) {
-  int path_i = (int)filePath.find_last_of("\\") + 1;
-  int ext_i  = (int)filePath.find_last_of(".");
-
-  return filePath.substr(path_i, ext_i - path_i);
-}
-
-
-
 // 文字列（ファイル名または日時）と行番号の組を、文字列の自然順で比べる
 static bool LessByNaturalOrder(const std::pair<std::string, int>& a, const std::pair<std::string, int>& b)
 {

@@ -331,15 +331,15 @@ void ModeSegRGrow::RunThresholding_AllFrame(const short minv, const short maxv)
 void ModeSegRGrow::RunThresholding_OneFrame(const short minv, const short maxv, const int frameI)
 {
   const int   num_frames = ImageCore::GetInst()->GetNumFrames();
-  const int   num_voxels = ImageCore::GetInst()->GetNumVoxels();
-  const short *img3d     = ImageCore::GetInst()->m_img4d[frameI];
-  byte* flg3d            = ImageCore::GetInst()->m_flg4d[frameI];
-
   if (frameI < 0 || num_frames <= frameI)
   {
     std::cout << "strange input!\n";
     return;
   }
+
+  const int   num_voxels = ImageCore::GetInst()->GetNumVoxels();
+  const short *img3d     = ImageCore::GetInst()->m_img4d[frameI];
+  byte* flg3d            = ImageCore::GetInst()->m_flg4d[frameI];
 
   for (int i = 0; i < num_voxels; ++i) if (flg3d[i] != 0)
   {
@@ -430,15 +430,15 @@ void ModeSegRGrow::RunRegionGrow3D_OneFrame(const short minv, const short maxv, 
   int W, H, D, WH, WHD;
   std::tie(W,H,D,WH,WHD) = ImageCore::GetInst()->GetResolution5();
   const int num_frames   = ImageCore::GetInst()->GetNumFrames();
-  const int num_voxels   = ImageCore::GetInst()->GetNumVoxels();
-  const short *img3d = ImageCore::GetInst()->m_img4d[frameI];
-  byte        *flg3d = ImageCore::GetInst()->m_flg4d[frameI];
-
   if (frameI < 0 || num_frames <= frameI)
   {
     std::cout << "strange input!\n";
     return;
   }
+
+  const int num_voxels   = ImageCore::GetInst()->GetNumVoxels();
+  const short *img3d = ImageCore::GetInst()->m_img4d[frameI];
+  byte        *flg3d = ImageCore::GetInst()->m_flg4d[frameI];
 
   //volFlg : 0:never change, 1:back, 255:fore
   for (int i = 0; i < WHD; ++i)

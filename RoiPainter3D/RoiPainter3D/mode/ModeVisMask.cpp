@@ -20,6 +20,7 @@ ModeVisMask::ModeVisMask()
 {
   std::cout << "ModeVisMask const...----------------------\n";
   m_bL = m_bR = m_bM = false;
+  m_bDrawStr = false;
   std::cout << "ModeVisMask DONE -------------------------\n";
 }
 

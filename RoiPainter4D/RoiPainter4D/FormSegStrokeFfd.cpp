@@ -127,24 +127,21 @@ System::Void FormSegStrokeFfd::m_btn_finish_segmentation_Click(System::Object^ s
 
 std::string FormSegStrokeFfd::GetAlpha()
 {
-  IntPtr mptr = Marshal::StringToHGlobalAnsi(m_textbox_alpha->Text);
-  return static_cast<const char*>(mptr.ToPointer());
+  return ToStdString(m_textbox_alpha->Text);
 }
 
 
 
 std::string FormSegStrokeFfd::GetBeta()
 {
-  IntPtr mptr = Marshal::StringToHGlobalAnsi(m_textbox_beta->Text);
-  return static_cast<const char*>(mptr.ToPointer());
+  return ToStdString(m_textbox_beta->Text);
 }
 
 
 
 std::string FormSegStrokeFfd::GetGamma()
 {
-  IntPtr mptr = Marshal::StringToHGlobalAnsi(m_textbox_gamma->Text);
-  return static_cast<const char*>(mptr.ToPointer());
+  return ToStdString(m_textbox_gamma->Text);
 }
 
 

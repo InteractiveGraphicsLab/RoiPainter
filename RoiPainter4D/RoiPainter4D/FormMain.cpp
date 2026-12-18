@@ -622,16 +622,15 @@ System::Void FormMain::file_dcm2D_Click
   System::EventArgs^  e
 )
 {
-  FolderBrowserDialog^ dlg = gcnew FolderBrowserDialog();
-  dlg->Description = "『dicom slice画像の入ったフォルダ』が複数入ったフォルダを選択してください";
-  if (dlg->ShowDialog() == System::Windows::Forms::DialogResult::Cancel) return;
+  std::string folder;
+  if (!ShowFolderDlg(folder, "『dicom slice画像の入ったフォルダ』が複数入ったフォルダを選択してください")) return;
 
   //1. extract file paths
   std::vector<std::vector<std::string>> fnamesInDirs;
 
   // フレームのフォルダを自然順に並べ、ユーザに順番を確認してもらう
   std::vector<std::string> dir_names;
-  for each (String^ d in Directory::GetDirectories(dlg->SelectedPath))
+  for each (String^ d in Directory::GetDirectories(gcnew String(folder.c_str())))
   {
     dir_names.push_back(ToStdString(d));
   }
@@ -831,7 +830,7 @@ System::Void FormMain::exportMaskEigenvaluecsvToolStripMenuItem_Click(System::Ob
   // save csv
   std::string fpath;
 
-  if (!ShowSaveFileDlg("csv (*.csv;)|*.csv;", fpath, "save centroid")) return;
+  if (!ShowSaveFileDlg("csv (*.csv;)|*.csv;", fpath, "save eigenvalues of mask")) return;
 
   ImageCore::GetInst()->ExportMaskEigenvalue(fpath);
 }

@@ -424,7 +424,7 @@ namespace RoiPainter4D {
       this->transLabel->Name = L"transLabel";
       this->transLabel->Size = System::Drawing::Size(48, 17);
       this->transLabel->TabIndex = 32;
-      this->transLabel->Text = L"Opacify";
+      this->transLabel->Text = L"Opacity";
       //
       // sliceLabel
       //
