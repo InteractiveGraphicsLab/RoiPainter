@@ -322,7 +322,7 @@ bool ModeSegLocalRGrow::PickCrssecToaddCP(
 {
   EVec3f pos;
 
-  if ( PickCrssec(ray_pos, ray_dir, &pos) != CRSSEC_NON)
+  if ( PickCrssec(ray_pos, ray_dir, pos) != CRSSEC_NON)
   {
     if ( m_activeseed_idx  == -1 )
     {
@@ -513,7 +513,7 @@ EVec2i ModeSegLocalRGrow::PickSeedCP(const EVec3f &ray_pos, const EVec3f &ray_di
   //cross sectionの後ろは触らない
   float max_depth = FLT_MAX;
   EVec3f pos;
-  if ( PickCrssec(ray_pos, ray_dir, &pos) != CRSSEC_NON)
+  if ( PickCrssec(ray_pos, ray_dir, pos) != CRSSEC_NON)
   {
     max_depth = (pos - ray_pos).norm();
   }
@@ -545,7 +545,7 @@ bool ModeSegLocalRGrow::PickActiveSeed(const EVec3f &ray_pos, const EVec3f &ray_
   //cross sectionの後ろは触らない
   float max_depth = FLT_MAX;
   EVec3f crssec_pos;
-  if ( PickCrssec(ray_pos, ray_dir, &crssec_pos) != CRSSEC_NON)
+  if ( PickCrssec(ray_pos, ray_dir, crssec_pos) != CRSSEC_NON)
   {
     max_depth = (crssec_pos - ray_pos).norm();
   }
@@ -599,7 +599,7 @@ void ModeSegLocalRGrow::MouseMove(const EVec2i &p, OglForCLI *ogl)
   }
   else if ( m_drag_seedcp_id[0] != -1 )
   {
-    if ( PickCrssec( ray_pos, ray_dir, &pos) != CRSSEC_NON )
+    if ( PickCrssec( ray_pos, ray_dir, pos) != CRSSEC_NON )
     {
       m_seeds[ m_drag_seedcp_id[0] ].m_cps[ m_drag_seedcp_id[1] ] = pos;
     }
@@ -623,7 +623,7 @@ void ModeSegLocalRGrow::MouseWheel(const EVec2i &p, short z_delta, OglForCLI *og
   ogl->GetCursorRay( p, ray_pos, ray_dir);
 
   bool pickseed   = PickActiveSeed(ray_pos, ray_dir , seedpos    );
-  bool pickcrssec = PickCrssec    (ray_pos, ray_dir, &crssecpos );
+  bool pickcrssec = PickCrssec    (ray_pos, ray_dir, crssecpos );
   if ( pickseed && pickcrssec)
   {
     //手前を採用

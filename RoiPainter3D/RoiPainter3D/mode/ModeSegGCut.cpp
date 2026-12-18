@@ -293,7 +293,7 @@ void ModeSegGCut::MouseMove(const EVec2i &p, OglForCLI *ogl)
   {
     //paint control points
     EVec3f pos;
-    if ( PickCrssec( ray_pos, ray_dir, &pos) != CRSSEC_NON )
+    if ( PickCrssec( ray_pos, ray_dir, pos) != CRSSEC_NON )
     {
       std::vector<EVec3f> &cps =  m_bL ? m_cps_fore : m_cps_back;
 

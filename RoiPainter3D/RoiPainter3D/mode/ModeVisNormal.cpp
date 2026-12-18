@@ -126,7 +126,7 @@ void ModeVisNormal::MouseMove(const EVec2i &p, OglForCLI *ogl)
   EVec3f rayP, rayD, pos;
   ogl->GetCursorRay(p, rayP, rayD);
 
-  CRSSEC_ID id = PickCrssec( rayP, rayD, &pos);
+  CRSSEC_ID id = PickCrssec( rayP, rayD, pos);
   if(id != CRSSEC_NON){
     short v = ImageCore::GetInst()->GetVoxelValue(pos);
     FormVisNorm_setVoxelVis(v);

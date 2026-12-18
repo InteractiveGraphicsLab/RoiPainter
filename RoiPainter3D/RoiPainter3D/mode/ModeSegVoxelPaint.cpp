@@ -164,7 +164,7 @@ void ModeSegVoxelPaint::LBtnDown( const EVec2i &p, OglForCLI *ogl)
       m_b_lassomode  = false;
       EVec3f rayP, rayD, pos;
       ogl->GetCursorRay(p, rayP, rayD);
-      m_trgt_crssecid = PickCrssec(rayP, rayD, &pos);
+      m_trgt_crssecid = PickCrssec(rayP, rayD, pos);
 
       if(m_trgt_crssecid != CRSSEC_NON) m_b_lassomode = true;
     }
@@ -194,7 +194,7 @@ void ModeSegVoxelPaint::RBtnDown(const EVec2i &p, OglForCLI *ogl)
       m_b_lassomode  = true;
       EVec3f rayP, rayD, pos;
       ogl->GetCursorRay(p, rayP, rayD);
-      m_trgt_crssecid = PickCrssec(rayP, rayD, &pos);
+      m_trgt_crssecid = PickCrssec(rayP, rayD, pos);
 
       if(m_trgt_crssecid != CRSSEC_NON) m_b_lassomode = true;
     }
@@ -295,7 +295,7 @@ void ModeSegVoxelPaint::MouseMove(const EVec2i &p, OglForCLI *ogl)
 
   if ( m_b_paintmode )
   {
-    if ( PickCrssec(ray_pos, ray_dir, &pos) == CRSSEC_NON) return;
+    if ( PickCrssec(ray_pos, ray_dir, pos) == CRSSEC_NON) return;
     EVec4i vi = ImageCore::GetInst()->GetVoxelIndex4i(pos);
 
     if( m_bL && vFlg[vi[3]] == 1 ) m_paint_voxels.push_back( vi );
@@ -303,7 +303,7 @@ void ModeSegVoxelPaint::MouseMove(const EVec2i &p, OglForCLI *ogl)
   }
   else if (m_b_lassomode)
   {
-    if ( PickCrssec( m_trgt_crssecid, ray_pos, ray_dir, &pos) != CRSSEC_NON){
+    if ( PickCrssec( m_trgt_crssecid, ray_pos, ray_dir, pos) != CRSSEC_NON){
       m_lasso.push_back(pos);
     }
   }

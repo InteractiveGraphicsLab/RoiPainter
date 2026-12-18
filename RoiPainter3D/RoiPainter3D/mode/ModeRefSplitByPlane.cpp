@@ -171,7 +171,7 @@ void ModeRefSplitByPlane::LBtnDclk(const EVec2i& p, OglForCLI* ogl)
   }
 
   EVec3f pos;
-  if (PickCrssec(ray_pos, ray_dir, &pos) != CRSSEC_NON)
+  if (PickCrssec(ray_pos, ray_dir, pos) != CRSSEC_NON)
   {
     m_cps.push_back(pos);
     RedrawScene();
@@ -275,7 +275,7 @@ void ModeRefSplitByPlane::MouseMove(const EVec2i& p, OglForCLI* ogl)
   else if (m_drag_cpid != -1)
   {
     EVec3f p;
-    if (PickCrssec(ray_p, ray_d, &p) != CRSSEC_NON)
+    if (PickCrssec(ray_p, ray_d, p) != CRSSEC_NON)
       m_cps[m_drag_cpid] = p;
   }
   else

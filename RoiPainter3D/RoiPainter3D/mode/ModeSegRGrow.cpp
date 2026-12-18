@@ -156,7 +156,7 @@ void ModeSegRGrow::LBtnDclk(const EVec2i &p, OglForCLI *ogl)
   }
 
   EVec3f pos;
-  if (PickCrssec(ray_pos, ray_dir, &pos) != CRSSEC_NON)
+  if (PickCrssec(ray_pos, ray_dir, pos) != CRSSEC_NON)
   {
     m_cps.push_back( pos );
     RedrawScene();
@@ -184,7 +184,7 @@ void ModeSegRGrow::MouseMove(const EVec2i &p, OglForCLI *ogl)
   }
   else if ( m_drag_cp_id != -1)
   {
-    CRSSEC_ID id = PickCrssec(ray_pos, ray_dir, &pos);
+    CRSSEC_ID id = PickCrssec(ray_pos, ray_dir, pos);
     if (id != CRSSEC_NON) m_cps[m_drag_cp_id] = pos;
   }
   else

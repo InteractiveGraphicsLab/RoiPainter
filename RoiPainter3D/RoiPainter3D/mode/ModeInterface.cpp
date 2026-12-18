@@ -171,40 +171,41 @@ void ModeInterface::DrawVolumeLRG(
 
 
 
-CRSSEC_ID ModeInterface::PickCrssec(const CRSSEC_ID trgt_id, const EVec3f& ray_pos, const EVec3f& ray_dir, EVec3f* pos)
+CRSSEC_ID ModeInterface::PickCrssec(
+  const CRSSEC_ID trgt_id,
+  const EVec3f& ray_pos,
+  const EVec3f& ray_dir,
+  EVec3f& pos)
 {
   const EVec3f cuboid = ImageCore::GetInst()->GetCuboid();
-  const EVec3i reso = ImageCore::GetInst()->GetResolution();
-  const EVec3f pitch = ImageCore::GetInst()->GetPitch();
 
-  if (trgt_id == CRSSEC_XY) return CrssecCore::PickCrssec(true, false, false, false, cuboid, ray_pos, ray_dir, *pos);
-  if (trgt_id == CRSSEC_YZ) return CrssecCore::PickCrssec(false, true, false, false, cuboid, ray_pos, ray_dir, *pos);
-  if (trgt_id == CRSSEC_ZX) return CrssecCore::PickCrssec(false, false, true, false, cuboid, ray_pos, ray_dir, *pos);
-  if (trgt_id == CRSSEC_CURVE) return CrssecCore::PickCrssec(false, false, false, true, cuboid, ray_pos, ray_dir, *pos);
-  return CRSSEC_NON;
+  bool b_xy = false, b_yz = false, b_zx = false, b_curve = false;
+  if      (trgt_id == CRSSEC_XY   ) b_xy    = true;
+  else if (trgt_id == CRSSEC_YZ   ) b_yz    = true;
+  else if (trgt_id == CRSSEC_ZX   ) b_zx    = true;
+  else if (trgt_id == CRSSEC_CURVE) b_curve = true;
+  else return CRSSEC_NON;
+
+  return CrssecCore::PickCrssec(b_xy, b_yz, b_zx, b_curve, cuboid, ray_pos, ray_dir, pos);
 }
 
 
 
-CRSSEC_ID ModeInterface::PickCrssec(const EVec3f& ray_pos, const EVec3f& ray_dir, EVec3f* pos)
+CRSSEC_ID ModeInterface::PickCrssec(const EVec3f& ray_pos, const EVec3f& ray_dir, EVec3f& pos)
 {
   const EVec3f cuboid = ImageCore::GetInst()->GetCuboid();
-  const EVec3i reso = ImageCore::GetInst()->GetResolution();
-  const EVec3f pitch = ImageCore::GetInst()->GetPitch();
   const bool   b_xy = FormVisParam_bPlaneXY();
   const bool   b_yz = FormVisParam_bPlaneYZ();
   const bool   b_zx = FormVisParam_bPlaneZX();
-  return CrssecCore::PickCrssec(b_xy, b_yz, b_zx, true, cuboid, ray_pos, ray_dir, *pos);
+  return CrssecCore::PickCrssec(b_xy, b_yz, b_zx, true, cuboid, ray_pos, ray_dir, pos);
 }
 
 
 
-CRSSEC_ID ModeInterface::PickCrssec(const EVec3f& ray_pos, const EVec3f& ray_dir, EVec3f* pos, const bool b_xy, const bool b_yz, const bool b_zx)
+CRSSEC_ID ModeInterface::PickCrssec(const EVec3f& ray_pos, const EVec3f& ray_dir, const bool b_xy, const bool b_yz, const bool b_zx, EVec3f& pos)
 {
   const EVec3f cuboid = ImageCore::GetInst()->GetCuboid();
-  const EVec3i reso = ImageCore::GetInst()->GetResolution();
-  const EVec3f pitch = ImageCore::GetInst()->GetPitch();
-  return CrssecCore::PickCrssec(b_xy, b_yz, b_zx, true, cuboid, ray_pos, ray_dir, *pos);
+  return CrssecCore::PickCrssec(b_xy, b_yz, b_zx, true, cuboid, ray_pos, ray_dir, pos);
 }
 
 
@@ -215,7 +216,7 @@ bool ModeInterface::WheelingCrssec(const EVec2i& p, short z_delta, OglForCLI* og
 {
   EVec3f ray_pos, ray_dir, pos;
   ogl->GetCursorRay(p, ray_pos, ray_dir);
-  CRSSEC_ID id = PickCrssec(ray_pos, ray_dir, &pos);
+  CRSSEC_ID id = PickCrssec(ray_pos, ray_dir, pos);
 
   EVec3i reso = ImageCore::GetInst()->GetResolution();
   EVec3f pitch = ImageCore::GetInst()->GetPitch();

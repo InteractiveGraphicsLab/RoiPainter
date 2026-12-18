@@ -253,7 +253,7 @@ void ModeSegParallelWires::LBtnDown  (const EVec2i &p, OglForCLI *ogl)
     {
       m_draging_cpid << wireidx, pidx;
     }
-    else if ( PickCrssec( crssecid, rayp, rayd, &pos ) != CRSSEC_NON )
+    else if ( PickCrssec( crssecid, rayp, rayd, pos ) != CRSSEC_NON )
     {
       int idx = wires[ wireidx ].AddCP( pos );
       m_draging_cpid << wireidx, idx;
@@ -372,7 +372,7 @@ void ModeSegParallelWires::MouseMove (const EVec2i &p, OglForCLI *ogl)
     EVec3f rayp, rayd, pos;
     ogl->GetCursorRay( p, rayp, rayd);
 
-    if ( PickCrssec( crssec_id, rayp, rayd, &pos ) != CRSSEC_NON )
+    if ( PickCrssec( crssec_id, rayp, rayd, pos ) != CRSSEC_NON )
     {
       wires[ m_draging_cpid[0] ].MoveCP( m_draging_cpid[1], pos );
     }
@@ -398,7 +398,7 @@ void ModeSegParallelWires::MouseWheel(
   const bool b_xy = FormVisParam_bPlaneXY() || FormParallelWires_bPlaneXY();
   const bool b_yz = FormVisParam_bPlaneYZ() || FormParallelWires_bPlaneYZ();
   const bool b_zx = FormVisParam_bPlaneZX() || FormParallelWires_bPlaneZX();
-  CRSSEC_ID trgt_id = PickCrssec(ray_pos, ray_dir, &pos, b_xy, b_yz, b_zx);
+  CRSSEC_ID trgt_id = PickCrssec(ray_pos, ray_dir, b_xy, b_yz, b_zx, pos);
 
   int W,H,D;
   std::tie(W,H,D) = ImageCore::GetInst()->GetResolution3();

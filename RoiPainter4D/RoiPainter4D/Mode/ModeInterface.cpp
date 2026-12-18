@@ -176,15 +176,15 @@ CRSSEC_ID ModeInterface::PickCrssec(
   const EVec3f& ray_dir,
   EVec3f& pos)
 {
-  const EVec3f c = ImageCore::GetInst()->GetCuboidF();
+  const EVec3f cuboid = ImageCore::GetInst()->GetCuboidF();
 
-  bool bxy = false, byz = false, bzx = false;
-  if (trgt_id == CRSSEC_XY) bxy = true;
-  else if (trgt_id == CRSSEC_YZ) byz = true;
-  else if (trgt_id == CRSSEC_ZX) bzx = true;
+  bool b_xy = false, b_yz = false, b_zx = false;
+  if      (trgt_id == CRSSEC_XY) b_xy = true;
+  else if (trgt_id == CRSSEC_YZ) b_yz = true;
+  else if (trgt_id == CRSSEC_ZX) b_zx = true;
   else return CRSSEC_NON;
 
-  return CrssecCore::PickCrssec(bxy, byz, bzx, false, c, ray_pos, ray_dir, pos);
+  return CrssecCore::PickCrssec(b_xy, b_yz, b_zx, false, cuboid, ray_pos, ray_dir, pos);
 }
 
 
