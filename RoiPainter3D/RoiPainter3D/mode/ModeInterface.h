@@ -91,7 +91,6 @@ protected:
 
   // 断面のピック
   static CRSSEC_ID PickCrssec(const EVec3f& ray_pos, const EVec3f& ray_dir, EVec3f& pos);
-  static CRSSEC_ID PickCrssec(const EVec3f& ray_pos, const EVec3f& ray_dir, const bool b_xy, const bool b_yz, const bool b_zx, EVec3f& pos);
   static CRSSEC_ID PickCrssec(const CRSSEC_ID trgt_id, const EVec3f& ray_pos, const EVec3f& ray_dir, EVec3f& pos);
 
   // ホイールで断面を動かす（ピックに成功したら動かして true を返す）

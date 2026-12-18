@@ -81,13 +81,13 @@ void ModeRefStrokeTrim::StartMode()
     ImageCore::GetInst()->GetActiveMaskID());
 
   if( m_trgt_maskid < 0 ){
-    ModeCore::GetInst()->ModeSwitch(MODE_VIS_NORMAL);
+    ModeCore::ModeSwitch(MODE_VIS_NORMAL);
     return;
   }
 
   if( m_trgt_maskid == 0  ){
     ShowMsgDlg_OK("Cant modify mask ID = 0", "message");
-    ModeCore::GetInst()->ModeSwitch(MODE_VIS_NORMAL);
+    ModeCore::ModeSwitch(MODE_VIS_NORMAL);
     return;
   }
 
@@ -125,7 +125,7 @@ void ModeRefStrokeTrim::cancelSegmentation()
   if( m_undo_vol ) delete[] m_undo_vol;
   m_undo_vol = 0;
 
-  ModeCore::GetInst()->ModeSwitch( MODE_VIS_MASK );
+  ModeCore::ModeSwitch( MODE_VIS_MASK );
   RedrawScene();
 }
 
@@ -165,7 +165,7 @@ void ModeRefStrokeTrim::finishSegmentation()
   if( m_undo_vol ) delete[] m_undo_vol;
   m_undo_vol = 0;
 
-  ModeCore::GetInst()->ModeSwitch( MODE_VIS_MASK );
+  ModeCore::ModeSwitch( MODE_VIS_MASK );
   RedrawScene();
 }
 

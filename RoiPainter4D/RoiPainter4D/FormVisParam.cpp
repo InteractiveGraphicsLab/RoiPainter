@@ -316,13 +316,13 @@ void FormVisParam::ChangeFrameI(int ofst)
     timeLabel->Text = timeSlider->Value.ToString();
   }
   //TODO 本来は ModeCore経由で通知したい(大幅なrefactoringが必用)
-  if (ModeCore::GetInst()->GetCurrentModeId() == MODE_REF_CURVEDEFORM)
+  if (ModeCore::GetCurrentModeId() == MODE_REF_CURVEDEFORM)
     ModeRefCurveDeform::GetInst()->OnFrameChanged(timeSlider->Value);
 
-  if ( ModeCore::GetInst()->GetCurrentModeId() == MODE_SEG_LCLRGROW )
+  if ( ModeCore::GetCurrentModeId() == MODE_SEG_LCLRGROW )
     FormSegLocalRGrow_FrameIdxChanged();
 
-  else if ( ModeCore::GetInst()->GetCurrentModeId() == MODE_SEG_SWALLOW)
+  else if ( ModeCore::GetCurrentModeId() == MODE_SEG_SWALLOW)
   {
     FormSegSwallowOrgans_FitCrssecToSelectedCageVtx();
     FormSegSwallowTimeline_RedrawPanel();

@@ -110,7 +110,7 @@ void ModeSegStrokeFfd::FinishSegmentation()
   }
 
   ImageCore::GetInst()->SetForegroundAsNewMask();
-  ModeCore::GetInst()->ModeSwitch(MODE_VIS_MASK);
+  ModeCore::ModeSwitch(MODE_VIS_MASK);
   FormMain_RedrawMainPanel();
   b_in_FinishAndStore = false;
 }

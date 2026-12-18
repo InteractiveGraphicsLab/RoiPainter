@@ -61,14 +61,14 @@ void ModeRefSplitByPlane::StartMode()
 
   if (m_trgt_maskid < 0)
   {
-    ModeCore::GetInst()->ModeSwitch(MODE_VIS_NORMAL);
+    ModeCore::ModeSwitch(MODE_VIS_NORMAL);
     return;
   }
 
   if (m_trgt_maskid == 0)
   {
     ShowMsgDlg_OK("Cant modify mask ID = 0", "message");
-    ModeCore::GetInst()->ModeSwitch(MODE_VIS_NORMAL);
+    ModeCore::ModeSwitch(MODE_VIS_NORMAL);
     return;
   }
 
@@ -97,7 +97,7 @@ void ModeRefSplitByPlane::StartMode()
 
 void ModeRefSplitByPlane::cancelSegmentation()
 {
-  ModeCore::GetInst()->ModeSwitch(MODE_VIS_MASK);
+  ModeCore::ModeSwitch(MODE_VIS_MASK);
   RedrawScene();
 }
 
@@ -129,7 +129,7 @@ void ModeRefSplitByPlane::finishSegmentation()
   m_is_updated = false;
   ImageCore::GetInst()->m_vol_mask.SetUpdated();
   ImageCore::GetInst()->m_vol_flag.SetUpdated();
-  ModeCore ::GetInst()->ModeSwitch(MODE_VIS_MASK);
+  ModeCore::ModeSwitch(MODE_VIS_MASK);
   RedrawScene();
 }
 

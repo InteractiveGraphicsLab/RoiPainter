@@ -55,11 +55,11 @@ void ModeSegVoxelPaint::StartMode()
   m_b_lassomode = false;
   m_b_paintmode = false;
 
-  if( ModeCore::GetInst()->GetCurrentModeId() == MODE_SEG_VOXPAINT)
+  if( ModeCore::GetCurrentModeId() == MODE_SEG_VOXPAINT)
   {
     ImageCore::GetInst()->InitializeVolFlgByLockedMask();
   }
-  else if( ModeCore::GetInst()->GetCurrentModeId() == MODE_REF_VOXPAINT )
+  else if( ModeCore::GetCurrentModeId() == MODE_REF_VOXPAINT )
   {
     //REFINEMENT mode
     m_b_refinementmode = true;
@@ -69,13 +69,13 @@ void ModeSegVoxelPaint::StartMode()
 
     if( m_refine_maskid  == -1)
     {
-      ModeCore::GetInst()->ModeSwitch(MODE_VIS_MASK);
+      ModeCore::ModeSwitch(MODE_VIS_MASK);
       return;
     }
     if( m_refine_maskid  == 0 )
     {
       ShowMsgDlg_OK("MASK_id = 0 is not editable here ", "message");
-      ModeCore::GetInst()->ModeSwitch(MODE_VIS_MASK);
+      ModeCore::ModeSwitch(MODE_VIS_MASK);
       return;
     }
 
@@ -84,7 +84,7 @@ void ModeSegVoxelPaint::StartMode()
   else
   {
     //never comes here
-    ModeCore::GetInst()->ModeSwitch( MODE_VIS_NORMAL );
+    ModeCore::ModeSwitch( MODE_VIS_NORMAL );
     return;
   }
 
@@ -116,7 +116,7 @@ void ModeSegVoxelPaint::FinishSegmentation()
       }
     }
     ImageCore::GetInst()->m_vol_mask.SetUpdated();
-    ModeCore::GetInst()->ModeSwitch( MODE_VIS_MASK );
+    ModeCore::ModeSwitch( MODE_VIS_MASK );
   }
   else
   {
@@ -127,7 +127,7 @@ void ModeSegVoxelPaint::FinishSegmentation()
       return;
     }
     ImageCore::GetInst()->SetForegroundAsNewMask();
-    ModeCore::GetInst()->ModeSwitch( MODE_VIS_MASK );
+    ModeCore::ModeSwitch( MODE_VIS_MASK );
   }
 }
 
@@ -135,7 +135,7 @@ void ModeSegVoxelPaint::FinishSegmentation()
 
 void ModeSegVoxelPaint::CancelSegmentation()
 {
-  ModeCore::GetInst()->ModeSwitch( MODE_VIS_MASK );
+  ModeCore::ModeSwitch( MODE_VIS_MASK );
   RedrawScene();
 }
 

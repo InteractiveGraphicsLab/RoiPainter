@@ -57,7 +57,7 @@ void ModeSegPixPaint::FinishSegmentation()
 
   //このタイミングでisModified = false (しないとcanEndModeでダイアログが表示される)
   m_b_modified = false;
-  ModeCore::GetInst()->ModeSwitch(MODE_VIS_MASK);
+  ModeCore::ModeSwitch(MODE_VIS_MASK);
   FormMain_RedrawMainPanel();
 }
 
@@ -68,7 +68,7 @@ void ModeSegPixPaint::CancelSegmentation()
   if (!m_b_modified || ShowMsgDlg_YesNo("現在の分割結果を破棄してよいですか\nDo you want to cancel current segmentation?", "cancel?"))
   {
     m_b_modified = false;
-    ModeCore::GetInst()->ModeSwitch(MODE_VIS_NORMAL);
+    ModeCore::ModeSwitch(MODE_VIS_NORMAL);
     FormMain_RedrawMainPanel();
   }
 }

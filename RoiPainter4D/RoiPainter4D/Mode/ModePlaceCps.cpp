@@ -103,7 +103,7 @@ void ModePlaceCps::FinishSegmentation()
 
   ImageCore::GetInst()->SetForegroundAsNewMask();
 
-  ModeCore::GetInst()->ModeSwitch(MODE_VIS_MASK);
+  ModeCore::ModeSwitch(MODE_VIS_MASK);
   FormMain_RedrawMainPanel();
 }
 
@@ -111,7 +111,7 @@ void ModePlaceCps::FinishSegmentation()
 
 void ModePlaceCps::CancelSegmentation()
 {
-  ModeCore::GetInst()->ModeSwitch(MODE_VIS_MASK);
+  ModeCore::ModeSwitch(MODE_VIS_MASK);
   RoiPainter4D::FormMain_RedrawMainPanel();
 }
 

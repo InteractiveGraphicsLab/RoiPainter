@@ -55,14 +55,14 @@ void ModeRefStrokeTrim::StartMode ()
   int maskID = FormSelectMskId_showModalDialog();
   if (maskID == -1 )
   {
-    ModeCore::GetInst()->ModeSwitch(MODE_VIS_NORMAL);
+    ModeCore::ModeSwitch(MODE_VIS_NORMAL);
     return;
   }
 
   if (maskID == 0 )
   {
     ShowMsgDlg_OK("0th region (background) cannot be trimmed", "caution");
-    ModeCore::GetInst()->ModeSwitch(MODE_VIS_NORMAL);
+    ModeCore::ModeSwitch(MODE_VIS_NORMAL);
     return;
   }
 
@@ -442,7 +442,7 @@ void ModeRefStrokeTrim::finishTrim()
   FormMain_SetProgressValue(0);
 
   ImageCore::GetInst()->SetForegroundAsNewMask();
-  ModeCore::GetInst()->ModeSwitch(MODE_VIS_MASK);
+  ModeCore::ModeSwitch(MODE_VIS_MASK);
   FormMain_RedrawMainPanel();
 }
 
@@ -453,7 +453,7 @@ void ModeRefStrokeTrim::cancelBtnClick()
   if (ShowMsgDlg_YesNo("現在のトリム結果を破棄してよいですか\nDo you want to cancel current Trimming?", "cancel?"))
   {
     m_b_modified = false;
-    ModeCore::GetInst()->ModeSwitch(MODE_VIS_NORMAL);
+    ModeCore::ModeSwitch(MODE_VIS_NORMAL);
     FormMain_RedrawMainPanel();
   }
 }

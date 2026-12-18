@@ -93,7 +93,7 @@ void FormSubView::RedrawPanel()
 
   if (FormVisParam::GetInst()->bRendFrame()) DrawCuboidFrame(cuboid);
 
-  ModeCore::GetInst()->DrawScene(m_cam->m_pos, m_cam->m_center);
+  ModeCore::DrawScene(m_cam->m_pos, m_cam->m_center);
 
   if (FormVisParam::GetInst()->bRendIndi())
   {

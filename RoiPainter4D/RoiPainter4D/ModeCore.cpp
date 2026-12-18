@@ -1,5 +1,6 @@
 #pragma unmanaged
 #include "ModeCore.h"
+#include <iostream>
 
 #include "Mode/ModeVisNormal.h"
 #include "Mode/ModeVisMask.h"
@@ -37,92 +38,60 @@
 using namespace RoiPainter4D;
 
 
-ModeCore::ModeCore()
+
+MODE_ID        ModeCore::m_mode_id = MODE_VIS_NORMAL;
+ModeInterface* ModeCore::m_mode    = nullptr;
+
+
+
+void ModeCore::Initialize()
 {
-  std::cout << "ModeCore Constructor\n";
-
+  std::cout << "ModeCore Initialize\n";
+  m_mode    = ModeVisNormal::GetInst();
   m_mode_id = MODE_VIS_NORMAL;
-  m_mode = ModeVisNormal::GetInst();
-  //m_mode->startMode();
-
-  std::cout << "ModeCore Constructor Done \n";
+  std::cout << "ModeCore Initialize Done \n";
 }
 
-
-
-ModeCore::~ModeCore()
-{}
 
 
 void ModeCore::ModeSwitch(MODE_ID m)
 {
-
-  std::cout << "\n ModeSwitch " << m << "\n\n";
+  std::cout << "\n\nModeSwitch id = " << m << "\n\n";
 
   if (!m_mode->CanEndMode()) return;
 
-  m_mode_id = m;
-  if      (m == MODE_VIS_MASK   )   m_mode = ModeVisMask::GetInst();
-  else if (m == MODE_SEG_RGROW)     m_mode = ModeSegRGrow::GetInst();
-  else if (m == MODE_SEG_PIXPAINT)  m_mode = ModeSegPixPaint::GetInst();
-  else if (m == MODE_SEG_RIGIDICP)  m_mode = ModeSegRigidIcp::GetInst();
-  //else if (m == MODE_SEG_PARACONT) 
-  //  m_mode = ModeSegParaConts::GetInst();
-  else if (m == MODE_SEG_LCLRGROW)   m_mode = ModeSegLocalRGrow::GetInst();
-  else if (m == MODE_SEG_BOLUS)      m_mode = ModeSegBolus::GetInst();
-  else if (m == MODE_SEG_SWALLOW)    m_mode = ModeSegSwallowOrgans::GetInst();
-  else if (m == MODE_REF_STRKTRIM)   m_mode = ModeRefStrokeTrim::GetInst();
-  else if (m == MODE_SEG_JTRACKER)   m_mode = ModeSegJointTracker::GetInst();
-  else if (m == MODE_SEG_STROKEFFD)  m_mode = ModeSegStrokeFfd::GetInst();
-  else if (m == MODE_SEG_BRONCHI )   m_mode = ModeSegBronchi::GetInst();
-  else if (m == MODE_PLC_CPS)        m_mode = ModePlaceCps  ::GetInst();
-  else if (m == MODE_REF_CURVEDEFORM)m_mode = ModeRefCurveDeform::GetInst();
-  else
-  {
-    m_mode    = ModeVisNormal ::GetInst();
-    m_mode_id = MODE_VIS_NORMAL;
-  }
+  if      (m == MODE_VIS_MASK     ) { m_mode = ModeVisMask         ::GetInst(); m_mode_id = m; }
+  else if (m == MODE_SEG_RGROW    ) { m_mode = ModeSegRGrow        ::GetInst(); m_mode_id = m; }
+  else if (m == MODE_SEG_PIXPAINT ) { m_mode = ModeSegPixPaint     ::GetInst(); m_mode_id = m; }
+  else if (m == MODE_SEG_RIGIDICP ) { m_mode = ModeSegRigidIcp     ::GetInst(); m_mode_id = m; }
+  else if (m == MODE_SEG_LCLRGROW ) { m_mode = ModeSegLocalRGrow   ::GetInst(); m_mode_id = m; }
+  else if (m == MODE_SEG_BOLUS    ) { m_mode = ModeSegBolus        ::GetInst(); m_mode_id = m; }
+  else if (m == MODE_SEG_SWALLOW  ) { m_mode = ModeSegSwallowOrgans::GetInst(); m_mode_id = m; }
+  else if (m == MODE_SEG_JTRACKER ) { m_mode = ModeSegJointTracker ::GetInst(); m_mode_id = m; }
+  else if (m == MODE_SEG_STROKEFFD) { m_mode = ModeSegStrokeFfd    ::GetInst(); m_mode_id = m; }
+  else if (m == MODE_SEG_BRONCHI  ) { m_mode = ModeSegBronchi      ::GetInst(); m_mode_id = m; }
+  else if (m == MODE_PLC_CPS      ) { m_mode = ModePlaceCps        ::GetInst(); m_mode_id = m; }
+  else if (m == MODE_REF_STRKTRIM   ) { m_mode = ModeRefStrokeTrim ::GetInst(); m_mode_id = m; }
+  else if (m == MODE_REF_CURVEDEFORM) { m_mode = ModeRefCurveDeform::GetInst(); m_mode_id = m; }
+  else                                { m_mode = ModeVisNormal     ::GetInst(); m_mode_id = MODE_VIS_NORMAL; }
 
   // Hide all Forms
   FormVisMask_Hide();
   FormVisNorm_Hide();
-  FormSegPixPaint_Hide();
   FormSegRGrow_Hide();
-  FormSegRigidICPHide();
-  FormSegLocalRGrow_Hide();
-  FormSegSwallowOrgans_Hide();
-  FormRefStrokeTrim_Hide();
-	FormSegBolus_Hide();
-  FormSegJointTracker_Hide();
-  FormSegSwallowTimeline_Hide();
-  FormSegBronchi_Hide();
-  FormSegStrokeFfd_Hide();
+  FormSegBolus_Hide();
   FormPlaceCPs_Hide();
+  FormSegRigidICPHide();
+  FormSegBronchi_Hide();
+  FormSegPixPaint_Hide();
+  FormSegStrokeFfd_Hide();
+  FormRefStrokeTrim_Hide();
+  FormSegLocalRGrow_Hide();
   FormRefCurveDeform_Hide();
+  FormSegJointTracker_Hide();
+  FormSegSwallowOrgans_Hide();
+  FormSegSwallowTimeline_Hide();
 
+  // start new mode
   m_mode->StartMode();
 }
-
-
-//
-//static void t_drawFrame(const EVec3f &c)
-//{
-//  glDisable(GL_LIGHTING);
-//  glLineWidth(2);
-//  glColor3d(1, 1, 0);
-//  glBegin(GL_LINES);
-//  glVertex3d( 0  ,  0  ,  0  ); glVertex3d(c[0],   0 ,   0 );
-//  glVertex3d(c[0],  0  ,  0  ); glVertex3d(c[0], c[1],   0 );
-//  glVertex3d(c[0], c[1],  0  ); glVertex3d( 0  , c[1],   0 );
-//  glVertex3d( 0  , c[1],  0  ); glVertex3d( 0  ,   0 ,   0 );
-//  glVertex3d( 0  ,  0  , c[2]); glVertex3d(c[0],   0 , c[2]);
-//  glVertex3d(c[0],  0  , c[2]); glVertex3d(c[0], c[1], c[2]);
-//  glVertex3d(c[0], c[1], c[2]); glVertex3d( 0  , c[1], c[2]);
-//  glVertex3d( 0  , c[1], c[2]); glVertex3d( 0  ,   0 , c[2]);
-//  glVertex3d( 0  ,  0  ,  0  ); glVertex3d( 0  ,   0 , c[2]);
-//  glVertex3d(c[0],  0  ,  0  ); glVertex3d(c[0],   0 , c[2]);
-//  glVertex3d(c[0], c[1],  0  ); glVertex3d(c[0], c[1], c[2]);
-//  glVertex3d( 0  , c[1],  0  ); glVertex3d( 0  , c[1], c[2]);
-//  glEnd();
-//}
-//

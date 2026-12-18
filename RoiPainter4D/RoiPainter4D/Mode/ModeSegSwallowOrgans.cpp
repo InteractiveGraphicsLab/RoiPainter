@@ -107,7 +107,7 @@ void ModeSegSwallowOrgans::FinishSegmentation()
 
   m_meshseq.Clear();
 
-  ModeCore::GetInst()->ModeSwitch(MODE_VIS_MASK);
+  ModeCore::ModeSwitch(MODE_VIS_MASK);
   FormMain_RedrawMainPanel();
 }
 
@@ -118,7 +118,7 @@ void ModeSegSwallowOrgans::CancelSegmentation()
   if (!m_meshseq.IsInitialized() ||
     ShowMsgDlg_YesNo(MESSAGE_TRUSH_LEAVE, "cancel?"))
   {
-    ModeCore::GetInst()->ModeSwitch(MODE_VIS_NORMAL);
+    ModeCore::ModeSwitch(MODE_VIS_NORMAL);
     FormMain_RedrawMainPanel();
   }
 }

@@ -134,7 +134,7 @@ void ModeSegBronchi::FinishSegmentation()
   ChangeImg(num_frames, num_voxels);
 
   ImageCore::GetInst()->SetForegroundAsNewMask();
-  ModeCore::GetInst()->ModeSwitch(MODE_VIS_MASK);
+  ModeCore::ModeSwitch(MODE_VIS_MASK);
   UpdateImageCoreVisVolumes();
   FormMain_RedrawMainPanel();
 }

@@ -81,25 +81,25 @@ void FormMain::setBkColor(float r, float g, float b)
 
 System::Void FormMain::FormMainPanel_MouseDown(System::Object^  sender, System::Windows::Forms::MouseEventArgs^  e)
 {
-  if (e->Button == System::Windows::Forms::MouseButtons::Left  ) ModeCore::GetInst()->LBtnDown(EVec2i(e->X, e->Y), m_ogl);
-  if (e->Button == System::Windows::Forms::MouseButtons::Middle) ModeCore::GetInst()->MBtnDown(EVec2i(e->X, e->Y), m_ogl);
-  if (e->Button == System::Windows::Forms::MouseButtons::Right ) ModeCore::GetInst()->RBtnDown(EVec2i(e->X, e->Y), m_ogl);
+  if (e->Button == System::Windows::Forms::MouseButtons::Left  ) ModeCore::LBtnDown(EVec2i(e->X, e->Y), m_ogl);
+  if (e->Button == System::Windows::Forms::MouseButtons::Middle) ModeCore::MBtnDown(EVec2i(e->X, e->Y), m_ogl);
+  if (e->Button == System::Windows::Forms::MouseButtons::Right ) ModeCore::RBtnDown(EVec2i(e->X, e->Y), m_ogl);
 }
 
 
 
 System::Void FormMain::FormMainPanel_MouseMove(System::Object^  sender, System::Windows::Forms::MouseEventArgs^  e)
 {
-  ModeCore::GetInst()->MouseMove(EVec2i(e->X, e->Y), m_ogl);
+  ModeCore::MouseMove(EVec2i(e->X, e->Y), m_ogl);
 }
 
 
 
 System::Void FormMain::FormMainPanel_MouseUp  (System::Object^  sender, System::Windows::Forms::MouseEventArgs^  e)
 {
-  if (e->Button == System::Windows::Forms::MouseButtons::Left  ) ModeCore::GetInst()->LBtnUp(EVec2i(e->X, e->Y), m_ogl);
-  if (e->Button == System::Windows::Forms::MouseButtons::Middle) ModeCore::GetInst()->MBtnUp(EVec2i(e->X, e->Y), m_ogl);
-  if (e->Button == System::Windows::Forms::MouseButtons::Right ) ModeCore::GetInst()->RBtnUp(EVec2i(e->X, e->Y), m_ogl);
+  if (e->Button == System::Windows::Forms::MouseButtons::Left  ) ModeCore::LBtnUp(EVec2i(e->X, e->Y), m_ogl);
+  if (e->Button == System::Windows::Forms::MouseButtons::Middle) ModeCore::MBtnUp(EVec2i(e->X, e->Y), m_ogl);
+  if (e->Button == System::Windows::Forms::MouseButtons::Right ) ModeCore::RBtnUp(EVec2i(e->X, e->Y), m_ogl);
 }
 
 
@@ -108,10 +108,10 @@ System::Void FormMain::FormMainPanel_MouseDoubleClick(System::Object^  sender, S
 {
   if (e->Button == System::Windows::Forms::MouseButtons::Left)
   {
-    if (!pickViewAngleIndicator(e->X, e->Y) ) ModeCore::GetInst()->LBtnDblClk(EVec2i(e->X, e->Y), m_ogl);
+    if (!pickViewAngleIndicator(e->X, e->Y) ) ModeCore::LBtnDblClk(EVec2i(e->X, e->Y), m_ogl);
   }
-  if (e->Button == System::Windows::Forms::MouseButtons::Middle) ModeCore::GetInst()->MBtnDblClk(EVec2i(e->X, e->Y), m_ogl);
-  if (e->Button == System::Windows::Forms::MouseButtons::Right) ModeCore::GetInst()->RBtnDblClk(EVec2i(e->X, e->Y), m_ogl);
+  if (e->Button == System::Windows::Forms::MouseButtons::Middle) ModeCore::MBtnDblClk(EVec2i(e->X, e->Y), m_ogl);
+  if (e->Button == System::Windows::Forms::MouseButtons::Right) ModeCore::RBtnDblClk(EVec2i(e->X, e->Y), m_ogl);
 }
 
 
@@ -153,7 +153,7 @@ System::Void FormMain::FormMain_MouseWheel(System::Object^  sender, System::Wind
   int x = e->X - this->FormMainPanel->Location.X;
   int y = e->Y - this->FormMainPanel->Location.Y;
 
-  ModeCore::GetInst()->MouseWheel(EVec2i(x, y), e->Delta, m_ogl);
+  ModeCore::MouseWheel(EVec2i(x, y), e->Delta, m_ogl);
 }
 
 
@@ -273,7 +273,7 @@ void FormMain::redrawMainPanel()
     //このタイミングで 他のformを生成し, Show()も読んでOK
     isFirst = false;
     initializeOtherForms();
-    ModeCore::GetInst()->ModeSwitch(MODE_VIS_NORMAL);
+    ModeCore::ModeSwitch(MODE_VIS_NORMAL);
   }
 
   const EVec3f cuboid   = ImageCore::GetInst()->GetCuboid();
@@ -303,7 +303,7 @@ void FormMain::redrawMainPanel()
 
   if (FormVisParam::GetInst()->bRendFrame()) DrawCuboidFrame(cuboid);
 
-  ModeCore::GetInst()->DrawScene(m_ogl->GetCamPos(), m_ogl->GetCamCenter());
+  ModeCore::DrawScene(m_ogl->GetCamPos(), m_ogl->GetCamCenter());
 
   if (FormVisParam::GetInst()->bRendIndi())
   {
@@ -467,7 +467,7 @@ System::Void FormMain::loadMaskmskToolStripMenuItem_Click(System::Object^  sende
   {
     if (FormStackOrder_showModalDialog() == 1) ImageCore::GetInst()->FlipMaskInZ();
   }
-  ModeCore::GetInst()->ModeSwitch( MODE_VIS_MASK);
+  ModeCore::ModeSwitch( MODE_VIS_MASK);
   redrawMainPanel();
 }
 
@@ -588,7 +588,7 @@ System::Void FormMain::exportVolumeAsTraw3dssToolStripMenuItem_Click(
 System::Void FormMain::FormMain_KeyDown(System::Object^  sender, System::Windows::Forms::KeyEventArgs^  e)
 {
   if (m_prevKeyID == (int)e->KeyCode) return;
-  ModeCore::GetInst()->KeyDown((int)e->KeyCode);
+  ModeCore::KeyDown((int)e->KeyCode);
   m_prevKeyID = (int)e->KeyCode;
   redrawMainPanel();
 }
@@ -597,7 +597,7 @@ System::Void FormMain::FormMain_KeyDown(System::Object^  sender, System::Windows
 
 System::Void FormMain::FormMain_KeyUp(System::Object^  sender, System::Windows::Forms::KeyEventArgs^  e)
 {
-  ModeCore::GetInst()->KeyUp((int)e->KeyCode);
+  ModeCore::KeyUp((int)e->KeyCode);
   m_prevKeyID = -1;
   redrawMainPanel();
 }
@@ -606,64 +606,64 @@ System::Void FormMain::FormMain_KeyUp(System::Object^  sender, System::Windows::
 
 // mode switch items
 System::Void FormMain::visualizationStandardToolStripMenuItem_Click(System::Object^  sender, System::EventArgs^  e){
-  ModeCore::GetInst()->ModeSwitch(MODE_VIS_NORMAL);
+  ModeCore::ModeSwitch(MODE_VIS_NORMAL);
   redrawMainPanel();
 }
 System::Void FormMain::visualizationMaskToolStripMenuItem_Click(System::Object^  sender, System::EventArgs^  e){
-  ModeCore::GetInst()->ModeSwitch(MODE_VIS_MASK);
+  ModeCore::ModeSwitch(MODE_VIS_MASK);
   redrawMainPanel();
 }
 
 
 
 System::Void FormMain::segmentationThresholdToolStripMenuItem_Click(System::Object^  sender, System::EventArgs^  e) {
-  ModeCore::GetInst()->ModeSwitch(MODE_SEG_RGROW);
+  ModeCore::ModeSwitch(MODE_SEG_RGROW);
   redrawMainPanel();
 }
 
 
 
 System::Void FormMain::segmentationGraphCutToolStripMenuItem_Click(System::Object^  sender, System::EventArgs^  e) {
-  ModeCore::GetInst()->ModeSwitch(MODE_SEG_GCUT);
+  ModeCore::ModeSwitch(MODE_SEG_GCUT);
   redrawMainPanel();
 }
 
 
 
 System::Void FormMain::segmentationToolStripMenuItem_Click(System::Object^  sender, System::EventArgs^  e) {
-  ModeCore::GetInst()->ModeSwitch(MODE_SEG_VOXPAINT);
+  ModeCore::ModeSwitch(MODE_SEG_VOXPAINT);
   redrawMainPanel();
 }
 
 
 
 System::Void FormMain::refinementVoxelPaintToolStripMenuItem_Click(System::Object^  sender, System::EventArgs^  e) {
-  ModeCore::GetInst()->ModeSwitch(MODE_REF_VOXPAINT);
+  ModeCore::ModeSwitch(MODE_REF_VOXPAINT);
   redrawMainPanel();
 }
 
 
 
 System::Void FormMain::refinementStrokeTrimmingToolStripMenuItem_Click(System::Object^  sender, System::EventArgs^  e) {
-  ModeCore::GetInst()->ModeSwitch(MODE_REF_STRKTRIM);
+  ModeCore::ModeSwitch(MODE_REF_STRKTRIM);
   redrawMainPanel();
 }
 System::Void FormMain::refinementSplitByPlaneToolStripMenuItem_Click(System::Object^ sender, System::EventArgs^ e) {
-  ModeCore::GetInst()->ModeSwitch(MODE_REF_SPLITPLANE);
+  ModeCore::ModeSwitch(MODE_REF_SPLITPLANE);
   redrawMainPanel();
 }
 
 
 
 System::Void FormMain::segmentationToolStripMenuItem1_Click(System::Object^  sender, System::EventArgs^  e) {
-  ModeCore::GetInst()->ModeSwitch(MODE_SEG_LCLRGROW);
+  ModeCore::ModeSwitch(MODE_SEG_LCLRGROW);
   redrawMainPanel();
 }
 
 
 
 System::Void FormMain::segmentationParallelWiresToolStripMenuItem_Click(System::Object^  sender, System::EventArgs^  e){
-  ModeCore::GetInst()->ModeSwitch(MODE_SEG_PARAWIRE);
+  ModeCore::ModeSwitch(MODE_SEG_PARAWIRE);
   redrawMainPanel();
 }
 
@@ -671,7 +671,7 @@ System::Void FormMain::segmentationParallelWiresToolStripMenuItem_Click(System::
 
 System::Void FormMain::modelingPlaceLandMarksToolStripMenuItem_Click(System::Object^ sender, System::EventArgs^ e)
 {
-  ModeCore::GetInst()->ModeSwitch(MODE_MDL_PLACELMK);
+  ModeCore::ModeSwitch(MODE_MDL_PLACELMK);
   redrawMainPanel();
 }
 

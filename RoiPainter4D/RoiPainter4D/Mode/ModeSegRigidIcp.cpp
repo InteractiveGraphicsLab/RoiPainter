@@ -100,7 +100,7 @@ void ModeSegRigidIcp::FinishSegmentation(const bool b_storeallframes)
   //このタイミングでisModified = false (しないとcanEndModeでダイアログが表示される)
   m_b_modified = false;
 
-  ModeCore::GetInst()->ModeSwitch(MODE_VIS_MASK);
+  ModeCore::ModeSwitch(MODE_VIS_MASK);
   FormMain_RedrawMainPanel();
 }
 
@@ -118,7 +118,7 @@ void ModeSegRigidIcp::CancelSegmentation()
     //m_isosurfaces.clear();
 
     m_b_modified = false;
-    ModeCore::GetInst()->ModeSwitch(MODE_VIS_NORMAL);
+    ModeCore::ModeSwitch(MODE_VIS_NORMAL);
     FormMain_RedrawMainPanel();
   }
 }

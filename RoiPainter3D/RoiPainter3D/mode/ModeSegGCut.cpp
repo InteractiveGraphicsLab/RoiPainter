@@ -146,7 +146,7 @@ void ModeSegGCut::FinishSegmentation ()
   m_cps_back.clear();
 
   ImageCore::GetInst()->SetForegroundAsNewMask();
-  ModeCore ::GetInst()->ModeSwitch( MODE_VIS_MASK );
+  ModeCore::ModeSwitch( MODE_VIS_MASK );
   RedrawScene();
 }
 
@@ -157,7 +157,7 @@ void ModeSegGCut::CancelSegmentation ()
   //CPを削除（しないと、canEndModeでダイアログが表示される)
   m_cps_fore.clear();
   m_cps_back.clear();
-  ModeCore::GetInst()->ModeSwitch( MODE_VIS_MASK );
+  ModeCore::ModeSwitch( MODE_VIS_MASK );
   RedrawScene();
 }
 

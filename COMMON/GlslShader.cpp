@@ -128,14 +128,6 @@ void main(void)
       vec4  color = texture1D(u_img1_mskC, maskID + COEF_1_255_2);
       gl_FragColor.xyz = 0.5 * (color.xyz + vec3(imgI, imgI, imgI));
     }
-    else
-    {
-      gl_FragColor.xyz = vec3(imgI, imgI, imgI);
-    }
-  }
-  else
-  {
-    gl_FragColor.xyz = vec3( imgI, imgI, imgI );
   }
 }
 )GLSL";
@@ -639,7 +631,33 @@ static void PrintShaderInfoLog(GLuint shader, const char* name)
 
 
 
+// プログラムのリンクのログを表示する（PrintShaderInfoLog と同じ形）
+static void PrintProgramInfoLog(GLuint program, const char* name)
+{
+  GLsizei bufSize;
+  glGetProgramiv(program, GL_INFO_LOG_LENGTH, &bufSize);
+
+  if (bufSize > 1) {
+    GLchar *infoLog = (GLchar *)malloc(bufSize);
+
+    if (infoLog != NULL) {
+      GLsizei length;
+      glGetProgramInfoLog(program, bufSize, &length, infoLog);
+      std::cout << "Program InfoLog (" << name << "):\n";
+      std::cout <<  infoLog << "\n\n";
+      free(infoLog);
+    }
+    else
+    {
+      std::cout << "Could not allocate InfoLog buffer.\n";
+    }
+  }
+}
+
+
+
 // 頂点シェーダとフラグメントシェーダのソースをコンパイル・リンクしてプログラムを作る
+// 失敗したときは false を返し、gl_program は 0（シェーダなし）にする
 static bool InitializeShader(
     const char* vtx_src,
     const char* frg_src,
@@ -689,8 +707,12 @@ static bool InitializeShader(
   if (isLined == GL_FALSE)
   {
     std::cout << "Link error (" << name << ").\n";
-    exit(1);
+    PrintProgramInfoLog(gl_program, name);
+    glDeleteProgram(gl_program);
+    gl_program = 0;
+    return false;
   }
+  PrintProgramInfoLog(gl_program, name); // リンクが成功しても、警告があれば表示する
 
   std::cout << "success initialize shader!!\n";
 

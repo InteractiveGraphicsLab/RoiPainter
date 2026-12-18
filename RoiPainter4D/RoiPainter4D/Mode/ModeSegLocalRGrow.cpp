@@ -54,7 +54,7 @@ void ModeSegLocalRGrow::FinishSegmentation()
 
   //SaveSeedInfo("");
   ImageCore::GetInst()->SetForegroundAsNewMask();
-  ModeCore::GetInst()->ModeSwitch(MODE_VIS_MASK);
+  ModeCore::ModeSwitch(MODE_VIS_MASK);
 
   m_seeds.clear();
   m_active_seed_id = -1;
@@ -75,7 +75,7 @@ void ModeSegLocalRGrow::CancelSegmentation()
 {
   if (ShowMsgDlg_YesNo(MESSAGE_TRUSH_LEAVE, "Cancel?"))
   {
-    ModeCore::GetInst()->ModeSwitch(MODE_VIS_NORMAL);
+    ModeCore::ModeSwitch(MODE_VIS_NORMAL);
     FormMain_RedrawMainPanel();
   }
 }

@@ -68,7 +68,8 @@ int main()
   //非managed はここで初期化する
   //だたしこのタイミングでは、Formを生成しshowしてはだめ．
   ImageCore::GetInst();
-  ModeCore::GetInst();
+  ModeCore::Initialize();
+
   ModeVisMask::GetInst();
   ModeVisNormal::GetInst();
   ModeSegRGrow::GetInst();
@@ -250,7 +251,7 @@ void FormMain::RedrawMainPanel()
     isFirst = false;
     //このタイミングで 他のformを生成し, Show()も読んでOK
     InitializeSingletons();
-    ModeCore::GetInst()->ModeSwitch(MODE_VIS_NORMAL);
+    ModeCore::ModeSwitch(MODE_VIS_NORMAL);
   }
 
   EVec3f cuboid = ImageCore::GetInst()->GetCuboidF();
@@ -266,7 +267,7 @@ void FormMain::RedrawMainPanel()
 
   InitializeLights();
   if (FormVisParam::GetInst()->bRendFrame()) DrawCuboidFrame(cuboid);
-  ModeCore::GetInst()->DrawScene(cam_pos, cam_cnt);
+  ModeCore::DrawScene(cam_pos, cam_cnt);
   if (FormVisParam::GetInst()->bRendIndi())
   {
     m_view_indicator->Draw(pw, ph, cam_pos, cam_cnt, cam_up);
@@ -408,7 +409,7 @@ void t_info(const char* fmt, ...)
 
 System::Void FormMain::switch_visNorm_Click(System::Object^  sender, System::EventArgs^  e)
 {
-  ModeCore::GetInst()->ModeSwitch(MODE_VIS_NORMAL);
+  ModeCore::ModeSwitch(MODE_VIS_NORMAL);
   RedrawMainPanel();
 }
 
@@ -416,7 +417,7 @@ System::Void FormMain::switch_visNorm_Click(System::Object^  sender, System::Eve
 
 System::Void FormMain::switch_visMask_Click(System::Object^  sender, System::EventArgs^  e)
 {
-  ModeCore::GetInst()->ModeSwitch(MODE_VIS_MASK);
+  ModeCore::ModeSwitch(MODE_VIS_MASK);
   RedrawMainPanel();
 }
 
@@ -424,7 +425,7 @@ System::Void FormMain::switch_visMask_Click(System::Object^  sender, System::Eve
 
 System::Void FormMain::switch_segPaint_Click(System::Object^  sender, System::EventArgs^  e)
 {
-  ModeCore::GetInst()->ModeSwitch(MODE_SEG_PIXPAINT);
+  ModeCore::ModeSwitch(MODE_SEG_PIXPAINT);
   RedrawMainPanel();
 }
 
@@ -432,7 +433,7 @@ System::Void FormMain::switch_segPaint_Click(System::Object^  sender, System::Ev
 
 System::Void FormMain::switch_visRegionGrow_Click(System::Object^  sender, System::EventArgs^  e)
 {
-  ModeCore::GetInst()->ModeSwitch(MODE_SEG_RGROW);
+  ModeCore::ModeSwitch(MODE_SEG_RGROW);
   RedrawMainPanel();
 }
 
@@ -440,7 +441,7 @@ System::Void FormMain::switch_visRegionGrow_Click(System::Object^  sender, Syste
 
 System::Void FormMain::switch_segRigidICP_Click(System::Object^  sender, System::EventArgs^  e)
 {
-  ModeCore::GetInst()->ModeSwitch(MODE_SEG_RIGIDICP);
+  ModeCore::ModeSwitch(MODE_SEG_RIGIDICP);
   RedrawMainPanel();
 }
 
@@ -455,7 +456,7 @@ System::Void FormMain::switch_segClosestPix_Click(System::Object^  sender, Syste
 
 System::Void FormMain::switch_segLocalRrow_Click(System::Object^  sender, System::EventArgs^  e)
 {
-  ModeCore::GetInst()->ModeSwitch(MODE_SEG_LCLRGROW);
+  ModeCore::ModeSwitch(MODE_SEG_LCLRGROW);
   RedrawMainPanel();
 }
 
@@ -463,14 +464,14 @@ System::Void FormMain::switch_segLocalRrow_Click(System::Object^  sender, System
 
 System::Void FormMain::switch_segSwallowOrgans_Click(System::Object^  sender, System::EventArgs^  e)
 {
-  ModeCore::GetInst()->ModeSwitch(MODE_SEG_SWALLOW );
+  ModeCore::ModeSwitch(MODE_SEG_SWALLOW );
   RedrawMainPanel();
 }
 
 
 
 System::Void FormMain::switch_refStrokeTrim_Click(System::Object^  sender, System::EventArgs^  e) {
-  ModeCore::GetInst()->ModeSwitch(MODE_REF_STRKTRIM);
+  ModeCore::ModeSwitch(MODE_REF_STRKTRIM);
   RedrawMainPanel();
 }
 
@@ -478,7 +479,7 @@ System::Void FormMain::switch_refStrokeTrim_Click(System::Object^  sender, Syste
 
 System::Void FormMain::switch_SegBolus_Click(System::Object^  sender, System::EventArgs^  e)
 {
-  ModeCore::GetInst()->ModeSwitch(MODE_SEG_BOLUS);
+  ModeCore::ModeSwitch(MODE_SEG_BOLUS);
   RedrawMainPanel();
 }
 
@@ -493,7 +494,7 @@ System::Void FormMain::switch_deformHC_Click(System::Object^  sender, System::Ev
 
 System::Void FormMain::switch_segJointTracker_Click(System::Object^  sender, System::EventArgs^  e)
 {
-  ModeCore::GetInst()->ModeSwitch(MODE_SEG_JTRACKER);
+  ModeCore::ModeSwitch(MODE_SEG_JTRACKER);
   RedrawMainPanel();
 }
 
@@ -501,7 +502,7 @@ System::Void FormMain::switch_segJointTracker_Click(System::Object^  sender, Sys
 
 System::Void FormMain::switch_segBronchi_Click(System::Object^ sender, System::EventArgs^ e)
 {
-  ModeCore::GetInst()->ModeSwitch(MODE_SEG_BRONCHI);
+  ModeCore::ModeSwitch(MODE_SEG_BRONCHI);
   RedrawMainPanel();
 }
 
@@ -516,7 +517,7 @@ System::Void FormMain::switch_segSwallowTempGen_Click(System::Object^ sender, Sy
 
 System::Void FormMain::switch_segStrokeFFD_Click(System::Object^ sender, System::EventArgs^ e)
 {
-  ModeCore::GetInst()->ModeSwitch(MODE_SEG_STROKEFFD);
+  ModeCore::ModeSwitch(MODE_SEG_STROKEFFD);
   RedrawMainPanel();
 }
 
@@ -524,7 +525,7 @@ System::Void FormMain::switch_segStrokeFFD_Click(System::Object^ sender, System:
 
 System::Void FormMain::switch_placeCPs_Click(System::Object^ sender, System::EventArgs^ e)
 {
-  ModeCore::GetInst()->ModeSwitch(MODE_PLC_CPS);
+  ModeCore::ModeSwitch(MODE_PLC_CPS);
   RedrawMainPanel();
 }
 
@@ -532,7 +533,7 @@ System::Void FormMain::switch_placeCPs_Click(System::Object^ sender, System::Eve
 
 System::Void FormMain::switch_RefCurveDeform_Click(System::Object^ sender, System::EventArgs^ e)
 {
-  ModeCore::GetInst()->ModeSwitch(MODE_REF_CURVEDEFORM);
+  ModeCore::ModeSwitch(MODE_REF_CURVEDEFORM);
   RedrawMainPanel();
 }
 
@@ -549,7 +550,7 @@ System::Void  FormMain::file_dcm3d_Click(
   ImageCore::GetInst()->load4DCT(fNames, tmp, FT_DCM3D);
   FormVisParam::GetInst()->InitAllItemsForNewImg();
   InitCameraPosition();
-  ModeCore::GetInst()->ModeSwitch(MODE_VIS_NORMAL);
+  ModeCore::ModeSwitch(MODE_VIS_NORMAL);
   RedrawMainPanel();
 }
 
@@ -727,7 +728,7 @@ System::Void FormMain::file_loadMask_Click(System::Object^  sender, System::Even
 
   ImageCore::GetInst()->LoadMask_Msk4(fname);
   UpdateImageCoreVisVolumes();
-  ModeCore::GetInst()->ModeSwitch(MODE_VIS_MASK);
+  ModeCore::ModeSwitch(MODE_VIS_MASK);
   RedrawMainPanel();
 }
 
@@ -743,7 +744,7 @@ System::Void FormMain::file_loadMaskMha_Click(System::Object^ sender, System::Ev
     if (ShowMsgDlg_YesNo("Flip in Z? スタック方向を逆転しますか?", "Flip in Z axis?")) ImageCore::GetInst()->FlipMask4dInZ();
   }
   UpdateImageCoreVisVolumes();
-  ModeCore::GetInst()->ModeSwitch(MODE_VIS_MASK);
+  ModeCore::ModeSwitch(MODE_VIS_MASK);
   RedrawMainPanel();
 }
 
@@ -761,7 +762,7 @@ System::Void FormMain::file_loadMasktrawub_Click(
     if (ShowMsgDlg_YesNo("Flip in Z? スタック方向を逆転しますか?", "Flip in Z axis?")) ImageCore::GetInst()->FlipMask4dInZ();
   }
   UpdateImageCoreVisVolumes();
-  ModeCore::GetInst()->ModeSwitch(MODE_VIS_MASK);
+  ModeCore::ModeSwitch(MODE_VIS_MASK);
   RedrawMainPanel();
 }
 
@@ -859,7 +860,7 @@ System::Void FormMain::FormMain_KeyDown (
   if (      (int)e->KeyCode == 37) FormVisParam::GetInst()->ChangeFrameI(-1);
   else if ( (int)e->KeyCode == 39) FormVisParam::GetInst()->ChangeFrameI(+1);
 
-  ModeCore::GetInst()->KeyDown((int)e->KeyCode);
+  ModeCore::KeyDown((int)e->KeyCode);
   m_prevKeyID = (int)e->KeyCode;
   RedrawMainPanel();
 }
@@ -868,7 +869,7 @@ System::Void FormMain::FormMain_KeyDown (
 
 System::Void FormMain::FormMain_KeyUp(System::Object^  sender, System::Windows::Forms::KeyEventArgs^  e)
 {
-  ModeCore::GetInst()->KeyUp((int)e->KeyCode);
+  ModeCore::KeyUp((int)e->KeyCode);
   m_prevKeyID = -1;
   RedrawMainPanel();
 }
@@ -905,11 +906,11 @@ System::Void FormMain::FormMainPanel_MouseUp(
     System::Windows::Forms::MouseEventArgs^ e)
 {
   if (e->Button == System::Windows::Forms::MouseButtons::Left)
-    ModeCore::GetInst()->LBtnUp(EVec2i(e->X, e->Y), m_ogl);
+    ModeCore::LBtnUp(EVec2i(e->X, e->Y), m_ogl);
   if (e->Button == System::Windows::Forms::MouseButtons::Middle)
-    ModeCore::GetInst()->MBtnUp(EVec2i(e->X, e->Y), m_ogl);
+    ModeCore::MBtnUp(EVec2i(e->X, e->Y), m_ogl);
   if (e->Button == System::Windows::Forms::MouseButtons::Right)
-    ModeCore::GetInst()->RBtnUp(EVec2i(e->X, e->Y), m_ogl);
+    ModeCore::RBtnUp(EVec2i(e->X, e->Y), m_ogl);
 }
 
 
@@ -918,7 +919,7 @@ System::Void FormMain::FormMainPanel_MouseMove(
     System::Object^ sender,
     System::Windows::Forms::MouseEventArgs^ e)
 {
-  ModeCore::GetInst()->MouseMove(EVec2i(e->X, e->Y), m_ogl);
+  ModeCore::MouseMove(EVec2i(e->X, e->Y), m_ogl);
 }
 
 
@@ -928,11 +929,11 @@ System::Void FormMain::FormMainPanel_MouseDown(
     System::Windows::Forms::MouseEventArgs^ e)
 {
   if (e->Button == System::Windows::Forms::MouseButtons::Left)
-    ModeCore::GetInst()->LBtnDown(EVec2i(e->X, e->Y), m_ogl);
+    ModeCore::LBtnDown(EVec2i(e->X, e->Y), m_ogl);
   if (e->Button == System::Windows::Forms::MouseButtons::Middle)
-    ModeCore::GetInst()->MBtnDown(EVec2i(e->X, e->Y), m_ogl);
+    ModeCore::MBtnDown(EVec2i(e->X, e->Y), m_ogl);
   if (e->Button == System::Windows::Forms::MouseButtons::Right)
-    ModeCore::GetInst()->RBtnDown(EVec2i(e->X, e->Y), m_ogl);
+    ModeCore::RBtnDown(EVec2i(e->X, e->Y), m_ogl);
 }
 
 
@@ -943,10 +944,10 @@ System::Void FormMain::FormMainPanel_DblClick(
 {
   if (e->Button == System::Windows::Forms::MouseButtons::Left)
   {
-    if (!PickViewIndicator(e->X, e->Y)) ModeCore::GetInst()->LBtnDblClk(EVec2i(e->X, e->Y), m_ogl);
+    if (!PickViewIndicator(e->X, e->Y)) ModeCore::LBtnDblClk(EVec2i(e->X, e->Y), m_ogl);
   }
-  if (e->Button == System::Windows::Forms::MouseButtons::Middle) ModeCore::GetInst()->MBtnDblClk(EVec2i(e->X, e->Y), m_ogl);
-  if (e->Button == System::Windows::Forms::MouseButtons::Right) ModeCore::GetInst()->RBtnDblClk(EVec2i(e->X, e->Y), m_ogl);
+  if (e->Button == System::Windows::Forms::MouseButtons::Middle) ModeCore::MBtnDblClk(EVec2i(e->X, e->Y), m_ogl);
+  if (e->Button == System::Windows::Forms::MouseButtons::Right) ModeCore::RBtnDblClk(EVec2i(e->X, e->Y), m_ogl);
 }
 
 
@@ -957,7 +958,7 @@ System::Void FormMain::FormMain_MouseWheel(
 {
   int x = e->X - this->FormMainPanel->Location.X;
   int y = e->Y - this->FormMainPanel->Location.Y;
-  ModeCore::GetInst()->MouseWheel(EVec2i(x, y), e->Delta, m_ogl);
+  ModeCore::MouseWheel(EVec2i(x, y), e->Delta, m_ogl);
 }
 
 

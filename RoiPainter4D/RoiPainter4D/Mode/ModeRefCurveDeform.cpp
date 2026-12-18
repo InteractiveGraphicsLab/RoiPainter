@@ -61,14 +61,14 @@ void ModeRefCurveDeform::StartMode()
 
   if (m_target_mask_id < 0 || mask_data.size() <= m_target_mask_id )
   {
-    ModeCore::GetInst()->ModeSwitch(MODE_VIS_NORMAL);
+    ModeCore::ModeSwitch(MODE_VIS_NORMAL);
     return;
   }
 
   if (m_target_mask_id == 0)
   {
     ShowMsgDlg_OK("0th region (background) cannot be trimmed", "caution");
-    ModeCore::GetInst()->ModeSwitch(MODE_VIS_NORMAL);
+    ModeCore::ModeSwitch(MODE_VIS_NORMAL);
     return;
   }
 
@@ -585,7 +585,7 @@ void ModeRefCurveDeform::CancelSegmentation()
   if (ShowMsgDlg_YesNo("分割結果を破棄して良いですか?\nDo you want to cancel segmentation? ", "Cancel Segmentation?"))
   {
     m_b_modified = false;
-    ModeCore::GetInst()->ModeSwitch(MODE_VIS_NORMAL);
+    ModeCore::ModeSwitch(MODE_VIS_NORMAL);
   }
 }
 
@@ -638,7 +638,7 @@ void ModeRefCurveDeform::FinishSegmentation()
   UpdateImageCoreVisVolumes();
   FormMain_RedrawMainPanel();
   FormMain_ActivateMainForm();
-  ModeCore::GetInst()->ModeSwitch(MODE_VIS_MASK);
+  ModeCore::ModeSwitch(MODE_VIS_MASK);
 }
 
 

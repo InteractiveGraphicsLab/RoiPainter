@@ -32,7 +32,7 @@ int main()
   //非managedなシングルトンはここで初期化
   //だたしこのタイミングでは、Formを生成しshowしてはだめ．
     
-  ModeCore  ::GetInst();
+  ModeCore::Initialize();
   ImageCore ::GetInst();
 
   ModeVisMask::GetInst();

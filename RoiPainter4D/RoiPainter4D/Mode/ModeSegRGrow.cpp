@@ -55,7 +55,7 @@ void ModeSegRGrow::FinishSegmentation()
   m_b_modified = false;
 
   ImageCore::GetInst()->SetForegroundAsNewMask();
-  ModeCore::GetInst()->ModeSwitch(MODE_VIS_MASK);
+  ModeCore::ModeSwitch(MODE_VIS_MASK);
   FormMain_RedrawMainPanel();
 }
 
@@ -65,7 +65,7 @@ void ModeSegRGrow::cancelSegmentation()
 {
   if (ShowMsgDlg_YesNo("現在の分割結果を破棄してよいですか\nDo you want to cancel current segmentation?", "cancel?"))
   {
-    ModeCore::GetInst()->ModeSwitch(MODE_VIS_NORMAL);
+    ModeCore::ModeSwitch(MODE_VIS_NORMAL);
     FormMain_RedrawMainPanel();
   }
 }

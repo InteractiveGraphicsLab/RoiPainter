@@ -102,7 +102,7 @@ void ModeSegLocalRGrow::FinishSegmentation()
 
   m_seeds.clear();
   ImageCore::GetInst()->SetForegroundAsNewMask();
-  ModeCore::GetInst()->ModeSwitch( MODE_VIS_MASK );
+  ModeCore::ModeSwitch( MODE_VIS_MASK );
   RedrawScene();
 }
 
@@ -182,7 +182,7 @@ void ModeSegLocalRGrow::CancelSegmentation()
 {
   m_seeds.clear();
   FormSegLocalRGrow_updateAllItems();
-  ModeCore::GetInst()->ModeSwitch(MODE_VIS_NORMAL);
+  ModeCore::ModeSwitch(MODE_VIS_NORMAL);
   RedrawScene();
 }
 

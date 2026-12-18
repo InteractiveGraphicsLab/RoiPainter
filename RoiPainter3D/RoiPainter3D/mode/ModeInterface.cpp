@@ -205,14 +205,6 @@ CRSSEC_ID ModeInterface::PickCrssec(const EVec3f& ray_pos, const EVec3f& ray_dir
 
 
 
-CRSSEC_ID ModeInterface::PickCrssec(const EVec3f& ray_pos, const EVec3f& ray_dir, const bool b_xy, const bool b_yz, const bool b_zx, EVec3f& pos)
-{
-  const EVec3f cuboid = ImageCore::GetInst()->GetCuboid();
-  return CrssecCore::PickCrssec(b_xy, b_yz, b_zx, true, cuboid, ray_pos, ray_dir, pos);
-}
-
-
-
 //pickingに成功したら そのcross sectionを動かして trueを返す
 //失敗したらfalseを返す
 bool ModeInterface::WheelingCrssec(const EVec2i& p, short z_delta, OglForCLI* ogl)

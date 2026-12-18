@@ -97,9 +97,9 @@ protected:
   };
 
   //Render Cross sections (should be called acter BindAllVolumes)
-  void DrawCrssecNormal();
-  void DrawCrssecMask(bool do_hilight);
-  void DrawCrssecSeg(bool do_hilight);
+  static void DrawCrssecNormal();
+  static void DrawCrssecMask(bool do_hilight);
+  static void DrawCrssecSeg (bool do_hilight);
 
   //Render Volumes
   void DrawVolumeNormal(
@@ -159,17 +159,6 @@ public:
     frameI = _frameI;
     pos    = _pos;
   }
-
-  CtrlPt4D(const CtrlPt4D &src) {
-    pos = src.pos;
-    frameI = src.frameI;
-  }
-
-  CtrlPt4D& operator=(const CtrlPt4D& src) {
-    pos = src.pos;
-    frameI = src.frameI;
-    return *this;
-  }
 };
 
 
@@ -185,17 +174,6 @@ public:
   PixIdx4D(const int &_idx, const int &_frame) {
     idx = _idx;
     frameI = _frame;
-  }
-
-  PixIdx4D(const PixIdx4D &src) {
-    idx = src.idx;
-    frameI = src.frameI;
-  }
-
-  PixIdx4D& operator=(const PixIdx4D& src) {
-    frameI = src.frameI;
-    idx = src.idx;
-    return *this;
   }
 };
 

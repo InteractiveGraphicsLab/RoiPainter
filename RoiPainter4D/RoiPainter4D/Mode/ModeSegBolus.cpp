@@ -93,7 +93,7 @@ void ModeSegBolus::CancelSegmentation()
   if( m_vol_cyl != 0 ) delete[] m_vol_cyl;
   m_vol_cyl = 0;
 
-  ModeCore::GetInst()->ModeSwitch(MODE_VIS_NORMAL);
+  ModeCore::ModeSwitch(MODE_VIS_NORMAL);
   FormMain_RedrawMainPanel();
 }
 
@@ -120,7 +120,7 @@ void ModeSegBolus::FinishSegmentation()
   m_cylinders.clear();
   m_b_updated_cylinder = false;
 
-  ModeCore::GetInst()->ModeSwitch(MODE_VIS_MASK);
+  ModeCore::ModeSwitch(MODE_VIS_MASK);
   FormMain_RedrawMainPanel();
 }
 

@@ -190,7 +190,7 @@ void ModeMdlPlaceLandmarks::StartMode()
 void ModeMdlPlaceLandmarks::FinishSegmentation()
 {
   ImageCore::GetInst()->SetForegroundAsNewMask();
-  ModeCore::GetInst()->ModeSwitch(MODE_VIS_MASK);
+  ModeCore::ModeSwitch(MODE_VIS_MASK);
   RedrawScene();
 }
 

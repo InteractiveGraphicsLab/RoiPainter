@@ -203,7 +203,7 @@ void ModeSegParallelWires::FinishSegmentation()
   m_wires_zx.clear();
 
   ImageCore::GetInst()->SetForegroundAsNewMask();
-  ModeCore::GetInst()->ModeSwitch( MODE_VIS_MASK );
+  ModeCore::ModeSwitch( MODE_VIS_MASK );
   RedrawScene();
 }
 
@@ -219,7 +219,7 @@ void ModeSegParallelWires::CancelSegmentation()
   m_wires_yz.clear();
   m_wires_zx.clear();
 
-  ModeCore::GetInst()->ModeSwitch( MODE_VIS_MASK );
+  ModeCore::ModeSwitch( MODE_VIS_MASK );
   RedrawScene();
 }
 
@@ -398,12 +398,12 @@ void ModeSegParallelWires::MouseWheel(
   const bool b_xy = FormVisParam_bPlaneXY() || FormParallelWires_bPlaneXY();
   const bool b_yz = FormVisParam_bPlaneYZ() || FormParallelWires_bPlaneYZ();
   const bool b_zx = FormVisParam_bPlaneZX() || FormParallelWires_bPlaneZX();
-  CRSSEC_ID trgt_id = PickCrssec(ray_pos, ray_dir, b_xy, b_yz, b_zx, pos);
+  const EVec3f cuboid = ImageCore::GetInst()->GetCuboid();
+  CRSSEC_ID trgt_id = CrssecCore::PickCrssec(b_xy, b_yz, b_zx, true, cuboid, ray_pos, ray_dir, pos);
 
   int W,H,D;
   std::tie(W,H,D) = ImageCore::GetInst()->GetResolution3();
   const EVec3f pitch  = ImageCore::GetInst()->GetPitch();
-  const EVec3f cuboid = ImageCore::GetInst()->GetCuboid();
 
   if ( trgt_id == CRSSEC_XY )
   {
