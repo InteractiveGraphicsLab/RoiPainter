@@ -116,15 +116,6 @@ public:
 
 //rendering --------------------------------------------
 
-//Meshをレンダリング + xy yz zx断面付近の帯を描画
-void DrawMeshWithCrossecHL(
-  const TMesh &mesh,
-  float crssec_x_01,
-  float crssec_y_01,
-  float crssec_z_01,
-  float surface_opacity,
-  const EVec3f& cuboid);
-
 //Meshをレンダリング + 頂点Sphereを描画
 void DrawCageWithCPs(
   const TMesh &mesh,

@@ -146,8 +146,6 @@ public:
   }
 
   // overload functions ---------------------------------------------
-  virtual MODE_ID GetModeID() { return MODE_SEG_BRONCHI; }
-
   virtual void StartMode();
   virtual bool CanEndMode();
   virtual void FinishSegmentation();

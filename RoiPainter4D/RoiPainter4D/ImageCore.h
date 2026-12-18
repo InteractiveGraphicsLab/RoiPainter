@@ -109,7 +109,7 @@ public:
 
   // Mask Operation ----------------
   void SelectedMsk_delete();
-  void SelectedMsk_marge(const int& trgtMaskID);
+  void SelectedMsk_merge(const int& trgtMaskID);
   void SelectedMsk_erodeOne(const int frameI);
   void SelectedMsk_dilateOne(const int frameI);
   void SelectedMsk_fillHoleOne(const int frameI);

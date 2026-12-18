@@ -127,7 +127,7 @@ System::Void FormVisMask::btnMergeTo_Click(System::Object^  sender, System::Even
   int trgtId = modal->getTrgtID();
   modal->Close();
 
-  ImageCore::GetInst()->SelectedMsk_marge(trgtId);
+  ImageCore::GetInst()->SelectedMsk_merge(trgtId);
   updateList();
 
   UpdateImageCoreVisVolumes();

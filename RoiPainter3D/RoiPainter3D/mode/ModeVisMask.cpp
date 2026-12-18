@@ -163,13 +163,12 @@ void ModeVisMask::DrawScene(
   BindAllVolumes();
   if (m_bDrawStr) DrawPolyLine(EVec3f(1,1,0), 3, m_stroke);
 
-  DrawCrsSec_Mask();
+  DrawCrsSecMask(!IsSpaceKeyOn());
   ImageCore::GetInst()->DrawMaskSurfaces();
 
   if ( FormVisParam_bRendVol() )
   {
-    const bool b_manip = FormVisParam_bOnManip() || m_bL || m_bR || m_bM;
-    DrawVolume_Mask(cam_pos, cam_cnt, b_manip);
+    DrawVolumeMask(cam_pos, cam_cnt);
   }
 }
 

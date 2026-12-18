@@ -37,7 +37,6 @@ public:
   static ModeRefStrokeTrim* GetInst(){ static ModeRefStrokeTrim p; return &p; }
 
   // overload functions ---------------------------------------------
-  MODE_ID GetModeID() { return MODE_REF_STRKTRIM; }
   void LBtnUp    (const EVec2i &p, OglForCLI *ogl);
   void RBtnUp    (const EVec2i &p, OglForCLI *ogl);
   void MBtnUp    (const EVec2i &p, OglForCLI *ogl);

@@ -462,7 +462,7 @@ void ModeSegBolus::LoadCylinderInfoFromTextFile(std::string filePath, bool to_pe
 void ModeSegBolus::DrawScene(const EVec3f &cam_pos, const EVec3f &cam_cnt)
 {
   BindAllVolumes();
-  DrawCrossSectionsVisFore(!IsSpaceKeyOn());
+  DrawCrsSecSeg(!IsSpaceKeyOn());
 
   //cut stroke
   if ( m_b_draw_cutstroke )
@@ -476,7 +476,7 @@ void ModeSegBolus::DrawScene(const EVec3f &cam_pos, const EVec3f &cam_cnt)
     if( FormSegBolus_IsNormalVolRend() )
       DrawVolumeNormal(cam_pos, cam_cnt);
     else
-      DrawVolumeVisFore(cam_pos, cam_cnt);
+      DrawVolumeSeg(cam_pos, cam_cnt);
   }
 
   //draw OBB of active cylinder
@@ -630,7 +630,7 @@ void ModeSegBolus::AddNewCylinder()
 
 
 
-void ModeSegBolus::RunThresholdingInClyinderOneFrame( const short minv, const short maxv)
+void ModeSegBolus::RunThresholdingInCylinderOneFrame( const short minv, const short maxv)
 {
   m_thresh_min = minv;
   m_thresh_max = maxv;
@@ -643,13 +643,13 @@ void ModeSegBolus::RunThresholdingInClyinderOneFrame( const short minv, const sh
   short*    img3d = ImageCore::GetInst()->m_img4d[frame_idx];
   byte*     flg3d = ImageCore::GetInst()->m_flg4d[frame_idx];
 
-  std::cout << "RunThresholdingInClyinderOneFrame...\n";
+  std::cout << "RunThresholdingInCylinderOneFrame...\n";
 #pragma omp parallel for
   for (int i = 0; i < num_voxels; ++i) if (flg3d[i] != 0)
   {
     flg3d[i] = (m_vol_cyl[i] && minv <= img3d[i] && img3d[i] <= maxv) ? 255 : 1;
   }
-  std::cout << "RunThresholdingInClyinderOneFrame...DONE\n";
+  std::cout << "RunThresholdingInCylinderOneFrame...DONE\n";
 
   m_b_modified = true;
   UpdateImageCoreVisVolumes();

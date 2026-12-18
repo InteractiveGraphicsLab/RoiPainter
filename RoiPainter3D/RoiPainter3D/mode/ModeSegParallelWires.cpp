@@ -516,12 +516,11 @@ void ModeSegParallelWires::DrawScene(
     m_wires_zx[m_planezx_idx].DrawCPs( );
   }
 
-  DrawCrsSec_Segmentation();
+  DrawCrsSecSeg(!IsSpaceKeyOn());
 
   if (FormVisParam_bRendVol() && !IsShiftKeyOn() )
   {
-    const bool  b_manip = FormVisParam_bOnManip() || m_bL || m_bR || m_bM;
-    DrawVolume_Segmentation(cam_pos, cam_center, b_manip);
+    DrawVolumeSeg(cam_pos, cam_center);
   }
 }
 

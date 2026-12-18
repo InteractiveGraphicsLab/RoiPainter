@@ -218,12 +218,11 @@ void ModeSegRGrow::DrawScene(
   if (m_b_drawstroke) DrawPolyLine(EVec3f(1, 1, 0), 3, m_stroke);
 
   BindAllVolumes();
-  DrawCrsSec_Segmentation();
+  DrawCrsSecSeg(!IsSpaceKeyOn());
 
   if (FormVisParam_bRendVol() && !IsSpaceKeyOn())
   {
-    const bool b_manip = FormVisParam_bOnManip() || m_bL || m_bR || m_bM;
-    DrawVolume_Segmentation(cam_pos, cam_center, b_manip);
+    DrawVolumeSeg(cam_pos, cam_center);
   }
 
   //draw control points

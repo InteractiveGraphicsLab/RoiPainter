@@ -310,13 +310,12 @@ void ModeRefSplitByPlane::DrawScene(
   }
 
   BindAllVolumes();
-  DrawCrsSec_Segmentation();
-  DrawSuface_Segmenation(m_plane);
+  DrawCrsSecSeg(!IsSpaceKeyOn());
+  DrawMeshCrsSecSeg(m_plane, !IsSpaceKeyOn());
 
   if (FormVisParam_bRendVol() && !IsSpaceKeyOn())
   {
-    const bool   b_manip = FormVisParam_bOnManip() || m_bL || m_bR || m_bM;
-    DrawVolume_Segmentation(cam_pos, cam_center, b_manip);
+    DrawVolumeSeg(cam_pos, cam_center);
   }
 
   //draw control points

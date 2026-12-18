@@ -361,7 +361,7 @@ void ModeSegRigidIcp::DrawScene(const EVec3f &cam_pos, const EVec3f &cam_cnt)
 
   //bind volumes
   BindAllVolumes();
-  DrawCrossSectionsVisFore(!IsSpaceKeyOn());
+  DrawCrsSecSeg(!IsSpaceKeyOn());
 
   if (m_b_draw_stroke)
   {
@@ -402,7 +402,7 @@ void ModeSegRigidIcp::DrawScene(const EVec3f &cam_pos, const EVec3f &cam_cnt)
 
   if (FormVisParam_bRendVol())
   {
-    DrawVolumeVisFore(cam_pos, cam_cnt);
+    DrawVolumeSeg(cam_pos, cam_cnt);
   }
 }
 

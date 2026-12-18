@@ -27,13 +27,9 @@ FormVisParam::FormVisParam(void)
   img_tf->Allocate(TRANS_FUNC_SIZE);
   for (int i = 0; i < TRANS_FUNC_SIZE; ++i) (*img_tf)[4 * i] = (*img_tf)[4 * i + 1] = i;
 
-  //load transfer function image
+  //pseudo color image (turbo)
   auto* img_psu = new OglImage1D();
-  img_psu->Allocate("shader/psued_bar.bmp");
-  if (img_psu->GetResolution() == 0 )
-  {
-    img_psu->AllocateHueImg(TRANS_FUNC_SIZE);
-  }
+  img_psu->AllocatePseudoColorImg(TRANS_FUNC_SIZE);
   m_imgTf = img_tf;
   m_imgPsu = img_psu;
 }

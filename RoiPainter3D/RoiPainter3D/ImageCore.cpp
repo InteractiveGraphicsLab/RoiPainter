@@ -338,7 +338,7 @@ void ImageCore::ActiveMask_Delete  ()
 // map_old2new_id は 旧IDから新IDへの対応
 // example 旧ID  0,1,2,3,4,5,6,7   (2,3,5がマージ対象)
 //         新ID  0,1,x,x,2,x,3,4  x=5
-void ImageCore::MargeMaskIDs (std::set<int> &ids)
+void ImageCore::MergeMaskIDs (std::set<int> &ids)
 {
   if (ids.empty()) return;
   if (*ids.begin() < 0 || *ids.rbegin() >= (int)m_mask_data.size()) return;  // 存在しない ID が入っている
@@ -346,7 +346,7 @@ void ImageCore::MargeMaskIDs (std::set<int> &ids)
   //check zero
   for ( auto i : ids ) if( i == 0 ) 
   {
-    const char *message = "0th region (background) cannot be marged";
+    const char *message = "0th region (background) cannot be merged";
     ShowMsgDlg_OK( message, "CAUTION");
     return;
   }
@@ -375,15 +375,15 @@ void ImageCore::MargeMaskIDs (std::set<int> &ids)
   m_vol_mask.SetUpdated();
 
   //modify mask data
-  MaskData marge_maskdata = m_mask_data[ *ids.begin() ];
+  MaskData merge_maskdata = m_mask_data[ *ids.begin() ];
   for ( auto it = ids.rbegin(); it != ids.rend(); ++it)
   {
     m_mask_data.erase(m_mask_data.begin() + *it);
   }
 
-  marge_maskdata.m_surface.Clear();
-  marge_maskdata.m_b_drawsurface = false;
-  m_mask_data.push_back( marge_maskdata );
+  merge_maskdata.m_surface.Clear();
+  merge_maskdata.m_b_drawsurface = false;
+  m_mask_data.push_back( merge_maskdata );
 }
 
 

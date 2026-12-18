@@ -539,11 +539,11 @@ void ModeSegStrokeFfd::DrawScene(
 
   // bind volumes
   BindAllVolumes();
-  DrawCrossSectionsNormal();
+  DrawCrsSecNormal();
 
   if (FormVisParam_bRendVol())
   {
-    DrawVolumeVisMask(cam_pos, cam_cnt);
+    DrawVolumeMask(cam_pos, cam_cnt);
   }
 
   //Draw Cross Section (Highlight at mesh intersection)

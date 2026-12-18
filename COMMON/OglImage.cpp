@@ -106,22 +106,44 @@ void OglImage1D::Allocate(const char* fname)
 
 
 
-void OglImage1D::AllocateHueImg(const int N)
+// turbo カラーマップ（Google, 2019）を 17 色で表し、その間を直線で補間する
+// 値は matplotlib の turbo を 0, 1/16, ..., 16/16 で取り出したもの
+void OglImage1D::AllocatePseudoColorImg(const int N)
 {
-  const float S = N / 6.0f;
+  static const float TURBO[17][3] = {
+    { 0.1900f, 0.0718f, 0.2322f },
+    { 0.2511f, 0.2524f, 0.6337f },
+    { 0.2763f, 0.4212f, 0.8912f },
+    { 0.2586f, 0.5796f, 0.9988f },
+    { 0.1584f, 0.7355f, 0.9231f },
+    { 0.0927f, 0.8655f, 0.7623f },
+    { 0.1966f, 0.9490f, 0.5947f },
+    { 0.4278f, 0.9942f, 0.3857f },
+    { 0.6436f, 0.9900f, 0.2336f },
+    { 0.8047f, 0.9245f, 0.2046f },
+    { 0.9330f, 0.8124f, 0.2267f },
+    { 0.9931f, 0.6741f, 0.2035f },
+    { 0.9836f, 0.4929f, 0.1285f },
+    { 0.9211f, 0.3149f, 0.0548f },
+    { 0.8161f, 0.1846f, 0.0181f },
+    { 0.6645f, 0.0844f, 0.0042f },
+    { 0.4796f, 0.0158f, 0.0106f },
+  };
+
   Allocate(N);
   for (int i = 0; i < N; ++i)
   {
-    EVec3f C(1, 0, 0);
-    if      (i < 1 * S) C << 1, (i - 0 * S) / S, 0;
-    else if (i < 2 * S) C << 1 - (i - 1 * S) / S, 1, 0;
-    else if (i < 3 * S) C << 0, 1, (i - S * 2) / S;
-    else if (i < 4 * S) C << 0, 1 - (i - S * 3) / S, 1;
-    else if (i < 5 * S) C << (i - 4 * S) / S, 0, 1;
-    else if (i < 6 * S) C << 1, 0, 1 - (i - S * 5) / S;
-    m_image[4 * i]     = (byte)(C[0] * 255);
-    m_image[4 * i + 1] = (byte)(C[1] * 255);
-    m_image[4 * i + 2] = (byte)(C[2] * 255);
+    // 表の中での位置 [0,16] を、区間の番号 k と区間の中の位置 s に分ける
+    const float pos = 16.0f * i / (N - 1);
+    int k = (int)pos;
+    if (k > 15) k = 15;
+    const float s = pos - k;
+
+    for (int c = 0; c < 3; ++c)
+    {
+      const float v = (1 - s) * TURBO[k][c] + s * TURBO[k + 1][c];
+      m_image[4 * i + c] = (GLubyte)(255 * v + 0.5f);
+    }
     m_image[4 * i + 3] = 255;
   }
 }

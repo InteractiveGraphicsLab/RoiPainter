@@ -97,8 +97,6 @@ public:
   }
 
   // overload functions ---------------------------------------------
-  MODE_ID GetModeID() { return MODE_SEG_JTRACKER; }
-
   void LBtnUp   (const EVec2i &p, OglForCLI *ogl);
   void RBtnUp   (const EVec2i &p, OglForCLI *ogl);
   void MBtnUp   (const EVec2i &p, OglForCLI *ogl);
@@ -124,7 +122,7 @@ public:
 
 public:
   void RunICP_all(int icplevel, float icpreject);
-  void RunICP_currenrt(int icplevel, float icpreject);
+  void RunICP_current(int icplevel, float icpreject);
   void ExportCPsInfo(std::string fname);
   void ImportCPsInfo(std::string fname);
 

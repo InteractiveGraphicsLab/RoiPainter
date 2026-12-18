@@ -682,12 +682,11 @@ void ModeSegLocalRGrow::DrawScene(
     const EVec3f &cam_center)
 {
   BindAllVolumes();
-  DrawCrsSec_LocalRegionGrow();
+  DrawCrsSecLRG(!IsSpaceKeyOn());
 
   if (FormVisParam_bRendVol() && !IsSpaceKeyOn() )
   {
-    const bool  b_manip = FormVisParam_bOnManip() || m_bL || m_bR || m_bM;
-    DrawVolume_LocalRegionGrow(cam_pos, cam_center, b_manip);
+    DrawVolumeLRG(cam_pos, cam_center);
   }
 
   //draw seeds

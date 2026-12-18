@@ -166,12 +166,11 @@ void ModeVisNormal::DrawScene(const EVec3f &camP, const EVec3f &camF)
 
   if (m_bDrawStr) DrawPolyLine(EVec3f(1,1,0), 3, m_stroke);
 
-  DrawCrsSec_Standard();
+  DrawCrsSecNormal();
 
   if (FormVisParam_bRendVol())
   {
-    bool on_manip = FormVisParam_bOnManip() || m_bL || m_bR || m_bM;
-    DrawVolume_Standard(camP, camF, on_manip);
+    DrawVolumeNormal(camP, camF);
   }
 }
 

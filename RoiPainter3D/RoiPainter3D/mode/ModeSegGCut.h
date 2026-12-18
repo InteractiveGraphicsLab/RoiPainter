@@ -159,7 +159,7 @@ public:
   void RunGraphCutWsdLv(float lambda);
   void RunGraphCutVoxLv(float lambda, int bandWidth, bool genBundOnlyBack );
 
-  void FinishSegmemntation ();
+  void FinishSegmentation ();
   void CancelSegmentation ();
   void ClearAllCPs();
   void NewVolLoaded();

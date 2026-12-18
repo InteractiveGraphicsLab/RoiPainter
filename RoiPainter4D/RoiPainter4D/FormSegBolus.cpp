@@ -139,7 +139,7 @@ System::Void FormSegBolus::m_btn_thresholding_currframe_Clicked(
     System::Object^  sender,
     System::EventArgs^  e)
 {
-  ModeSegBolus::GetInst()->RunThresholdingInClyinderOneFrame( m_trackbar_minthresh->Value, m_trackbar_maxthresh->Value);
+  ModeSegBolus::GetInst()->RunThresholdingInCylinderOneFrame( m_trackbar_minthresh->Value, m_trackbar_maxthresh->Value);
 }
 
 

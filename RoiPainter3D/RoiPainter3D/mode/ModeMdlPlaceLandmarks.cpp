@@ -224,7 +224,7 @@ void ModeMdlPlaceLandmarks::DrawScene(const EVec3f& cam_pos, const EVec3f& cam_c
 {
   BindAllVolumes();
 
-  DrawCrsSec_Standard();
+  DrawCrsSecNormal();
 
   glEnable(GL_LIGHTING);
   DrawColoredLandmark(m_lmk_mesh, m_lmk);
@@ -233,8 +233,7 @@ void ModeMdlPlaceLandmarks::DrawScene(const EVec3f& cam_pos, const EVec3f& cam_c
 
   if (FormVisParam_bRendVol())
   {
-    bool on_manip = FormVisParam_bOnManip() || m_bL || m_bR || m_bM;
-    DrawVolume_Standard(cam_pos, cam_center, on_manip);
+    DrawVolumeNormal(cam_pos, cam_center);
   }
 }
 

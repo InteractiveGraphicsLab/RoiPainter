@@ -270,7 +270,7 @@ void ModeRefStrokeTrim::DrawScene(const EVec3f &cam_pos, const EVec3f &cam_cnt)
   BindAllVolumes();
 
   if (m_b_draw_crssec)
-    DrawCrossSectionsVisFore(!IsSKeyOn());
+    DrawCrsSecSeg(!IsSKeyOn());
 
   if (m_b_draw_cutstroke)
     DrawPolyLine( EVec3f(1,1,0), 3, m_stroke3d, false);
@@ -278,7 +278,7 @@ void ModeRefStrokeTrim::DrawScene(const EVec3f &cam_pos, const EVec3f &cam_cnt)
   if (m_b_draw_trimstroke)
     DrawPolyLine( EVec3f(1,0,1), 4, m_stroke3d, true);
 
-  DrawVolumeVisFore(cam_pos, cam_cnt, FormRefStrokeTrim_bUseRoughRend());
+  DrawVolumeSeg(cam_pos, cam_cnt, FormRefStrokeTrim_bUseRoughRend());
 }
 
 

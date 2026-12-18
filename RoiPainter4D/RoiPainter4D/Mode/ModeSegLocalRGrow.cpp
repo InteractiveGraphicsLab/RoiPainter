@@ -447,11 +447,11 @@ void ModeSegLocalRGrow::DrawScene(
     const EVec3f &cam_cnt)
 {
   BindAllVolumes();
-  DrawCrossSectionsVisFore(!IsSpaceKeyOn());
+  DrawCrsSecSeg(!IsSpaceKeyOn());
 
   if ( FormVisParam_bRendVol() )
   {
-    DrawVolumeVisFore(cam_pos, cam_cnt);
+    DrawVolumeSeg(cam_pos, cam_cnt);
   }
 
   const int num_seeds  = (int) m_seeds.size();

@@ -153,7 +153,7 @@ System::Void FormVisMask::btnMergeTo_Click(
     return;
   }
 
-  ImageCore::GetInst()->MargeMaskIDs(trgt_ids);
+  ImageCore::GetInst()->MergeMaskIDs(trgt_ids);
 
   updateList();
   RedrawScene();

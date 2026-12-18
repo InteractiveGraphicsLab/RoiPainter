@@ -169,7 +169,7 @@ public:
   void ActiveMask_ExportObj(const std::string &fname, const int smoothing_n);
 
   void FillHole( std::set<int> &ids, int dilation_size);
-  void MargeMaskIDs ( std::set<int> &ids );
+  void MergeMaskIDs ( std::set<int> &ids );
 
   void InitializeVolFlgByLockedMask(int fore_maskid = -1);
   bool IsForeVoxelExistInVolFlg() const;

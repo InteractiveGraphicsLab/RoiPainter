@@ -453,7 +453,7 @@ void ModeSegJointTracker::DrawScene(
   const int frame_idx = FormVisParam_getframeI();
   const EVec3f cuboid = ImageCore::GetCuboid();
   BindAllVolumes();
-  DrawCrossSectionsVisFore(!IsSpaceKeyOn());
+  DrawCrsSecSeg(!IsSpaceKeyOn());
 
   //draw iso surfaces
   if ( FormJTrack_bVisIsoSurface() ) IsoSurf_Draw( frame_idx );
@@ -490,7 +490,7 @@ void ModeSegJointTracker::DrawScene(
 
   if (FormVisParam_bRendVol())
   {
-    DrawVolumeVisFore(cam_pos, cam_cnt);
+    DrawVolumeSeg(cam_pos, cam_cnt);
   }
 }
 
@@ -989,7 +989,7 @@ void ModeSegJointTracker::RunICP_all(
 
 
 //compute ICP
-void ModeSegJointTracker::RunICP_currenrt(
+void ModeSegJointTracker::RunICP_current(
     int icplevel,
     float icpreject)
 {

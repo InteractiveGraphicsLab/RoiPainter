@@ -7,7 +7,6 @@
 #include "CrssecCore.h"
 #include <fstream>
 #include <queue>
-#include "GlslShader.h"
 #include "./ModeCore.h"
 
 #pragma managed
@@ -409,31 +408,21 @@ void ModeRefCurveDeform::MBtnDclk(const EVec2i& p, OglForCLI* ogl){}
 void ModeRefCurveDeform::LBtnDclk(const EVec2i& p, OglForCLI* ogl){}
 void ModeRefCurveDeform::RBtnDclk(const EVec2i& p, OglForCLI* ogl){}
 
-static const std::string vtxshader_fname = std::string("shader/cagemeshVtx.glsl");
-static const std::string frgshader_fname = std::string("shader/cagemeshFrg.glsl");
-static GLuint gl2Program = 0;
-
 void ModeRefCurveDeform::DrawScene(
     const EVec3f& cam_pos,
     const EVec3f& cam_cnt)
 {
-  if (gl2Program == 0)
-  {
-    InitializeShader(vtxshader_fname.c_str(),
-                       frgshader_fname.c_str(), gl2Program);
-  }
-
   const float CP_RAD  = m_cp_rate * (float) FormRefCurveDeform_GetCpSize();
   const int frame_idx = FormVisParam_getframeI();
   ValidateSelectionForFrame(frame_idx);
   //ImageCore::GetInst()->UpdateImgMaskColor();
 
   BindAllVolumes();
-  DrawCrossSectionsNormal();
+  DrawCrsSecNormal();
 
   if (IsMKeyOn())
   {
-    DrawVolumeVisMask(cam_pos, cam_cnt);
+    DrawVolumeMask(cam_pos, cam_cnt);
   }
 
   glDepthMask(true);
@@ -444,12 +433,16 @@ void ModeRefCurveDeform::DrawScene(
   // draw mesh
   if (!IsSpaceKeyOn() && 0 <= frame_idx && frame_idx < (int)m_meshes_def.size())
   {
-    glUseProgram(gl2Program);
+    //シェーダには断面の位置を [0,1] で渡す（平面を表示しないときは -1）
+    const EVec3f cuboid = ImageCore::GetCuboid();
+    const float crssec_x_01 = FormVisParam_bPlaneYZ() ? CrssecCore::GetPlanePosition(CRSSEC_YZ, cuboid) / cuboid[0] : -1;
+    const float crssec_y_01 = FormVisParam_bPlaneZX() ? CrssecCore::GetPlanePosition(CRSSEC_ZX, cuboid) / cuboid[1] : -1;
+    const float crssec_z_01 = FormVisParam_bPlaneXY() ? CrssecCore::GetPlanePosition(CRSSEC_XY, cuboid) / cuboid[2] : -1;
+
     glEnable(GL_POLYGON_OFFSET_FILL);
     glPolygonOffset(1.0f, 1.0f);
-    m_meshes_def[frame_idx].Draw();
+    DrawMeshWithCrossecHL(m_meshes_def[frame_idx], crssec_x_01, crssec_y_01, crssec_z_01, 1.0f, cuboid);
     glDisable(GL_POLYGON_OFFSET_FILL);
-    glUseProgram(0);
   }
 
   //DrawCurves

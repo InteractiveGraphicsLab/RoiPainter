@@ -344,11 +344,11 @@ void ModeSegPixPaint::KeyUp(int nChar) {}
 void ModeSegPixPaint::DrawScene(const EVec3f &cam_pos, const EVec3f &cam_cnt)
 {
   BindAllVolumes();
-  DrawCrossSectionsVisFore(!IsSpaceKeyOn());
+  DrawCrsSecSeg(!IsSpaceKeyOn());
 
   if (FormVisParam_bRendVol())
   {
-    DrawVolumeVisFore(cam_pos, cam_cnt);
+    DrawVolumeSeg(cam_pos, cam_cnt);
   }
 
   const EVec3f pitch = ImageCore::GetInst()->GetPitch();

@@ -1,7 +1,6 @@
 #pragma unmanaged
 #include "CagedMeshSequence.h"
 #include "HarmCoord3D.h"
-#include "GlslShader.h"
 #include "ModeInterface.h"
 #include "OglForCLI.h"
 
@@ -974,39 +973,6 @@ void CagedMeshSequence::ExportCageMeshSequenceAsObj(std::string fname, bool b_ca
 ///////////////////////////////////////////////////////////
 //rendering ///////////////////////////////////////////////
 ///////////////////////////////////////////////////////////
-
-void DrawMeshWithCrossecHL(
-  const TMesh& mesh,
-  float crssec_x_01,
-  float crssec_y_01,
-  float crssec_z_01,
-  float opacity,
-  const EVec3f& cuboid)
-{
-  static char vtxshader_fname[] = "shader/cagemeshVtx.glsl";
-  static char frgshader_fname[] = "shader/cagemeshFrg.glsl";
-  static GLuint      gl2Program = -1;
-
-  if (gl2Program == -1)
-  {
-    InitializeShader(vtxshader_fname, frgshader_fname, gl2Program);
-  }
-
-  //bind shader
-  glUseProgram(gl2Program);
-  glUniform1f(glGetUniformLocation(gl2Program, "u_crssec_x_01"), crssec_x_01);
-  glUniform1f(glGetUniformLocation(gl2Program, "u_crssec_y_01"), crssec_y_01);
-  glUniform1f(glGetUniformLocation(gl2Program, "u_crssec_z_01"), crssec_z_01);
-  glUniform1f(glGetUniformLocation(gl2Program, "u_cuboid_w"), cuboid[0]);
-  glUniform1f(glGetUniformLocation(gl2Program, "u_cuboid_h"), cuboid[1]);
-  glUniform1f(glGetUniformLocation(gl2Program, "u_cuboid_d"), cuboid[2]);
-  glUniform1f(glGetUniformLocation(gl2Program, "u_opacity"), opacity);
-
-  mesh.Draw();
-  glUseProgram(0);
-}
-
-
 
 void DrawCageWithCPs(
   const TMesh& mesh,

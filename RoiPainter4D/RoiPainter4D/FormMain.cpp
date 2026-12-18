@@ -432,7 +432,7 @@ System::Void FormMain::switch_segPaint_Click(System::Object^  sender, System::Ev
 
 System::Void FormMain::switch_visRegionGrow_Click(System::Object^  sender, System::EventArgs^  e)
 {
-  ModeCore::GetInst()->ModeSwitch(MODE_SEG_REGGROW);
+  ModeCore::GetInst()->ModeSwitch(MODE_SEG_RGROW);
   RedrawMainPanel();
 }
 

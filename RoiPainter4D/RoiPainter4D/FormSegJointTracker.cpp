@@ -125,7 +125,7 @@ System::Void FormSegJointTracker::m_button_runicp_curronly_Click(
 {
   int   icplevel  = (int)m_updown_icplv->Value;
   float icpreject = (float)m_updown_rejectscale->Value;
-  ModeSegJointTracker::GetInst()->RunICP_currenrt(icplevel, icpreject);
+  ModeSegJointTracker::GetInst()->RunICP_current(icplevel, icpreject);
   FormMain_RedrawMainPanel();
 }
 

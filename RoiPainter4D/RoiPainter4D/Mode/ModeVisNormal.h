@@ -29,7 +29,6 @@ public:
   }
 
   // overload functions ---------------------------------------------
-  MODE_ID GetModeID() { return MODE_VIS_NORMAL; }
   void LBtnUp  (const EVec2i &p, OglForCLI *ogl);
   void RBtnUp  (const EVec2i &p, OglForCLI *ogl);
   void MBtnUp  (const EVec2i &p, OglForCLI *ogl);

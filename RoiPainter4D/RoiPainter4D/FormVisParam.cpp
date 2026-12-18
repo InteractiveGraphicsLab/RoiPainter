@@ -37,9 +37,7 @@ FormVisParam::FormVisParam(void)
 
   trans_func->Allocate(TRANS_FUNC_SIZE);
 
-  pseudo_color->Allocate("./shader/psued_bar.bmp");
-  if (pseudo_color->GetResolution() == 0)
-    pseudo_color->AllocateHueImg(256);
+  pseudo_color->AllocatePseudoColorImg(TRANS_FUNC_SIZE);
 
   for (int i = 0; i < TRANS_FUNC_SIZE; ++i)
     (*trans_func)[4 * i] = (*trans_func)[4 * i + 1] = i;
@@ -318,13 +316,13 @@ void FormVisParam::ChangeFrameI(int ofst)
     timeLabel->Text = timeSlider->Value.ToString();
   }
   //TODO 本来は ModeCore経由で通知したい(大幅なrefactoringが必用)
-  if (ModeCore::GetInst()->getCurrentMode() == MODE_REF_CURVEDEFORM)
+  if (ModeCore::GetInst()->GetCurrentModeId() == MODE_REF_CURVEDEFORM)
     ModeRefCurveDeform::GetInst()->OnFrameChanged(timeSlider->Value);
 
-  if ( ModeCore::GetInst()->getCurrentMode() == MODE_SEG_LCLRGROW )
+  if ( ModeCore::GetInst()->GetCurrentModeId() == MODE_SEG_LCLRGROW )
     FormSegLocalRGrow_FrameIdxChanged();
 
-  else if ( ModeCore::GetInst()->getCurrentMode() == MODE_SEG_SWALLOW)
+  else if ( ModeCore::GetInst()->GetCurrentModeId() == MODE_SEG_SWALLOW)
   {
     FormSegSwallowOrgans_FitCrssecToSelectedCageVtx();
     FormSegSwallowTimeline_RedrawPanel();

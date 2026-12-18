@@ -41,6 +41,7 @@ ModeCore::ModeCore()
 {
   std::cout << "ModeCore Constructor\n";
 
+  m_mode_id = MODE_VIS_NORMAL;
   m_mode = ModeVisNormal::GetInst();
   //m_mode->startMode();
 
@@ -60,8 +61,9 @@ void ModeCore::ModeSwitch(MODE_ID m)
 
   if (!m_mode->CanEndMode()) return;
 
+  m_mode_id = m;
   if      (m == MODE_VIS_MASK   )   m_mode = ModeVisMask::GetInst();
-  else if (m == MODE_SEG_REGGROW)   m_mode = ModeSegRGrow::GetInst();
+  else if (m == MODE_SEG_RGROW)     m_mode = ModeSegRGrow::GetInst();
   else if (m == MODE_SEG_PIXPAINT)  m_mode = ModeSegPixPaint::GetInst();
   else if (m == MODE_SEG_RIGIDICP)  m_mode = ModeSegRigidIcp::GetInst();
   //else if (m == MODE_SEG_PARACONT) 
@@ -76,7 +78,10 @@ void ModeCore::ModeSwitch(MODE_ID m)
   else if (m == MODE_PLC_CPS)        m_mode = ModePlaceCps  ::GetInst();
   else if (m == MODE_REF_CURVEDEFORM)m_mode = ModeRefCurveDeform::GetInst();
   else
-    m_mode = ModeVisNormal ::GetInst();
+  {
+    m_mode    = ModeVisNormal ::GetInst();
+    m_mode_id = MODE_VIS_NORMAL;
+  }
 
   // Hide all Forms
   FormVisMask_Hide();

@@ -216,11 +216,11 @@ void ModeSegBronchi::DrawScene(const EVec3f& cam_pos, const EVec3f& cam_cnt)
     }
   }
 
-  DrawCrossSectionsVisFore(IsSpaceKeyOn());
+  DrawCrsSecSeg(IsSpaceKeyOn());
 
   if (FormVisParam_bRendVol())
   {
-    DrawVolumeVisFore(cam_pos, cam_cnt);
+    DrawVolumeSeg(cam_pos, cam_cnt);
   }
 
   if (DEBUG_DRAWSCENE) std::cout << ".........end drawScene\n";

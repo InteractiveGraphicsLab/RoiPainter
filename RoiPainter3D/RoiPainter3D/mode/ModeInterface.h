@@ -12,7 +12,7 @@
 class OglForCLI;
 class TMesh;
 
-#define ONMOVE_SLICE_RATE 0.5
+#define ONMOVE_SLICE_RATE 0.2
 
 
 
@@ -30,7 +30,7 @@ enum MODE_ID
 {
   MODE_VIS_NORMAL    , // ModeVisNormal
   MODE_VIS_MASK      , // ModeVisMask
-  MODE_SEG_REGGROW   , // ModeSegRegGrow
+  MODE_SEG_RGROW     , // ModeSegRGrow
   MODE_SEG_GCUT      , // ModeSegGGut
   MODE_SEG_VOXPAINT  , // ModeSegVoxelPaint
   MODE_SEG_LCLRGROW  , // ModeSegLocalRGrow  (Local Region Growing by Takashi Ijiri & Shogo Tsuruoka (Ritumei))
@@ -78,18 +78,18 @@ protected:
   // 描画に使うボリュームと伝達関数の画像をすべて bind する（描画の前に呼ぶ）
   static void BindAllVolumes();
 
-  // 断面の描画
-  static void DrawCrsSec_Standard();
-  static void DrawCrsSec_Segmentation();
-  static void DrawCrsSec_Mask();
-  static void DrawCrsSec_LocalRegionGrow();
-  static void DrawSuface_Segmenation(const TMesh& mesh);
+  // 断面の描画（do_hilight : 前景やマスクを強調するか）
+  static void DrawCrsSecNormal();
+  static void DrawCrsSecSeg (bool do_hilight);
+  static void DrawCrsSecMask(bool do_hilight);
+  static void DrawCrsSecLRG (bool do_hilight);
+  static void DrawMeshCrsSecSeg(const TMesh& mesh, bool do_hilight); // メッシュを断面の Seg シェーダで描く
 
-  // ボリュームの描画
-  static void DrawVolume_Standard       (const EVec3f& cam_pos, const EVec3f& cam_cnt, bool b_coarse_render);
-  static void DrawVolume_Segmentation   (const EVec3f& cam_pos, const EVec3f& cam_cnt, bool b_coarse_render);
-  static void DrawVolume_Mask           (const EVec3f& cam_pos, const EVec3f& cam_cnt, bool b_coarse_render);
-  static void DrawVolume_LocalRegionGrow(const EVec3f& cam_pos, const EVec3f& cam_cnt, bool b_coarse_render);
+  // ボリュームの描画（do_coarse_rend_onmanip : マウス操作中は粗く描いてよいか）
+  void DrawVolumeNormal(const EVec3f& cam_pos, const EVec3f& cam_cnt, bool do_coarse_rend_onmanip = true);
+  void DrawVolumeSeg   (const EVec3f& cam_pos, const EVec3f& cam_cnt, bool do_coarse_rend_onmanip = true);
+  void DrawVolumeMask  (const EVec3f& cam_pos, const EVec3f& cam_cnt, bool do_coarse_rend_onmanip = true);
+  void DrawVolumeLRG   (const EVec3f& cam_pos, const EVec3f& cam_cnt, bool do_coarse_rend_onmanip = true);
 
   // 断面のピック
   static CRSSEC_ID PickCrssec(const EVec3f& ray_pos, const EVec3f& ray_dir, EVec3f* pos);

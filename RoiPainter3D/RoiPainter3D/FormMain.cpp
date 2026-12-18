@@ -617,7 +617,7 @@ System::Void FormMain::visualizationMaskToolStripMenuItem_Click(System::Object^ 
 
 
 System::Void FormMain::segmentationThresholdToolStripMenuItem_Click(System::Object^  sender, System::EventArgs^  e) {
-  ModeCore::GetInst()->ModeSwitch(MODE_SEG_REGGROW);
+  ModeCore::GetInst()->ModeSwitch(MODE_SEG_RGROW);
   redrawMainPanel();
 }
 

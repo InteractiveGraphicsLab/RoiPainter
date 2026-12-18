@@ -71,8 +71,6 @@ public:
 
 public:
   // overload functions ---------------------------------------------
-  MODE_ID GetModeID() { return MODE_SEG_BOLUS; }
-
   void LBtnUp    (const EVec2i &p, OglForCLI *ogl);
   void RBtnUp    (const EVec2i &p, OglForCLI *ogl);
   void MBtnUp    (const EVec2i &p, OglForCLI *ogl);
@@ -104,7 +102,7 @@ public:
   void FillInCylinder();
 
   //3D/4D 画像処理
-  void RunThresholdingInClyinderOneFrame ( const short minv, const short maxv);
+  void RunThresholdingInCylinderOneFrame ( const short minv, const short maxv);
   void RunThresholdingInCylinderAllFrame ( const short minv, const short maxv);
   void RunRegionGrowingInCylinderOneFrame( const short minv, const short maxv);
   void RunRegionGrowingInCylinderAllFrame( const short minv, const short maxv);

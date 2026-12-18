@@ -71,6 +71,6 @@ System::Void FormSegGCut::btn_cancel_Click(System::Object^ sender, System::Event
   RedrawScene();
 }
 System::Void FormSegGCut::btn_finish_Click(System::Object^ sender, System::EventArgs^  e) {
-  ModeSegGCut::GetInst()->FinishSegmemntation();
+  ModeSegGCut::GetInst()->FinishSegmentation();
   RedrawScene();
 }

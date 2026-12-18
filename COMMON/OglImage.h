@@ -251,8 +251,8 @@ public:
 
   void Allocate(const char* fname);
 
-  // 色相（赤→黄→緑→シアン→青→マゼンタ→赤）を N 段階で並べた画像を作る
-  void AllocateHueImg(const int N);
+  // 疑似カラーの表（turbo：暗い青→青→シアン→緑→黄→赤→暗い赤）を N 段階で作る
+  void AllocatePseudoColorImg(const int N);
 
   // wglMakeCurrent 済みであること
   void BindOgl(bool b_interpolate = true);

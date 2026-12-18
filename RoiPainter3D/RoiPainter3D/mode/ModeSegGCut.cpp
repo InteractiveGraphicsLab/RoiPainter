@@ -133,7 +133,7 @@ void ModeSegGCut::StartMode()
 
 
 
-void ModeSegGCut::FinishSegmemntation ()
+void ModeSegGCut::FinishSegmentation ()
 {
   if ( !ImageCore::GetInst()->IsForeVoxelExistInVolFlg() )
   {
@@ -347,12 +347,11 @@ void ModeSegGCut::DrawScene (
 
   BindAllVolumes();
 
-  DrawCrsSec_Segmentation();
+  DrawCrsSecSeg(!IsSpaceKeyOn());
 
   if (FormVisParam_bRendVol() && !IsSpaceKeyOn())
   {
-    const bool  b_onmanip = FormVisParam_bOnManip() || m_bL || m_bR || m_bM;
-    DrawVolume_Segmentation(cam_pos, cam_center, b_onmanip);
+    DrawVolumeSeg(cam_pos, cam_center);
   }
 
   glEnable(GL_LIGHTING);

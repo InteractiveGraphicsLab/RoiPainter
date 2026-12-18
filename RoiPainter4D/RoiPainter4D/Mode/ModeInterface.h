@@ -11,6 +11,7 @@
 
 
 class OglForCLI;
+class TMesh;
 
 enum MODE_ID
 {
@@ -21,7 +22,7 @@ enum MODE_ID
   MODE_REF_CURVEDEFORM,// ModeRefCurveDeform, FormRefCurveDeform (by Yuki Kimura, 2024)
 
   MODE_SEG_PIXPAINT ,  // ModeSegPixPaint
-  MODE_SEG_REGGROW  ,  // ModeSegRegGrow
+  MODE_SEG_RGROW    ,  // ModeSegRGrow
   MODE_SEG_RIGIDICP ,  // ModeSegRigidIcp    (SJTrackerより)
   MODE_SEG_LCLRGROW ,  // ModeSegLocalRGrow  (Local Region Growing by Hikaru Shionozaki)
   MODE_SEG_BOLUS    ,  // ModeSegBolus       (by Shionozaki Thesis )
@@ -63,7 +64,6 @@ protected:
   ModeInterface() { m_bL = m_bR = m_bM = false; }
 
 public:
-  virtual MODE_ID GetModeID() = 0;
   virtual void LBtnUp    (const EVec2i &p, OglForCLI *ogl) = 0;
   virtual void RBtnUp    (const EVec2i &p, OglForCLI *ogl) = 0;
   virtual void MBtnUp    (const EVec2i &p, OglForCLI *ogl) = 0;
@@ -97,25 +97,34 @@ protected:
   };
 
   //Render Cross sections (should be called acter BindAllVolumes)
-  void DrawCrossSectionsNormal ();
-  void DrawCrossSectionsVisMask(bool do_hilight);
-  void DrawCrossSectionsVisFore(bool do_hilight);
+  void DrawCrsSecNormal();
+  void DrawCrsSecMask(bool do_hilight);
+  void DrawCrsSecSeg(bool do_hilight);
 
   //Render Volumes
-  void DrawVolumeNormal (
+  void DrawVolumeNormal(
     const EVec3f& cam_pos,
     const EVec3f& cam_cnt,
     bool do_coarse_rend_onmanip = true);
 
-  void DrawVolumeVisMask(
+  void DrawVolumeMask(
     const EVec3f& cam_pos,
     const EVec3f& cam_cnt,
     bool do_coarse_rend_onmanip = true);
 
-  void DrawVolumeVisFore(
+  void DrawVolumeSeg(
     const EVec3f& cam_pos,
     const EVec3f& cam_cnt,
     bool do_coarse_rend_onmanip = true);
+
+  //Render Mesh + xy yz zx断面付近の帯（断面の位置は [0,1]、帯を描かない断面は -1）
+  static void DrawMeshWithCrossecHL(
+    const TMesh& mesh,
+    float crssec_x_01,
+    float crssec_y_01,
+    float crssec_z_01,
+    float opacity,
+    const EVec3f& cuboid);
 
   // 描画に使うボリュームと伝達関数の画像をすべて bind する
   static void BindAllVolumes();

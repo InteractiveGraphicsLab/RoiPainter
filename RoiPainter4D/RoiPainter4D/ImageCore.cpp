@@ -239,18 +239,18 @@ void ImageCore::SelectedMsk_delete() {
 
 
 
-void ImageCore::SelectedMsk_marge(const int &trgtMaskID) {
+void ImageCore::SelectedMsk_merge(const int &trgtMaskID) {
   if (m_active_maskid < 0 || m_mask_data.size() <= m_active_maskid) return;
 
   if (m_active_maskid == 0 || trgtMaskID == 0)
   {
-    ShowMsgDlg_OK("0th region (background) cannot be marged", "caution");
+    ShowMsgDlg_OK("0th region (background) cannot be merged", "caution");
     return;
   }
 
   if (trgtMaskID == m_active_maskid)
   {
-    ShowMsgDlg_OK("Cannot marge to it self", "caution");
+    ShowMsgDlg_OK("Cannot merge to itself", "caution");
     return;
   }
 

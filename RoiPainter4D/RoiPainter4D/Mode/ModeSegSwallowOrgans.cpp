@@ -569,7 +569,7 @@ void ModeSegSwallowOrgans::DrawScene(
 
   BindAllVolumes();
 
-  DrawCrossSectionsNormal();
+  DrawCrsSecNormal();
 
   if (m_b_draw_cutstroke)
     DrawPolyLine(EVec3f(1, 1, 0), 3, m_stroke, false);
@@ -673,7 +673,7 @@ void ModeSegSwallowOrgans::DrawScene(
   //draw volume
   if (FormVisParam_bRendVol())
   {
-    DrawVolumeVisMask(cam_pos, cam_center);
+    DrawVolumeMask(cam_pos, cam_center);
   }
 }
 

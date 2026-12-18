@@ -38,8 +38,6 @@ public:
   static ModeSegPixPaint* GetInst() { static ModeSegPixPaint p; return &p; }
 
   // overload functions ---------------------------------------------
-  MODE_ID GetModeID() { return MODE_SEG_PIXPAINT; }
-
   void LBtnUp   (const EVec2i &p, OglForCLI *ogl);
   void RBtnUp   (const EVec2i &p, OglForCLI *ogl);
   void MBtnUp   (const EVec2i &p, OglForCLI *ogl);

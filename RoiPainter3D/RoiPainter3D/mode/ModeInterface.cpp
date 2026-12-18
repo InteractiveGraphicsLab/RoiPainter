@@ -39,13 +39,13 @@ void ModeInterface::BindAllVolumes()
 ///////////////////////////////////////////////////////////
 //draw cross sections
 
-static void DrawCrossSections(GlslShaderCrsSec &shader)
+static void DrawCrossSections(GlslShader &shader, bool do_hilight)
 {
   const EVec3f cuboid = ImageCore::GetInst()->GetCuboid();
   const EVec3i reso = ImageCore::GetInst()->GetResolution();
 
   glColor3d(1, 1, 1);
-  shader.Bind(0, 1, 2, 3, 6, reso, false, !IsSpaceKeyOn());
+  shader.BindCrsSec(0, 1, 2, 3, 6, reso, false, do_hilight);
   const bool b_xy = FormVisParam_bPlaneXY();
   const bool b_yz = FormVisParam_bPlaneYZ();
   const bool b_zx = FormVisParam_bPlaneZX();
@@ -55,47 +55,43 @@ static void DrawCrossSections(GlslShaderCrsSec &shader)
 
 
 
-void ModeInterface::DrawCrsSec_Standard()
+void ModeInterface::DrawCrsSecNormal()
 {
-  static GlslShaderCrsSec shader("shader/crssecVtx.glsl", "shader/crssecFlg.glsl");
-  DrawCrossSections(shader);
+  DrawCrossSections(GlslShader::GetCrsSecNormal(), false);
 }
 
 
 
-void ModeInterface::DrawCrsSec_Segmentation()
+void ModeInterface::DrawCrsSecSeg(bool do_hilight)
 {
-  static GlslShaderCrsSec shader("shader/crssecVtx.glsl", "shader/crssecFlg_Seg.glsl");
-  DrawCrossSections(shader);
+  DrawCrossSections(GlslShader::GetCrsSecSeg(), do_hilight);
 }
 
 
 
-void ModeInterface::DrawCrsSec_Mask()
+void ModeInterface::DrawCrsSecMask(bool do_hilight)
 {
-  static GlslShaderCrsSec shader("shader/crssecVtx.glsl", "shader/crssecFlg_Msk.glsl");
-  DrawCrossSections(shader);
+  DrawCrossSections(GlslShader::GetCrsSecMask(), do_hilight);
 }
 
 
 
-void ModeInterface::DrawCrsSec_LocalRegionGrow()
+void ModeInterface::DrawCrsSecLRG(bool do_hilight)
 {
   //255 --> Red, 2 --> Blue
-  static GlslShaderCrsSec shader("shader/crssecVtx.glsl", "shader/crssecFlg_LRG.glsl");
-  DrawCrossSections(shader);
+  DrawCrossSections(GlslShader::GetCrsSecLRG(), do_hilight);
 }
 
 
 
-void ModeInterface::DrawSuface_Segmenation(const TMesh& mesh)
+void ModeInterface::DrawMeshCrsSecSeg(const TMesh& mesh, bool do_hilight)
 {
-  static GlslShaderCrsSec shader("shader/crssecVtx.glsl", "shader/crssecFlg_Seg.glsl");
+  GlslShader& shader = GlslShader::GetCrsSecSeg();
   const EVec3f cuboid = ImageCore::GetInst()->GetCuboid();
   const EVec3i reso   = ImageCore::GetInst()->GetResolution();
 
   glColor3d(1, 1, 1);
-  shader.Bind(0, 1, 2, 3, 6, reso, false, !IsSpaceKeyOn());
+  shader.BindCrsSec(0, 1, 2, 3, 6, reso, false, do_hilight);
   mesh.Draw();
   shader.Unbind();
 }
@@ -106,7 +102,7 @@ void ModeInterface::DrawSuface_Segmenation(const TMesh& mesh)
 //draw volume by slicing
 
 static void DrawVolume(
-  GlslShaderVolume &shader,
+  GlslShader &shader,
   const EVec3f& cam_pos,
   const EVec3f& cam_cnt,
   bool b_coarse_render)
@@ -121,7 +117,7 @@ static void DrawVolume(
 
   glDisable(GL_DEPTH_TEST);
   glEnable(GL_BLEND);
-  shader.Bind(0, 1, 2, 3, 4, 5, 6, alpha, reso, cam_pos, b_pse, b_roi, !IsSpaceKeyOn(), true);
+  shader.BindVolume(0, 1, 2, 3, 4, 5, 6, alpha, reso, cam_pos, b_pse, b_roi, !IsSpaceKeyOn(), true);
   DrawCuboidSlices(n_slice, cam_pos, cam_cnt, cuboid);
   shader.Unbind();
   glDisable(GL_BLEND);
@@ -130,47 +126,47 @@ static void DrawVolume(
 
 
 
-void ModeInterface::DrawVolume_Standard(
+void ModeInterface::DrawVolumeNormal(
   const EVec3f& cam_pos,
   const EVec3f& cam_cnt,
-  bool b_coarse_render)
+  bool do_coarse_rend_onmanip)
 {
-  static GlslShaderVolume shader("shader/volVtx.glsl", "shader/volFlg.glsl");
-  DrawVolume(shader, cam_pos, cam_cnt, b_coarse_render);
+  const bool is_manip = (FormVisParam_bOnManip() || m_bL || m_bR || m_bM) && do_coarse_rend_onmanip;
+  DrawVolume(GlslShader::GetVolumeNormal(), cam_pos, cam_cnt, is_manip);
 }
 
 
 
-void ModeInterface::DrawVolume_Segmentation(
+void ModeInterface::DrawVolumeSeg(
   const EVec3f& cam_pos,
   const EVec3f& cam_cnt,
-  bool b_coarse_render)
+  bool do_coarse_rend_onmanip)
 {
-  static GlslShaderVolume shader("shader/volVtx.glsl", "shader/volFlg_Seg.glsl");
-  DrawVolume(shader, cam_pos, cam_cnt, b_coarse_render);
+  const bool is_manip = (FormVisParam_bOnManip() || m_bL || m_bR || m_bM) && do_coarse_rend_onmanip;
+  DrawVolume(GlslShader::GetVolumeSeg(), cam_pos, cam_cnt, is_manip);
 }
 
 
 
-void ModeInterface::DrawVolume_Mask(
-    const EVec3f& cam_pos,
-    const EVec3f& cam_cnt,
-    bool b_coarse_render)
+void ModeInterface::DrawVolumeMask(
+  const EVec3f& cam_pos,
+  const EVec3f& cam_cnt,
+  bool do_coarse_rend_onmanip)
 {
-  static GlslShaderVolume shader("shader/volVtx.glsl", "shader/volFlg_Msk.glsl");
-  DrawVolume(shader, cam_pos, cam_cnt, b_coarse_render);
+  const bool is_manip = (FormVisParam_bOnManip() || m_bL || m_bR || m_bM) && do_coarse_rend_onmanip;
+  DrawVolume(GlslShader::GetVolumeMask(), cam_pos, cam_cnt, is_manip);
 }
 
 
 
-void ModeInterface::DrawVolume_LocalRegionGrow(
+void ModeInterface::DrawVolumeLRG(
   const EVec3f& cam_pos,
   const EVec3f& cam_cnt,
-  bool b_coarse_render)
+  bool do_coarse_rend_onmanip)
 {
   //255 --> Red, 2 --> Blue
-  static GlslShaderVolume shader("shader/volVtx.glsl", "shader/volFlg_LRG.glsl");
-  DrawVolume(shader, cam_pos, cam_cnt, b_coarse_render);
+  const bool is_manip = (FormVisParam_bOnManip() || m_bL || m_bR || m_bM) && do_coarse_rend_onmanip;
+  DrawVolume(GlslShader::GetVolumeLRG(), cam_pos, cam_cnt, is_manip);
 }
 
 
