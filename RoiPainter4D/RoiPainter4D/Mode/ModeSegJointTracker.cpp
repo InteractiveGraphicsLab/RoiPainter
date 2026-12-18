@@ -453,7 +453,7 @@ void ModeSegJointTracker::DrawScene(
   const int frame_idx = FormVisParam_getframeI();
   const EVec3f cuboid = ImageCore::GetCuboid();
   BindAllVolumes();
-  DrawCrsSecSeg(!IsSpaceKeyOn());
+  DrawCrssecSeg(!IsSpaceKeyOn());
 
   //draw iso surfaces
   if ( FormJTrack_bVisIsoSurface() ) IsoSurf_Draw( frame_idx );

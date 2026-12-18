@@ -177,7 +177,7 @@ void ModeSegBolus::LBtnDown(const EVec2i &p, OglForCLI *ogl)
 {
   m_bL = true;
 
-  if ( IsCtrKeyOn() )
+  if ( IsCtrlKeyOn() )
   {
     m_stroke.clear();
     m_b_draw_cutstroke = true;
@@ -202,7 +202,7 @@ void ModeSegBolus::LBtnDown(const EVec2i &p, OglForCLI *ogl)
 void ModeSegBolus::RBtnDown(const EVec2i &p, OglForCLI *ogl)
 {
   m_bR = true;
-  if(IsCtrKeyOn() && 0 <= m_active_cid && m_active_cid < m_cylinders.size() )
+  if(IsCtrlKeyOn() && 0 <= m_active_cid && m_active_cid < m_cylinders.size() )
   {
     m_b_drag_cylinder = true;
     m_pre_pos = p;
@@ -462,7 +462,7 @@ void ModeSegBolus::LoadCylinderInfoFromTextFile(std::string filePath, bool to_pe
 void ModeSegBolus::DrawScene(const EVec3f &cam_pos, const EVec3f &cam_cnt)
 {
   BindAllVolumes();
-  DrawCrsSecSeg(!IsSpaceKeyOn());
+  DrawCrssecSeg(!IsSpaceKeyOn());
 
   //cut stroke
   if ( m_b_draw_cutstroke )

@@ -76,7 +76,7 @@ void ModeSegLocalRGrow::StartMode()
 
 
 
-bool ModeSegLocalRGrow::CanLeaveMode()
+bool ModeSegLocalRGrow::CanEndMode()
 {
   if ( m_seeds.size() == 0 ) return true;
   if ( !ShowMsgDlg_YesNo("Current Result is not stored. Do you want to leave?", "message") )
@@ -394,7 +394,7 @@ void ModeSegLocalRGrow::LBtnDown(const EVec2i &p, OglForCLI *ogl)
 
   m_bL = true;
 
-  if ( IsCtrKeyOn() )
+  if ( IsCtrlKeyOn() )
   {
     m_b_drawstroke = true;
     m_stroke.clear();
@@ -682,7 +682,7 @@ void ModeSegLocalRGrow::DrawScene(
     const EVec3f &cam_center)
 {
   BindAllVolumes();
-  DrawCrsSecLRG(!IsSpaceKeyOn());
+  DrawCrssecLRG(!IsSpaceKeyOn());
 
   if (FormVisParam_bRendVol() && !IsSpaceKeyOn() )
   {

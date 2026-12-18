@@ -115,7 +115,7 @@ public:
   void KeyDown(int nChar);
   void KeyUp  (int nChar);
 
-  bool CanLeaveMode();
+  bool CanEndMode();
   void StartMode ();
   void DrawScene(const EVec3f &cam_pos, const EVec3f &cam_center);
 

@@ -216,7 +216,7 @@ void ModeSegBronchi::DrawScene(const EVec3f& cam_pos, const EVec3f& cam_cnt)
     }
   }
 
-  DrawCrsSecSeg(IsSpaceKeyOn());
+  DrawCrssecSeg(IsSpaceKeyOn());
 
   if (FormVisParam_bRendVol())
   {
@@ -232,7 +232,7 @@ void ModeSegBronchi::LBtnDown(const EVec2i &p, OglForCLI *ogl)
 {
   m_bL = true;
 
-  if (IsCtrKeyOn())
+  if (IsCtrlKeyOn())
   {
     m_stroke.clear();
     m_b_draw_cutstroke = true;
@@ -294,7 +294,7 @@ void ModeSegBronchi::RBtnDown(const EVec2i &p, OglForCLI *ogl)
   ogl->GetCursorRay(p, ray_pos, ray_dir);
   TreeObj *piv_cp = PickControlPoints(ray_pos, ray_dir);
 
-  if (IsShiftKeyOn() && IsCtrKeyOn() &&piv_cp!= nullptr)
+  if (IsShiftKeyOn() && IsCtrlKeyOn() &&piv_cp!= nullptr)
   {
     const int frame_idx = FormVisParam_getframeI();
     DeleteCp(frame_idx, piv_cp);

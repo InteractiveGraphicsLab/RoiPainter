@@ -37,7 +37,7 @@ ModeSegRGrow::ModeSegRGrow()
 
 ModeSegRGrow::~ModeSegRGrow(){}
 
-bool ModeSegRGrow::CanLeaveMode()
+bool ModeSegRGrow::CanEndMode()
 {
   if( !m_b_roi_update) return true;
   const char* msg = "Current Result is not stored. \nDo you want to leave?";
@@ -69,7 +69,7 @@ void ModeSegRGrow::LBtnDown(const EVec2i &p, OglForCLI *ogl)
 {
   m_bL = true;
 
-  if (IsCtrKeyOn())
+  if (IsCtrlKeyOn())
   {
     //start cut stroke drawing
     m_stroke.clear();
@@ -218,7 +218,7 @@ void ModeSegRGrow::DrawScene(
   if (m_b_drawstroke) DrawPolyLine(EVec3f(1, 1, 0), 3, m_stroke);
 
   BindAllVolumes();
-  DrawCrsSecSeg(!IsSpaceKeyOn());
+  DrawCrssecSeg(!IsSpaceKeyOn());
 
   if (FormVisParam_bRendVol() && !IsSpaceKeyOn())
   {

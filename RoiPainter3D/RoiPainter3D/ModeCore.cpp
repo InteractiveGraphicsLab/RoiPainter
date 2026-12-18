@@ -46,7 +46,7 @@ void ModeCore::ModeSwitch(MODE_ID m)
 {
   std::cout << "\n\nModeSwitch id = " <<  m << "\n\n";
 
-  if (!m_mode->CanLeaveMode()) return;
+  if (!m_mode->CanEndMode()) return;
 
   if      (m == MODE_VIS_MASK      ) { m_mode = ModeVisMask         ::GetInst(); m_mode_id = m; }
   else if (m == MODE_SEG_RGROW     ) { m_mode = ModeSegRGrow        ::GetInst(); m_mode_id = m; }

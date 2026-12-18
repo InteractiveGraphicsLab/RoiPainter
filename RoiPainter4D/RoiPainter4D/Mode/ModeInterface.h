@@ -97,9 +97,9 @@ protected:
   };
 
   //Render Cross sections (should be called acter BindAllVolumes)
-  void DrawCrsSecNormal();
-  void DrawCrsSecMask(bool do_hilight);
-  void DrawCrsSecSeg(bool do_hilight);
+  void DrawCrssecNormal();
+  void DrawCrssecMask(bool do_hilight);
+  void DrawCrssecSeg(bool do_hilight);
 
   //Render Volumes
   void DrawVolumeNormal(
@@ -201,7 +201,7 @@ public:
 
 
 
-inline bool IsCtrKeyOn  () { return GetKeyState(VK_CONTROL) < 0; }
+inline bool IsCtrlKeyOn () { return GetKeyState(VK_CONTROL) < 0; }
 inline bool IsSpaceKeyOn() { return GetKeyState(VK_SPACE  ) < 0; }
 inline bool IsShiftKeyOn() { return GetKeyState(VK_SHIFT  ) < 0; }
 inline bool IsAltKeyOn  () { return GetKeyState(VK_MENU   ) < 0; }

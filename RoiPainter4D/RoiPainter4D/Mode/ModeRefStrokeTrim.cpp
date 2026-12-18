@@ -117,7 +117,7 @@ void ModeRefStrokeTrim::LBtnDown(const EVec2i &p, OglForCLI *ogl)
   m_stroke2d.clear();
   m_stroke3d.clear();
 
-  if (IsCtrKeyOn())
+  if (IsCtrlKeyOn())
   {
     m_b_draw_cutstroke = true;
   }
@@ -236,7 +236,7 @@ void ModeRefStrokeTrim::MBtnDclk(const EVec2i &p, OglForCLI *ogl) {}
 
 void ModeRefStrokeTrim::KeyDown(int nChar)
 {
-  if (nChar == 'Z' && IsCtrKeyOn())
+  if (nChar == 'Z' && IsCtrlKeyOn())
   {
     const int fi = FormVisParam_getframeI();
 
@@ -270,7 +270,7 @@ void ModeRefStrokeTrim::DrawScene(const EVec3f &cam_pos, const EVec3f &cam_cnt)
   BindAllVolumes();
 
   if (m_b_draw_crssec)
-    DrawCrsSecSeg(!IsSKeyOn());
+    DrawCrssecSeg(!IsSKeyOn());
 
   if (m_b_draw_cutstroke)
     DrawPolyLine( EVec3f(1,1,0), 3, m_stroke3d, false);

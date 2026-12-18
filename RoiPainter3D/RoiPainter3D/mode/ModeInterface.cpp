@@ -45,7 +45,7 @@ static void DrawCrossSections(GlslShader &shader, bool do_hilight)
   const EVec3i reso = ImageCore::GetInst()->GetResolution();
 
   glColor3d(1, 1, 1);
-  shader.BindCrsSec(0, 1, 2, 3, 6, reso, false, do_hilight);
+  shader.BindCrssec(0, 1, 2, 3, 6, reso, false, do_hilight);
   const bool b_xy = FormVisParam_bPlaneXY();
   const bool b_yz = FormVisParam_bPlaneYZ();
   const bool b_zx = FormVisParam_bPlaneZX();
@@ -55,43 +55,43 @@ static void DrawCrossSections(GlslShader &shader, bool do_hilight)
 
 
 
-void ModeInterface::DrawCrsSecNormal()
+void ModeInterface::DrawCrssecNormal()
 {
-  DrawCrossSections(GlslShader::GetCrsSecNormal(), false);
+  DrawCrossSections(GlslShader::GetCrssecNormal(), false);
 }
 
 
 
-void ModeInterface::DrawCrsSecSeg(bool do_hilight)
+void ModeInterface::DrawCrssecSeg(bool do_hilight)
 {
-  DrawCrossSections(GlslShader::GetCrsSecSeg(), do_hilight);
+  DrawCrossSections(GlslShader::GetCrssecSeg(), do_hilight);
 }
 
 
 
-void ModeInterface::DrawCrsSecMask(bool do_hilight)
+void ModeInterface::DrawCrssecMask(bool do_hilight)
 {
-  DrawCrossSections(GlslShader::GetCrsSecMask(), do_hilight);
+  DrawCrossSections(GlslShader::GetCrssecMask(), do_hilight);
 }
 
 
 
-void ModeInterface::DrawCrsSecLRG(bool do_hilight)
+void ModeInterface::DrawCrssecLRG(bool do_hilight)
 {
   //255 --> Red, 2 --> Blue
-  DrawCrossSections(GlslShader::GetCrsSecLRG(), do_hilight);
+  DrawCrossSections(GlslShader::GetCrssecLRG(), do_hilight);
 }
 
 
 
-void ModeInterface::DrawMeshCrsSecSeg(const TMesh& mesh, bool do_hilight)
+void ModeInterface::DrawMeshCrssecSeg(const TMesh& mesh, bool do_hilight)
 {
-  GlslShader& shader = GlslShader::GetCrsSecSeg();
+  GlslShader& shader = GlslShader::GetCrssecSeg();
   const EVec3f cuboid = ImageCore::GetInst()->GetCuboid();
   const EVec3i reso   = ImageCore::GetInst()->GetResolution();
 
   glColor3d(1, 1, 1);
-  shader.BindCrsSec(0, 1, 2, 3, 6, reso, false, do_hilight);
+  shader.BindCrssec(0, 1, 2, 3, 6, reso, false, do_hilight);
   mesh.Draw();
   shader.Unbind();
 }
@@ -171,7 +171,7 @@ void ModeInterface::DrawVolumeLRG(
 
 
 
-CRSSEC_ID ModeInterface::PickCrsSec(const CRSSEC_ID trgt_id, const EVec3f& ray_pos, const EVec3f& ray_dir, EVec3f* pos)
+CRSSEC_ID ModeInterface::PickCrssec(const CRSSEC_ID trgt_id, const EVec3f& ray_pos, const EVec3f& ray_dir, EVec3f* pos)
 {
   const EVec3f cuboid = ImageCore::GetInst()->GetCuboid();
   const EVec3i reso = ImageCore::GetInst()->GetResolution();
@@ -199,7 +199,7 @@ CRSSEC_ID ModeInterface::PickCrssec(const EVec3f& ray_pos, const EVec3f& ray_dir
 
 
 
-CRSSEC_ID ModeInterface::PickCrsSec(const EVec3f& ray_pos, const EVec3f& ray_dir, EVec3f* pos, const bool b_xy, const bool b_yz, const bool b_zx)
+CRSSEC_ID ModeInterface::PickCrssec(const EVec3f& ray_pos, const EVec3f& ray_dir, EVec3f* pos, const bool b_xy, const bool b_yz, const bool b_zx)
 {
   const EVec3f cuboid = ImageCore::GetInst()->GetCuboid();
   const EVec3i reso = ImageCore::GetInst()->GetResolution();

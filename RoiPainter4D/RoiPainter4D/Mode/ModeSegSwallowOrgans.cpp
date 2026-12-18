@@ -285,7 +285,7 @@ void ModeSegSwallowOrgans::LBtnDown(const EVec2i& p, OglForCLI* ogl)
   EVec3f ray_p, ray_d;
   ogl->GetCursorRay(p, ray_p, ray_d);
 
-  if (IsCtrKeyOn())
+  if (IsCtrlKeyOn())
   {
     m_stroke.clear();
     m_b_draw_cutstroke = true;
@@ -517,10 +517,10 @@ void ModeSegSwallowOrgans::KeyDown(int nChar)
   else if (nChar == '7') { this->CheckoutPointGroup(7); }
   else if (nChar == '8') { this->CheckoutPointGroup(8); }
   else if (nChar == '9') { this->CheckoutPointGroup(9); }
-  else if (nChar == 'Z' && IsCtrKeyOn()) {
+  else if (nChar == 'Z' && IsCtrlKeyOn()) {
     this->UndoCpManipulation();
   }
-  else if (nChar == 'Y' && IsCtrKeyOn()) {
+  else if (nChar == 'Y' && IsCtrlKeyOn()) {
     this->RedoCpManipulation();
   }
   else if (nChar == VK_F12)
@@ -569,7 +569,7 @@ void ModeSegSwallowOrgans::DrawScene(
 
   BindAllVolumes();
 
-  DrawCrsSecNormal();
+  DrawCrssecNormal();
 
   if (m_b_draw_cutstroke)
     DrawPolyLine(EVec3f(1, 1, 0), 3, m_stroke, false);

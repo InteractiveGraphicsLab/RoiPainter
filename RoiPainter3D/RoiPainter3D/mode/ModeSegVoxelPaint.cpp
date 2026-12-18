@@ -39,7 +39,7 @@ ModeSegVoxelPaint::ModeSegVoxelPaint()
 
 
 
-bool ModeSegVoxelPaint::CanLeaveMode()
+bool ModeSegVoxelPaint::CanEndMode()
 {
   return true;
 }
@@ -303,7 +303,7 @@ void ModeSegVoxelPaint::MouseMove(const EVec2i &p, OglForCLI *ogl)
   }
   else if (m_b_lassomode)
   {
-    if ( PickCrsSec( m_trgt_crssecid, ray_pos, ray_dir, &pos) != CRSSEC_NON){
+    if ( PickCrssec( m_trgt_crssecid, ray_pos, ray_dir, &pos) != CRSSEC_NON){
       m_lasso.push_back(pos);
     }
   }
@@ -396,7 +396,7 @@ void ModeSegVoxelPaint::DrawScene
 )
 {
   BindAllVolumes();
-  DrawCrsSecSeg(!IsSpaceKeyOn());
+  DrawCrssecSeg(!IsSpaceKeyOn());
 
   if (FormVisParam_bRendVol() && !IsSpaceKeyOn())
   {

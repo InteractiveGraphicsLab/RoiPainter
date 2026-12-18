@@ -229,7 +229,7 @@ void ModeSegStrokeFfd::LBtnDown(const EVec2i& p, OglForCLI* ogl)
       m_b_draw_selectionrect = true;
       for (int i = 0; i < 4; ++i) m_selectrect[i] = EVec3f(0, 0, 0);
     }
-    else if(IsCtrKeyOn() && m_meshseq.IsInitialized()&& m_meshseq.GetNumSelectedVtx() > 0)
+    else if(IsCtrlKeyOn() && m_meshseq.IsInitialized()&& m_meshseq.GetNumSelectedVtx() > 0)
     {
       Do_RecordSnapShot();
       const EVec3f center = m_meshseq.GetSelectedVtxCentroid(frame_idx);
@@ -518,7 +518,7 @@ void ModeSegStrokeFfd::KeyDown(int nChar)
 // 木村くんオリジナルの実装 : Ctrキーを押したら全選択（なんで必要なんだろう？）
 //const SFFD_MODE mode = FormSegStrokeFfd_GetDeformMode();
 
-//if (mode == SFFD_STROKE && IsCtrKeyOn() && m_meshseq.IsInitialized())
+//if (mode == SFFD_STROKE && IsCtrlKeyOn() && m_meshseq.IsInitialized())
 //{
 //  const int n = m_meshseq.GetNumCageVertex();
 //  std::set<int> ids;
@@ -539,7 +539,7 @@ void ModeSegStrokeFfd::DrawScene(
 
   // bind volumes
   BindAllVolumes();
-  DrawCrsSecNormal();
+  DrawCrssecNormal();
 
   if (FormVisParam_bRendVol())
   {
@@ -589,7 +589,7 @@ void ModeSegStrokeFfd::DrawScene(
       VIS_ONLY_SEL, VIS_CP, true, CP_RAD,
       m_curves[frame_idx], m_shared_curves);
 
-    if (IsCtrKeyOn() && m_meshseq.GetNumSelectedVtx() > 0)
+    if (IsCtrlKeyOn() && m_meshseq.GetNumSelectedVtx() > 0)
     {
       // draw handle
       const EVec3f center = m_meshseq.GetSelectedVtxCentroid(frame_idx);
@@ -605,7 +605,7 @@ void ModeSegStrokeFfd::DrawScene(
     {
       DrawCageWithCPs(cage, true, CP_RAD, m_meshseq.GetSelectedCageVtxVec());
     }
-    else if (IsCtrKeyOn() && m_meshseq.GetNumSelectedVtx() > 0)
+    else if (IsCtrlKeyOn() && m_meshseq.GetNumSelectedVtx() > 0)
     {
       DrawCageWithCPs(cage, true, CP_RAD, m_meshseq.GetSelectedCageVtxVec());
       DrawHandle(cntr, m_handle_len, m_handle_wid, mode_trs);

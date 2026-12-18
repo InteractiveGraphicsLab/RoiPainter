@@ -66,7 +66,7 @@ ModeSegGCut::ModeSegGCut()
 
 
 
-bool ModeSegGCut::CanLeaveMode()
+bool ModeSegGCut::CanEndMode()
 {
   if ( m_cps_fore.size() == 0 && m_cps_back.size() == 0 ) return true;
 
@@ -184,7 +184,7 @@ void ModeSegGCut::LBtnDown(const EVec2i &p, OglForCLI *ogl)
   {
     m_b_placing_cps = true;
   }
-  else if ( IsCtrKeyOn() )
+  else if ( IsCtrlKeyOn() )
   {
     m_b_draw_cutsrtoke = true;
   }
@@ -347,7 +347,7 @@ void ModeSegGCut::DrawScene (
 
   BindAllVolumes();
 
-  DrawCrsSecSeg(!IsSpaceKeyOn());
+  DrawCrssecSeg(!IsSpaceKeyOn());
 
   if (FormVisParam_bRendVol() && !IsSpaceKeyOn())
   {

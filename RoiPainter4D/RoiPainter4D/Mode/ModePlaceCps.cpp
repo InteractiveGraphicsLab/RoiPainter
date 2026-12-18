@@ -190,7 +190,7 @@ void ModePlaceCps::LBtnDown(const EVec2i& p, OglForCLI* ogl)
 {
   m_bL = true;
 
-  if (IsCtrKeyOn())
+  if (IsCtrlKeyOn())
   {
     m_stroke.clear();
     m_b_draw_stroke = true;
@@ -398,7 +398,7 @@ void ModePlaceCps::DrawScene(const EVec3f& cam_pos, const EVec3f& cam_cnt)
   }
 
   BindAllVolumes();
-  DrawCrsSecNormal();
+  DrawCrssecNormal();
 
   if (m_b_draw_stroke)
   {

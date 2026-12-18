@@ -36,7 +36,7 @@ ModeRefSplitByPlane::ModeRefSplitByPlane()
 
 
 
-bool ModeRefSplitByPlane::CanLeaveMode()
+bool ModeRefSplitByPlane::CanEndMode()
 {
   if (!m_is_updated) return true;
 
@@ -187,7 +187,7 @@ void ModeRefSplitByPlane::LBtnDown(const EVec2i& p, OglForCLI* ogl)
 {
   m_bL = true;
 
-  if (IsCtrKeyOn())
+  if (IsCtrlKeyOn())
   {
     m_b_drawstroke = true;
     m_stroke.clear();
@@ -310,8 +310,8 @@ void ModeRefSplitByPlane::DrawScene(
   }
 
   BindAllVolumes();
-  DrawCrsSecSeg(!IsSpaceKeyOn());
-  DrawMeshCrsSecSeg(m_plane, !IsSpaceKeyOn());
+  DrawCrssecSeg(!IsSpaceKeyOn());
+  DrawMeshCrssecSeg(m_plane, !IsSpaceKeyOn());
 
   if (FormVisParam_bRendVol() && !IsSpaceKeyOn())
   {

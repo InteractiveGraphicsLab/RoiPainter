@@ -30,7 +30,7 @@ ModeVisNormal::ModeVisNormal()
 
 
 
-bool ModeVisNormal::CanLeaveMode()
+bool ModeVisNormal::CanEndMode()
 {
   return true;
 }
@@ -56,7 +56,7 @@ void ModeVisNormal::LBtnDown(const EVec2i &p, OglForCLI *ogl)
 {
   m_bL = true;
 
-  if (IsCtrKeyOn())
+  if (IsCtrlKeyOn())
   {
     m_stroke.clear();
     m_bDrawStr = true;
@@ -166,7 +166,7 @@ void ModeVisNormal::DrawScene(const EVec3f &camP, const EVec3f &camF)
 
   if (m_bDrawStr) DrawPolyLine(EVec3f(1,1,0), 3, m_stroke);
 
-  DrawCrsSecNormal();
+  DrawCrssecNormal();
 
   if (FormVisParam_bRendVol())
   {

@@ -22,7 +22,7 @@ using namespace RoiPainter4D;
 static void DrawCrossSections(GlslShader &shader, bool do_hilight)
 {
   glColor3d(1, 1, 1);
-  shader.BindCrsSec(0, 1, 2, 3, 6, ImageCore::GetReso(), false, do_hilight);
+  shader.BindCrssec(0, 1, 2, 3, 6, ImageCore::GetReso(), false, do_hilight);
   CrssecCore::DrawCrssec(FormVisParam_bPlaneXY(),
                          FormVisParam_bPlaneYZ(),
                          FormVisParam_bPlaneZX(),
@@ -32,25 +32,25 @@ static void DrawCrossSections(GlslShader &shader, bool do_hilight)
 
 
 
-void ModeInterface::DrawCrsSecNormal()
+void ModeInterface::DrawCrssecNormal()
 {
-  DrawCrossSections(GlslShader::GetCrsSecNormal(), false);
+  DrawCrossSections(GlslShader::GetCrssecNormal(), false);
 }
 
 
 
 //Visualize mask color
-void ModeInterface::DrawCrsSecMask(bool do_hilight)
+void ModeInterface::DrawCrssecMask(bool do_hilight)
 {
-  DrawCrossSections(GlslShader::GetCrsSecMask(), do_hilight);
+  DrawCrossSections(GlslShader::GetCrssecMask(), do_hilight);
 }
 
 
 
 //highlight foreground voxel (flg[i] = 255)
-void ModeInterface::DrawCrsSecSeg(bool do_hilight)
+void ModeInterface::DrawCrssecSeg(bool do_hilight)
 {
-  DrawCrossSections(GlslShader::GetCrsSecSeg(), do_hilight);
+  DrawCrossSections(GlslShader::GetCrssecSeg(), do_hilight);
 }
 
 

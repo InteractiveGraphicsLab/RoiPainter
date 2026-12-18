@@ -31,7 +31,7 @@ ModeVisMask::~ModeVisMask()
 
 
 
-bool ModeVisMask::CanLeaveMode()
+bool ModeVisMask::CanEndMode()
 {
   return true;
 }
@@ -56,7 +56,7 @@ void ModeVisMask::LBtnDown(const EVec2i &p, OglForCLI *ogl)
 {
   m_bL = true;
 
-  if (IsCtrKeyOn())
+  if (IsCtrlKeyOn())
   {
     m_stroke.clear();
     m_bDrawStr = true;
@@ -163,7 +163,7 @@ void ModeVisMask::DrawScene(
   BindAllVolumes();
   if (m_bDrawStr) DrawPolyLine(EVec3f(1,1,0), 3, m_stroke);
 
-  DrawCrsSecMask(!IsSpaceKeyOn());
+  DrawCrssecMask(!IsSpaceKeyOn());
   ImageCore::GetInst()->DrawMaskSurfaces();
 
   if ( FormVisParam_bRendVol() )

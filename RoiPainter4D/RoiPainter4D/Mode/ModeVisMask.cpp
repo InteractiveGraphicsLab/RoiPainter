@@ -131,7 +131,7 @@ void ModeVisMask::DrawScene(const EVec3f &cam_pos, const EVec3f &cam_cnt)
   ImageCore::GetInst()->UpdateImgMaskColor();
 
   BindAllVolumes();
-  DrawCrsSecMask(!IsShiftKeyOn());
+  DrawCrssecMask(!IsShiftKeyOn());
 
   if ( FormVisParam_bRendVol() )
   {

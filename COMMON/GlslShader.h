@@ -6,7 +6,7 @@
 //GLSL シェーダを管理するクラス
 //  シェーダのソースは GlslShader.cpp に埋め込んである
 //  インスタンスは Get…() で取り出して使う（シェーダは最初の Bind のときにコンパイルする）
-//    断面          : GetCrsSec…()  -> BindCrsSec()
+//    断面          : GetCrssec…()  -> BindCrssec()
 //    ボリューム    : GetVolume…()  -> BindVolume()（その後に DrawCuboidSlices で描く）
 //    ケージメッシュ: GetCageMesh() -> BindCageMesh()（4D。断面の近くを帯で強調する）
 //  Get…() と Bind…() の組み合わせを間違えても、エラーにはならず表示がおかしくなるだけなので注意
@@ -43,7 +43,7 @@ public:
   ~GlslShader() {}
 
   // 断面用（crssecFlg*）
-  void BindCrsSec
+  void BindCrssec
   (
     int UnitID_vol ,//3D volume
     int UnitID_gMag,//3D gradient magnitude
@@ -92,10 +92,10 @@ public:
   }
 
   // 断面用
-  static GlslShader& GetCrsSecNormal();
-  static GlslShader& GetCrsSecSeg();
-  static GlslShader& GetCrsSecMask();
-  static GlslShader& GetCrsSecLRG();
+  static GlslShader& GetCrssecNormal();
+  static GlslShader& GetCrssecSeg();
+  static GlslShader& GetCrssecMask();
+  static GlslShader& GetCrssecLRG();
 
   // ボリューム用
   static GlslShader& GetVolumeNormal();

@@ -418,7 +418,7 @@ void ModeRefCurveDeform::DrawScene(
   //ImageCore::GetInst()->UpdateImgMaskColor();
 
   BindAllVolumes();
-  DrawCrsSecNormal();
+  DrawCrssecNormal();
 
   if (IsMKeyOn())
   {

@@ -55,7 +55,7 @@ ModeRefStrokeTrim::ModeRefStrokeTrim()
 
 
 
-bool ModeRefStrokeTrim::CanLeaveMode()
+bool ModeRefStrokeTrim::CanEndMode()
 {
   if( !m_b_modified ) return true;
 
@@ -353,7 +353,7 @@ void ModeRefStrokeTrim::DrawScene(const EVec3f &cam_pos, const EVec3f &cam_cente
   }
 
   BindAllVolumes();
-  DrawCrsSecSeg(!IsSpaceKeyOn());
+  DrawCrssecSeg(!IsSpaceKeyOn());
   if ( FormVisParam_bRendVol() && !IsSpaceKeyOn())
   {
     DrawVolumeSeg(cam_pos, cam_center);

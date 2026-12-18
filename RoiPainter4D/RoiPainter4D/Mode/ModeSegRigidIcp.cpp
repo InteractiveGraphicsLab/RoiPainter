@@ -184,7 +184,7 @@ void ModeSegRigidIcp::LBtnDown(const EVec2i &p, OglForCLI *ogl)
 {
   m_bL = true;
 
-  if ( IsCtrKeyOn() )
+  if ( IsCtrlKeyOn() )
   {
     m_stroke.clear();
     m_b_draw_stroke = true;
@@ -361,7 +361,7 @@ void ModeSegRigidIcp::DrawScene(const EVec3f &cam_pos, const EVec3f &cam_cnt)
 
   //bind volumes
   BindAllVolumes();
-  DrawCrsSecSeg(!IsSpaceKeyOn());
+  DrawCrssecSeg(!IsSpaceKeyOn());
 
   if (m_b_draw_stroke)
   {

@@ -724,7 +724,7 @@ void GlslShader::BindProgram()
 
 
 
-void GlslShader::BindCrsSec
+void GlslShader::BindCrssec
 (
   int UnitID_vol ,//3D volume
   int UnitID_gMag,//3D gradient magnitude
@@ -811,7 +811,7 @@ void GlslShader::BindCageMesh
 // インスタンスの取り出し
 //------------------------------------------------------------------
 
-GlslShader& GlslShader::GetCrsSecNormal()
+GlslShader& GlslShader::GetCrssecNormal()
 {
   static GlslShader shader(SRC_CRSSEC_VTX, SRC_CRSSEC_FLG, "crssecFlg");
   return shader;
@@ -819,7 +819,7 @@ GlslShader& GlslShader::GetCrsSecNormal()
 
 
 
-GlslShader& GlslShader::GetCrsSecSeg()
+GlslShader& GlslShader::GetCrssecSeg()
 {
   static GlslShader shader(SRC_CRSSEC_VTX, SRC_CRSSEC_FLG_SEG, "crssecFlg_Seg");
   return shader;
@@ -827,7 +827,7 @@ GlslShader& GlslShader::GetCrsSecSeg()
 
 
 
-GlslShader& GlslShader::GetCrsSecMask()
+GlslShader& GlslShader::GetCrssecMask()
 {
   static GlslShader shader(SRC_CRSSEC_VTX, SRC_CRSSEC_FLG_MSK, "crssecFlg_Msk");
   return shader;
@@ -835,7 +835,7 @@ GlslShader& GlslShader::GetCrsSecMask()
 
 
 
-GlslShader& GlslShader::GetCrsSecLRG()
+GlslShader& GlslShader::GetCrssecLRG()
 {
   static GlslShader shader(SRC_CRSSEC_VTX, SRC_CRSSEC_FLG_LRG, "crssecFlg_LRG");
   return shader;

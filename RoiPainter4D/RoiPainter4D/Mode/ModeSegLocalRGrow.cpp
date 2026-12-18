@@ -447,7 +447,7 @@ void ModeSegLocalRGrow::DrawScene(
     const EVec3f &cam_cnt)
 {
   BindAllVolumes();
-  DrawCrsSecSeg(!IsSpaceKeyOn());
+  DrawCrssecSeg(!IsSpaceKeyOn());
 
   if ( FormVisParam_bRendVol() )
   {

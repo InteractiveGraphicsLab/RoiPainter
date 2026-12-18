@@ -344,7 +344,7 @@ void ModeSegPixPaint::KeyUp(int nChar) {}
 void ModeSegPixPaint::DrawScene(const EVec3f &cam_pos, const EVec3f &cam_cnt)
 {
   BindAllVolumes();
-  DrawCrsSecSeg(!IsSpaceKeyOn());
+  DrawCrssecSeg(!IsSpaceKeyOn());
 
   if (FormVisParam_bRendVol())
   {

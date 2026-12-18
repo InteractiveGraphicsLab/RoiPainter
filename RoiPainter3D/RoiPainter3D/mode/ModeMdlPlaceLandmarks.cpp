@@ -164,7 +164,7 @@ void ModeMdlPlaceLandmarks::MouseWheel(const EVec2i& p, short z_delta, OglForCLI
 void ModeMdlPlaceLandmarks::KeyDown(int nChar) {}
 void ModeMdlPlaceLandmarks::KeyUp(int nChar) {}
 
-bool ModeMdlPlaceLandmarks::CanLeaveMode()
+bool ModeMdlPlaceLandmarks::CanEndMode()
 {
   return true;
 }
@@ -224,7 +224,7 @@ void ModeMdlPlaceLandmarks::DrawScene(const EVec3f& cam_pos, const EVec3f& cam_c
 {
   BindAllVolumes();
 
-  DrawCrsSecNormal();
+  DrawCrssecNormal();
 
   glEnable(GL_LIGHTING);
   DrawColoredLandmark(m_lmk_mesh, m_lmk);

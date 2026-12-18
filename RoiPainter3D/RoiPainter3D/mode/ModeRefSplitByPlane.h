@@ -51,7 +51,7 @@ public:
   void MouseWheel(const EVec2i& p, short zDelta, OglForCLI* ogl);
 
   void StartMode();
-  bool CanLeaveMode();
+  bool CanEndMode();
 
   void KeyDown(int nChar);
   void KeyUp(int nChar);

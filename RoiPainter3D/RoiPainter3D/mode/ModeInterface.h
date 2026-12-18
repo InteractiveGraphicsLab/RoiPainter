@@ -68,7 +68,7 @@ public:
   virtual void KeyUp  (int nChar) = 0;
 
   //this function is called before switch the mode (if return false, the mode will not be switched)
-  virtual bool CanLeaveMode() = 0;
+  virtual bool CanEndMode() = 0;
 
   //this function is called just after switch the mode
   virtual void StartMode() = 0;
@@ -79,11 +79,11 @@ protected:
   static void BindAllVolumes();
 
   // 断面の描画（do_hilight : 前景やマスクを強調するか）
-  static void DrawCrsSecNormal();
-  static void DrawCrsSecSeg (bool do_hilight);
-  static void DrawCrsSecMask(bool do_hilight);
-  static void DrawCrsSecLRG (bool do_hilight);
-  static void DrawMeshCrsSecSeg(const TMesh& mesh, bool do_hilight); // メッシュを断面の Seg シェーダで描く
+  static void DrawCrssecNormal();
+  static void DrawCrssecSeg (bool do_hilight);
+  static void DrawCrssecMask(bool do_hilight);
+  static void DrawCrssecLRG (bool do_hilight);
+  static void DrawMeshCrssecSeg(const TMesh& mesh, bool do_hilight); // メッシュを断面の Seg シェーダで描く
 
   // ボリュームの描画（do_coarse_rend_onmanip : マウス操作中は粗く描いてよいか）
   void DrawVolumeNormal(const EVec3f& cam_pos, const EVec3f& cam_cnt, bool do_coarse_rend_onmanip = true);
@@ -93,8 +93,8 @@ protected:
 
   // 断面のピック
   static CRSSEC_ID PickCrssec(const EVec3f& ray_pos, const EVec3f& ray_dir, EVec3f* pos);
-  static CRSSEC_ID PickCrsSec(const EVec3f& ray_pos, const EVec3f& ray_dir, EVec3f* pos, const bool b_xy, const bool b_yz, const bool b_zx);
-  static CRSSEC_ID PickCrsSec(const CRSSEC_ID trgt_id, const EVec3f& ray_pos, const EVec3f& ray_dir, EVec3f* pos);
+  static CRSSEC_ID PickCrssec(const EVec3f& ray_pos, const EVec3f& ray_dir, EVec3f* pos, const bool b_xy, const bool b_yz, const bool b_zx);
+  static CRSSEC_ID PickCrssec(const CRSSEC_ID trgt_id, const EVec3f& ray_pos, const EVec3f& ray_dir, EVec3f* pos);
 
   // ホイールで断面を動かす（ピックに成功したら動かして true を返す）
   static bool WheelingCrssec(const EVec2i& p, short z_delta, OglForCLI* ogl);
@@ -102,7 +102,7 @@ protected:
 
 
 
-inline bool IsCtrKeyOn  () { return GetKeyState(VK_CONTROL) < 0; }
+inline bool IsCtrlKeyOn () { return GetKeyState(VK_CONTROL) < 0; }
 inline bool IsSpaceKeyOn() { return GetKeyState(VK_SPACE  ) < 0; }
 inline bool IsShiftKeyOn() { return GetKeyState(VK_SHIFT  ) < 0; }
 inline bool IsAltKeyOn  () { return GetKeyState(VK_MENU   ) < 0; }
