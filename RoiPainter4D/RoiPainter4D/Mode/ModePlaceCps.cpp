@@ -55,13 +55,13 @@ void ModePlaceCps::StartMode()
   FormPlaceCPs_Show();
 
   //initialize vFlg & 4D volume (cpu) --> vis volume (gpu)
-  ImageCore::GetInst()->InitializeFlg4dByMask();
+  ImageCore::InitializeFlg4dByMask();
   UpdateImageCoreVisVolumes();
 
-  m_cp_rad = ImageCore::GetInst()->GetPitch()[0] * 2;
+  m_cp_rad = ImageCore::GetPitch()[0] * 2;
   m_cp_mesh.InitAsSphere(m_cp_rad, 10, 10);
 
-  const int num_frames = ImageCore::GetInst()->GetNumFrames();
+  const int num_frames = ImageCore::GetNumFrames();
   m_isosurfaces       = std::vector<TMesh>(num_frames);
   m_cps               = std::vector<std::vector<EVec3f>>(num_frames);
   m_template_rottrans = std::vector<EMat4f             >(num_frames);
@@ -71,12 +71,12 @@ void ModePlaceCps::StartMode()
 
 void ModePlaceCps::FinishSegmentation()
 {
-  const int num_frame = ImageCore::GetInst()->GetNumFrames();
-  const int num_voxel = ImageCore::GetInst()->GetNumVoxels();
-  const EVec3i  reso  = ImageCore::GetInst()->GetReso();
-  const EVec3f  pitch = ImageCore::GetInst()->GetPitch();
+  const int num_frame = ImageCore::GetNumFrames();
+  const int num_voxel = ImageCore::GetNumVoxels();
+  const EVec3i  reso  = ImageCore::GetReso();
+  const EVec3f  pitch = ImageCore::GetPitch();
 
-  std::vector<byte*>& flg4d = ImageCore::GetInst()->m_flg4d;
+  std::vector<byte*>& flg4d = ImageCore::m_flg4d;
 
   byte* flgInOut = new byte[num_voxel];
 
@@ -101,7 +101,7 @@ void ModePlaceCps::FinishSegmentation()
   delete[] flgInOut;
   FormMain_SetProgressValue(0);
 
-  ImageCore::GetInst()->SetForegroundAsNewMask();
+  ImageCore::SetForegroundAsNewMask();
 
   ModeCore::ModeSwitch(MODE_VIS_MASK);
   FormMain_RedrawMainPanel();
@@ -235,7 +235,7 @@ void ModePlaceCps::LBtnUp(const EVec2i& p, OglForCLI* ogl)
 {
   if (m_b_draw_stroke)
   {
-    EVec3f cuboid = ImageCore::GetInst()->GetCuboidF();
+    EVec3f cuboid = ImageCore::GetCuboid();
     CrssecCore::GenerateCurvedCrssec(cuboid, ogl->GetCamPos(), m_stroke);
   }
 
@@ -468,7 +468,7 @@ void ModePlaceCps::GenIsoSurface(
     const bool do_all_frame,
     const int  frame_idx)
 {
-  const int num_frames = ImageCore::GetInst()->GetNumFrames();
+  const int num_frames = ImageCore::GetNumFrames();
 
   if (m_isosurfaces.size() != num_frames)
   {
@@ -477,15 +477,15 @@ void ModePlaceCps::GenIsoSurface(
   }
   m_isovalue = isovalue;
 
-  const EVec3i reso  = ImageCore::GetInst()->GetReso();
-  const EVec3f pitch = ImageCore::GetInst()->GetPitch();
+  const EVec3i reso  = ImageCore::GetReso();
+  const EVec3f pitch = ImageCore::GetPitch();
   bool do_halfen = reso[0] % 2 == 0 && reso[1] % 2 == 0 && reso[2] % 2 == 0;
 
   if (do_all_frame)
   {
     for (int i = 0; i < num_frames; ++i)
     {
-      short* volume = ImageCore::GetInst()->m_img4d[i];
+      short* volume = ImageCore::m_img4d[i];
 
       if (do_halfen)
         GenIsoSurfHalf(reso, pitch, volume, isovalue, m_isosurfaces[i]);
@@ -497,7 +497,7 @@ void ModePlaceCps::GenIsoSurface(
   }
   else
   {
-    const short* volume = ImageCore::GetInst()->m_img4d[frame_idx];
+    const short* volume = ImageCore::m_img4d[frame_idx];
 
     if (do_halfen)
       GenIsoSurfHalf(reso, pitch, volume, isovalue, m_isosurfaces[frame_idx]);
@@ -519,7 +519,7 @@ void ModePlaceCps::ExportControlPoints(std::string fname)
     return;
   }
 
-  const int num_frames = ImageCore::GetInst()->GetNumFrames();
+  const int num_frames = ImageCore::GetNumFrames();
   ofs << "ControlPoins " << num_frames << "\n";
 
   for (int f = 0; f < num_frames; ++f)
@@ -547,7 +547,7 @@ void ModePlaceCps::ImportControlPoints(std::string fname)
   int num_frame;
   ifs >> str >> num_frame;
 
-  if (ImageCore::GetInst()->GetNumFrames() != num_frame)
+  if (ImageCore::GetNumFrames() != num_frame)
   {
     std::cout << "wrong num of frames...";
     ifs.close();
@@ -587,7 +587,7 @@ void ModePlaceCps::LoadTemplateMesh(std::string fname)
 
 void ModePlaceCps::FitTemplateUsingCPs(bool modify_scale)
 {
-  const int num_frame = ImageCore::GetInst()->GetNumFrames();
+  const int num_frame = ImageCore::GetNumFrames();
   m_template_rottrans.resize(num_frame);
 
   for (int f = 0; f < num_frame; ++f)

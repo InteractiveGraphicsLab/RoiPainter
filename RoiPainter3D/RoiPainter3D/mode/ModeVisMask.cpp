@@ -72,7 +72,7 @@ void ModeVisMask::LBtnUp(const EVec2i &p, OglForCLI *ogl)
 {
   if (m_bDrawStr)
   {
-    EVec3f cube = ImageCore::GetInst()->GetCuboid();
+    EVec3f cube = ImageCore::GetCuboid();
     CrssecCore::GenerateCurvedCrssec(cube, ogl->GetCamPos(), m_stroke);
   }
   m_bL = false;
@@ -159,13 +159,13 @@ void ModeVisMask::DrawScene(
     const EVec3f &cam_pos,
     const EVec3f &cam_cnt)
 {
-  ImageCore::GetInst()->UpdateOGLMaskColorImg();
+  ImageCore::UpdateOGLMaskColorImg();
 
   BindAllVolumes();
   if (m_bDrawStr) DrawPolyLine(EVec3f(1,1,0), 3, m_stroke);
 
   DrawCrssecMask(!IsSpaceKeyOn());
-  ImageCore::GetInst()->DrawMaskSurfaces();
+  ImageCore::DrawMaskSurfaces();
 
   if ( FormVisParam_bRendVol() )
   {

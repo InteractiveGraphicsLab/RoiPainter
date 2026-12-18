@@ -186,7 +186,7 @@ System::Void FormVisParam::sliceBar_Scroll(
 
 void FormVisParam::UpdateHistogramBmp()
 {
-  std::vector<float> hist = ImageCore::GetInst()->Calc8bitHistogram_visvol();
+  std::vector<float> hist = ImageCore::Calc8bitHistogram_visvol();
   int histbin_size = (int) hist.size();
 
   //gen histogram bitmap
@@ -397,10 +397,10 @@ System::Void FormVisParam::scrollTime(
 
 void FormVisParam::InitAllItemsForNewImg()
 {
-  int    frameN = ImageCore::GetInst()->GetNumFrames();
-  EVec3i reso   = ImageCore::GetInst()->GetReso();
-  EVec3f pitch  = ImageCore::GetInst()->GetPitch();
-  EVec2i winLv  = ImageCore::GetInst()->GetVolumeMinMax();
+  int    frameN = ImageCore::GetNumFrames();
+  EVec3i reso   = ImageCore::GetReso();
+  EVec3f pitch  = ImageCore::GetPitch();
+  EVec2i winLv  = ImageCore::GetVolumeMinMax();
 
   std::cout << "New4DCTLoaded frameN=" << frameN << "\n";
 
@@ -443,12 +443,12 @@ void FormVisParam::PitchTextBoxChangedLeave(bool b_Leave)
   m_item_updating = true;
 
   // 正の有効な数値が入っている軸だけ反映する
-  EVec3f pitch = ImageCore::GetInst()->GetPitch();
+  EVec3f pitch = ImageCore::GetPitch();
   float px, py, pz;
   if (float::TryParse(pitchX->Text, px) && px > 0) pitch[0] = px;
   if (float::TryParse(pitchY->Text, py) && py > 0) pitch[1] = py;
   if (float::TryParse(pitchZ->Text, pz) && pz > 0) pitch[2] = pz;
-  ImageCore::GetInst()->SetPitch(pitch);
+  ImageCore::SetPitch(pitch);
 
   if (b_Leave)
   {
@@ -493,5 +493,5 @@ void UpdateImageCoreVisVolumes()
   const int fi = FormVisParam_getframeI();
   const int winlv_min = FormVisParam_getWinLvMin();
   const int winlv_max = FormVisParam_getWinLvMax();
-  ImageCore::GetInst()->UpdateVisVolume(winlv_min, winlv_max, fi);
+  ImageCore::UpdateVisVolume(winlv_min, winlv_max, fi);
 }

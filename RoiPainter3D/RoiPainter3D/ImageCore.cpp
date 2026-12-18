@@ -15,10 +15,26 @@
 
 
 
+// static メンバ
+EVec3i                ImageCore::m_reso;
+EVec3f                ImageCore::m_pitch;
+EVec2i                ImageCore::m_vol_minmax;
+std::string           ImageCore::m_filepath;
+std::vector<MaskData> ImageCore::m_mask_data;
+int                   ImageCore::m_active_maskid;
+short*                ImageCore::m_vol_orig;
+float*                ImageCore::m_vol_origgm;
+OglImage3D            ImageCore::m_vol;
+OglImage3D            ImageCore::m_vol_flag;
+OglImage3D            ImageCore::m_vol_mask;
+OglImage3D            ImageCore::m_vol_gm;
+OglImage1D            ImageCore::m_img_maskcolor;
 
-ImageCore::ImageCore()
+
+
+void ImageCore::Initialize()
 {
-  std::cout << "CONSTRUCTOR ImageCore ...\n";
+  std::cout << "ImageCore Initialize ...\n";
 
   m_vol_orig = 0;
   m_vol_origgm = 0;
@@ -27,7 +43,7 @@ ImageCore::ImageCore()
   m_img_maskcolor.Allocate(256);
   m_active_maskid = -1;
 
-  std::cout << "CONSTRUCTOR ImageCore ...DONE\n";
+  std::cout << "ImageCore Initialize ...DONE\n";
 }
 
 
@@ -273,7 +289,7 @@ void ImageCore::FlipMaskInZ()
 
 
 
-void ImageCore::SaveMask( const char* fname) const
+void ImageCore::SaveMask( const char* fname)
 {
   FILE* fp = fopen(fname, "wb");
 
@@ -757,7 +773,7 @@ void  ImageCore::ClearMaskSurface(int trgtid)
 
 
 
-void ImageCore::SaveVolumeAsTraw3dss(const char *fname) const
+void ImageCore::SaveVolumeAsTraw3dss(const char *fname)
 {
   std::string f = std::string(fname);
   if (f.length() < 9 || f.substr(f.length() - 9, 9) != "traw3D_ss") f += ".traw3D_ss";
@@ -780,7 +796,7 @@ void ImageCore::InitializeVolFlgByLockedMask(int fore_maskid )
 
 
 
-bool ImageCore::IsForeVoxelExistInVolFlg() const
+bool ImageCore::IsForeVoxelExistInVolFlg()
 {
   const int num_voxels = GetNumVoxels();
   for (int i = 0; i < num_voxels; ++i)

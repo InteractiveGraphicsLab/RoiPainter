@@ -52,9 +52,9 @@ void FormVisParam::bindPsuImg()
 
 void FormVisParam::initAllItemsForNewImg()
 {
-  EVec3i reso      = ImageCore::GetInst()->GetResolution();
-  EVec3f pitch     = ImageCore::GetInst()->GetPitch();
-  EVec2i volMinMax = ImageCore::GetInst()->GetVolMinMax();
+  EVec3i reso      = ImageCore::GetResolution();
+  EVec3f pitch     = ImageCore::GetPitch();
+  EVec2i volMinMax = ImageCore::GetVolMinMax();
 
   sizeX->Text = reso.x().ToString();
   sizeY->Text = reso.y().ToString();
@@ -86,7 +86,7 @@ void FormVisParam::initAllItemsForNewImg()
 
 void FormVisParam::PitchUpdated()
 {
-  EVec3f pitch = ImageCore::GetInst()->GetPitch();
+  EVec3f pitch = ImageCore::GetPitch();
   m_item_updating = true;
   pitchX->Text = pitch.x().ToString();
   pitchY->Text = pitch.y().ToString();
@@ -98,8 +98,8 @@ void FormVisParam::PitchUpdated()
 
 void FormVisParam::updateHistogramBmp()
 {
-  const OglImage3D &vol   = ImageCore::GetInst()->m_vol    ;
-  const OglImage3D &volGM = ImageCore::GetInst()->m_vol_gm;
+  const OglImage3D &vol   = ImageCore::m_vol    ;
+  const OglImage3D &volGM = ImageCore::m_vol_gm;
   const int N = vol.GetW() * vol.GetH()* vol.GetD();
 
   //1. compute normalized histogram
@@ -193,12 +193,12 @@ void FormVisParam::PitchTextBoxChangedLeave(bool b_Leave)
   m_item_updating = true;
 
   // 正の有効な数値が入っている軸だけ反映する
-  EVec3f pitch = ImageCore::GetInst()->GetPitch();
+  EVec3f pitch = ImageCore::GetPitch();
   float px, py, pz;
   if (float::TryParse(pitchX->Text, px) && px > 0) pitch[0] = px;
   if (float::TryParse(pitchY->Text, py) && py > 0) pitch[1] = py;
   if (float::TryParse(pitchZ->Text, pz) && pz > 0) pitch[2] = pz;
-  ImageCore::GetInst()->SetPitch(pitch);
+  ImageCore::SetPitch(pitch);
 
   if (b_Leave)
   {
@@ -257,7 +257,7 @@ System::Void FormVisParam::winLevelMinBar_MouseUp(System::Object^  sender, Syste
 {
   winLevelMinTextBox->Text = winLevelMinBar->Value.ToString();
   winLevelMinTextBox->Refresh();
-  ImageCore::GetInst()->UpdateOGLVolume(winLevelMinBar->Value, winLevelMaxBar->Value);
+  ImageCore::UpdateOGLVolume(winLevelMinBar->Value, winLevelMaxBar->Value);
 
   updateHistogramBmp();
   redrawTransFuncPictBox();
@@ -271,7 +271,7 @@ System::Void FormVisParam::winLevelMaxBar_MouseUp(System::Object^  sender, Syste
   winLevelMaxTextBox->Text = winLevelMaxBar->Value.ToString();
   winLevelMaxTextBox->Refresh();
 
-  ImageCore::GetInst()->UpdateOGLVolume(winLevelMinBar->Value, winLevelMaxBar->Value);
+  ImageCore::UpdateOGLVolume(winLevelMinBar->Value, winLevelMaxBar->Value);
 
   updateHistogramBmp();
   redrawTransFuncPictBox();

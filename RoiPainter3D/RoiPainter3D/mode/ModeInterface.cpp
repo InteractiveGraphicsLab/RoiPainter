@@ -22,19 +22,19 @@ void ModeInterface::BindAllVolumes()
   //bind volumes ---------------------------------------
   const bool image_interpolation = FormVisParam_doInterpolation();
   glActiveTextureARB(GL_TEXTURE0);
-  ImageCore::GetInst()->m_vol.BindOgl(image_interpolation);
+  ImageCore::m_vol.BindOgl(image_interpolation);
   glActiveTextureARB(GL_TEXTURE1);
-  ImageCore::GetInst()->m_vol_gm.BindOgl(image_interpolation);
+  ImageCore::m_vol_gm.BindOgl(image_interpolation);
   glActiveTextureARB(GL_TEXTURE2);
-  ImageCore::GetInst()->m_vol_flag.BindOgl(false);
+  ImageCore::m_vol_flag.BindOgl(false);
   glActiveTextureARB(GL_TEXTURE3);
-  ImageCore::GetInst()->m_vol_mask.BindOgl(false);
+  ImageCore::m_vol_mask.BindOgl(false);
   glActiveTextureARB(GL_TEXTURE4);
   FormVisParam_bindTfImg();
   glActiveTextureARB(GL_TEXTURE5);
   FormVisParam_bindPsuImg();
   glActiveTextureARB(GL_TEXTURE6);
-  ImageCore::GetInst()->m_img_maskcolor.BindOgl(false);
+  ImageCore::m_img_maskcolor.BindOgl(false);
 }
 
 
@@ -44,8 +44,8 @@ void ModeInterface::BindAllVolumes()
 
 static void DrawCrossSections(GlslShader &shader, bool do_hilight)
 {
-  const EVec3f cuboid = ImageCore::GetInst()->GetCuboid();
-  const EVec3i reso = ImageCore::GetInst()->GetResolution();
+  const EVec3f cuboid = ImageCore::GetCuboid();
+  const EVec3i reso = ImageCore::GetResolution();
 
   glColor3d(1, 1, 1);
   shader.BindCrssec(0, 1, 2, 3, 6, reso, false, do_hilight);
@@ -90,8 +90,8 @@ void ModeInterface::DrawCrssecLRG(bool do_hilight)
 void ModeInterface::DrawMeshCrssecSeg(const TMesh& mesh, bool do_hilight)
 {
   GlslShader& shader = GlslShader::GetCrssecSeg();
-  const EVec3f cuboid = ImageCore::GetInst()->GetCuboid();
-  const EVec3i reso   = ImageCore::GetInst()->GetResolution();
+  const EVec3f cuboid = ImageCore::GetCuboid();
+  const EVec3i reso   = ImageCore::GetResolution();
 
   glColor3d(1, 1, 1);
   shader.BindCrssec(0, 1, 2, 3, 6, reso, false, do_hilight);
@@ -110,8 +110,8 @@ static void DrawVolume(
   const EVec3f& cam_cnt,
   bool b_coarse_render)
 {
-  const EVec3f cuboid = ImageCore::GetInst()->GetCuboid();
-  const EVec3i reso = ImageCore::GetInst()->GetResolution();
+  const EVec3f cuboid = ImageCore::GetCuboid();
+  const EVec3i reso = ImageCore::GetResolution();
 
   const bool  b_pse = FormVisParam_bDoPseudo();
   const float alpha = FormVisParam_getAlpha();
@@ -180,7 +180,7 @@ CRSSEC_ID ModeInterface::PickCrssec(
   const EVec3f& ray_dir,
   EVec3f& pos)
 {
-  const EVec3f cuboid = ImageCore::GetInst()->GetCuboid();
+  const EVec3f cuboid = ImageCore::GetCuboid();
 
   bool b_xy = false, b_yz = false, b_zx = false, b_curve = false;
   if      (trgt_id == CRSSEC_XY   ) b_xy    = true;
@@ -196,7 +196,7 @@ CRSSEC_ID ModeInterface::PickCrssec(
 
 CRSSEC_ID ModeInterface::PickCrssec(const EVec3f& ray_pos, const EVec3f& ray_dir, EVec3f& pos)
 {
-  const EVec3f cuboid = ImageCore::GetInst()->GetCuboid();
+  const EVec3f cuboid = ImageCore::GetCuboid();
   const bool   b_xy = FormVisParam_bPlaneXY();
   const bool   b_yz = FormVisParam_bPlaneYZ();
   const bool   b_zx = FormVisParam_bPlaneZX();
@@ -213,8 +213,8 @@ bool ModeInterface::WheelingCrssec(const EVec2i& p, short z_delta, OglForCLI* og
   ogl->GetCursorRay(p, ray_pos, ray_dir);
   CRSSEC_ID id = PickCrssec(ray_pos, ray_dir, pos);
 
-  EVec3i reso = ImageCore::GetInst()->GetResolution();
-  EVec3f pitch = ImageCore::GetInst()->GetPitch();
+  EVec3i reso = ImageCore::GetResolution();
+  EVec3f pitch = ImageCore::GetPitch();
 
   if (id != CRSSEC_NON) CrssecCore::MoveCrssec(reso, pitch, id, (IsAltKeyOn()) ? 3 * z_delta : z_delta);
   return id != CRSSEC_NON;

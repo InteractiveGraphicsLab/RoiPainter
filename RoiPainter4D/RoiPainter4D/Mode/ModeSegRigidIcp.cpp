@@ -65,8 +65,8 @@ bool ModeSegRigidIcp::CanEndMode()
 
 void ModeSegRigidIcp::FinishSegmentation(const bool b_storeallframes)
 {
-  const int num_frame = ImageCore::GetInst()->GetNumFrames();
-  const int num_voxel = ImageCore::GetInst()->GetNumVoxels();
+  const int num_frame = ImageCore::GetNumFrames();
+  const int num_voxel = ImageCore::GetNumVoxels();
   const int frame_idx = FormVisParam_getframeI();
 
   if(b_storeallframes)
@@ -78,18 +78,18 @@ void ModeSegRigidIcp::FinishSegmentation(const bool b_storeallframes)
     for (int fi = 0; fi < num_frame; ++fi)
     {
       if ( fi != frame_idx)
-        memset( ImageCore::GetInst()->m_flg4d[fi], 0, sizeof(byte)*num_voxel );
+        memset( ImageCore::m_flg4d[fi], 0, sizeof(byte)*num_voxel );
     }
     FillInMesh(frame_idx, frame_idx);
   }
 
-  if ( !ImageCore::GetInst()->IsForeVoxelExist_Flg4d() )
+  if ( !ImageCore::IsForeVoxelExist_Flg4d() )
   {
     ShowMsgDlg_OK(MESSAGE_NO_FOREGROUND, "no foreground");
     return;
   }
 
-  ImageCore::GetInst()->SetForegroundAsNewMask();
+  ImageCore::SetForegroundAsNewMask();
 
   //clear rigid tranformation results
   m_icpmats.clear();
@@ -143,10 +143,10 @@ void ModeSegRigidIcp::StartMode()
   FormSegRigidICPInitializeParameters();
 
   //initialize vFlg
-  ImageCore::GetInst()->InitializeFlg4dByMask();
+  ImageCore::InitializeFlg4dByMask();
 
   //recycle previous iso surface?????
-  const int num_frame = ImageCore::GetInst()->GetNumFrames();
+  const int num_frame = ImageCore::GetNumFrames();
 
   bool prev_isosurf_available = (num_frame == m_isosurfaces.size()) ? true : false;
   for( int i= 0 ; i < m_isosurfaces.size(); ++i)
@@ -209,7 +209,7 @@ void ModeSegRigidIcp::LBtnUp(const EVec2i &p, OglForCLI *ogl)
 {
   if (m_b_draw_stroke)
   {
-    EVec3f cuboid = ImageCore::GetInst()->GetCuboidF();
+    EVec3f cuboid = ImageCore::GetCuboid();
     CrssecCore::GenerateCurvedCrssec(cuboid, ogl->GetCamPos(), m_stroke);
   }
 
@@ -413,14 +413,14 @@ void ModeSegRigidIcp::GenIsoSurface(
     const bool do_all_frame,
     const int frame_idx)
 {
-  const int num_frames = ImageCore::GetInst()->GetNumFrames();
+  const int num_frames = ImageCore::GetNumFrames();
   m_isosurfaces.clear();
   m_isosurfaces.resize(num_frames);
   m_isovalue = isovalue;
 
-  const EVec3i reso   = ImageCore::GetInst()->GetReso();
-  const EVec3f pitch  = ImageCore::GetInst()->GetPitch();
-  const std::vector<short*> &vols = ImageCore::GetInst()->m_img4d;
+  const EVec3i reso   = ImageCore::GetReso();
+  const EVec3f pitch  = ImageCore::GetPitch();
+  const std::vector<short*> &vols = ImageCore::m_img4d;
   if (do_all_frame) //all
   {
 #pragma omp parallel for
@@ -530,7 +530,7 @@ void ModeSegRigidIcp::PerformTracking(
     return;
   }
 
-  const int num_frames = ImageCore::GetInst()->GetNumFrames();
+  const int num_frames = ImageCore::GetNumFrames();
 
   std::vector<int> trgtFrameList;
   if ( start_index < end_index )
@@ -601,7 +601,7 @@ void ModeSegRigidIcp::LoadSrcSurface(const std::string file_name)
 
   m_handle_pivot = m_source_surface.GetGravityCenter();
 
-  m_icpmats.resize( ImageCore::GetInst()->GetNumFrames() );
+  m_icpmats.resize( ImageCore::GetNumFrames() );
   for (auto &m : m_icpmats)
     m = EMat4d::Identity();
 }
@@ -619,11 +619,11 @@ void ModeSegRigidIcp::FillInMesh(
     return;
   }
 
-  const int     num_voxels  = ImageCore::GetInst()->GetNumVoxels();
-  const int     num_frames  = ImageCore::GetInst()->GetNumFrames();
-  const EVec3i  resolution  = ImageCore::GetInst()->GetReso();
-  const EVec3f  pitch       = ImageCore::GetInst()->GetPitch();
-  std::vector<byte*> &flg4d = ImageCore::GetInst()->m_flg4d;
+  const int     num_voxels  = ImageCore::GetNumVoxels();
+  const int     num_frames  = ImageCore::GetNumFrames();
+  const EVec3i  resolution  = ImageCore::GetReso();
+  const EVec3f  pitch       = ImageCore::GetPitch();
+  std::vector<byte*> &flg4d = ImageCore::m_flg4d;
 
   if( start_idx > end_idx ) std::swap( start_idx, end_idx );
 
@@ -678,7 +678,7 @@ void ModeSegRigidIcp::ExportMatrixSequence(std::string fname)
 
   ofs << "iso value " << m_isovalue << "\n";
 
-  const int num_frames = ImageCore::GetInst()->GetNumFrames();
+  const int num_frames = ImageCore::GetNumFrames();
 
   for(int f = 0; f < num_frames; ++f)
   {
@@ -699,7 +699,7 @@ void ModeSegRigidIcp::ExportMatrixSequence(std::string fname)
 
 void ModeSegRigidIcp::ImportMatrixSequence(std::string fname)
 {
-  const int &num_frames = ImageCore::GetInst()->GetNumFrames();
+  const int &num_frames = ImageCore::GetNumFrames();
   m_icpmats.resize(num_frames);
 
   std::ifstream ifs(fname);

@@ -15,8 +15,8 @@ using namespace RoiPainter4D;
 System::Void FormSelectMskId::initList() {
   m_bListInit = true;
 
-  const auto &maskData       = ImageCore::GetInst()->GetMaskData();
-  const int  &maskSelectedId = ImageCore::GetInst()->GetSelectMaskIdx();
+  const auto &maskData       = ImageCore::GetMaskData();
+  const int  &maskSelectedId = ImageCore::GetSelectMaskIdx();
 
   //初期化
   maskList->Rows->Clear();

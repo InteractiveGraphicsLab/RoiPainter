@@ -87,12 +87,12 @@ bool ModeSegGCut::CanEndMode()
 void ModeSegGCut::StartMode()
 {
   //initialize flg volume --------------
-  ImageCore::GetInst()->InitializeVolFlgByLockedMask();
+  ImageCore::InitializeVolFlgByLockedMask();
 
   //initialize control points ----------
   m_cps_fore.clear();
   m_cps_back.clear();
-  m_cp_radius = (float) ImageCore::GetInst()->GetPitch()[0] * 3;
+  m_cp_radius = (float) ImageCore::GetPitch()[0] * 3;
 
   FormSegGCut_Show();
 
@@ -100,16 +100,16 @@ void ModeSegGCut::StartMode()
   if( !m_b_wsdnode_initialized )
   {
     int W,H,D,WH,WHD;
-    std::tie(W,H,D,WH,WHD) = ImageCore::GetInst()->GetResolution5();
+    std::tie(W,H,D,WH,WHD) = ImageCore::GetResolution5();
 
     if( m_vol_wsdid != 0 ) delete[] m_vol_wsdid;
     m_vol_wsdid = new int[WHD];
 
     //backup fileの読み込みを試す
-    std::string backUpFilePath = ImageCore::GetInst()->GetFilePath() + ".RpWsdPre";
+    std::string backUpFilePath = ImageCore::GetFilePath() + ".RpWsdPre";
     if( t_loadWsdLabel( backUpFilePath, WHD, m_vol_wsdid) )
     {
-      const short *vol = ImageCore::GetInst()->m_vol_orig;
+      const short *vol = ImageCore::m_vol_orig;
       t_constructWsdNodesFromLabel( W,H,D, m_vol_wsdid, vol, m_num_wsdnodes, m_wsdnodes, m_wsdnode_neibor);
       m_b_wsdnode_initialized = true;
       return;
@@ -135,7 +135,7 @@ void ModeSegGCut::StartMode()
 
 void ModeSegGCut::FinishSegmentation ()
 {
-  if ( !ImageCore::GetInst()->IsForeVoxelExistInVolFlg() )
+  if ( !ImageCore::IsForeVoxelExistInVolFlg() )
   {
     ShowMsgDlg_OK("No foreground pixel exist\n", "caution");
     return;
@@ -145,7 +145,7 @@ void ModeSegGCut::FinishSegmentation ()
   m_cps_fore.clear();
   m_cps_back.clear();
 
-  ImageCore::GetInst()->SetForegroundAsNewMask();
+  ImageCore::SetForegroundAsNewMask();
   ModeCore::ModeSwitch( MODE_VIS_MASK );
   RedrawScene();
 }
@@ -200,7 +200,7 @@ void ModeSegGCut::LBtnUp(const EVec2i &p, OglForCLI *ogl)
 {
   if (m_b_draw_cutsrtoke)
   {
-    const EVec3f cuboid = ImageCore::GetInst()->GetCuboid();
+    const EVec3f cuboid = ImageCore::GetCuboid();
     CrssecCore::GenerateCurvedCrssec( cuboid, ogl->GetCamPos(), m_stroke );
   }
   m_bL = false;
@@ -499,9 +499,9 @@ void ModeSegGCut::InitializeWsdNodes_thread(void *pParam)
   ModeSegGCut *p_modeseggcut  = (ModeSegGCut*)pParam;
 
   int W,H,D,WH,WHD;
-  std::tie(W,H,D,WH,WHD) = ImageCore::GetInst()->GetResolution5();
-  const short  *vol      = ImageCore::GetInst()->m_vol_orig   ;
-  const float  *vol_gm   = ImageCore::GetInst()->m_vol_origgm ;
+  std::tie(W,H,D,WH,WHD) = ImageCore::GetResolution5();
+  const short  *vol      = ImageCore::m_vol_orig   ;
+  const float  *vol_gm   = ImageCore::m_vol_origgm ;
 
   //calc WsdLabel 0:境界画素, >0:ラベル値
   int *vox_wsdid = p_modeseggcut->m_vol_wsdid;
@@ -520,7 +520,7 @@ void ModeSegGCut::InitializeWsdNodes_thread(void *pParam)
   t_constructWsdNodesFromLabel( W, H, D, vox_wsdid, vol, p_modeseggcut->m_num_wsdnodes, p_modeseggcut->m_wsdnodes, p_modeseggcut->m_wsdnode_neibor );
 
   //save backup file
-  std::string backup_fpath = ImageCore::GetInst()->GetFilePath() + ".RpWsdPre";
+  std::string backup_fpath = ImageCore::GetFilePath() + ".RpWsdPre";
   t_saveWsdLabel( backup_fpath, WHD, vox_wsdid);
 
   p_modeseggcut->m_b_wsdnode_initialized = true;
@@ -776,15 +776,15 @@ void ModeSegGCut::RunGraphCutWsdLv(float lambda)
   std::cout << "graphCut 1....\n";
 
   int W, H, D, WH, WHD;
-  std::tie(W,H,D,WH,WHD) = ImageCore::GetInst()->GetResolution5();
-  const short  *vol      = ImageCore::GetInst()->m_vol_orig;
-  byte *vol_flg          = ImageCore::GetInst()->m_vol_flag.GetVolumePtr();
+  std::tie(W,H,D,WH,WHD) = ImageCore::GetResolution5();
+  const short  *vol      = ImageCore::m_vol_orig;
+  byte *vol_flg          = ImageCore::m_vol_flag.GetVolumePtr();
 
   std::vector<EVec4i> cp_f_idx, cp_b_idx;
   for (const auto& c : m_cps_fore)
-    cp_f_idx.push_back(ImageCore::GetInst()->GetVoxelIndex4i(c));
+    cp_f_idx.push_back(ImageCore::GetVoxelIndex4i(c));
   for (const auto& c : m_cps_back)
-    cp_b_idx.push_back(ImageCore::GetInst()->GetVoxelIndex4i(c));
+    cp_b_idx.push_back(ImageCore::GetVoxelIndex4i(c));
 
   // ひとつのノードに二つ以上の前景・背景制御点が配置されていたら、分割する
   if ( t_wsd_CheckAndSolveConflictCP(W, H, D, cp_f_idx, cp_b_idx, m_vol_wsdid) )
@@ -869,7 +869,7 @@ void ModeSegGCut::RunGraphCutWsdLv(float lambda)
 
   t_RemoveIsolatedForeRegion( W,H,D, cp_f_idx, vol_flg );
 
-  ImageCore::GetInst()->m_vol_flag.SetUpdated();
+  ImageCore::m_vol_flag.SetUpdated();
 
   time_t t4 = clock();
   std::cout << "graphCut 3.... "
@@ -896,10 +896,10 @@ void ModeSegGCut::RunGraphCutVoxLv(float lambda, int band_width, bool b_genband_
   }
 
   int W, H, D, WH, WHD;
-  std::tie(W,H,D,WH,WHD) = ImageCore::GetInst()->GetResolution5();
+  std::tie(W,H,D,WH,WHD) = ImageCore::GetResolution5();
   const int    SEAM_W    = band_width;
-  const short  *vol      = ImageCore::GetInst()->m_vol_orig;
-  byte  *vol_flg         = ImageCore::GetInst()->m_vol_flag.GetVolumePtr();
+  const short  *vol      = ImageCore::m_vol_orig;
+  byte  *vol_flg         = ImageCore::m_vol_flag.GetVolumePtr();
 
   // 前景-背景 境界帯状領域の生成
 
@@ -991,7 +991,7 @@ void ModeSegGCut::RunGraphCutVoxLv(float lambda, int band_width, bool b_genband_
 
   delete[] mincut;
   delete[] vol_nodeid;
-  ImageCore::GetInst()->m_vol_flag.SetUpdated();
+  ImageCore::m_vol_flag.SetUpdated();
   RedrawScene();
 }
 

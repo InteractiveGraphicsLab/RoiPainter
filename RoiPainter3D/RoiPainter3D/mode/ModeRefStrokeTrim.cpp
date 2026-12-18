@@ -77,8 +77,8 @@ void ModeRefStrokeTrim::StartMode()
   m_b_modified = false;
 
   m_trgt_maskid = FormMaskIdSelection_DoSingleSelection(
-    ImageCore::GetInst()->GetMaskData(),
-    ImageCore::GetInst()->GetActiveMaskID());
+    ImageCore::GetMaskData(),
+    ImageCore::GetActiveMaskID());
 
   if( m_trgt_maskid < 0 ){
     ModeCore::ModeSwitch(MODE_VIS_NORMAL);
@@ -94,14 +94,14 @@ void ModeRefStrokeTrim::StartMode()
   FormRefStrokeTrim_Show();
   CrssecCore::ClearCurvedCrssec();
 
-  const int  nun_voxels = ImageCore::GetInst()->GetNumVoxels();
-  const byte *msk3d     = ImageCore::GetInst()->m_vol_mask.GetVolumePtr()  ;
-  byte       *flg3d     = ImageCore::GetInst()->m_vol_flag.GetVolumePtr()  ;
+  const int  nun_voxels = ImageCore::GetNumVoxels();
+  const byte *msk3d     = ImageCore::m_vol_mask.GetVolumePtr()  ;
+  byte       *flg3d     = ImageCore::m_vol_flag.GetVolumePtr()  ;
 
   for (int i = 0; i < nun_voxels; ++i)
     flg3d[i] = ( msk3d[i] == m_trgt_maskid) ? 255 : 0;
 
-  ImageCore::GetInst()->m_vol_flag.SetUpdated();
+  ImageCore::m_vol_flag.SetUpdated();
 
   if ( m_undo_vol ) delete[] m_undo_vol;
   m_undo_vol = new unsigned short[nun_voxels];
@@ -136,16 +136,16 @@ void ModeRefStrokeTrim::finishSegmentation()
   m_logger.Add("Finish");
   m_logger.Close();
 
-  const int num_voxels = ImageCore::GetInst()->GetNumVoxels();
-  byte  *msk3d = ImageCore::GetInst()->m_vol_mask.GetVolumePtr();
-  byte  *flg3d = ImageCore::GetInst()->m_vol_flag.GetVolumePtr();
+  const int num_voxels = ImageCore::GetNumVoxels();
+  byte  *msk3d = ImageCore::m_vol_mask.GetVolumePtr();
+  byte  *flg3d = ImageCore::m_vol_flag.GetVolumePtr();
 
   //一旦 トリムされた画素のIDを0に
   for( int i= 0; i < num_voxels; ++i)
   {
     if( msk3d[i] == m_trgt_maskid && flg3d[i] != 255 ) msk3d[i] = 0;
   }
-  ImageCore::GetInst()->ClearMaskSurface(m_trgt_maskid);
+  ImageCore::ClearMaskSurface(m_trgt_maskid);
 
   //トリムされた領域を新しい領域として追加
   bool bTrimRegionExist = false;
@@ -155,10 +155,10 @@ void ModeRefStrokeTrim::finishSegmentation()
     flg3d[i] = ( flg3d[i] == 1 ) ? 255 : 0;
   }
   if(bTrimRegionExist)
-    ImageCore::GetInst()->SetForegroundAsNewMask();
+    ImageCore::SetForegroundAsNewMask();
 
-  ImageCore::GetInst()->m_vol_mask.SetUpdated();
-  ImageCore::GetInst()->m_vol_flag.SetUpdated();
+  ImageCore::m_vol_mask.SetUpdated();
+  ImageCore::m_vol_flag.SetUpdated();
 
   m_b_modified = false;
 
@@ -312,8 +312,8 @@ void ModeRefStrokeTrim::KeyDown(int nChar)
 
   if ( nChar != 'Z' && nChar != 'Y' ) return;
 
-  byte* flg3d    = ImageCore::GetInst()->m_vol_flag.GetVolumePtr();
-  int num_voxels = ImageCore::GetInst()->GetNumVoxels();
+  byte* flg3d    = ImageCore::m_vol_flag.GetVolumePtr();
+  int num_voxels = ImageCore::GetNumVoxels();
 
   if (nChar == 'Z' && m_undo_idx > 0)
   {
@@ -337,7 +337,7 @@ void ModeRefStrokeTrim::KeyDown(int nChar)
       if ( m_undo_vol[i] == m_undo_idx ) flg3d[i] = 1;
   }
 
-  ImageCore::GetInst()->m_vol_flag.SetUpdated();
+  ImageCore::m_vol_flag.SetUpdated();
   RedrawScene();
 }
 
@@ -389,9 +389,9 @@ void ModeRefStrokeTrim::UpdateVolFlgByStroke( OglForCLI *ogl)
   if( m_stroke2d.size() < 3 ) return;
 
   int W,H,D,WH,WHD;
-  std::tie(W,H,D,WH,WHD) = ImageCore::GetInst()->GetResolution5();
+  std::tie(W,H,D,WH,WHD) = ImageCore::GetResolution5();
 
-  byte *flg3d = ImageCore::GetInst()->m_vol_flag.GetVolumePtr() ;
+  byte *flg3d = ImageCore::m_vol_flag.GetVolumePtr() ;
 
   //prepare undo
   m_undo_idx += 1;
@@ -440,7 +440,7 @@ void ModeRefStrokeTrim::UpdateVolFlgByStroke( OglForCLI *ogl)
 
   //compute projection of all foreground voxels
   std::cout << "compute projection of all voxels\n";
-  const EVec3f pitch = ImageCore::GetInst()->GetPitch();
+  const EVec3f pitch = ImageCore::GetPitch();
 
 #pragma omp parallel for
   for ( int z = 0; z < D; ++z)
@@ -473,7 +473,7 @@ void ModeRefStrokeTrim::UpdateVolFlgByStroke( OglForCLI *ogl)
 
   if( !ogl->IsDrawing() ) wglMakeCurrent(NULL,NULL);
 
-  ImageCore::GetInst()->m_vol_flag.SetUpdated();
+  ImageCore::m_vol_flag.SetUpdated();
   m_b_modified = true;
 
   std::cout << "...done\n";

@@ -43,7 +43,7 @@ ModeSegLocalRGrow::~ModeSegLocalRGrow()
 
 void ModeSegLocalRGrow::FinishSegmentation()
 {
-  if (!ImageCore::GetInst()->IsForeVoxelExist_Flg4d())
+  if (!ImageCore::IsForeVoxelExist_Flg4d())
   {
     ShowMsgDlg_OK(MESSAGE_NO_FOREGROUND, "no foreground");
     return;
@@ -53,7 +53,7 @@ void ModeSegLocalRGrow::FinishSegmentation()
   m_is_modified = false;
 
   //SaveSeedInfo("");
-  ImageCore::GetInst()->SetForegroundAsNewMask();
+  ImageCore::SetForegroundAsNewMask();
   ModeCore::ModeSwitch(MODE_VIS_MASK);
 
   m_seeds.clear();
@@ -92,15 +92,15 @@ void ModeSegLocalRGrow::StartMode()
   m_is_resize_activeseed = false;
   m_seeds.clear();
 
-  m_cp_radius = 2.0f * ImageCore::GetInst()->GetPitch().x();
+  m_cp_radius = 2.0f * ImageCore::GetPitch().x();
   m_unitsphere.InitAsSphere(1.0, 20, 20);
 
   //initialize vFlg 0, 1
-  ImageCore::GetInst()->InitializeFlg4dByMask();
+  ImageCore::InitializeFlg4dByMask();
 
   //show dialog
-  EVec2i minmax = ImageCore::GetInst()->GetVolumeMinMax();
-  EVec3f cube = ImageCore::GetInst()->GetCuboidF();
+  EVec2i minmax = ImageCore::GetVolumeMinMax();
+  EVec3f cube = ImageCore::GetCuboid();
   float max_radius = max3(cube[0], cube[1], cube[2]);
 
   FormSegLocalRGrow_Show();
@@ -115,7 +115,7 @@ void ModeSegLocalRGrow::StartMode()
 
 void ModeSegLocalRGrow::SaveSeedInfo(std::string fname)
 {
-  const int num_frames    = ImageCore::GetInst()->GetNumFrames();
+  const int num_frames    = ImageCore::GetNumFrames();
   bool rad_fixallframe    = FormSegLocalRGrow_DoSetSameRadForAllFrame();
   bool pos_fixallframe    = FormSegLocalRGrow_DoSetSamePosForAllFrame();
   bool thresh_fixallframe = FormSegLocalRGrow_DoSetSameThreshForAllFrame();
@@ -153,7 +153,7 @@ void ModeSegLocalRGrow::SaveSeedInfo(std::string fname)
 
 void ModeSegLocalRGrow::LoadSeedInfo(std::string fname)
 {
-  const EVec3f cuboid = ImageCore::GetInst()->GetCuboidF();
+  const EVec3f cuboid = ImageCore::GetCuboid();
 
   std::ifstream fs(fname);
 
@@ -171,7 +171,7 @@ void ModeSegLocalRGrow::LoadSeedInfo(std::string fname)
   fs >> str >> fixpos;
   fs >> str >> fixthresh;
 
-  if ( num_frames != ImageCore::GetInst()->GetNumFrames() )
+  if ( num_frames != ImageCore::GetNumFrames() )
   {
     fs.close();
     return;
@@ -317,8 +317,8 @@ void ModeSegLocalRGrow::LBtnDclk(const EVec2i &p, OglForCLI *ogl)
   else if ( PickCrssec(ray_pos, ray_dir, pos) != CRSSEC_NON && m_active_seed_id < 0)
   {
     int frame_idx = FormVisParam_getframeI();
-    int num_frame = ImageCore::GetInst()->GetNumFrames();
-    EVec3f  pitch = ImageCore::GetInst()->GetPitch();
+    int num_frame = ImageCore::GetNumFrames();
+    EVec3f  pitch = ImageCore::GetPitch();
 
     EVec2i thresh(-1500 , -400);
     float  radius = max3(pitch[0], pitch[1], pitch[2]) * 10;
@@ -506,7 +506,7 @@ void ModeSegLocalRGrow::SelectSeed_SetRadius(float new_radius)
 
   if ( FormSegLocalRGrow_DoSetSameRadForAllFrame() )
   {
-    const int num_frames = ImageCore::GetInst()->GetNumFrames();
+    const int num_frames = ImageCore::GetNumFrames();
     for ( int i = 0; i < num_frames; ++i) seed.SetRadius( i, new_radius);
   }
   else
@@ -526,7 +526,7 @@ void ModeSegLocalRGrow::SelectSeed_SetPosition( EVec3f new_pos )
 
   if ( FormSegLocalRGrow_DoSetSamePosForAllFrame() )
   {
-    const int num_frames = ImageCore::GetInst()->GetNumFrames();
+    const int num_frames = ImageCore::GetNumFrames();
     for ( int i = 0; i < num_frames; ++i) seed.SetPosition( i, new_pos );
   }
   else
@@ -547,7 +547,7 @@ void ModeSegLocalRGrow::SelectSeed_SetThreshMax( int maxv )
 
   if ( FormSegLocalRGrow_DoSetSameThreshForAllFrame() )
   {
-    const int num_frames = ImageCore::GetInst()->GetNumFrames();
+    const int num_frames = ImageCore::GetNumFrames();
     for ( int i = 0; i < num_frames; ++i) seed.SetThreshMax( i, maxv );
   }
   else
@@ -567,7 +567,7 @@ void ModeSegLocalRGrow::SelectSeed_SetThreshMin( int minv )
 
   if ( FormSegLocalRGrow_DoSetSameThreshForAllFrame() )
   {
-    const int num_frames = ImageCore::GetInst()->GetNumFrames();
+    const int num_frames = ImageCore::GetNumFrames();
     for ( int i = 0; i < num_frames; ++i) seed.SetThreshMin( i, minv );
   }
   else
@@ -600,7 +600,7 @@ void ModeSegLocalRGrow::RunSeedInterpolation( int trgt_seed_id)
 {
   if (trgt_seed_id < 0 || trgt_seed_id >= m_seeds.size())return;
 
-  const int num_frames    = ImageCore::GetInst()->GetNumFrames();
+  const int num_frames    = ImageCore::GetNumFrames();
   bool rad_fixallframe    = FormSegLocalRGrow_DoSetSameRadForAllFrame();
   bool pos_fixallframe    = FormSegLocalRGrow_DoSetSamePosForAllFrame();
   bool thresh_fixallframe = FormSegLocalRGrow_DoSetSameThreshForAllFrame();
@@ -750,12 +750,12 @@ void t_RunLocalRegionGrow3D
 void ModeSegLocalRGrow::RunLocalRegionGrow_OnlyTrgtFrame(int trgt_frame_idx)
 {
   int W,H,D,WH,WHD;
-  std::tie(W,H,D,WH,WHD) = ImageCore::GetInst()->GetResolution5();
-  const EVec3f pitch     = ImageCore::GetInst()->GetPitch();
-  std::vector <short*> img4d  = ImageCore::GetInst()->m_img4d;
-  std::vector <byte *> flg4d  = ImageCore::GetInst()->m_flg4d;
-  const int num_voxels   = ImageCore::GetInst()->GetNumVoxels();
-  const int num_frames   = ImageCore::GetInst()->GetNumFrames();
+  std::tie(W,H,D,WH,WHD) = ImageCore::GetResolution5();
+  const EVec3f pitch     = ImageCore::GetPitch();
+  std::vector <short*> img4d  = ImageCore::m_img4d;
+  std::vector <byte *> flg4d  = ImageCore::m_flg4d;
+  const int num_voxels   = ImageCore::GetNumVoxels();
+  const int num_frames   = ImageCore::GetNumFrames();
 
   const short* img3d = img4d[ trgt_frame_idx ];
   byte*        flg3d = flg4d[ trgt_frame_idx ];
@@ -791,7 +791,7 @@ void ModeSegLocalRGrow::RunLocalRegionGrow_OnlyTrgtFrame(int trgt_frame_idx)
 
 void ModeSegLocalRGrow::RunLocalRegionGrow_Allframe()
 {
-  const int num_frames   = ImageCore::GetInst()->GetNumFrames();
+  const int num_frames   = ImageCore::GetNumFrames();
 
 #pragma omp parallel for
   for (int fi = 0; fi < num_frames; ++fi)

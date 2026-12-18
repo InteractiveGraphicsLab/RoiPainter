@@ -21,8 +21,8 @@ void FormVisMask::updateList()
 {
   m_bListUpdating = true;
 
-  const auto &maskData       = ImageCore::GetInst()->GetMaskData();
-  const int  &maskSelectedId = ImageCore::GetInst()->GetSelectMaskIdx();
+  const auto &maskData       = ImageCore::GetMaskData();
+  const int  &maskSelectedId = ImageCore::GetSelectMaskIdx();
 
   //初期化
   maskList->Rows->Clear();
@@ -66,7 +66,7 @@ System::Void FormVisMask::maskList_SelectionChanged(System::Object^  sender, Sys
   if (m_bListUpdating) return;
 
   std::cout << "selection changed " << maskList->CurrentCell->RowIndex << " " << maskList->CurrentCell->ColumnIndex << "\n";
-  ImageCore::GetInst()->SetSelectMaskId( maskList->CurrentCell->RowIndex );
+  ImageCore::SetSelectMaskId( maskList->CurrentCell->RowIndex );
   updateList();
 }
 
@@ -75,7 +75,7 @@ System::Void FormVisMask::maskList_SelectionChanged(System::Object^  sender, Sys
 System::Void FormVisMask::btnColorPallet_Click(System::Object^  sender, System::EventArgs^  e)
 {
   if (colorDialog1->ShowDialog() != System::Windows::Forms::DialogResult::OK) return;
-  ImageCore::GetInst()->SelectedMsk_SetColor( EVec3i(colorDialog1->Color.R, colorDialog1->Color.G, colorDialog1->Color.B) );
+  ImageCore::SelectedMsk_SetColor( EVec3i(colorDialog1->Color.R, colorDialog1->Color.G, colorDialog1->Color.B) );
   updateList();
   FormMain_RedrawMainPanel();
 }
@@ -84,7 +84,7 @@ System::Void FormVisMask::btnColorPallet_Click(System::Object^  sender, System::
 
 System::Void FormVisMask::checkbox_lock_CheckedChanged(System::Object^  sender, System::EventArgs^  e)
 {
-  ImageCore::GetInst()->SelectedMsk_SetLocked( checkbox_lock->CheckState == CheckState::Checked ? true : false );
+  ImageCore::SelectedMsk_SetLocked( checkbox_lock->CheckState == CheckState::Checked ? true : false );
   FormMain_RedrawMainPanel();
 }
 
@@ -92,7 +92,7 @@ System::Void FormVisMask::checkbox_lock_CheckedChanged(System::Object^  sender, 
 
 System::Void FormVisMask::trackbar_alpha_Scroll(System::Object^  sender, System::EventArgs^  e)
 {
-  ImageCore::GetInst()->SelectedMsk_SetAlpha( trackbar_alpha->Value / (float)100.0 );
+  ImageCore::SelectedMsk_SetAlpha( trackbar_alpha->Value / (float)100.0 );
   FormMain_RedrawMainPanel();
 }
 
@@ -101,7 +101,7 @@ System::Void FormVisMask::trackbar_alpha_Scroll(System::Object^  sender, System:
 // 背景（mask0）が選ばれていたら、処理してよいか確認する
 static bool ConfirmIfMask0Selected()
 {
-  if (ImageCore::GetInst()->GetSelectMaskIdx() != 0) return true;
+  if (ImageCore::GetSelectMaskIdx() != 0) return true;
   return ShowMsgDlg_YesNo("mask0番にこの処理を行ないますか？", "message");
 }
 
@@ -110,7 +110,7 @@ static bool ConfirmIfMask0Selected()
 System::Void FormVisMask::btnDelete_Click(System::Object^  sender, System::EventArgs^  e)
 {
   if (ShowMsgDlg_YesNo("Do you want to DELETE the selected mask?", "caution") == false) return;
-  ImageCore::GetInst()->SelectedMsk_delete();
+  ImageCore::SelectedMsk_delete();
   updateList();
 
   UpdateImageCoreVisVolumes();
@@ -127,7 +127,7 @@ System::Void FormVisMask::btnMergeTo_Click(System::Object^  sender, System::Even
   int trgtId = modal->getTrgtID();
   modal->Close();
 
-  ImageCore::GetInst()->SelectedMsk_merge(trgtId);
+  ImageCore::SelectedMsk_merge(trgtId);
   updateList();
 
   UpdateImageCoreVisVolumes();
@@ -138,7 +138,7 @@ System::Void FormVisMask::btnMergeTo_Click(System::Object^  sender, System::Even
 
 System::Void FormVisMask::btnThisErode_Click(System::Object^  sender, System::EventArgs^  e) {
   if (!ConfirmIfMask0Selected()) return;
-  ImageCore::GetInst()->SelectedMsk_erodeOne(FormVisParam_getframeI());
+  ImageCore::SelectedMsk_erodeOne(FormVisParam_getframeI());
 
   UpdateImageCoreVisVolumes();
   FormMain_RedrawMainPanel();
@@ -148,7 +148,7 @@ System::Void FormVisMask::btnThisErode_Click(System::Object^  sender, System::Ev
 
 System::Void FormVisMask::btnThisDilate_Click(System::Object^  sender, System::EventArgs^  e) {
   if (!ConfirmIfMask0Selected()) return;
-  ImageCore::GetInst()->SelectedMsk_dilateOne(FormVisParam_getframeI());
+  ImageCore::SelectedMsk_dilateOne(FormVisParam_getframeI());
 
   UpdateImageCoreVisVolumes();
   FormMain_RedrawMainPanel();
@@ -158,7 +158,7 @@ System::Void FormVisMask::btnThisDilate_Click(System::Object^  sender, System::E
 
 System::Void FormVisMask::btnThisFill_Click(System::Object^  sender, System::EventArgs^  e) {
   if (!ConfirmIfMask0Selected()) return;
-  ImageCore::GetInst()->SelectedMsk_fillHoleOne(FormVisParam_getframeI());
+  ImageCore::SelectedMsk_fillHoleOne(FormVisParam_getframeI());
 
   UpdateImageCoreVisVolumes();
   FormMain_RedrawMainPanel();
@@ -170,7 +170,7 @@ System::Void FormVisMask::btnThisExpObj_Click(System::Object^  sender, System::E
   std::string fname;
   if (!ShowSaveFileDlg("surface data (*.obj)|*.obj||", fname)) return;
 
-  ImageCore::GetInst()->SelectedMsk_expObjOne(fname, FormVisParam_getframeI());
+  ImageCore::SelectedMsk_expObjOne(fname, FormVisParam_getframeI());
 }
 
 
@@ -181,7 +181,7 @@ System::Void FormVisMask::btnThisImpObj_Click(System::Object^ sender, System::Ev
   if (!ShowOpenFileDlg("mesh obj (*.obj;)|*.obj;", fname, "select mesh (メッシュモデルを選択してください)")) return;
 
   const int frame_idx = FormVisParam_getframeI();
-  ImageCore::GetInst()->importObjOne(fname, frame_idx);
+  ImageCore::importObjOne(fname, frame_idx);
   UpdateImageCoreVisVolumes();
   FormVisMask_updateList();
   FormMain_RedrawMainPanel();
@@ -191,7 +191,7 @@ System::Void FormVisMask::btnThisImpObj_Click(System::Object^ sender, System::Ev
 
 System::Void FormVisMask::btnAllErode_Click(System::Object^  sender, System::EventArgs^  e) {
   if (!ConfirmIfMask0Selected()) return;
-  ImageCore::GetInst()->SelectedMsk_erodeAll();
+  ImageCore::SelectedMsk_erodeAll();
 
   UpdateImageCoreVisVolumes();
   FormMain_RedrawMainPanel();
@@ -201,7 +201,7 @@ System::Void FormVisMask::btnAllErode_Click(System::Object^  sender, System::Eve
 
 System::Void FormVisMask::btnAllDilate_Click(System::Object^  sender, System::EventArgs^  e) {
   if (!ConfirmIfMask0Selected()) return;
-  ImageCore::GetInst()->SelectedMsk_dilateAll();
+  ImageCore::SelectedMsk_dilateAll();
 
   UpdateImageCoreVisVolumes();
   FormMain_RedrawMainPanel();
@@ -211,7 +211,7 @@ System::Void FormVisMask::btnAllDilate_Click(System::Object^  sender, System::Ev
 
 System::Void FormVisMask::btnAllFill_Click(System::Object^  sender, System::EventArgs^  e) {
   if (!ConfirmIfMask0Selected()) return;
-  ImageCore::GetInst()->SelectedMsk_fillHoleAll();
+  ImageCore::SelectedMsk_fillHoleAll();
 
   UpdateImageCoreVisVolumes();
   FormMain_RedrawMainPanel();
@@ -223,7 +223,7 @@ System::Void FormVisMask::btnAllExpObj_Click(System::Object^  sender, System::Ev
   std::string fname;
   if (!ShowSaveFileDlg("surface data (*.obj)|*.obj||", fname)) return;
 
-  ImageCore::GetInst()->SelectedMsk_expObjAll(fname);
+  ImageCore::SelectedMsk_expObjAll(fname);
 }
 
 
@@ -232,7 +232,7 @@ System::Void FormVisMask::btnAllImpObj_Click(System::Object^ sender, System::Eve
   std::vector<std::string> fNames;
   if (!ShowOpenFileDlgMulti("mesh obj (*.obj;)|*.obj;", fNames, "select mesh (メッシュモデルを選択してください)")) return;
 
-  ImageCore::GetInst()->importObjAll(fNames);
+  ImageCore::importObjAll(fNames);
   UpdateImageCoreVisVolumes();
   FormVisMask_updateList();
   FormMain_RedrawMainPanel();

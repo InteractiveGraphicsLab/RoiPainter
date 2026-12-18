@@ -181,7 +181,7 @@ void FormSegSwallowOrganTimeline::InitChart(int num_frames)
   //0.allocate bitmap
   const int     W    = std::max( 1, m_panel->Width) ;
   const int     H    = std::max( 1, m_panel->Height);
-  const EVec3f &cube = ImageCore::GetInst()->GetCuboidF();
+  const EVec3f &cube = ImageCore::GetCuboid();
 
   if ( m_background != nullptr ) delete m_background;
   m_background = gcnew Bitmap(W,H,Imaging::PixelFormat::Format24bppRgb);
@@ -278,7 +278,7 @@ System::Void FormSegSwallowOrganTimeline::m_panel_Paint(
 
   const int    W    = std::max( 1, m_panel->Width );
   const int    H    = std::max( 1, m_panel->Height);
-  const EVec3f cube = ImageCore::GetInst()->GetCuboidF();
+  const EVec3f cube = ImageCore::GetCuboid();
   EVec3i chart_top  = ChartPos_XYZ( H, cube, cube         , 1.0f);
   EVec3i chart_btm  = ChartPos_XYZ( H, cube, EVec3f(0,0,0), 1.0f);
   int    chart_h    = chart_btm[0] - chart_top[0] ;
@@ -296,7 +296,7 @@ System::Void FormSegSwallowOrganTimeline::m_panel_Paint(
   g->DrawRectangle( pen_y, select_x, chart_top[2], select_w, chart_h);
 
   //1. draw timeline
-  int num_frames = ImageCore::GetInst()->GetNumFrames();
+  int num_frames = ImageCore::GetNumFrames();
   int idx_frames = FormVisParam::GetInst()->GetframeI();
   {
     int t = ChartPos_Time( W, num_frames, idx_frames);
@@ -362,7 +362,7 @@ System::Void FormSegSwallowOrganTimeline::m_btn_smoothing_Resize(
     System::Object^  sender,
     System::EventArgs^  e)
 {
-  InitChart(ImageCore::GetInst()->GetNumFrames());
+  InitChart(ImageCore::GetNumFrames());
 }
 
 
@@ -371,7 +371,7 @@ System::Void FormSegSwallowOrganTimeline::m_panel_Resize(
     System::Object^  sender,
     System::EventArgs^  e)
 {
-  InitChart(ImageCore::GetInst()->GetNumFrames());
+  InitChart(ImageCore::GetNumFrames());
   RepaintPanel();
 }
 
@@ -387,7 +387,7 @@ System::Void FormSegSwallowOrganTimeline::m_panel_MouseDown
   const int py = e->Y;
   const int W = std::max( 1, m_panel->Width );
   const int H = std::max( 1, m_panel->Height);
-  const int num_frames = ImageCore::GetInst()->GetNumFrames();
+  const int num_frames = ImageCore::GetNumFrames();
 
   //RIGHT BUTTON
   if ( e->Button == System::Windows::Forms::MouseButtons::Right)
@@ -428,7 +428,7 @@ System::Void FormSegSwallowOrganTimeline::m_panel_MouseDown
 
   //2. pick control points
   auto   gc_seq  = ModeSegSwallowOrgans::GetInst()->SelectedCageVtx_GetCentroidSeq();
-  EVec3f cube    = ImageCore::GetInst()->GetCuboidF();
+  EVec3f cube    = ImageCore::GetCuboid();
   int    r       = CP_RADIUS + 2;
   float  v_scale = (float)m_updown_yaxisscale->Value;
 
@@ -478,8 +478,8 @@ System::Void FormSegSwallowOrganTimeline::m_panel_MouseMove
 
   //Move Control Point
   if ( m_pick_fi == -1 || m_pick_xyz < 0) return;
-  const int    num_frames = ImageCore::GetInst()->GetNumFrames();
-  const EVec3f cuboid     = ImageCore::GetInst()->GetCuboidF();
+  const int    num_frames = ImageCore::GetNumFrames();
+  const EVec3f cuboid     = ImageCore::GetCuboid();
 
   bool b_pickselected_fid
     = IsFidSelected( W, num_frames, m_selectx0, m_selectx1, m_pick_fi );
@@ -529,7 +529,7 @@ System::Void FormSegSwallowOrganTimeline::m_btn_smoothing_Click(
     System::EventArgs^  e)
 {
   const int W = m_panel->Width ;
-  const int num_frames = ImageCore::GetInst()->GetNumFrames();
+  const int num_frames = ImageCore::GetNumFrames();
   auto ids = CalcSelectFIDs(W, num_frames, m_selectx0, m_selectx1);
 
   ModeSegSwallowOrgans::GetInst()->SelectedCageVtx_Smoothing(ids);
@@ -544,7 +544,7 @@ System::Void FormSegSwallowOrganTimeline::m_btm_copyfromleft_Click(
     System::EventArgs^  e)
 {
   const int W = m_panel->Width ;
-  const int num_frames = ImageCore::GetInst()->GetNumFrames();
+  const int num_frames = ImageCore::GetNumFrames();
   auto ids = CalcSelectFIDs(W, num_frames, m_selectx0, m_selectx1);
 
   ModeSegSwallowOrgans::GetInst()->SelectedCageVtx_CopyLeft( ids);
@@ -559,7 +559,7 @@ System::Void FormSegSwallowOrganTimeline::m_btn_copyfromright_Click(
     System::EventArgs^  e)
 {
   const int W = m_panel->Width ;
-  const int num_frames = ImageCore::GetInst()->GetNumFrames();
+  const int num_frames = ImageCore::GetNumFrames();
   auto ids = CalcSelectFIDs(W, num_frames, m_selectx0, m_selectx1);
 
   ModeSegSwallowOrgans::GetInst()->SelectedCageVtx_CopyRight( ids);

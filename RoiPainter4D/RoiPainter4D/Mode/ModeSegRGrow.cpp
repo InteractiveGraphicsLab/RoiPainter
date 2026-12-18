@@ -45,7 +45,7 @@ bool ModeSegRGrow::CanEndMode()
 
 void ModeSegRGrow::FinishSegmentation()
 {
-  if (!ImageCore::GetInst()->IsForeVoxelExist_Flg4d())
+  if (!ImageCore::IsForeVoxelExist_Flg4d())
   {
     ShowMsgDlg_OK(MESSAGE_NO_FOREGROUND, "no foreground");
     return;
@@ -54,7 +54,7 @@ void ModeSegRGrow::FinishSegmentation()
   //このタイミングでfalseにしないとcanEndModeでダイアログが表示される
   m_b_modified = false;
 
-  ImageCore::GetInst()->SetForegroundAsNewMask();
+  ImageCore::SetForegroundAsNewMask();
   ModeCore::ModeSwitch(MODE_VIS_MASK);
   FormMain_RedrawMainPanel();
 }
@@ -80,14 +80,14 @@ void ModeSegRGrow::StartMode()
   m_drag_cpid = -1;
 
   m_cps.clear();
-  m_cp_radius = 2 * ImageCore::GetInst()->GetPitch().x();
+  m_cp_radius = 2 * ImageCore::GetPitch().x();
 
   //initialize vFlg
-  ImageCore::GetInst()->InitializeFlg4dByMask();
+  ImageCore::InitializeFlg4dByMask();
 
   //show dialog
   FormSegRGrow_Show();
-  EVec2i minmax = ImageCore::GetInst()->GetVolumeMinMax();
+  EVec2i minmax = ImageCore::GetVolumeMinMax();
   FormSegRGrow_InitAllItems(minmax[0], minmax[1]);
 
   //4D volume (cpu) --> vis volume (gpu)
@@ -137,7 +137,7 @@ void ModeSegRGrow::LBtnUp(const EVec2i &p, OglForCLI *ogl)
 {
   if (m_b_draw_cutstroke)
   {
-    EVec3f cube = ImageCore::GetInst()->GetCuboidF();
+    EVec3f cube = ImageCore::GetCuboid();
     CrssecCore::GenerateCurvedCrssec(cube, ogl->GetCamPos(), m_stroke);
   }
 
@@ -306,14 +306,14 @@ static bool IsInRange(const T &val, const T &minv, const T &maxv) {
 //Segmentation/////////////////////////////////////////////////////////////
 void ModeSegRGrow::RunThresholding_AllFrame(const short minv, const short maxv)
 {
-  const int num_frames = ImageCore::GetInst()->GetNumFrames();
-  const int num_voxels = ImageCore::GetInst()->GetNumVoxels();
+  const int num_frames = ImageCore::GetNumFrames();
+  const int num_voxels = ImageCore::GetNumVoxels();
 
 #pragma omp parallel for
   for (int f = 0; f < num_frames; ++f)
   {
-    const short *img3d = ImageCore::GetInst()->m_img4d[f];
-    byte* flg3d        = ImageCore::GetInst()->m_flg4d[f];
+    const short *img3d = ImageCore::m_img4d[f];
+    byte* flg3d        = ImageCore::m_flg4d[f];
 
     for (int i = 0; i < num_voxels; ++i) if (flg3d[i] != 0)
     {
@@ -330,16 +330,16 @@ void ModeSegRGrow::RunThresholding_AllFrame(const short minv, const short maxv)
 
 void ModeSegRGrow::RunThresholding_OneFrame(const short minv, const short maxv, const int frameI)
 {
-  const int   num_frames = ImageCore::GetInst()->GetNumFrames();
+  const int   num_frames = ImageCore::GetNumFrames();
   if (frameI < 0 || num_frames <= frameI)
   {
     std::cout << "strange input!\n";
     return;
   }
 
-  const int   num_voxels = ImageCore::GetInst()->GetNumVoxels();
-  const short *img3d     = ImageCore::GetInst()->m_img4d[frameI];
-  byte* flg3d            = ImageCore::GetInst()->m_flg4d[frameI];
+  const int   num_voxels = ImageCore::GetNumVoxels();
+  const short *img3d     = ImageCore::m_img4d[frameI];
+  byte* flg3d            = ImageCore::m_flg4d[frameI];
 
   for (int i = 0; i < num_voxels; ++i) if (flg3d[i] != 0)
   {
@@ -358,12 +358,12 @@ void ModeSegRGrow::RunRegionGrow4D(const short minv, const short maxv)
   std::cout << "runRegionGrow8...\n";
 
   int W, H, D, WH, WHD;
-  std::tie(W,H,D,WH,WHD) = ImageCore::GetInst()->GetResolution5();
-  const int num_frames   = ImageCore::GetInst()->GetNumFrames();
-  const int num_voxels   = ImageCore::GetInst()->GetNumVoxels();
+  std::tie(W,H,D,WH,WHD) = ImageCore::GetResolution5();
+  const int num_frames   = ImageCore::GetNumFrames();
+  const int num_voxels   = ImageCore::GetNumVoxels();
 
-  const std::vector<short *> &img4d = ImageCore::GetInst()->m_img4d;
-  std::vector <byte*> &flg4d = ImageCore::GetInst()->m_flg4d;
+  const std::vector<short *> &img4d = ImageCore::m_img4d;
+  std::vector <byte*> &flg4d = ImageCore::m_flg4d;
 
   //volFlg : 0:never change, 1:back, 255:fore
 #pragma omp parallel for
@@ -380,7 +380,7 @@ void ModeSegRGrow::RunRegionGrow4D(const short minv, const short maxv)
   TQueue<PixIdx4D> Q;
   for (const auto cp : m_cps)
   {
-    const int vi = ImageCore::GetInst()->GetVoxelIndex( cp.pos );
+    const int vi = ImageCore::GetVoxelIndex( cp.pos );
 
     if (flg4d[cp.frameI][vi] != 0 && IsInRange(img4d[cp.frameI][vi], minv, maxv))
     {
@@ -428,17 +428,17 @@ void ModeSegRGrow::RunRegionGrow3D_OneFrame(const short minv, const short maxv, 
   std::cout << "runRegionGrow6...\n";
 
   int W, H, D, WH, WHD;
-  std::tie(W,H,D,WH,WHD) = ImageCore::GetInst()->GetResolution5();
-  const int num_frames   = ImageCore::GetInst()->GetNumFrames();
+  std::tie(W,H,D,WH,WHD) = ImageCore::GetResolution5();
+  const int num_frames   = ImageCore::GetNumFrames();
   if (frameI < 0 || num_frames <= frameI)
   {
     std::cout << "strange input!\n";
     return;
   }
 
-  const int num_voxels   = ImageCore::GetInst()->GetNumVoxels();
-  const short *img3d = ImageCore::GetInst()->m_img4d[frameI];
-  byte        *flg3d = ImageCore::GetInst()->m_flg4d[frameI];
+  const int num_voxels   = ImageCore::GetNumVoxels();
+  const short *img3d = ImageCore::m_img4d[frameI];
+  byte        *flg3d = ImageCore::m_flg4d[frameI];
 
   //volFlg : 0:never change, 1:back, 255:fore
   for (int i = 0; i < WHD; ++i)
@@ -450,7 +450,7 @@ void ModeSegRGrow::RunRegionGrow3D_OneFrame(const short minv, const short maxv, 
   TQueue<PixIdx4D> Q;
   for (const auto cp : m_cps)
   {
-    const int I = ImageCore::GetInst()->GetVoxelIndex( cp.pos );
+    const int I = ImageCore::GetVoxelIndex( cp.pos );
 
     if (cp.frameI != frameI) continue;
 
@@ -491,7 +491,7 @@ void ModeSegRGrow::RunRegionGrow3D_OneFrame(const short minv, const short maxv, 
 
 void ModeSegRGrow::RunErosion3D_AllFrame()
 {
-  ImageCore::GetInst()->Flg4d_ErodeAll();
+  ImageCore::Flg4d_ErodeAll();
   UpdateImageCoreVisVolumes();
   FormMain_RedrawMainPanel();
 }
@@ -500,7 +500,7 @@ void ModeSegRGrow::RunErosion3D_AllFrame()
 
 void ModeSegRGrow::RunDilation3D_AllFrame()
 {
-  ImageCore::GetInst()->Flg4d_DilateAll();
+  ImageCore::Flg4d_DilateAll();
   UpdateImageCoreVisVolumes();
   FormMain_RedrawMainPanel();
 }
@@ -509,7 +509,7 @@ void ModeSegRGrow::RunDilation3D_AllFrame()
 
 void ModeSegRGrow::RunFillHole3D_AllFrame()
 {
-  ImageCore::GetInst()->Flg4d_FillHoleAll();
+  ImageCore::Flg4d_FillHoleAll();
   UpdateImageCoreVisVolumes();
   FormMain_RedrawMainPanel();
 }

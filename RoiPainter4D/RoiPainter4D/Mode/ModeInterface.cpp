@@ -154,7 +154,7 @@ void ModeInterface::BindAllVolumes()
   glActiveTextureARB(GL_TEXTURE5);
   FormVisParam_bindPsuImg();
 
-  ImageCore::GetInst()->BindVolumes();  // TEXTURE0, 2, 3, 6
+  ImageCore::BindVolumes();  // TEXTURE0, 2, 3, 6
 }
 
 
@@ -166,7 +166,7 @@ CRSSEC_ID ModeInterface::PickCrssec(const EVec3f& ray_pos, const EVec3f& ray_dir
     FormVisParam_bPlaneYZ(),
     FormVisParam_bPlaneZX(),
     true,
-    ImageCore::GetInst()->GetCuboidF(), ray_pos, ray_dir, pos);
+    ImageCore::GetCuboid(), ray_pos, ray_dir, pos);
 }
 
 
@@ -177,7 +177,7 @@ CRSSEC_ID ModeInterface::PickCrssec(
   const EVec3f& ray_dir,
   EVec3f& pos)
 {
-  const EVec3f cuboid = ImageCore::GetInst()->GetCuboidF();
+  const EVec3f cuboid = ImageCore::GetCuboid();
 
   bool b_xy = false, b_yz = false, b_zx = false;
   if      (trgt_id == CRSSEC_XY) b_xy = true;
@@ -199,8 +199,8 @@ bool ModeInterface::WheelingCrssec(const EVec2i& p, short z_delta, OglForCLI* og
   if (id != CRSSEC_NON)
   {
     CrssecCore::MoveCrssec(
-      ImageCore::GetInst()->GetReso(),
-      ImageCore::GetInst()->GetPitch(), id, z_delta);
+      ImageCore::GetReso(),
+      ImageCore::GetPitch(), id, z_delta);
   }
   return id != CRSSEC_NON;
 }

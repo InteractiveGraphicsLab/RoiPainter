@@ -67,7 +67,7 @@ int main()
   //初期化のタイミングは重要
   //非managed はここで初期化する
   //だたしこのタイミングでは、Formを生成しshowしてはだめ．
-  ImageCore::GetInst();
+  ImageCore::Initialize();
   ModeCore::Initialize();
 
   ModeVisMask::GetInst();
@@ -107,7 +107,7 @@ FormMain::FormMain(void)
 
   m_progressbar->Minimum = 0;
   m_progressbar->Maximum = 100;
-  ImageCore::GetInst()->SetProgressFunc(FormMain_SetProgressValue);
+  ImageCore::SetProgressFunc(FormMain_SetProgressValue);
 }
 
 
@@ -254,7 +254,7 @@ void FormMain::RedrawMainPanel()
     ModeCore::ModeSwitch(MODE_VIS_NORMAL);
   }
 
-  EVec3f cuboid = ImageCore::GetInst()->GetCuboidF();
+  EVec3f cuboid = ImageCore::GetCuboid();
   float  nearDist = (cuboid[0] + cuboid[1] + cuboid[2]) / 3.0f * 0.01f;
   float  farDist = (cuboid[0] + cuboid[1] + cuboid[2]) / 3.0f * 8;
   int    pw = FormMainPanel->Width ;
@@ -286,7 +286,7 @@ void FormMain::ActivateMainForm()
 
 void FormMain::InitCameraPosition()
 {
-  EVec3f cuboid = ImageCore::GetInst()->GetCuboidF();
+  EVec3f cuboid = ImageCore::GetCuboid();
   EVec3f camC = cuboid * 0.5;
   EVec3f camY(0, -1, 0);
   EVec3f camP = camC - cuboid[2] * 1.5f * EVec3f(0, 0, 1);
@@ -353,7 +353,7 @@ bool FormMain::PickViewIndicator(int px, int py)
 
   if (!tf) return false;
 
-  EVec3f cuboid = ImageCore::GetInst()->GetCuboidF();
+  EVec3f cuboid = ImageCore::GetCuboid();
   double  D = cuboid.norm() * 1.0;
   camC = 0.5 * cuboid;
   camP = camC + ((float)D) * camP;
@@ -547,7 +547,7 @@ System::Void  FormMain::file_dcm3d_Click(
   if (!ShowOpenFileDlgMulti("3d dcm files(*.dcm;*)|*.dcm;*", fNames)) return;
 
   std::vector<std::vector<std::string>> tmp;
-  ImageCore::GetInst()->load4DCT(fNames, tmp, FT_DCM3D);
+  ImageCore::load4DCT(fNames, tmp, FT_DCM3D);
   FormVisParam::GetInst()->InitAllItemsForNewImg();
   InitCameraPosition();
   ModeCore::ModeSwitch(MODE_VIS_NORMAL);
@@ -562,7 +562,7 @@ System::Void FormMain::file_traw3d_Click(System::Object^ sender, System::EventAr
   if (!ShowOpenFileDlgMulti("traw3d files(*.traw3D_ss)|*.traw3D_ss", fNames)) return;
 
   std::vector<std::vector<std::string>> tmp;
-  ImageCore::GetInst()->load4DCT(fNames, tmp, FT_TRAW3D);
+  ImageCore::load4DCT(fNames, tmp, FT_TRAW3D);
   FormVisParam::GetInst()->InitAllItemsForNewImg();
   InitCameraPosition();
   RedrawMainPanel();
@@ -576,7 +576,7 @@ System::Void FormMain::file_mha_Click( System::Object^ sender, System::EventArgs
   if (!ShowOpenFileDlgMulti("mha files(*.mha)|*.mha", fNames)) return;
 
   std::vector<std::vector<std::string>> tmp;
-  ImageCore::GetInst()->load4DCT(fNames, tmp, FT_MHA);
+  ImageCore::load4DCT(fNames, tmp, FT_MHA);
   FormVisParam::GetInst()->InitAllItemsForNewImg();
   InitCameraPosition();
   RedrawMainPanel();
@@ -592,7 +592,7 @@ System::Void FormMain::file_raw8bit_Click(
   if (!ShowOpenFileDlgMulti("3d 8bit raw (*.raw)|*.raw", fNames)) return;
 
   std::vector<std::vector<std::string>> tmp;
-  ImageCore::GetInst()->load4DCT(fNames, tmp, FT_RAW8BIT);
+  ImageCore::load4DCT(fNames, tmp, FT_RAW8BIT);
   FormVisParam::GetInst()->InitAllItemsForNewImg();
   InitCameraPosition();
   RedrawMainPanel();
@@ -675,7 +675,7 @@ System::Void FormMain::file_dcm2D_Click
   }
 
   //3. load file
-  ImageCore::GetInst()->load4DCT(std::vector<std::string>(), fnamesInDirs_trimmed, FT_DCM2D);
+  ImageCore::load4DCT(std::vector<std::string>(), fnamesInDirs_trimmed, FT_DCM2D);
   FormVisParam::GetInst()->InitAllItemsForNewImg();
   InitCameraPosition();
   RedrawMainPanel();
@@ -691,7 +691,7 @@ System::Void FormMain::file_saveMask_Click(
   std::string fname;
   if (!ShowSaveFileDlg("4d mask file (*.msk4)|*.msk4", fname)) return;
 
-  ImageCore::GetInst()->SaveMask_Msk4(fname);
+  ImageCore::SaveMask_Msk4(fname);
 }
 
 
@@ -703,7 +703,7 @@ System::Void FormMain::file_saveMasktrawub_Click(
   std::string fname;
   if (!ShowSaveFileDlg("mask file (*.traw3d_ub)|*", fname)) return;
 
-  ImageCore::GetInst()->SaveMask_Trawub(fname);
+  ImageCore::SaveMask_Trawub(fname);
 }
 
 
@@ -715,7 +715,7 @@ System::Void FormMain::file_saveMaskMha_Click(
   std::string fname;
   if (!ShowSaveFileDlg("mask files (*.mha) |*", fname)) return;
 
-  ImageCore::GetInst()->SaveMask_Mha(fname);
+  ImageCore::SaveMask_Mha(fname);
 }
 
 
@@ -726,7 +726,7 @@ System::Void FormMain::file_loadMask_Click(System::Object^  sender, System::Even
   std::string fname;
   if (!ShowOpenFileDlg("4D mask file (*.msk4)|*.msk4", fname)) return;
 
-  ImageCore::GetInst()->LoadMask_Msk4(fname);
+  ImageCore::LoadMask_Msk4(fname);
   UpdateImageCoreVisVolumes();
   ModeCore::ModeSwitch(MODE_VIS_MASK);
   RedrawMainPanel();
@@ -739,9 +739,9 @@ System::Void FormMain::file_loadMaskMha_Click(System::Object^ sender, System::Ev
   std::vector<std::string> fnames;
   if (!ShowOpenFileDlgMulti("mha files (*.mha)|*.mha", fnames)) return;
 
-  if (ImageCore::GetInst()->LoadMask_MhaTrawub(fnames))
+  if (ImageCore::LoadMask_MhaTrawub(fnames))
   {
-    if (ShowMsgDlg_YesNo("Flip in Z? スタック方向を逆転しますか?", "Flip in Z axis?")) ImageCore::GetInst()->FlipMask4dInZ();
+    if (ShowMsgDlg_YesNo("Flip in Z? スタック方向を逆転しますか?", "Flip in Z axis?")) ImageCore::FlipMask4dInZ();
   }
   UpdateImageCoreVisVolumes();
   ModeCore::ModeSwitch(MODE_VIS_MASK);
@@ -757,9 +757,9 @@ System::Void FormMain::file_loadMasktrawub_Click(
   std::vector<std::string> fnames;
   if (!ShowOpenFileDlgMulti("mask files (*.traw3d_ub)|*.traw3d_ub", fnames)) return;
 
-  if (ImageCore::GetInst()->LoadMask_MhaTrawub(fnames))
+  if (ImageCore::LoadMask_MhaTrawub(fnames))
   {
-    if (ShowMsgDlg_YesNo("Flip in Z? スタック方向を逆転しますか?", "Flip in Z axis?")) ImageCore::GetInst()->FlipMask4dInZ();
+    if (ShowMsgDlg_YesNo("Flip in Z? スタック方向を逆転しますか?", "Flip in Z axis?")) ImageCore::FlipMask4dInZ();
   }
   UpdateImageCoreVisVolumes();
   ModeCore::ModeSwitch(MODE_VIS_MASK);
@@ -775,7 +775,7 @@ System::Void FormMain::file_export4dcttraw_Click(
   std::string fname;
   if (!ShowSaveFileDlg("traw3d_ss |*", fname)) return;
 
-  ImageCore::GetInst()->SaveImg4D_traw3dss(fname);
+  ImageCore::SaveImg4D_traw3dss(fname);
 }
 
 
@@ -787,7 +787,7 @@ System::Void FormMain::file_export4dct_mha_Click(
   std::string fname;
   if (!ShowSaveFileDlg("mha |*", fname)) return;
 
-  ImageCore::GetInst()->SaveImg4D_mha(fname);
+  ImageCore::SaveImg4D_mha(fname);
 }
 
 
@@ -803,14 +803,14 @@ System::Void FormMain::exportMaskCentroidcsvToolStripMenuItem_Click(System::Obje
   int trgtId = modal->getTrgtID();
   modal->Close();
 
-  ImageCore::GetInst()->SetSelectMaskId(trgtId);
+  ImageCore::SetSelectMaskId(trgtId);
 
   // save csv
   std::string fpath;
 
   if (!ShowSaveFileDlg("csv (*.csv;)|*.csv;", fpath, "save centroid")) return;
 
-  ImageCore::GetInst()->ExportMaskCentroid(fpath);
+  ImageCore::ExportMaskCentroid(fpath);
 }
 
 
@@ -826,14 +826,14 @@ System::Void FormMain::exportMaskEigenvaluecsvToolStripMenuItem_Click(System::Ob
   int trgtId = modal->getTrgtID();
   modal->Close();
 
-  ImageCore::GetInst()->SetSelectMaskId(trgtId);
+  ImageCore::SetSelectMaskId(trgtId);
 
   // save csv
   std::string fpath;
 
   if (!ShowSaveFileDlg("csv (*.csv;)|*.csv;", fpath, "save eigenvalues of mask")) return;
 
-  ImageCore::GetInst()->ExportMaskEigenvalue(fpath);
+  ImageCore::ExportMaskEigenvalue(fpath);
 }
 
 

@@ -48,12 +48,12 @@ bool ModeSegRGrow::CanEndMode()
 
 void ModeSegRGrow::StartMode()
 {
-  ImageCore::GetInst()->InitializeVolFlgByLockedMask();
+  ImageCore::InitializeVolFlgByLockedMask();
 
   m_cps.clear();
-  m_cp_radius = ImageCore::GetInst()->GetPitch()[0] * 3;
+  m_cp_radius = ImageCore::GetPitch()[0] * 3;
 
-  EVec2i vol_minmax = ImageCore::GetInst()->GetVolMinMax();
+  EVec2i vol_minmax = ImageCore::GetVolMinMax();
   FormSegRGrow_InitAllItems(vol_minmax[0],vol_minmax[1]);
   FormSegRGrow_Show();
 
@@ -95,7 +95,7 @@ void ModeSegRGrow::LBtnUp(const EVec2i &p, OglForCLI *ogl)
 {
   if ( m_b_drawstroke )
   {
-    EVec3f cube = ImageCore::GetInst()->GetCuboid();
+    EVec3f cube = ImageCore::GetCuboid();
     EVec3f cpos = ogl->GetCamPos();
     CrssecCore::GenerateCurvedCrssec(cube, cpos, m_stroke);
   }
@@ -235,9 +235,9 @@ void ModeSegRGrow::DrawScene(
 
 void ModeSegRGrow::RunThresholding(short min_v, short max_v)
 {
-  const int    n   = ImageCore::GetInst()->GetNumVoxels();
-  const short *vol = ImageCore::GetInst()->m_vol_orig;
-  byte *vol_flg    = ImageCore::GetInst()->m_vol_flag.GetVolumePtr();
+  const int    n   = ImageCore::GetNumVoxels();
+  const short *vol = ImageCore::m_vol_orig;
+  byte *vol_flg    = ImageCore::m_vol_flag.GetVolumePtr();
 
 #pragma omp parallel for
   for (int i = 0; i < n; ++i) if ( vol_flg[i] != 0 )
@@ -245,7 +245,7 @@ void ModeSegRGrow::RunThresholding(short min_v, short max_v)
     vol_flg[i] = (min_v <= vol[i] && vol[i] <= max_v) ? 255 : 1;
   }
 
-  ImageCore::GetInst()->m_vol_flag.SetUpdated();
+  ImageCore::m_vol_flag.SetUpdated();
   m_b_roi_update = true;
   RedrawScene();
 }
@@ -258,10 +258,10 @@ void ModeSegRGrow::RunRegionGrow6(short minv, short maxv)
   //volFlg : 0:never change, 1:back, 255:fore
 
   int W, H, D, WH, WHD;
-  std::tie(W, H, D, WH, WHD) = ImageCore::GetInst()->GetResolution5();
+  std::tie(W, H, D, WH, WHD) = ImageCore::GetResolution5();
 
-  const short  *vol   = ImageCore::GetInst()->m_vol_orig;
-  byte         *vflg  = ImageCore::GetInst()->m_vol_flag.GetVolumePtr();
+  const short  *vol   = ImageCore::m_vol_orig;
+  byte         *vflg  = ImageCore::m_vol_flag.GetVolumePtr();
 
   for (int i = 0; i < WHD; ++i) vflg[i] = ( vflg[i] == 0) ? 0 : 1;
 
@@ -272,7 +272,7 @@ void ModeSegRGrow::RunRegionGrow6(short minv, short maxv)
   TQueue<EVec4i> Q;
   for ( const auto cp : m_cps)
   {
-    EVec4i p = ImageCore::GetInst()->GetVoxelIndex4i(cp);
+    EVec4i p = ImageCore::GetVoxelIndex4i(cp);
     const int vi = p[3];
     if ( vflg[vi] != 0 && minv <= vol[vi] && vol[vi] <= maxv)
     {
@@ -303,7 +303,7 @@ void ModeSegRGrow::RunRegionGrow6(short minv, short maxv)
     if( num_iter >= maxnum_iteration ) break;
   }
 
-  ImageCore::GetInst()->m_vol_flag.SetUpdated();
+  ImageCore::m_vol_flag.SetUpdated();
   m_b_roi_update = true;
   RedrawScene();
 
@@ -318,10 +318,10 @@ void ModeSegRGrow::RunRegionGrow26(short minV, short maxV)
   //volFlg : 0:never change, 1:back, 255:fore
 
   int W, H, D, WH, WHD;
-  std::tie(W,H,D,WH,WHD) = ImageCore::GetInst()->GetResolution5();
+  std::tie(W,H,D,WH,WHD) = ImageCore::GetResolution5();
 
-  const short  *vol  = ImageCore::GetInst()->m_vol_orig;
-  byte         *vflg = ImageCore::GetInst()->m_vol_flag.GetVolumePtr();
+  const short  *vol  = ImageCore::m_vol_orig;
+  byte         *vflg = ImageCore::m_vol_flag.GetVolumePtr();
 
   for (int i = 0; i < WHD; ++i) vflg[i] = ( vflg[i] == 0) ? 0 : 1;
 
@@ -331,7 +331,7 @@ void ModeSegRGrow::RunRegionGrow26(short minV, short maxV)
   TQueue<EVec4i> Q;
   for ( const auto cp : m_cps)
   {
-    EVec4i p = ImageCore::GetInst()->GetVoxelIndex4i(cp);
+    EVec4i p = ImageCore::GetVoxelIndex4i(cp);
     const int I = p[3];
 
     if ( vflg[I] != 0 && minV <= vol[I] && vol[I] <= maxV)
@@ -386,7 +386,7 @@ void ModeSegRGrow::RunRegionGrow26(short minV, short maxV)
     if( num_iter >= maxnum_iteration ) break;
   }
 
-  ImageCore::GetInst()->m_vol_flag.SetUpdated();
+  ImageCore::m_vol_flag.SetUpdated();
   m_b_roi_update = true;
   RedrawScene();
   std::cout << "runRegionGrow26...DONE\n\n";
@@ -396,7 +396,7 @@ void ModeSegRGrow::RunRegionGrow26(short minV, short maxV)
 
 void ModeSegRGrow::RunDilation()
 {
-  ImageCore::GetInst()->m_vol_flag.Dilate();
+  ImageCore::m_vol_flag.Dilate();
   m_b_roi_update = true;
   RedrawScene();
 }
@@ -405,7 +405,7 @@ void ModeSegRGrow::RunDilation()
 
 void ModeSegRGrow::RunErosion()
 {
-  ImageCore::GetInst()->m_vol_flag.Erode();
+  ImageCore::m_vol_flag.Erode();
   m_b_roi_update = true;
   RedrawScene();
 }
@@ -415,7 +415,7 @@ void ModeSegRGrow::RunErosion()
 void ModeSegRGrow::RunFillHole()
 {
   //compute fill hole
-  OglImage3D flg( ImageCore::GetInst()->m_vol_flag );
+  OglImage3D flg( ImageCore::m_vol_flag );
   const int N = flg.GetW() * flg.GetH() * flg.GetD();
 
 #pragma omp parallel for
@@ -427,14 +427,14 @@ void ModeSegRGrow::RunFillHole()
   flg.FillHole();
 
   // update flg volume (never change voxel with vflg[i]==0)
-  byte *flg3d = ImageCore::GetInst()->m_vol_flag.GetVolumePtr();
+  byte *flg3d = ImageCore::m_vol_flag.GetVolumePtr();
 
   for (int i = 0; i < N; ++i) if (flg3d[i] == 1)
   {
     flg3d[i] = (flg[i] == 255) ? 255 : 1;
   }
 
-  ImageCore::GetInst()->m_vol_flag.SetUpdated();
+  ImageCore::m_vol_flag.SetUpdated();
   m_b_roi_update = true;
   RedrawScene();
 }
@@ -443,8 +443,8 @@ void ModeSegRGrow::RunFillHole()
 
 void ModeSegRGrow::FinishSegmentation()
 {
-  const int num_voxels = ImageCore::GetInst()->GetNumVoxels();
-  const byte *flg3d    = ImageCore::GetInst()->m_vol_flag.GetVolumePtr();
+  const int num_voxels = ImageCore::GetNumVoxels();
+  const byte *flg3d    = ImageCore::m_vol_flag.GetVolumePtr();
 
   bool b_forevoxel_exist = false;
   for ( int i = 0; i < num_voxels; ++i)
@@ -462,7 +462,7 @@ void ModeSegRGrow::FinishSegmentation()
     return;
   }
 
-  ImageCore::GetInst()->SetForegroundAsNewMask();
+  ImageCore::SetForegroundAsNewMask();
   m_b_roi_update = false;
   ModeCore::ModeSwitch( MODE_VIS_MASK );
   RedrawScene();

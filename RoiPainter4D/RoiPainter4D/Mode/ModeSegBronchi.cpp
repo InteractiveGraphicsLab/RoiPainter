@@ -51,8 +51,8 @@ ModeSegBronchi::~ModeSegBronchi()
 {
   std::cout << "ModeSegBronchiデストラクタ\n";
 
-  const int num_frames = ImageCore::GetInst()->GetNumFrames();
-  const int num_voxels = ImageCore::GetInst()->GetNumVoxels();
+  const int num_frames = ImageCore::GetNumFrames();
+  const int num_voxels = ImageCore::GetNumVoxels();
 
   for (int frame_idx = 0; frame_idx < num_frames; ++frame_idx)
   {
@@ -71,12 +71,12 @@ void ModeSegBronchi::StartMode()
 {
   if (DEBUG_MODE) std::cout << "ModeSegBronchi...startMode--------------------------\n";
 
-  const int    num_frames = ImageCore::GetInst()->GetNumFrames();
-  const int    num_voxels = ImageCore::GetInst()->GetNumVoxels();
-  const EVec3i reso  = ImageCore::GetInst()->GetReso();
-  const EVec3f pitch = ImageCore::GetInst()->GetPitch();
+  const int    num_frames = ImageCore::GetNumFrames();
+  const int    num_voxels = ImageCore::GetNumVoxels();
+  const EVec3i reso  = ImageCore::GetReso();
+  const EVec3f pitch = ImageCore::GetPitch();
   //initialize vFlg
-  ImageCore::GetInst()->InitializeFlg4dByMask();
+  ImageCore::InitializeFlg4dByMask();
 
   IntializeVarState(num_frames, num_voxels);
 
@@ -89,7 +89,7 @@ void ModeSegBronchi::StartMode()
   ChangeImg(num_frames, num_voxels);
 
   FormSegBronchi_Show();
-  EVec2i vol_minmax = ImageCore::GetInst()->GetVolumeMinMax();
+  EVec2i vol_minmax = ImageCore::GetVolumeMinMax();
   FormSegBronchi_InitAllItems(vol_minmax[0], vol_minmax[1]);
   FormMain_RedrawMainPanel();
 
@@ -107,9 +107,9 @@ bool ModeSegBronchi::CanEndMode()
 
 void ModeSegBronchi::FinishSegmentation()
 {
-  const std::vector<byte*>& flg4d = ImageCore::GetInst()->m_flg4d;
-  const int        num_frames = ImageCore::GetInst()->GetNumFrames();
-  const int        num_voxels = ImageCore::GetInst()->GetNumVoxels();
+  const std::vector<byte*>& flg4d = ImageCore::m_flg4d;
+  const int        num_frames = ImageCore::GetNumFrames();
+  const int        num_voxels = ImageCore::GetNumVoxels();
 
   bool b_foreexist = false;
 
@@ -133,7 +133,7 @@ void ModeSegBronchi::FinishSegmentation()
 
   ChangeImg(num_frames, num_voxels);
 
-  ImageCore::GetInst()->SetForegroundAsNewMask();
+  ImageCore::SetForegroundAsNewMask();
   ModeCore::ModeSwitch(MODE_VIS_MASK);
   UpdateImageCoreVisVolumes();
   FormMain_RedrawMainPanel();
@@ -264,7 +264,7 @@ void ModeSegBronchi::LBtnUp(const EVec2i &p, OglForCLI *ogl)
 
   if ( m_b_draw_cutstroke )
   {
-    EVec3f cuboid = ImageCore::GetInst()->GetCuboidF();
+    EVec3f cuboid = ImageCore::GetCuboid();
     CrssecCore::GenerateCurvedCrssec(cuboid, ogl->GetCamPos(), m_stroke);
   }
 
@@ -394,8 +394,8 @@ void ModeSegBronchi::KeyDown(int nChar)
   //n key
   if (nChar == 'N')
   {
-    const int num_frames = ImageCore::GetInst()->GetNumFrames();
-    const int num_voxels = ImageCore::GetInst()->GetNumVoxels();
+    const int num_frames = ImageCore::GetNumFrames();
+    const int num_voxels = ImageCore::GetNumVoxels();
     ChangeImg(num_frames, num_voxels);
 
     std::cout << "先鋭化可視化トグル\n";
@@ -477,7 +477,7 @@ void ModeSegBronchi::InitCenteredness(const int num_frames, const int num_voxels
   //元画像利用
   //vector< short* >& img4d = t_dst4d;
   //先鋭画像利用
-  std::vector< short* >& img4d = ImageCore::GetInst()->m_img4d;
+  std::vector< short* >& img4d = ImageCore::m_img4d;
 
   m_min.resize(num_frames);
   m_max_m_min.resize(num_frames);
@@ -499,7 +499,7 @@ void ModeSegBronchi::InitCenteredness(const int num_frames, const int num_voxels
     int Z = reso[2];
     int Y = reso[1];
     int X = reso[0];
-    byte* vol_lock = ImageCore::GetInst()->m_mask4d[frame_idx];
+    byte* vol_lock = ImageCore::m_mask4d[frame_idx];
 
     for (int z = 2; z < Z - 2; ++z)
     {
@@ -540,9 +540,9 @@ void ModeSegBronchi::LoGFilter(const int ksize, const double sigma)
   if (DEBUG_MODE) std::cout << "start LoGFilter\n";
   clock_t start_pre_filter = clock();
 
-  const int num_frames = ImageCore::GetInst()->GetNumFrames();
-  const int num_voxels = ImageCore::GetInst()->GetNumVoxels();
-  std::vector<short*>& img4d = ImageCore::GetInst()->m_img4d;
+  const int num_frames = ImageCore::GetNumFrames();
+  const int num_voxels = ImageCore::GetNumVoxels();
+  std::vector<short*>& img4d = ImageCore::m_img4d;
 
   t_dst4d.resize(num_frames);
   for (int frame_idx = 0; frame_idx < num_frames; ++frame_idx)
@@ -611,7 +611,7 @@ void ModeSegBronchi::LoGFilter(const int ksize, const double sigma)
   }
 
   //LoGフィルタ処理
-  const EVec3i reso = ImageCore::GetInst()->GetReso();
+  const EVec3i reso = ImageCore::GetReso();
   const int X = reso[0];
   const int Y = reso[1];
   const int Z = reso[2];
@@ -661,7 +661,7 @@ void ModeSegBronchi::LoGFilter(const int ksize, const double sigma)
   const int fi = FormVisParam_getframeI();
   const int winlv_min = FormVisParam_getWinLvMin();
   const int winlv_max = FormVisParam_getWinLvMax();
-  ImageCore::GetInst()->UpdateVisVolume(winlv_min, winlv_max, fi);
+  ImageCore::UpdateVisVolume(winlv_min, winlv_max, fi);
 
   FormMain_RedrawMainPanel();
 
@@ -672,7 +672,7 @@ void ModeSegBronchi::LoGFilter(const int ksize, const double sigma)
 
 void ModeSegBronchi::ChangeImg(const int num_frames, const int num_voxels)
 {
-  std::vector<short*>& img4d = ImageCore::GetInst()->m_img4d;
+  std::vector<short*>& img4d = ImageCore::m_img4d;
   for (int frame_idx = 0; frame_idx < num_frames; ++frame_idx)
   {
     short* img3d = img4d[frame_idx];
@@ -687,7 +687,7 @@ void ModeSegBronchi::ChangeImg(const int num_frames, const int num_voxels)
   const int fi = FormVisParam_getframeI();
   const int winlv_min = FormVisParam_getWinLvMin();
   const int winlv_max = FormVisParam_getWinLvMax();
-  ImageCore::GetInst()->UpdateVisVolume(winlv_min, winlv_max, fi);
+  ImageCore::UpdateVisVolume(winlv_min, winlv_max, fi);
 }
 
 
@@ -723,9 +723,9 @@ TreeObj* ModeSegBronchi::PickControlPoints(
 
 void ModeSegBronchi::SaveCp(std::string fname)
 {
-  const int num_frames = ImageCore::GetInst()->GetNumFrames();
+  const int num_frames = ImageCore::GetNumFrames();
   const int frame_digit = (int)std::to_string(num_frames).length();
-  const EVec3i reso = ImageCore::GetInst()->GetReso();
+  const EVec3i reso = ImageCore::GetReso();
   const EVec3i int_dgt = EVec3i((int)std::to_string(reso[0]).length(),
                                 (int)std::to_string(reso[1]).length(),
                                 (int)std::to_string(reso[2]).length());
@@ -778,7 +778,7 @@ void ModeSegBronchi::SaveCp(std::string fname)
 
 void ModeSegBronchi::LoadCp(std::string fname)
 {
-  const int num_frames = ImageCore::GetInst()->GetInst()->GetNumFrames();
+  const int num_frames = ImageCore::GetNumFrames();
 
   for (int f = 0; f < num_frames; ++f)
   {
@@ -1011,8 +1011,8 @@ public:
       EVec3f pos_start,
       EVec3f pos_end)
   {
-    int vox_idx_start = ImageCore::GetInst()->GetVoxelIndex(pos_start);
-    int vox_idx_end   = ImageCore::GetInst()->GetVoxelIndex(pos_end  );
+    int vox_idx_start = ImageCore::GetVoxelIndex(pos_start);
+    int vox_idx_end   = ImageCore::GetVoxelIndex(pos_end  );
 
     if (vol_lock[vox_idx_start] == 0 || vol_lock[vox_idx_end] == 0)
     {
@@ -1113,12 +1113,12 @@ public:
 
 void ModeSegBronchi::UpdatePath(const int frame_idx, TreeObj* trgt_cp, bool path_to_parent)
 {
-  EVec3i reso  = ImageCore::GetInst()->GetReso();
-  EVec3f pitch = ImageCore::GetInst()->GetPitch();
+  EVec3i reso  = ImageCore::GetReso();
+  EVec3f pitch = ImageCore::GetPitch();
 
   //元画像利用
   short* t_dst3d = t_dst4d[frame_idx];
-  byte*    msk3d = ImageCore::GetInst()->m_mask4d[frame_idx];
+  byte*    msk3d = ImageCore::m_mask4d[frame_idx];
   short*   min3d = m_min[frame_idx];
   short* max_m_min_3d = m_max_m_min[frame_idx];
 
@@ -1229,10 +1229,10 @@ void ModeSegBronchi::RunOneFrameRegionGrow(
   //元画像利用
   short* img3d = t_dst4d[frame_idx];
   //先鋭画像利用
-  //short* img3d = ImageCore::GetInst()->m_img4d[frame_idx];
+  //short* img3d = ImageCore::m_img4d[frame_idx];
 
-  byte*  flg3d = ImageCore::GetInst()->m_flg4d[frame_idx];
-  const EVec3i reso = ImageCore::GetInst()->GetReso();
+  byte*  flg3d = ImageCore::m_flg4d[frame_idx];
+  const EVec3i reso = ImageCore::GetReso();
   const int W  = reso[0];
   const int H  = reso[1];
   const int D  = reso[2];
@@ -1276,7 +1276,7 @@ void ModeSegBronchi::RunOneFrameRegionGrow(
       for (int id = N - 1; id >= 0; --id)
       {
         //backTrackで(子->親)の順に格納されているのを(N - 1 -> 0)で(親->子)の順で処理
-        const int pathVoxel_idx = ImageCore::GetInst()->GetVoxelIndex(path[id]);
+        const int pathVoxel_idx = ImageCore::GetVoxelIndex(path[id]);
         float t = (float)id / N;
         int age_seed = (int)( parent_age * t + child_age * (1 - t));
         //cout << "age_seed " << age_seed << "\n";

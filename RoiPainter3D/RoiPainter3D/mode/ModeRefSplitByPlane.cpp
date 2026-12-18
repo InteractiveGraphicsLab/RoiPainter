@@ -56,8 +56,8 @@ bool ModeRefSplitByPlane::CanEndMode()
 void ModeRefSplitByPlane::StartMode()
 {
   m_trgt_maskid = FormMaskIdSelection_DoSingleSelection(
-    ImageCore::GetInst()->GetMaskData(),
-    ImageCore::GetInst()->GetActiveMaskID());
+    ImageCore::GetMaskData(),
+    ImageCore::GetActiveMaskID());
 
   if (m_trgt_maskid < 0)
   {
@@ -74,16 +74,16 @@ void ModeRefSplitByPlane::StartMode()
 
   FormRefSplitByPlane_Show();
 
-  const int   nun_voxels = ImageCore::GetInst()->GetNumVoxels();
-  const byte* msk3d      = ImageCore::GetInst()->m_vol_mask.GetVolumePtr();
-  byte*       flg3d      = ImageCore::GetInst()->m_vol_flag.GetVolumePtr();
+  const int   nun_voxels = ImageCore::GetNumVoxels();
+  const byte* msk3d      = ImageCore::m_vol_mask.GetVolumePtr();
+  byte*       flg3d      = ImageCore::m_vol_flag.GetVolumePtr();
 
   for (int i = 0; i < nun_voxels; ++i)
     flg3d[i] = (msk3d[i] == m_trgt_maskid) ? 255 : 0;
 
-  ImageCore::GetInst()->m_vol_flag.SetUpdated();
+  ImageCore::m_vol_flag.SetUpdated();
 
-  EVec3f p = ImageCore::GetInst()->GetPitch();
+  EVec3f p = ImageCore::GetPitch();
   m_cp_radi = (p[0] + p[1] + p[2]);
   m_cps.clear();
 
@@ -105,16 +105,16 @@ void ModeRefSplitByPlane::cancelSegmentation()
 
 void ModeRefSplitByPlane::finishSegmentation()
 {
-  const int num_voxels = ImageCore::GetInst()->GetNumVoxels();
-  byte* msk3d = ImageCore::GetInst()->m_vol_mask.GetVolumePtr();
-  byte* flg3d = ImageCore::GetInst()->m_vol_flag.GetVolumePtr();
+  const int num_voxels = ImageCore::GetNumVoxels();
+  byte* msk3d = ImageCore::m_vol_mask.GetVolumePtr();
+  byte* flg3d = ImageCore::m_vol_flag.GetVolumePtr();
 
   //一旦 トリムされた画素のIDを0に
   for (int i = 0; i < num_voxels; ++i)
   {
     if (msk3d[i] == m_trgt_maskid && flg3d[i] != 255) msk3d[i] = 0;
   }
-  ImageCore::GetInst()->ClearMaskSurface(m_trgt_maskid);
+  ImageCore::ClearMaskSurface(m_trgt_maskid);
 
   //トリムされた領域を新しい領域として追加
   bool bTrimRegionExist = false;
@@ -124,11 +124,11 @@ void ModeRefSplitByPlane::finishSegmentation()
     flg3d[i] = (flg3d[i] == 1) ? 255 : 0;
   }
   if (bTrimRegionExist)
-    ImageCore::GetInst()->SetForegroundAsNewMask();
+    ImageCore::SetForegroundAsNewMask();
 
   m_is_updated = false;
-  ImageCore::GetInst()->m_vol_mask.SetUpdated();
-  ImageCore::GetInst()->m_vol_flag.SetUpdated();
+  ImageCore::m_vol_mask.SetUpdated();
+  ImageCore::m_vol_flag.SetUpdated();
   ModeCore::ModeSwitch(MODE_VIS_MASK);
   RedrawScene();
 }
@@ -213,7 +213,7 @@ void ModeRefSplitByPlane::LBtnUp(const EVec2i& p, OglForCLI* ogl)
 {
   if (m_b_drawstroke)
   {
-    EVec3f cuboid = ImageCore::GetInst()->GetCuboid();
+    EVec3f cuboid = ImageCore::GetCuboid();
     CrssecCore::GenerateCurvedCrssec(cuboid, ogl->GetCamPos(), m_stroke);
   }
 
@@ -356,7 +356,7 @@ void ModeRefSplitByPlane::GeneratePlaneFromPoints()
   if (m_plane_norm.norm() != 0) m_plane_norm.normalize();
 
   //generate plane mesh
-  const EVec3f c = ImageCore::GetInst()->GetCuboid();
+  const EVec3f c = ImageCore::GetCuboid();
   std::vector<EVec3f> Vs(4);
   std::vector<TPoly> Ps = { TPoly(0, 1, 2), TPoly(0, 2, 3) };
   int maxidx = max3id(abs(m_plane_norm[0]), abs(m_plane_norm[1]), abs(m_plane_norm[2]));
@@ -416,9 +416,9 @@ void ModeRefSplitByPlane::FlipPlaneNormal()
 void ModeRefSplitByPlane::SplitVolumeByPlane()
 {
   int W, H, D, WH, WHD;
-  std::tie(W, H, D, WH, WHD) = ImageCore::GetInst()->GetResolution5();
-  const EVec3f pitch = ImageCore::GetInst()->GetPitch();
-  byte* flg3d = ImageCore::GetInst()->m_vol_flag.GetVolumePtr();
+  std::tie(W, H, D, WH, WHD) = ImageCore::GetResolution5();
+  const EVec3f pitch = ImageCore::GetPitch();
+  byte* flg3d = ImageCore::m_vol_flag.GetVolumePtr();
 
 #pragma omp parallel for
   for (int z = 0; z < D; ++z)
@@ -437,7 +437,7 @@ void ModeRefSplitByPlane::SplitVolumeByPlane()
       }
     }
   }
-  ImageCore::GetInst()->m_vol_flag.SetUpdated();
+  ImageCore::m_vol_flag.SetUpdated();
   m_is_updated = true;
   RedrawScene();
 }
@@ -469,7 +469,7 @@ inline float CalcHeight(
     p += pitch * dir;
     h += pitch;
     if (!isInCube(p, cube)) break;
-    int I = ImageCore::GetInst()->GetVoxelIndex(p);
+    int I = ImageCore::GetVoxelIndex(p);
     if (vol_flg[I] == 255) height = h;
   }
   return height;
@@ -479,11 +479,11 @@ inline float CalcHeight(
 
 void ModeRefSplitByPlane::AnalysisWithCurrentPlane(std::string fname)
 {
-  const EVec3i reso  = ImageCore::GetInst()->GetResolution();
-  const EVec3f pitch = ImageCore::GetInst()->GetPitch();
-  const EVec3f cube  = ImageCore::GetInst()->GetCuboid();
-  const byte* vflg = ImageCore::GetInst()->m_vol_flag.GetVolumePtr();
-  const byte* vol  = ImageCore::GetInst()->m_vol.GetVolumePtr();
+  const EVec3i reso  = ImageCore::GetResolution();
+  const EVec3f pitch = ImageCore::GetPitch();
+  const EVec3f cube  = ImageCore::GetCuboid();
+  const byte* vflg = ImageCore::m_vol_flag.GetVolumePtr();
+  const byte* vol  = ImageCore::m_vol.GetVolumePtr();
 
   //画像の解像度・ピッチ・中心・左上を取得 (中心 -->cuboidの中心を平面に射影)
   int W = reso[0], H = reso[1];
@@ -500,7 +500,7 @@ void ModeRefSplitByPlane::AnalysisWithCurrentPlane(std::string fname)
     for (int x = 0; x < W; ++x)
     {
       EVec3f pos = piv + x * px * m_plane_x + y * py * m_plane_y;
-      EVec4i vox_idx = ImageCore::GetInst()->GetVoxelIndex4i(pos);
+      EVec4i vox_idx = ImageCore::GetVoxelIndex4i(pos);
       if (!isInCube(pos, cube))continue;
 
       int I = y * W + x;

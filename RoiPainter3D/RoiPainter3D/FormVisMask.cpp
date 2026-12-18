@@ -19,8 +19,8 @@ void FormVisMask::updateList()
 {
   m_bListUpdating = true;
 
-  const std::vector<MaskData> &maskData = ImageCore::GetInst()->GetMaskData();
-  const int &maskSelectedId = ImageCore::GetInst()->GetActiveMaskID();
+  const std::vector<MaskData> &maskData = ImageCore::GetMaskData();
+  const int &maskSelectedId = ImageCore::GetActiveMaskID();
 
   //初期化
   maskList->Rows->Clear();
@@ -66,11 +66,11 @@ System::Void FormVisMask::maskList_SelectionChanged(
   if (m_bListUpdating) return;
 
   std::cout << "selection changed " << maskList->CurrentCell->RowIndex << " " << maskList->CurrentCell->ColumnIndex << "\n";
-  ImageCore::GetInst()->SetActiveMaskID( maskList->CurrentCell->RowIndex );
+  ImageCore::SetActiveMaskID( maskList->CurrentCell->RowIndex );
 
   //modify values
-  const std::vector<MaskData> &maskData = ImageCore::GetInst()->GetMaskData();
-  const int                   &selectid = ImageCore::GetInst()->GetActiveMaskID();
+  const std::vector<MaskData> &maskData = ImageCore::GetMaskData();
+  const int                   &selectid = ImageCore::GetActiveMaskID();
 
   checkbox_lock->CheckState = maskData[selectid].m_b_locked ? CheckState::Checked : CheckState::Unchecked;
   trackbar_alpha->Value = (int)(100 * maskData[selectid].m_alpha);
@@ -94,7 +94,7 @@ System::Void FormVisMask::btnColorPallet_Click  (
     return;
 
   EVec3i c(colorDialog->Color.R, colorDialog->Color.G, colorDialog->Color.B);
-  ImageCore::GetInst()->ActiveMask_SetColor( c );
+  ImageCore::ActiveMask_SetColor( c );
 
   updateList();
   RedrawScene();
@@ -107,7 +107,7 @@ System::Void FormVisMask::checkbox_lock_CheckedChanged(
     System::EventArgs^  e)
 {
   bool locked = (checkbox_lock->CheckState == CheckState::Checked);
-  ImageCore::GetInst()->ActiveMask_SetLocked( locked );
+  ImageCore::ActiveMask_SetLocked( locked );
   RedrawScene();
 }
 
@@ -117,7 +117,7 @@ System::Void FormVisMask::trackbar_alpha_Scroll (
     System::Object^  sender,
     System::EventArgs^  e)
 {
-  ImageCore::GetInst()->ActiveMask_SetAlpha( trackbar_alpha->Value / 100.0);
+  ImageCore::ActiveMask_SetAlpha( trackbar_alpha->Value / 100.0);
   RedrawScene();
 }
 
@@ -129,7 +129,7 @@ System::Void FormVisMask::btnDelete_Click(
     System::EventArgs^  e)
 {
   if (ShowMsgDlg_YesNo("Do you want to DELETE the selected mask?", "caution") == false) return;
-  ImageCore::GetInst()->ActiveMask_Delete();
+  ImageCore::ActiveMask_Delete();
   updateList();
   RedrawScene();
 }
@@ -140,7 +140,7 @@ System::Void FormVisMask::btnMergeTo_Click(
     System::Object^  sender,
     System::EventArgs^  e)
 {
-  const auto &maskdata = ImageCore::GetInst()->GetMaskData();
+  const auto &maskdata = ImageCore::GetMaskData();
 
   std::set<int> trgt_ids = FormMaskIdSelection_DoMultiSelection(maskdata, 0);
 
@@ -153,7 +153,7 @@ System::Void FormVisMask::btnMergeTo_Click(
     return;
   }
 
-  ImageCore::GetInst()->MergeMaskIDs(trgt_ids);
+  ImageCore::MergeMaskIDs(trgt_ids);
 
   updateList();
   RedrawScene();
@@ -166,7 +166,7 @@ System::Void FormVisMask::btnErode_Click(
     System::Object^  sender,
     System::EventArgs^  e)
 {
-  ImageCore::GetInst()->ActiveMask_Erode();
+  ImageCore::ActiveMask_Erode();
   updateList();
   RedrawScene();
 }
@@ -177,7 +177,7 @@ System::Void FormVisMask::btnDilate_Click(
     System::Object^  sender,
     System::EventArgs^  e)
 {
-  ImageCore::GetInst()->ActiveMask_Dilate();
+  ImageCore::ActiveMask_Dilate();
   updateList();
   RedrawScene();
 }
@@ -188,8 +188,8 @@ System::Void FormVisMask::btnFillHole_Click(
     System::Object^  sender,
     System::EventArgs^  e)
 {
-  const auto &maskdata = ImageCore::GetInst()->GetMaskData();
-  const int  selectid  = ImageCore::GetInst()->GetActiveMaskID();
+  const auto &maskdata = ImageCore::GetMaskData();
+  const int  selectid  = ImageCore::GetActiveMaskID();
 
   std::set<int> trgt_ids = FormMaskIdSelection_DoMultiSelection(maskdata, selectid);
 
@@ -202,7 +202,7 @@ System::Void FormVisMask::btnFillHole_Click(
     return;
   }
 
-  ImageCore::GetInst()->FillHole( trgt_ids, 0);
+  ImageCore::FillHole( trgt_ids, 0);
   updateList();
   RedrawScene();
 }
@@ -219,7 +219,7 @@ System::Void FormVisMask::btnExpObj_Click(
   int smoothing_n;
   if (!FormIntegerSelection_doModal(2, 0, 100, "Smoothing Time? (平滑化回数を指定)", smoothing_n)) return;
 
-  ImageCore::GetInst()->ActiveMask_ExportObj(fname, smoothing_n);
+  ImageCore::ActiveMask_ExportObj(fname, smoothing_n);
 }
 
 
@@ -228,8 +228,8 @@ System::Void FormVisMask::btnSmartFillHole_Click(
   System::Object^  sender,
   System::EventArgs^  e)
 {
-  const auto &maskdata = ImageCore::GetInst()->GetMaskData();
-  const int  selectid  = ImageCore::GetInst()->GetActiveMaskID();
+  const auto &maskdata = ImageCore::GetMaskData();
+  const int  selectid  = ImageCore::GetActiveMaskID();
 
   std::set<int> trgt_ids = FormMaskIdSelection_DoMultiSelection(maskdata, selectid);
 
@@ -253,7 +253,7 @@ System::Void FormVisMask::btnSmartFillHole_Click(
     return;
   }
 
-  ImageCore::GetInst()->FillHole(trgt_ids, dilation_size);
+  ImageCore::FillHole(trgt_ids, dilation_size);
   updateList();
   RedrawScene();
 }

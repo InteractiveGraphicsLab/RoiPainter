@@ -72,7 +72,7 @@ void FormSubView::RedrawPanel()
 
   std::cout << "Redraw Sub" << (int)m_form_id << "  " << this->Visible << "\n";
 
-  const EVec3f cuboid   = ImageCore::GetInst()->GetCuboid();
+  const EVec3f cuboid   = ImageCore::GetCuboid();
   const float  nearDist = (cuboid[0] + cuboid[1] + cuboid[2]) / 3.0f * 0.01f;
   const float  farDist  = (cuboid[0] + cuboid[1] + cuboid[2]) / 3.0f * 8;
   const int    viewW    = m_panel->Width;
@@ -123,7 +123,7 @@ void FormSubView::InitCamera()
     up  << 0,-1, 0;
   }
 
-  EVec3f cuboid = ImageCore::GetInst()->GetCuboid();
+  EVec3f cuboid = ImageCore::GetCuboid();
   double  D  = cuboid.norm() * 1.0;
   EVec3f cnt = 0.5 * cuboid;
   pos = cnt + (float)D * pos;

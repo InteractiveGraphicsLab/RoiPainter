@@ -66,7 +66,7 @@ void ModeRefStrokeTrim::StartMode ()
     return;
   }
 
-  const auto &maskdata = ImageCore::GetInst()->GetMaskData();
+  const auto &maskdata = ImageCore::GetMaskData();
   if ( maskdata[maskID].m_b_locked )
   {
     ShowMsgDlg_OK("Lockのかかったmask IDを変更しようとしています", "caution");
@@ -75,10 +75,10 @@ void ModeRefStrokeTrim::StartMode ()
   FormRefStrokeTrim_Show();
 
   //update flg 4d
-  const int num_frames = ImageCore::GetInst()->GetNumFrames();
-  const int num_voxels = ImageCore::GetInst()->GetNumVoxels();
-  const std::vector<byte*> &flg4d  = ImageCore::GetInst()->m_flg4d;
-  std::vector<byte*>       &mask4d = ImageCore::GetInst()->m_mask4d;
+  const int num_frames = ImageCore::GetNumFrames();
+  const int num_voxels = ImageCore::GetNumVoxels();
+  const std::vector<byte*> &flg4d  = ImageCore::m_flg4d;
+  std::vector<byte*>       &mask4d = ImageCore::m_mask4d;
 
 #pragma omp parallel for
   for (int f = 0; f < num_frames; ++f)
@@ -137,7 +137,7 @@ void ModeRefStrokeTrim::LBtnUp(const EVec2i &p, OglForCLI *ogl)
 {
   if (m_b_draw_cutstroke)
   {
-    EVec3f cube = ImageCore::GetInst()->GetCuboidF();
+    EVec3f cube = ImageCore::GetCuboid();
     CrssecCore::GenerateCurvedCrssec(cube, ogl->GetCamPos(), m_stroke3d);
   }
 
@@ -243,8 +243,8 @@ void ModeRefStrokeTrim::KeyDown(int nChar)
     if ( fi == m_msk3D_pre_fi || ShowMsgDlg_YesNo("現在のフレームではないフレームを変更しようとしています．\nよろしいですか？", "caution") )
     {
       std::cout << "undo!!";
-      const int      num_voxels = ImageCore::GetInst()->GetNumVoxels();
-      std::vector<byte*> &flg4d = ImageCore::GetInst()->m_flg4d;
+      const int      num_voxels = ImageCore::GetNumVoxels();
+      std::vector<byte*> &flg4d = ImageCore::m_flg4d;
       memcpy(&flg4d[m_msk3D_pre_fi][0], m_msk3D_pre, sizeof(byte) * num_voxels);
       UpdateImageCoreVisVolumes();
 
@@ -343,9 +343,9 @@ void ModeRefStrokeTrim::UpdateVolFlgByStroke(OglForCLI &ogl)
 
   if (!ogl.IsDrawing()) ogl.OglMakeCurrent();
 
-  std::vector<byte*> &img4D_flg = ImageCore::GetInst()->m_flg4d;
-  const EVec3i  reso  = ImageCore::GetInst()->GetReso();
-  const EVec3f  pitch = ImageCore::GetInst()->GetPitch();
+  std::vector<byte*> &img4D_flg = ImageCore::m_flg4d;
+  const EVec3i  reso  = ImageCore::GetReso();
+  const EVec3f  pitch = ImageCore::GetPitch();
   const int     WH    = reso[0] * reso[1];
   const int     fi    = FormVisParam_getframeI();
 
@@ -415,9 +415,9 @@ void ModeRefStrokeTrim::UpdateVolFlgByStroke(OglForCLI &ogl)
 
 void ModeRefStrokeTrim::finishTrim()
 {
-  const int  num_frames = ImageCore::GetInst()->GetNumFrames();
-  const int  num_voxels = ImageCore::GetInst()->GetNumVoxels();
-  std::vector<byte*> &flg4d = ImageCore::GetInst()->m_flg4d;
+  const int  num_frames = ImageCore::GetNumFrames();
+  const int  num_voxels = ImageCore::GetNumVoxels();
+  std::vector<byte*> &flg4d = ImageCore::m_flg4d;
 
   if (!m_b_modified)
   {
@@ -441,7 +441,7 @@ void ModeRefStrokeTrim::finishTrim()
   }
   FormMain_SetProgressValue(0);
 
-  ImageCore::GetInst()->SetForegroundAsNewMask();
+  ImageCore::SetForegroundAsNewMask();
   ModeCore::ModeSwitch(MODE_VIS_MASK);
   FormMain_RedrawMainPanel();
 }

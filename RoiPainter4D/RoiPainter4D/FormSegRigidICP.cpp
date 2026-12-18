@@ -90,7 +90,7 @@ System::Void FormSegRigidICP::BtnLoadSurfaceClick(System::Object^  sender, Syste
 
 System::Void FormSegRigidICP::BtnRunICPClick(System::Object^  sender, System::EventArgs^  e)
 {
-  const int num_frames = ImageCore::GetInst()->GetNumFrames();
+  const int num_frames = ImageCore::GetNumFrames();
 
   int startI = FormVisParam_getframeI();
   int endI   = num_frames - 1;
@@ -110,7 +110,7 @@ System::Void FormSegRigidICP::BtnRunICPClick(System::Object^  sender, System::Ev
 
 System::Void FormSegRigidICP::BtnRunICPAllParaClick(System::Object^  sender, System::EventArgs^  e)
 {
-  const int num_frames = ImageCore::GetInst()->GetNumFrames();
+  const int num_frames = ImageCore::GetNumFrames();
 
   int startI = FormVisParam_getframeI();
   int endI   = num_frames - 1;

@@ -128,7 +128,7 @@ void ModeVisMask::MouseWheel(const EVec2i &p, short z_delta, OglForCLI *ogl)
 
 void ModeVisMask::DrawScene(const EVec3f &cam_pos, const EVec3f &cam_cnt)
 {
-  ImageCore::GetInst()->UpdateImgMaskColor();
+  ImageCore::UpdateImgMaskColor();
 
   BindAllVolumes();
   DrawCrssecMask(!IsShiftKeyOn());

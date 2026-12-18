@@ -69,7 +69,7 @@ void ModeVisNormal::LBtnUp(const EVec2i &p, OglForCLI *ogl)
 {
   if (m_b_draw_cutstroke)
   {
-    EVec3f cuboid = ImageCore::GetInst()->GetCuboidF();
+    EVec3f cuboid = ImageCore::GetCuboid();
     CrssecCore::GenerateCurvedCrssec(cuboid, ogl->GetCamPos(), m_stroke);
   }
 
@@ -128,7 +128,7 @@ void ModeVisNormal::MouseMove(const EVec2i &p, OglForCLI *ogl)
   if(id != CRSSEC_NON)
   {
     int frame_idx = FormVisParam_getframeI();
-    short v = ImageCore::GetInst()->GetVoxelValue(frame_idx, pos);
+    short v = ImageCore::GetVoxelValue(frame_idx, pos);
     FormVisNorm_setVoxelVis(v);
   }
 

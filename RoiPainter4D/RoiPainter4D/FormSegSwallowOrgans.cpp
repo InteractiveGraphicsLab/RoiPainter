@@ -374,7 +374,7 @@ System::Void FormSegSwallowOrgans::m_updown_cpsize_ValueChanged(
     System::Object^ sender,
     System::EventArgs^ e)
 {
-  auto c = ImageCore::GetInst()->GetCuboidF();
+  auto c = ImageCore::GetCuboid();
   int cprate = (int)m_updown_cpsize->Value;
   ModeSegSwallowOrgans::GetInst()->SetHandleLength( c[0] * 0.03f   * cprate);
   ModeSegSwallowOrgans::GetInst()->SetCpRadius    ( c[0] * 0.0015f * cprate);

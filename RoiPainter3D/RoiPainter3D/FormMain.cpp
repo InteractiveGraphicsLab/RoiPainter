@@ -180,7 +180,7 @@ bool FormMain::pickViewAngleIndicator(int x, int y)
 
   if (!tf) return false;
 
-  EVec3f cuboid = ImageCore::GetInst()->GetCuboid();
+  EVec3f cuboid = ImageCore::GetCuboid();
   double  D = cuboid.norm() * 1.0;
   camC = 0.5 * cuboid;
   camP = camC + ((float)D) * camP;
@@ -276,7 +276,7 @@ void FormMain::redrawMainPanel()
     ModeCore::ModeSwitch(MODE_VIS_NORMAL);
   }
 
-  const EVec3f cuboid   = ImageCore::GetInst()->GetCuboid();
+  const EVec3f cuboid   = ImageCore::GetCuboid();
   const float  nearDist = (cuboid[0] + cuboid[1] + cuboid[2]) / 3.0f * 0.01f;
   const float  farDist  = (cuboid[0] + cuboid[1] + cuboid[2]) / 3.0f * 8;
   const int    viewW    = FormMainPanel->Width;
@@ -316,7 +316,7 @@ void FormMain::redrawMainPanel()
 
 void FormMain::initCameraPosition()
 {
-  EVec3f& cuboid = ImageCore::GetInst()->GetCuboid();
+  EVec3f& cuboid = ImageCore::GetCuboid();
   EVec3f camC = cuboid * 0.5;
   EVec3f camY(0, -1, 0);
   EVec3f camP = camC - cuboid[2] * 1.5f * EVec3f(0, 0, 1);
@@ -329,10 +329,10 @@ void FormMain::initCameraPosition()
 static void LoadVolumeAndSetStackOrder(const std::vector<std::string>& fnames, const std::string& fext)
 {
   bool b_stack_order_known = false;
-  if (!ImageCore::GetInst()->LoadVolume(fnames, fext, b_stack_order_known)) return;
+  if (!ImageCore::LoadVolume(fnames, fext, b_stack_order_known)) return;
   if (b_stack_order_known) return;
 
-  if (FormStackOrder_showModalDialog() == 1) ImageCore::GetInst()->FlipOrigVolumeInZ();
+  if (FormStackOrder_showModalDialog() == 1) ImageCore::FlipOrigVolumeInZ();
 }
 
 
@@ -453,7 +453,7 @@ System::Void FormMain::saveMaskmskToolStripMenuItem_Click(System::Object^  sende
 {
   std::string fname;
   if (!ShowSaveFileDlg("RoiPainter Mask data (*.msk)|*.msk", fname)) return;
-  ImageCore::GetInst()->SaveMask(fname.c_str());
+  ImageCore::SaveMask(fname.c_str());
   redrawMainPanel();
 }
 
@@ -463,9 +463,9 @@ System::Void FormMain::loadMaskmskToolStripMenuItem_Click(System::Object^  sende
 {
   std::string fname;
   if (!ShowOpenFileDlg("RoiPainter Mask data (*.msk)|*.msk", fname)) return;
-  if (ImageCore::GetInst()->LoadMask( fname.c_str() ))
+  if (ImageCore::LoadMask( fname.c_str() ))
   {
-    if (FormStackOrder_showModalDialog() == 1) ImageCore::GetInst()->FlipMaskInZ();
+    if (FormStackOrder_showModalDialog() == 1) ImageCore::FlipMaskInZ();
   }
   ModeCore::ModeSwitch( MODE_VIS_MASK);
   redrawMainPanel();
@@ -490,8 +490,8 @@ System::Void FormMain::exportROIsAsMesh_Click(
 )
 {
   std::set<int> mask_ids = FormMaskIdSelection_DoMultiSelection(
-                             ImageCore::GetInst()->GetMaskData(),
-                             ImageCore::GetInst()->GetActiveMaskID());
+                             ImageCore::GetMaskData(),
+                             ImageCore::GetActiveMaskID());
   if( mask_ids.empty() ) return;
 
   std::string fname;
@@ -500,7 +500,7 @@ System::Void FormMain::exportROIsAsMesh_Click(
   int smoothing_n;
   if (!FormIntegerSelection_doModal(2, 0, 100, "Smoothing Time? (平滑化回数を指定)", smoothing_n)) return;
 
-  ImageCore::GetInst()->ExportMaskIDsAsOneMesh( mask_ids, fname.c_str(), smoothing_n );
+  ImageCore::ExportMaskIDsAsOneMesh( mask_ids, fname.c_str(), smoothing_n );
 }
 
 
@@ -513,7 +513,7 @@ System::Void FormMain::exportROIsAsBmpImage_Click(
   std::string fname;
   if (!ShowSaveFileDlg("Export bmp file name (*)|*", fname)) return;
 
-  ImageCore::GetInst()->ExportAllMaskIdAsBmpSlice( fname.c_str() );
+  ImageCore::ExportAllMaskIdAsBmpSlice( fname.c_str() );
 }
 
 
@@ -523,15 +523,15 @@ System::Void FormMain::exportAROIAsBmpImage_Click(
     System::EventArgs^  e)
 {
   int mask_id = FormMaskIdSelection_DoSingleSelection(
-    ImageCore::GetInst()->GetMaskData(),
-    ImageCore::GetInst()->GetActiveMaskID());
+    ImageCore::GetMaskData(),
+    ImageCore::GetActiveMaskID());
 
   if ( mask_id == -1 ) return;
 
   std::string fname;
   if (!ShowSaveFileDlg("Export bmp file name (*)|*", fname)) return;
 
-  ImageCore::GetInst()->ExportOneMaskIdAsBmpSlice(mask_id, fname.c_str());
+  ImageCore::ExportOneMaskIdAsBmpSlice(mask_id, fname.c_str());
 }
 
 
@@ -543,7 +543,7 @@ System::Void FormMain::exportVolumeXyToolStripMenuItem_Click(
   std::string fname;
   if (!ShowSaveFileDlg("Export bmp file name (*)|*", fname)) return;
 
-  ImageCore::GetInst()->ExportVolumeAsBmpSlice( fname.c_str(), 0 );
+  ImageCore::ExportVolumeAsBmpSlice( fname.c_str(), 0 );
 }
 
 
@@ -555,7 +555,7 @@ System::Void FormMain::exportVolumeYzToolStripMenuItem_Click(
   std::string fname;
   if (!ShowSaveFileDlg("Export bmp file name (*)|*", fname)) return;
 
-  ImageCore::GetInst()->ExportVolumeAsBmpSlice( fname.c_str(), 1 );
+  ImageCore::ExportVolumeAsBmpSlice( fname.c_str(), 1 );
 }
 
 
@@ -567,7 +567,7 @@ System::Void FormMain::exportVolumeZxToolStripMenuItem_Click(
   std::string fname;
   if (!ShowSaveFileDlg("Export bmp file name (*)|*", fname)) return;
 
-  ImageCore::GetInst()->ExportVolumeAsBmpSlice( fname.c_str(), 2 );
+  ImageCore::ExportVolumeAsBmpSlice( fname.c_str(), 2 );
 }
 
 
@@ -580,7 +580,7 @@ System::Void FormMain::exportVolumeAsTraw3dssToolStripMenuItem_Click(
 {
   std::string fname;
   if (!ShowSaveFileDlg("traw3d signed short file (*.traw3D_ss)|*.traw3D_ss", fname)) return;
-  ImageCore::GetInst()->SaveVolumeAsTraw3dss(fname.c_str());
+  ImageCore::SaveVolumeAsTraw3dss(fname.c_str());
 }
 
 

@@ -55,14 +55,14 @@ void ModeSegSwallowOrgans::StartMode()
   m_undo_piv = -1;
   m_b_vismesh_transparent = false;
 
-  auto c = ImageCore::GetInst()->GetCuboidF();
+  auto c = ImageCore::GetCuboid();
   int cprate = FormSegSwallowOrgans_GetCpSize();
   m_handle_len = c[0] * 0.03f * cprate;
   m_handle_wid = c[0] * 0.03f * cprate * 0.04f;
   m_cp_radi    = c[0] * 0.0015f * cprate;
 
   //initialize vFlg
-  ImageCore::GetInst()->InitializeFlg4dByMask();
+  ImageCore::InitializeFlg4dByMask();
   UpdateImageCoreVisVolumes();
 
   //initialize cage point growp
@@ -76,7 +76,7 @@ void ModeSegSwallowOrgans::StartMode()
   FormSegSwallowOrgans_Show();
   FormSegSwallowOrgans_InitAllItems();
 
-  const int num_frames = ImageCore::GetInst()->GetNumFrames();
+  const int num_frames = ImageCore::GetNumFrames();
   FormSegSwallowTimeline_StartMode(num_frames);
   FormSegSwallowTimeline_Show();
   FormSegSwallowOrgans_UpdateList();
@@ -98,12 +98,12 @@ void ModeSegSwallowOrgans::FinishSegmentation()
 {
   FillInMesh();
 
-  if (!ImageCore::GetInst()->IsForeVoxelExist_Flg4d())
+  if (!ImageCore::IsForeVoxelExist_Flg4d())
   {
     ShowMsgDlg_OK(MESSAGE_NO_FOREGROUND, "no foreground");
     return;
   }
-  ImageCore::GetInst()->SetForegroundAsNewMask();
+  ImageCore::SetForegroundAsNewMask();
 
   m_meshseq.Clear();
 
@@ -132,12 +132,12 @@ void ModeSegSwallowOrgans::FillInMesh()
     return;
   }
 
-  const EVec3i        reso  = ImageCore::GetInst()->GetReso();
-  const EVec3f        pitch = ImageCore::GetInst()->GetPitch();
-  std::vector<byte*>& flg4d = ImageCore::GetInst()->m_flg4d;
+  const EVec3i        reso  = ImageCore::GetReso();
+  const EVec3f        pitch = ImageCore::GetPitch();
+  std::vector<byte*>& flg4d = ImageCore::m_flg4d;
 
-  const int num_voxels = ImageCore::GetInst()->GetNumVoxels();
-  const int num_frames = ImageCore::GetInst()->GetNumFrames();
+  const int num_voxels = ImageCore::GetNumVoxels();
+  const int num_frames = ImageCore::GetNumFrames();
 
   byte* v_bin = new byte[num_voxels];
 
@@ -216,8 +216,8 @@ void ModeSegSwallowOrgans::LoadNewMeshAndCage
   m_fpath_mesh = mesh_path;
   m_fpath_cage = cage_path;
 
-  const int num_frames = ImageCore::GetInst()->GetNumFrames();
-  const EVec3f cuboid = ImageCore::GetInst()->GetCuboidF();
+  const int num_frames = ImageCore::GetNumFrames();
+  const EVec3f cuboid = ImageCore::GetCuboid();
   m_meshseq.Initialize(num_frames, cuboid, mesh_path, cage_path);
 
   //initialize group
@@ -248,8 +248,8 @@ void ModeSegSwallowOrgans::LoadObj_ApplyFfdExportAsTxt(
   std::string fname_obj,
   std::string fname_output)
 {
-  const int num_frames = ImageCore::GetInst()->GetNumFrames();
-  const EVec3f cuboid = ImageCore::GetInst()->GetCuboidF();
+  const int num_frames = ImageCore::GetNumFrames();
+  const EVec3f cuboid = ImageCore::GetCuboid();
 
   //Step 1 & 2 現在のケージと、fname_objを利用して CageMeshSequence作成
   CagedMeshSequence meshseq;
@@ -868,7 +868,7 @@ void ModeSegSwallowOrgans::FitCrssecToSelectedCageVtx()
   if (m_meshseq.GetNumSelectedVtx() <= 0) return;
 
   const int    frame_idx = FormVisParam_getframeI();
-  const EVec3f cuboid = ImageCore::GetInst()->GetCuboidF();
+  const EVec3f cuboid = ImageCore::GetCuboid();
   const EVec3f gc = m_meshseq.GetSelectedVtxCentroid(frame_idx);
   CrssecCore::FitCrssecToPosition(cuboid, gc, CRSSEC_NON); //3枚とも動かす
 }

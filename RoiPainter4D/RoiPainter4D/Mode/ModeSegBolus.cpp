@@ -45,21 +45,21 @@ void ModeSegBolus::StartMode()
 
   //cylinder and control points
   m_cylinders.clear();
-  m_cp_radius = 5 * ImageCore::GetInst()->GetPitch().x();
+  m_cp_radius = 5 * ImageCore::GetPitch().x();
 
   m_thresh_max = m_thresh_min = 0;
 
   m_b_updated_cylinder = false;
 
-  const EVec3f pitch = ImageCore::GetInst()->GetPitch();
-  const EVec3i reso  = ImageCore::GetInst()->GetReso ();
+  const EVec3f pitch = ImageCore::GetPitch();
+  const EVec3i reso  = ImageCore::GetReso ();
 
   //init flg
-  ImageCore::GetInst()->InitializeFlg4dByMask();
+  ImageCore::InitializeFlg4dByMask();
 
   float rad_max   = float( max3(reso[0], reso[1], reso[2]) * max3(pitch[0], pitch[1], pitch[2]) );
 
-  EVec2i minmax = ImageCore::GetInst()->GetVolumeMinMax();
+  EVec2i minmax = ImageCore::GetVolumeMinMax();
   FormSegBolus_InitAllItems( minmax[0], minmax[1], 0.0001f, rad_max);
   FormSegBolus_Show();
   FormMain_RedrawMainPanel();
@@ -101,7 +101,7 @@ void ModeSegBolus::CancelSegmentation()
 
 void ModeSegBolus::FinishSegmentation()
 {
-  if (!ImageCore::GetInst()->IsForeVoxelExist_Flg4d())
+  if (!ImageCore::IsForeVoxelExist_Flg4d())
   {
     ShowMsgDlg_OK(MESSAGE_NO_FOREGROUND, "no foreground");
     return;
@@ -110,7 +110,7 @@ void ModeSegBolus::FinishSegmentation()
   //シリンダー情報をファイルに記録
   SaveCylinderInfoAsTextFile("");
 
-  ImageCore::GetInst()->SetForegroundAsNewMask();
+  ImageCore::SetForegroundAsNewMask();
 
   if( m_vol_cyl != 0 ) delete[] m_vol_cyl;
   m_vol_cyl = 0;
@@ -253,7 +253,7 @@ void ModeSegBolus::LBtnDclk(const EVec2i &p, OglForCLI *ogl)
   }
   else
   {
-    float px = ImageCore::GetInst()->GetPitch().x();
+    float px = ImageCore::GetPitch().x();
     m_cylinders.push_back( GeneralizedCylinder(8 * px, 8 * px, 0, { pos }) );
     m_active_cid = (int)m_cylinders.size() - 1;
     UpdateFormItemsForCylinder();
@@ -572,8 +572,8 @@ void  ModeSegBolus::SetTwistAngle(float theta)
 
 void ModeSegBolus::FillInCylinder()
 {
-  const EVec3f pitch = ImageCore::GetInst()->GetPitch();
-  const EVec3i reso  = ImageCore::GetInst()->GetReso();
+  const EVec3f pitch = ImageCore::GetPitch();
+  const EVec3i reso  = ImageCore::GetReso();
   const int num_voxels = reso[0] * reso[1] * reso[2];
   memset( m_vol_cyl, 0, sizeof(byte) * num_voxels);
 
@@ -619,7 +619,7 @@ void ModeSegBolus::AddNewCylinder()
     cp2 = EVec3f(10, 10, 10);
   }
 
-  float r = 8 * ImageCore::GetInst()->GetPitch().x();
+  float r = 8 * ImageCore::GetPitch().x();
   m_cylinders.push_back(GeneralizedCylinder( r, r, 0, { cp1, cp2 }));
   m_active_cid = (int)m_cylinders.size() - 1;
 
@@ -638,10 +638,10 @@ void ModeSegBolus::RunThresholdingInCylinderOneFrame( const short minv, const sh
   if( m_b_updated_cylinder ) FillInCylinder();
   m_b_updated_cylinder   = false;
 
-  const int num_voxels = ImageCore::GetInst()->GetNumVoxels();
+  const int num_voxels = ImageCore::GetNumVoxels();
   const int frame_idx  = FormVisParam_getframeI();
-  short*    img3d = ImageCore::GetInst()->m_img4d[frame_idx];
-  byte*     flg3d = ImageCore::GetInst()->m_flg4d[frame_idx];
+  short*    img3d = ImageCore::m_img4d[frame_idx];
+  byte*     flg3d = ImageCore::m_flg4d[frame_idx];
 
   std::cout << "RunThresholdingInCylinderOneFrame...\n";
 #pragma omp parallel for
@@ -666,10 +666,10 @@ void ModeSegBolus::RunThresholdingInCylinderAllFrame(const short minv, const sho
   if( m_b_updated_cylinder ) FillInCylinder();
   m_b_updated_cylinder   = false;
 
-  std::vector<short*> &img4d = ImageCore::GetInst()->m_img4d;
-  std::vector<byte*>  &flg4d = ImageCore::GetInst()->m_flg4d;
-  const int  num_frames = ImageCore::GetInst()->GetNumFrames();
-  const int  num_voxels = ImageCore::GetInst()->GetNumVoxels();
+  std::vector<short*> &img4d = ImageCore::m_img4d;
+  std::vector<byte*>  &flg4d = ImageCore::m_flg4d;
+  const int  num_frames = ImageCore::GetNumFrames();
+  const int  num_voxels = ImageCore::GetNumVoxels();
 
   std::cout << "RunThresholdingInCylinderAllFrame...\n";
 #pragma omp parallel for
@@ -693,7 +693,7 @@ void ModeSegBolus::RunThresholdingInCylinderAllFrame(const short minv, const sho
 
 void ModeSegBolus::RunErosionOneFrame()
 {
-  ImageCore::GetInst()->Flg4d_ErodeOne(FormVisParam_getframeI());
+  ImageCore::Flg4d_ErodeOne(FormVisParam_getframeI());
   UpdateImageCoreVisVolumes();
   FormMain_RedrawMainPanel();
   m_b_modified = true;
@@ -703,7 +703,7 @@ void ModeSegBolus::RunErosionOneFrame()
 
 void ModeSegBolus::RunErosionAllFrame()
 {
-  ImageCore::GetInst()->Flg4d_ErodeAll();
+  ImageCore::Flg4d_ErodeAll();
   UpdateImageCoreVisVolumes();
   FormMain_RedrawMainPanel();
   m_b_modified = true;
@@ -716,10 +716,10 @@ void ModeSegBolus::RunDilationOneFrame()
   if( m_b_updated_cylinder ) FillInCylinder();
   m_b_updated_cylinder   = false;
 
-  const EVec3i   reso    = ImageCore::GetInst()->GetReso();
+  const EVec3i   reso    = ImageCore::GetReso();
   const int   frame_idx  = FormVisParam_getframeI();
   const int   num_voxels = reso[0] * reso[1] * reso[2];
-  byte* flg3d  = ImageCore::GetInst()->m_flg4d[frame_idx];
+  byte* flg3d  = ImageCore::m_flg4d[frame_idx];
 
   std::cout << "RunDilationOneFrame...\n";
   Dilate3D(reso, flg3d );
@@ -744,8 +744,8 @@ void ModeSegBolus::RunDilationAllFrame()
   if( m_b_updated_cylinder ) FillInCylinder();
   m_b_updated_cylinder   = false;
 
-  const EVec3i   reso    = ImageCore::GetInst()->GetReso();
-  std::vector<byte*> &flg4d   = ImageCore::GetInst()->m_flg4d;
+  const EVec3i   reso    = ImageCore::GetReso();
+  std::vector<byte*> &flg4d   = ImageCore::m_flg4d;
   const int   num_frames = (int)flg4d.size();
   const int   num_voxels = reso[0]* reso[1]* reso[2];
 
@@ -795,7 +795,6 @@ static void InitializeRegionGrowQueue3D
   TQueue<PixIdx4D>& Q
 )
 {
-  ImageCore *ic = ImageCore::GetInst();
 
   for (int ci = 0; ci < (int)cylinders.size(); ++ci)
   {
@@ -803,7 +802,7 @@ static void InitializeRegionGrowQueue3D
 
     for (const auto& seed : axiscurve)
     {
-      const int idx = ic->GetVoxelIndex(seed);
+      const int idx = ImageCore::GetVoxelIndex(seed);
 
       if ( flg3d[idx] != 0 && vol_cyl[idx] != 0 && minv <= img3d[idx] && img3d[idx] <= maxv )
       {
@@ -905,8 +904,8 @@ void RemoveForeVoxelCloseToOtherMask
 
 void ModeSegBolus::RunRegionGrowingInCylinderOneFrame(const short minv, const short maxv)
 {
-  const EVec3i reso       = ImageCore::GetInst()->GetReso();
-  const int    num_voxels = ImageCore::GetInst()->GetNumVoxels();
+  const EVec3i reso       = ImageCore::GetReso();
+  const int    num_voxels = ImageCore::GetNumVoxels();
   const int    frame_idx  = FormVisParam_getframeI();
 
   m_thresh_min = minv;
@@ -915,8 +914,8 @@ void ModeSegBolus::RunRegionGrowingInCylinderOneFrame(const short minv, const sh
   if( m_b_updated_cylinder ) FillInCylinder();
   m_b_updated_cylinder   = false;
 
-  const short *img3d = ImageCore::GetInst()->m_img4d[frame_idx];
-  byte  *flg3d       = ImageCore::GetInst()->m_flg4d[frame_idx];
+  const short *img3d = ImageCore::m_img4d[frame_idx];
+  byte  *flg3d       = ImageCore::m_flg4d[frame_idx];
 
   for (int i = 0; i < num_voxels; ++i) if (flg3d[i] != 0)  flg3d[i] = 1;
 
@@ -945,9 +944,9 @@ void ModeSegBolus::RunRegionGrowingInCylinderAllFrame(const short minv, const sh
   if( m_b_updated_cylinder ) FillInCylinder();
   m_b_updated_cylinder   = false;
 
-  const EVec3i    reso   = ImageCore::GetInst()->GetReso();
-  std::vector<byte* > &flg4d  = ImageCore::GetInst()->m_flg4d;
-  std::vector<short*> &img4d  = ImageCore::GetInst()->m_img4d;
+  const EVec3i    reso   = ImageCore::GetReso();
+  std::vector<byte* > &flg4d  = ImageCore::m_flg4d;
+  std::vector<short*> &img4d  = ImageCore::m_img4d;
   const int   num_frames = (int)flg4d.size();
   const int   num_voxels = reso[0]* reso[1]* reso[2];
   const int lockarea_bandwidth = FormSegBolus_GetLockAreaBand();
@@ -985,10 +984,10 @@ void ModeSegBolus::RunRegionGrowingInCylinder4D(const short minv, const short ma
   m_thresh_max = maxv;
 
   int W,H,D,WH,WHD;
-  std::tie(W,H,D,WH,WHD) = ImageCore::GetInst()->GetResolution5();
-  const std::vector<short*> &img4d  = ImageCore::GetInst()->m_img4d;
-  const int num_frames   = ImageCore::GetInst()->GetNumFrames();
-  std::vector<byte* > &flg4d  = ImageCore::GetInst()->m_flg4d;
+  std::tie(W,H,D,WH,WHD) = ImageCore::GetResolution5();
+  const std::vector<short*> &img4d  = ImageCore::m_img4d;
+  const int num_frames   = ImageCore::GetNumFrames();
+  std::vector<byte* > &flg4d  = ImageCore::m_flg4d;
 
 #pragma omp parallel for
   for ( int fi = 0; fi < num_frames; ++fi )
@@ -1048,7 +1047,7 @@ void ModeSegBolus::RunRegionGrowingInCylinder4D(const short minv, const short ma
   int lockarea_bandwidth = FormSegBolus_GetLockAreaBand();
   for( int f = 0; f < num_frames; ++f)
   {
-    RemoveForeVoxelCloseToOtherMask( ImageCore::GetInst()->GetReso(), lockarea_bandwidth, flg4d[f]);
+    RemoveForeVoxelCloseToOtherMask( ImageCore::GetReso(), lockarea_bandwidth, flg4d[f]);
   }
 
   m_b_modified = true;

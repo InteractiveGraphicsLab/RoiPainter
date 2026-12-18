@@ -47,13 +47,13 @@ bool ModeSegPixPaint::CanEndMode()
 
 void ModeSegPixPaint::FinishSegmentation()
 {
-  if (!ImageCore::GetInst()->IsForeVoxelExist_Flg4d())
+  if (!ImageCore::IsForeVoxelExist_Flg4d())
   {
     ShowMsgDlg_OK(MESSAGE_NO_FOREGROUND, "no foreground");
     return;
   }
 
-  ImageCore::GetInst()->SetForegroundAsNewMask();
+  ImageCore::SetForegroundAsNewMask();
 
   //このタイミングでisModified = false (しないとcanEndModeでダイアログが表示される)
   m_b_modified = false;
@@ -85,7 +85,7 @@ void ModeSegPixPaint::StartMode()
   FormSegPixPaint_Show();
 
   //initialzie vFlg
-  ImageCore::GetInst()->InitializeFlg4dByMask();
+  ImageCore::InitializeFlg4dByMask();
 
   //4D volume (cpu) --> vis volume (gpu)
   UpdateImageCoreVisVolumes();
@@ -189,11 +189,11 @@ void ModeSegPixPaint::RBtnDown(const EVec2i &p, OglForCLI *ogl)
 
 void ModeSegPixPaint::LBtnUp(const EVec2i &p, OglForCLI *ogl)
 {
-  std::vector<byte*> &flg4d = ImageCore::GetInst()->m_flg4d;
-  const EVec3i   reso  = ImageCore::GetInst()->GetReso();
-  const EVec3f  pitch  = ImageCore::GetInst()->GetPitch();
+  std::vector<byte*> &flg4d = ImageCore::m_flg4d;
+  const EVec3i   reso  = ImageCore::GetReso();
+  const EVec3f  pitch  = ImageCore::GetPitch();
   const int  frame_idx = FormVisParam_getframeI();
-  const int num_frames = ImageCore::GetInst()->GetNumFrames();
+  const int num_frames = ImageCore::GetNumFrames();
 
   if ( m_b_paintpixels )
   {
@@ -232,13 +232,13 @@ void ModeSegPixPaint::LBtnUp(const EVec2i &p, OglForCLI *ogl)
 
 void ModeSegPixPaint::RBtnUp(const EVec2i &p, OglForCLI *ogl)
 {
-  std::vector<byte*> &flg4d = ImageCore::GetInst()->m_flg4d;
-  const EVec3i   reso  = ImageCore::GetInst()->GetReso();
-  const EVec3f  pitch  = ImageCore::GetInst()->GetPitch();
+  std::vector<byte*> &flg4d = ImageCore::m_flg4d;
+  const EVec3i   reso  = ImageCore::GetReso();
+  const EVec3f  pitch  = ImageCore::GetPitch();
 
   const int frame_idx = FormVisParam_getframeI();
 
-  const int num_frames = ImageCore::GetInst()->GetNumFrames();
+  const int num_frames = ImageCore::GetNumFrames();
 
   if (m_b_paintpixels)
   {
@@ -301,8 +301,8 @@ void ModeSegPixPaint::MouseMove(const EVec2i &p, OglForCLI *ogl)
   if ( m_b_paintpixels )
   {
     if (PickCrssec(ray_pos, ray_dir, pos) == CRSSEC_NON) return;
-    std::vector<byte*>  &flg4d = ImageCore::GetInst()->m_flg4d;
-    const EVec4i      vox = ImageCore::GetInst()->GetVoxelIndexXYZI(pos);
+    std::vector<byte*>  &flg4d = ImageCore::m_flg4d;
+    const EVec4i      vox = ImageCore::GetVoxelIndexXYZI(pos);
     const int   frame_idx = FormVisParam_getframeI();
 
     if ( m_bL && flg4d[frame_idx][ vox[3] ] == 1  ) m_paintvoxels.push_back( vox );
@@ -351,7 +351,7 @@ void ModeSegPixPaint::DrawScene(const EVec3f &cam_pos, const EVec3f &cam_cnt)
     DrawVolumeSeg(cam_pos, cam_cnt);
   }
 
-  const EVec3f pitch = ImageCore::GetInst()->GetPitch();
+  const EVec3f pitch = ImageCore::GetPitch();
   if (m_b_paintpixels) c_DrawCubes(m_paintvoxels, pitch, m_bL);
 
   if (m_b_drawlasso)

@@ -51,13 +51,13 @@ bool ModeSegJointTracker::CanEndMode()
 
 void ModeSegJointTracker::StartMode()
 {
-  const int num_frames = ImageCore::GetInst()->GetNumFrames();
+  const int num_frames = ImageCore::GetNumFrames();
 
   m_bL = m_bM = m_bR = false;
   m_b_transrot = false;
   FormSegJointTracker_Show();
 
-  EVec2i minmax = ImageCore::GetInst()->GetVolumeMinMax();
+  EVec2i minmax = ImageCore::GetVolumeMinMax();
   FormSegJointTracker_InitializeItems(minmax[0], minmax[1]);
 
   //isosurface
@@ -499,9 +499,9 @@ void ModeSegJointTracker::DrawScene(
 
 void ModeSegJointTracker::IsoSurf_Generate(short isovalue )
 {
-  const int num_frames = ImageCore::GetInst()->GetNumFrames();
-  const EVec3i reso    = ImageCore::GetInst()->GetReso();
-  const EVec3f pitch   = ImageCore::GetInst()->GetPitch();
+  const int num_frames = ImageCore::GetNumFrames();
+  const EVec3i reso    = ImageCore::GetReso();
+  const EVec3f pitch   = ImageCore::GetPitch();
 
   //1. clear
   for ( auto it : m_isosurf_pflg) if ( it != 0 ) delete[] it;
@@ -513,7 +513,7 @@ void ModeSegJointTracker::IsoSurf_Generate(short isovalue )
   m_isovalue = isovalue;
   for( int i = 0; i < num_frames; ++i)
   {
-    const short* vol = ImageCore::GetInst()->m_img4d[i];
+    const short* vol = ImageCore::m_img4d[i];
     TMesh &mesh = m_isosurfaces[i];
     mesh = MarchingCubes(reso, pitch, vol, isovalue);
 
@@ -947,7 +947,7 @@ void ModeSegJointTracker::RunICP_all(
     int icplevel,
     float icpreject)
 {
-  const int num_frames = ImageCore::GetInst()->GetNumFrames();
+  const int num_frames = ImageCore::GetNumFrames();
 
   for ( const auto &mesh : m_isosurfaces ) if( !mesh.IsInitialized() ) {
     ShowMsgDlg_OK( "Iso surfaceが未作成です", "MSG");
@@ -993,7 +993,7 @@ void ModeSegJointTracker::RunICP_current(
     int icplevel,
     float icpreject)
 {
-  const int num_frames = ImageCore::GetInst()->GetNumFrames();
+  const int num_frames = ImageCore::GetNumFrames();
   const int frame_idx = FormVisParam_getframeI();
 
   for ( const auto &mesh : m_isosurfaces ) if( !mesh.IsInitialized() ) {
@@ -1222,8 +1222,8 @@ void ModeSegJointTracker::EvalObj_RunAnalysis(
   }
   //compute diff ///////////////////////////////////////////////////
   int W,H,D,WH,WHD;
-  std::tie(W,H,D,WH,WHD) = ImageCore::GetInst()->GetResolution5();
-  EVec3f cuboid = ImageCore::GetInst()->GetCuboidF();
+  std::tie(W,H,D,WH,WHD) = ImageCore::GetResolution5();
+  EVec3f cuboid = ImageCore::GetCuboid();
   m_evalinfo.clear();
   m_evalinfo.resize(num_frames);
   for (int fi = 0; fi < num_frames; ++fi)
@@ -1264,7 +1264,7 @@ void ModeSegJointTracker::EvalObj_RunAnalysis(
 }
 void ModeSegJointTracker::ExportCPsInfo( std::string fname )
 {
-  const int num_frames = ImageCore::GetInst()->GetNumFrames();
+  const int num_frames = ImageCore::GetNumFrames();
   if( m_cps_bone1.size() < 3 || m_cps_bone2.size() < 1 )
   {
     ShowMsgDlg_OK("制御点数が足りません\n\
@@ -1346,7 +1346,7 @@ void ModeSegJointTracker::ExportCPsInfo( std::string fname )
 void ModeSegJointTracker::ImportCPsInfo(std::string fname)
 {
   std::ifstream fs = std::ifstream(fname);
-  const int num_frames = ImageCore::GetInst()->GetNumFrames();
+  const int num_frames = ImageCore::GetNumFrames();
   char buf[1024], buf1[128], buf2[128];
   while( fs >> buf )
     if( strcmp( buf, "isoValue") ==0) break;

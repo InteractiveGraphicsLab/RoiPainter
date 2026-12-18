@@ -49,7 +49,7 @@ ModeSegLocalRGrow::ModeSegLocalRGrow()
 void ModeSegLocalRGrow::StartMode()
 {
   //init vol_flg 0:locked, 1:others
-  ImageCore::GetInst()->InitializeVolFlgByLockedMask();
+  ImageCore::InitializeVolFlgByLockedMask();
 
   m_activeseed_idx = -1;
 
@@ -57,13 +57,13 @@ void ModeSegLocalRGrow::StartMode()
   m_b_drawstroke = false;
   m_stroke.clear();
   m_seeds .clear();
-  LRGSeed::SetCpRadius( ImageCore::GetInst()->GetPitch()[0] * 4.0f );
+  LRGSeed::SetCpRadius( ImageCore::GetPitch()[0] * 4.0f );
 
   //show dialog
   FormSegLocalRGrow_Show();
 
-  float  max_radius = ImageCore::GetInst()->GetCuboid()[0];
-  EVec2i minmax     = ImageCore::GetInst()->GetVolMinMax();
+  float  max_radius = ImageCore::GetCuboid()[0];
+  EVec2i minmax     = ImageCore::GetVolMinMax();
   FormSegLocalRGrow_setSliderRange( max_radius, minmax[0], minmax[1]);
   FormSegLocalRGrow_updateAllItems();
 
@@ -90,7 +90,7 @@ bool ModeSegLocalRGrow::CanEndMode()
 
 void ModeSegLocalRGrow::FinishSegmentation()
 {
-  if ( !ImageCore::GetInst()->IsForeVoxelExistInVolFlg() )
+  if ( !ImageCore::IsForeVoxelExistInVolFlg() )
   {
     ShowMsgDlg_OK("No foreground region exist", "message");
     return;
@@ -101,7 +101,7 @@ void ModeSegLocalRGrow::FinishSegmentation()
   //ExportSeedInfo(OperationLogger::GetTimeStamp() + "_log.txtseedinfo.txt");
 
   m_seeds.clear();
-  ImageCore::GetInst()->SetForegroundAsNewMask();
+  ImageCore::SetForegroundAsNewMask();
   ModeCore::ModeSwitch( MODE_VIS_MASK );
   RedrawScene();
 }
@@ -140,7 +140,7 @@ void  ModeSegLocalRGrow::ImportSeedInfo(std::string fname)
 {
   m_activeseed_idx = -1;
   m_seeds .clear();
-  auto minmax = ImageCore::GetInst()->GetVolMinMax();
+  auto minmax = ImageCore::GetVolMinMax();
 
   std::ifstream ifs( fname.c_str() );
 
@@ -214,9 +214,9 @@ void ModeSegLocalRGrow::AddNewSeed(bool b_foreseed, EVec3f &cp_position)
 {
   //m_logger.Add("AddNewSeed");
 
-  const EVec3f cuboid = ImageCore::GetInst()->GetCuboid();
-  const EVec2i minmax = ImageCore::GetInst()->GetVolMinMax();
-  const short  vol_v  = ImageCore::GetInst()->GetVoxelValue(cp_position);
+  const EVec3f cuboid = ImageCore::GetCuboid();
+  const EVec2i minmax = ImageCore::GetVolMinMax();
+  const short  vol_v  = ImageCore::GetVoxelValue(cp_position);
 
   //get initial threshold
   int prev_seedidx = GetLatestAddedSeedIdx( b_foreseed );
@@ -261,7 +261,7 @@ void ModeSegLocalRGrow::AddNewSeed(bool b_foreseed, EVec3f &cp_position)
 void ModeSegLocalRGrow::AddNewSeed(bool b_foreseed)
 {
   //fix position (表示されている planeの中心に配置)
-  const EVec3f cuboid = ImageCore::GetInst()->GetCuboid();
+  const EVec3f cuboid = ImageCore::GetCuboid();
 
   EVec3f cp_position;
   if ( FormVisParam_bPlaneXY() )
@@ -428,7 +428,7 @@ void ModeSegLocalRGrow::LBtnUp(const EVec2i &p, OglForCLI *ogl)
 
   if (m_b_drawstroke)
   {
-    EVec3f cuboid  = ImageCore::GetInst()->GetCuboid();
+    EVec3f cuboid  = ImageCore::GetCuboid();
     EVec3f cam_pos = ogl->GetCamPos();
     CrssecCore::GenerateCurvedCrssec( cuboid, cam_pos, m_stroke );
   }
@@ -740,11 +740,11 @@ void ModeSegLocalRGrow::RunLocalRegionGrow()
   //m_logger.Add("RunLocalRegionGrow");
 
   int W,H,D,WH,WHD;
-  std::tie(W,H,D,WH,WHD) = ImageCore::GetInst()->GetResolution5();
-  const short *vol   = ImageCore::GetInst()->m_vol_orig     ;
-  const EVec3f pitch = ImageCore::GetInst()->GetPitch()     ;
+  std::tie(W,H,D,WH,WHD) = ImageCore::GetResolution5();
+  const short *vol   = ImageCore::m_vol_orig     ;
+  const EVec3f pitch = ImageCore::GetPitch()     ;
 
-  byte *flg3d = ImageCore::GetInst()->m_vol_flag.GetVolumePtr();
+  byte *flg3d = ImageCore::m_vol_flag.GetVolumePtr();
 
   for (int i = 0; i < WHD; ++i ) flg3d[i] = (flg3d[i] == 0) ? 0 : 1;
 
@@ -777,7 +777,7 @@ void ModeSegLocalRGrow::RunLocalRegionGrow()
 
   delete[] flg;
 
-  ImageCore::GetInst()->m_vol_flag.SetUpdated();
+  ImageCore::m_vol_flag.SetUpdated();
   std::cout << "Local Region Grow done\n";
 }
 
@@ -896,11 +896,11 @@ static void s_calcDistTrans
 )
 {
   std::cout << "start Distance Transform...\n";
-  const EVec3f cuboid = ImageCore::GetInst()->GetCuboid();
-  const EVec3f pitch  = ImageCore::GetInst()->GetPitch ();
+  const EVec3f cuboid = ImageCore::GetCuboid();
+  const EVec3f pitch  = ImageCore::GetPitch ();
 
   int W,H,D,WH,WHD;
-  std::tie(W,H,D,WH,WHD) = ImageCore::GetInst()->GetResolution5();
+  std::tie(W,H,D,WH,WHD) = ImageCore::GetResolution5();
 
   //vol_flg -- 0:yet, 1:visited.
   byte *vol_flg = new byte[WHD];
@@ -1000,9 +1000,9 @@ static void s_LocalRegionGrow
   //1 seed --> seed pixel (最初と最後の二点 + ポリラインをsampling
   std::deque<EVec4i> Q;
 
-  Q.push_back( ImageCore::GetInst()->GetVoxelIndex4i( seed.m_cps.front() ) );
+  Q.push_back( ImageCore::GetVoxelIndex4i( seed.m_cps.front() ) );
   if ( Q.size() >= 2)
-    Q.push_back( ImageCore::GetInst()->GetVoxelIndex4i( seed.m_cps.back () ) );
+    Q.push_back( ImageCore::GetVoxelIndex4i( seed.m_cps.back () ) );
 
   float len = pitch.norm() * 2;
   for (int i = 1; i < seed.m_cps.size(); ++i)
@@ -1014,7 +1014,7 @@ static void s_LocalRegionGrow
 
     for (float step_len = 0; step_len < length; step_len += pitch[0] * 0.5f)
     {
-      EVec4i voxidx = ImageCore::GetInst()->GetVoxelIndex4i(p1 + step_len * dir);
+      EVec4i voxidx = ImageCore::GetVoxelIndex4i(p1 + step_len * dir);
 
       if ( seed.m_min_v <= vol[voxidx[3]] && vol[voxidx[3]] <= seed.m_max_v)
         Q.push_back( voxidx );

@@ -76,11 +76,11 @@ void ModeSegParallelWires::StartMode ()
   m_draging_cpid << -1, -1;
   FormSegParallelWires_Show();
 
-  ImageCore::GetInst()->InitializeVolFlgByLockedMask();
+  ImageCore::InitializeVolFlgByLockedMask();
 
   //initialize wires
   int W, H, D;
-  std::tie(W,H,D) =ImageCore::GetInst()->GetResolution3();
+  std::tie(W,H,D) =ImageCore::GetResolution3();
 
   m_wires_xy.clear();
   m_wires_yz.clear();
@@ -95,8 +95,8 @@ void ModeSegParallelWires::StartMode ()
   m_planezx_idx = H / 2;
 
   //平面をスライスの中心に置く
-  const EVec3f pitch  = ImageCore::GetInst()->GetPitch();
-  const EVec3f cuboid = ImageCore::GetInst()->GetCuboid();
+  const EVec3f pitch  = ImageCore::GetPitch();
+  const EVec3f cuboid = ImageCore::GetCuboid();
   CrssecCore::SetPlanePosition(CRSSEC_XY, (m_planexy_idx + 0.5f) * pitch[2], cuboid);
   CrssecCore::SetPlanePosition(CRSSEC_YZ, (m_planeyz_idx + 0.5f) * pitch[0], cuboid);
   CrssecCore::SetPlanePosition(CRSSEC_ZX, (m_planezx_idx + 0.5f) * pitch[1], cuboid);
@@ -118,7 +118,7 @@ void ModeSegParallelWires::StartMode ()
 
 void ModeSegParallelWires::SetControlPointSize(float size_01)
 {
-  EVec3f pitch  = ImageCore::GetInst()->GetPitch();
+  EVec3f pitch  = ImageCore::GetPitch();
   float  base_r = (pitch[0] + pitch[1] + pitch[2]) / 3.0f;
   float r = PW_CPSIZE_MIN + (PW_CPSIZE_MAX - PW_CPSIZE_MIN) * size_01;
   SplineWire::SetCtrlPtRadius(r * base_r);
@@ -169,14 +169,14 @@ CRSSEC_ID ModeSegParallelWires::GetCurrentTrgtPlane()
 void ModeSegParallelWires::FinishSegmentation()
 {
   //Fill in the curve
-  const EVec3i reso  = ImageCore::GetInst()->GetResolution();
-  const EVec3f pitch = ImageCore::GetInst()->GetPitch();
-  const EVec3f cube  = ImageCore::GetInst()->GetCuboid();
+  const EVec3i reso  = ImageCore::GetResolution();
+  const EVec3f pitch = ImageCore::GetPitch();
+  const EVec3f cube  = ImageCore::GetCuboid();
 
   //initialize ImageCore::m_vol_flg
-  ImageCore::GetInst()->InitializeVolFlgByLockedMask();
+  ImageCore::InitializeVolFlgByLockedMask();
 
-  byte *vol_flg = ImageCore::GetInst()->m_vol_flag.GetVolumePtr();
+  byte *vol_flg = ImageCore::m_vol_flag.GetVolumePtr();
 
   for ( const auto&w : m_wires_xy ) {
     if ( w.GetNumCtrlPts() >= 3 && w.GetCurve().size() > 0 )
@@ -192,7 +192,7 @@ void ModeSegParallelWires::FinishSegmentation()
   }
 
   //precheck the foreground pixel
-  if ( !ImageCore::GetInst()->IsForeVoxelExistInVolFlg() )
+  if ( !ImageCore::IsForeVoxelExistInVolFlg() )
   {
     ShowMsgDlg_OK("No foreground region exist", "message");
     return;
@@ -202,7 +202,7 @@ void ModeSegParallelWires::FinishSegmentation()
   m_wires_yz.clear();
   m_wires_zx.clear();
 
-  ImageCore::GetInst()->SetForegroundAsNewMask();
+  ImageCore::SetForegroundAsNewMask();
   ModeCore::ModeSwitch( MODE_VIS_MASK );
   RedrawScene();
 }
@@ -398,12 +398,12 @@ void ModeSegParallelWires::MouseWheel(
   const bool b_xy = FormVisParam_bPlaneXY() || FormParallelWires_bPlaneXY();
   const bool b_yz = FormVisParam_bPlaneYZ() || FormParallelWires_bPlaneYZ();
   const bool b_zx = FormVisParam_bPlaneZX() || FormParallelWires_bPlaneZX();
-  const EVec3f cuboid = ImageCore::GetInst()->GetCuboid();
+  const EVec3f cuboid = ImageCore::GetCuboid();
   CRSSEC_ID trgt_id = CrssecCore::PickCrssec(b_xy, b_yz, b_zx, true, cuboid, ray_pos, ray_dir, pos);
 
   int W,H,D;
-  std::tie(W,H,D) = ImageCore::GetInst()->GetResolution3();
-  const EVec3f pitch  = ImageCore::GetInst()->GetPitch();
+  std::tie(W,H,D) = ImageCore::GetResolution3();
+  const EVec3f pitch  = ImageCore::GetPitch();
 
   if ( trgt_id == CRSSEC_XY )
   {
@@ -442,9 +442,9 @@ void ModeSegParallelWires::KeyDown(int nChar)
     int step = (nChar == 38) ? + 1: -1;
 
     int W,H,D;
-    std::tie(W,H,D) = ImageCore::GetInst()->GetResolution3();
-    const EVec3f pitch  = ImageCore::GetInst()->GetPitch();
-    const EVec3f cuboid = ImageCore::GetInst()->GetCuboid();
+    std::tie(W,H,D) = ImageCore::GetResolution3();
+    const EVec3f pitch  = ImageCore::GetPitch();
+    const EVec3f cuboid = ImageCore::GetCuboid();
 
     if ( FormParallelWires_bPlaneXY() )
     {
@@ -480,7 +480,7 @@ void ModeSegParallelWires::DrawScene(
     const EVec3f &cam_center)
 {
   //bind volumes ---------------------------------------
-  ImageCore::GetInst()->UpdateOGLMaskColorImg();
+  ImageCore::UpdateOGLMaskColorImg();
   BindAllVolumes();
 
   static EVec3f cyan(0, 1, 1);
@@ -489,7 +489,7 @@ void ModeSegParallelWires::DrawScene(
 
   //draw wires (ctrlpt and curve)
   const EVec3f ray_dir = cam_pos - cam_center;
-  EVec3f ofst    = 0.05f * ImageCore::GetInst()->GetPitch();
+  EVec3f ofst    = 0.05f * ImageCore::GetPitch();
   if ( ray_dir[0] < 0 ) ofst[0] *= -1;
   if ( ray_dir[1] < 0 ) ofst[1] *= -1;
   if ( ray_dir[2] < 0 ) ofst[2] *= -1;
@@ -537,8 +537,8 @@ void ModeSegParallelWires::ImportWireInfo(std::string fname)
     std::cout << "failed to open the file " << fname << "\n";
   }
 
-  EVec3i reso  = ImageCore::GetInst()->GetResolution();
-  EVec3f pitch = ImageCore::GetInst()->GetPitch();
+  EVec3i reso  = ImageCore::GetResolution();
+  EVec3f pitch = ImageCore::GetPitch();
 
   std::string buf;
   EVec3i r;
@@ -553,7 +553,7 @@ void ModeSegParallelWires::ImportWireInfo(std::string fname)
     return ;
   }
 
-  ImageCore::GetInst()->SetPitch( p );
+  ImageCore::SetPitch( p );
 
   for ( auto& wire : m_wires_xy ) wire.importCpInfo( ifs );
   for ( auto& wire : m_wires_yz ) wire.importCpInfo( ifs );
@@ -577,8 +577,8 @@ void ModeSegParallelWires::ExportWireInfo(std::string fname)
     std::cout << "failed to open the file " << fname << "\n";
   }
 
-  EVec3i reso  = ImageCore::GetInst()->GetResolution();
-  EVec3f pitch = ImageCore::GetInst()->GetPitch();
+  EVec3i reso  = ImageCore::GetResolution();
+  EVec3f pitch = ImageCore::GetPitch();
 
   ofs << "wire_info\n";
   ofs << reso[0]  << " " << reso[1]  << " " << reso[2]  << "\n";

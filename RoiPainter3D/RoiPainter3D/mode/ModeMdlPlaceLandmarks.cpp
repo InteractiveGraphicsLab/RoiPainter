@@ -173,13 +173,13 @@ bool ModeMdlPlaceLandmarks::CanEndMode()
 
 void ModeMdlPlaceLandmarks::StartMode()
 {
-  ImageCore::GetInst()->InitializeVolFlgByLockedMask();
+  ImageCore::InitializeVolFlgByLockedMask();
 
   m_bL = m_bR = m_bM = false;
   FormMdlPlaceLMKs_Show();
 
   m_drag_lmk_ID = -1;
-  m_lmk_radius = ImageCore::GetInst()->GetPitch()[0];
+  m_lmk_radius = ImageCore::GetPitch()[0];
   m_lmk_mesh.InitAsSphere(m_lmk_radius, 10, 10);
 
   FormVisParam_UnlockPitchBox();
@@ -189,7 +189,7 @@ void ModeMdlPlaceLandmarks::StartMode()
 
 void ModeMdlPlaceLandmarks::FinishSegmentation()
 {
-  ImageCore::GetInst()->SetForegroundAsNewMask();
+  ImageCore::SetForegroundAsNewMask();
   ModeCore::ModeSwitch(MODE_VIS_MASK);
   RedrawScene();
 }
@@ -262,11 +262,11 @@ void ModeMdlPlaceLandmarks::GenIsoSurface(const int isovalue)
 {
   m_isovalue = isovalue;
 
-  const EVec3i reso = ImageCore::GetInst()->GetResolution();
-  const EVec3f pitch = ImageCore::GetInst()->GetPitch();
+  const EVec3i reso = ImageCore::GetResolution();
+  const EVec3f pitch = ImageCore::GetPitch();
   bool do_halfen = reso[0] % 2 == 0 && reso[1] % 2 == 0 && reso[2] % 2 == 0;
 
-  short* volume = ImageCore::GetInst()->m_vol_orig;
+  short* volume = ImageCore::m_vol_orig;
 
   if (do_halfen)
     GenIsoSurfaceHalf(reso, pitch, volume, isovalue, m_isosurface);

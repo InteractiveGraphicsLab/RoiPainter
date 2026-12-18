@@ -88,7 +88,7 @@ void FormSegLocalRGrow::UpdateSeedList()
 
   const std::vector<SphereSeed4D> &seeds = ModeSegLocalRGrow::GetInst()->getSeedList();
   const int select_idx = ModeSegLocalRGrow::GetInst()->GetSelectedSeedId();
-  const int num_frames = ImageCore::GetInst()->GetNumFrames();
+  const int num_frames = ImageCore::GetNumFrames();
   const int frame_idx  = FormVisParam_getframeI();
 
   //gen list

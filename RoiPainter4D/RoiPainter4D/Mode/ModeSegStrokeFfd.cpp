@@ -46,8 +46,8 @@ void ModeSegStrokeFfd::StartMode()
 {
   std::cout << "ModeSegStrokeFfd...startMode----------\n";
 
-  const int    num_frame = ImageCore::GetInst()->GetNumFrames();
-  const EVec3f cube      = ImageCore::GetInst()->GetCuboidF();
+  const int    num_frame = ImageCore::GetNumFrames();
+  const EVec3f cube      = ImageCore::GetCuboid();
 
   m_bL = m_bR = m_bM = false;
   m_b_draw_selectionrect = false;
@@ -64,7 +64,7 @@ void ModeSegStrokeFfd::StartMode()
 
   m_history = std::stack<SnapShot>();
 
-  ImageCore::GetInst()->InitializeFlg4dByMask();
+  ImageCore::InitializeFlg4dByMask();
 
   FormSegStrokeFfd_InitAllItems();
   FormSegStrokeFfd_Show();
@@ -76,10 +76,10 @@ void ModeSegStrokeFfd::StartMode()
 void ModeSegStrokeFfd::FinishSegmentation()
 {
   b_in_FinishAndStore = true;
-  const int     num_voxels  = ImageCore::GetInst()->GetNumVoxels();
-  const int     num_frames  = ImageCore::GetInst()->GetNumFrames();
-  const EVec3i  reso   = ImageCore::GetInst()->GetReso();
-  const EVec3f  pitch  = ImageCore::GetInst()->GetPitch();
+  const int     num_voxels  = ImageCore::GetNumVoxels();
+  const int     num_frames  = ImageCore::GetNumFrames();
+  const EVec3i  reso   = ImageCore::GetReso();
+  const EVec3f  pitch  = ImageCore::GetPitch();
 
   byte* flgInOut = new byte[num_voxels];
 
@@ -88,7 +88,7 @@ void ModeSegStrokeFfd::FinishSegmentation()
   {
     m_meshseq.GetMesh(f).GenBinaryVolume(reso, pitch, flgInOut);
 
-    byte* flg3d = ImageCore::GetInst()->m_flg4d[f];
+    byte* flg3d = ImageCore::m_flg4d[f];
 #pragma omp parallel for
     for (int i = 0; i < num_voxels; ++i)
     {
@@ -103,13 +103,13 @@ void ModeSegStrokeFfd::FinishSegmentation()
 
   FormMain_SetProgressValue(0);
 
-  if (!ImageCore::GetInst()->IsForeVoxelExist_Flg4d())
+  if (!ImageCore::IsForeVoxelExist_Flg4d())
   {
     ShowMsgDlg_OK(MESSAGE_NO_FOREGROUND, "no foreground");
     return;
   }
 
-  ImageCore::GetInst()->SetForegroundAsNewMask();
+  ImageCore::SetForegroundAsNewMask();
   ModeCore::ModeSwitch(MODE_VIS_MASK);
   FormMain_RedrawMainPanel();
   b_in_FinishAndStore = false;
@@ -161,7 +161,7 @@ void ModeSegStrokeFfd::LBtnDown(const EVec2i& p, OglForCLI* ogl)
   m_bL = true;
   const int frame_idx  = FormVisParam_getframeI();
   const SFFD_MODE mode = FormSegStrokeFfd_GetDeformMode();
-  const EVec3f    cube = ImageCore::GetInst()->GetCuboidF();
+  const EVec3f    cube = ImageCore::GetCuboid();
   const bool vis_selectstr_only = FormSegStrokeFfd_GetShowOnlySelectedStroke();
 
   EVec3f ray_pos, ray_dir, pos;
@@ -666,8 +666,8 @@ void ModeSegStrokeFfd::Deform()
 
 void ModeSegStrokeFfd::LoadMeshAndCage(const std::string& fpath_mesh, const std::string& fpath_cage)
 {
-  const int num_frames = ImageCore::GetInst()->GetNumFrames();
-  const EVec3f cuboid  = ImageCore::GetInst()->GetCuboidF();
+  const int num_frames = ImageCore::GetNumFrames();
+  const EVec3f cuboid  = ImageCore::GetCuboid();
   m_meshseq.Clear();
   m_meshseq.Initialize(num_frames, cuboid, fpath_mesh, fpath_cage);
   FormMain_RedrawMainPanel();
@@ -695,7 +695,7 @@ void ModeSegStrokeFfd::SaveState(const std::string& _fpath)
     return;
   }
 
-  const int num_frames = ImageCore::GetInst()->GetNumFrames();
+  const int num_frames = ImageCore::GetNumFrames();
 
   file << "ModeSegStrokeFfd_State\n";
   file << "NumFrames: " << std::to_string(num_frames) + "\n";
@@ -740,7 +740,7 @@ void ModeSegStrokeFfd::SaveState(const std::string& _fpath)
 // TODO 使いまわしがあるので後で一部関数化
 void ModeSegStrokeFfd::LoadState(const std::string& fpath)
 {
-  const int num_frames = ImageCore::GetInst()->GetNumFrames();
+  const int num_frames = ImageCore::GetNumFrames();
 
   std::ifstream file(fpath);
   if (!file) return;
@@ -880,7 +880,7 @@ void ModeSegStrokeFfd::CopyFromPrevFrame()
 void ModeSegStrokeFfd::CopyCageToAllFrames()
 {
   const int frame_idx = FormVisParam_getframeI();
-  const int num_frames = ImageCore::GetInst()->GetNumFrames();
+  const int num_frames = ImageCore::GetNumFrames();
   if (frame_idx < 0) return;
   std::vector<EVec3f>& verts = m_meshseq.GetCageVertices(frame_idx);
   for (int i = 0; i < num_frames; ++i)
@@ -897,7 +897,7 @@ void ModeSegStrokeFfd::CopyCageToAllFrames()
 void ModeSegStrokeFfd::MakeSelectedStroke_Shared()
 {
   const int frame_idx = FormVisParam_getframeI();
-  const int num_frames = ImageCore::GetInst()->GetNumFrames();
+  const int num_frames = ImageCore::GetNumFrames();
 
   bool tf = !m_select_info.selected ||
     m_select_info.is_shared ||
@@ -938,7 +938,7 @@ void ModeSegStrokeFfd::FlipSelectedStrokeNormalSide()
 void ModeSegStrokeFfd::MakeSelectedStroke_Unshared()
 {
   const int frame_idx = FormVisParam_getframeI();
-  const int num_frames = ImageCore::GetInst()->GetNumFrames();
+  const int num_frames = ImageCore::GetNumFrames();
 
   bool tf = !m_select_info.selected ||
     !m_select_info.is_shared ||

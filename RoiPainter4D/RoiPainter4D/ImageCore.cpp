@@ -14,20 +14,30 @@
 
 
 
+// static メンバ
+EVec3i                ImageCore::m_reso;
+EVec3f                ImageCore::m_pitch;
+EVec2i                ImageCore::m_volume_minmax;
+int                   ImageCore::m_active_maskid;
+std::vector<MaskData> ImageCore::m_mask_data;
+OglImage3D            ImageCore::m_vol;
+OglImage3D            ImageCore::m_vol_flg;
+OglImage3D            ImageCore::m_vol_mask;
+OglImage1D            ImageCore::m_img_maskcolor;
+void                (*ImageCore::m_progress_func)(float);
+std::vector<byte*>    ImageCore::m_flg4d;
+std::vector<byte*>    ImageCore::m_mask4d;
+std::vector<short*>   ImageCore::m_img4d;
 
-ImageCore::ImageCore()
+
+
+void ImageCore::Initialize()
 {
-  std::cout << "constructure ImageCore-----\n";
+  std::cout << "ImageCore Initialize-----\n";
   m_progress_func = nullptr;
   load4DCT(std::vector<std::string>(),
            std::vector<std::vector<std::string>>(), FT_NON);
-  std::cout << "constructure ImageCore-----DONE\n\n";
-}
-
-
-
-ImageCore::~ImageCore()
-{
+  std::cout << "ImageCore Initialize-----DONE\n\n";
 }
 
 
@@ -36,7 +46,7 @@ ImageCore::~ImageCore()
 // cpを配置するUIを
 // shortest pathを解く　（C. Dについては考える）
 
-static void t_calcMinMaxValOfImg4D(
+static void CalcMinMaxValOfImg4D(
     const std::vector<short*> &img4d,
     const int num_voxel,
     short &min_val,
@@ -126,7 +136,7 @@ void ImageCore::load4DCT(
   const int D = m_reso[2], WHD = W*H*D;
 
   short min_val, max_val;
-  t_calcMinMaxValOfImg4D(m_img4d, WHD, min_val, max_val);
+  CalcMinMaxValOfImg4D(m_img4d, WHD, min_val, max_val);
   m_volume_minmax[0] = min_val;
   m_volume_minmax[1] = max_val;
   std::cout << "Window Level is (" <<m_volume_minmax[0] << "," << m_volume_minmax[1] << ")\n";
@@ -279,7 +289,7 @@ void ImageCore::SelectedMsk_merge(const int &trgtMaskID) {
 
 
 
-static void t_ErodeTargetMask(
+static void ErodeTargetMask(
   const EVec3i resolution,
   const int    trgtmaskid,
   const byte* mask_locked,
@@ -302,7 +312,7 @@ static void t_ErodeTargetMask(
 
 
 
-static void t_DilateTargetMask(
+static void DilateTargetMask(
   const EVec3i resolution,
   const int    trgtmaskid,
   const byte* mask_locked,
@@ -326,7 +336,7 @@ static void t_DilateTargetMask(
 
 
 
-static void t_FillHoleTargetMask(
+static void FillHoleTargetMask(
   const EVec3i resolution,
   const int    trgtmaskid,
   const byte* mask_locked,
@@ -359,7 +369,7 @@ void ImageCore::SelectedMsk_erodeOne(const int frame_idx)
 {
   if (m_active_maskid < 0 || m_mask_data.size() <= m_active_maskid) return;
 
-  t_ErodeTargetMask( m_reso, m_active_maskid, GetLockedMaskIdTable().data(), m_mask4d[frame_idx]);
+  ErodeTargetMask( m_reso, m_active_maskid, GetLockedMaskIdTable().data(), m_mask4d[frame_idx]);
 }
 
 
@@ -368,7 +378,7 @@ void ImageCore::SelectedMsk_dilateOne(const int frame_idx)
 {
   if (m_active_maskid < 0 || m_mask_data.size() <= m_active_maskid) return;
 
-  t_DilateTargetMask( m_reso, m_active_maskid, GetLockedMaskIdTable().data(), m_mask4d[frame_idx] );
+  DilateTargetMask( m_reso, m_active_maskid, GetLockedMaskIdTable().data(), m_mask4d[frame_idx] );
 }
 
 
@@ -377,7 +387,7 @@ void ImageCore::SelectedMsk_fillHoleOne(const int frame_idx)
 {
   if (m_active_maskid < 0 || m_mask_data.size() <= m_active_maskid) return;
 
-  t_FillHoleTargetMask( m_reso, m_active_maskid, GetLockedMaskIdTable().data(), m_mask4d[frame_idx]);
+  FillHoleTargetMask( m_reso, m_active_maskid, GetLockedMaskIdTable().data(), m_mask4d[frame_idx]);
 }
 
 
@@ -388,7 +398,7 @@ void ImageCore::SelectedMsk_erodeAll()
 
   const int num_frames = GetNumFrames();
   for (int i = 0; i < num_frames; ++i){
-    t_ErodeTargetMask( m_reso, m_active_maskid, GetLockedMaskIdTable().data(), m_mask4d[i]);
+    ErodeTargetMask( m_reso, m_active_maskid, GetLockedMaskIdTable().data(), m_mask4d[i]);
     ReportProgress(i/(float)num_frames);
   }
   ReportProgress(0);
@@ -402,7 +412,7 @@ void ImageCore::SelectedMsk_dilateAll()
 
   const int num_frames = GetNumFrames();
   for (int i = 0; i < num_frames; ++i){
-    t_DilateTargetMask( m_reso, m_active_maskid, GetLockedMaskIdTable().data(), m_mask4d[i] );
+    DilateTargetMask( m_reso, m_active_maskid, GetLockedMaskIdTable().data(), m_mask4d[i] );
     ReportProgress(i/(float)num_frames);
   }
   ReportProgress(0);
@@ -416,7 +426,7 @@ void ImageCore::SelectedMsk_fillHoleAll()
 
   const int num_frames = GetNumFrames();
   for (int fI = 0; fI < num_frames; ++fI){
-    t_FillHoleTargetMask( m_reso, m_active_maskid, GetLockedMaskIdTable().data(), m_mask4d[fI]);
+    FillHoleTargetMask( m_reso, m_active_maskid, GetLockedMaskIdTable().data(), m_mask4d[fI]);
     ReportProgress(fI/(float)num_frames);
   }
   ReportProgress(0);
@@ -1092,7 +1102,7 @@ void ImageCore::Flg4d_FillHoleAll()
 
 
 
-bool ImageCore::IsForeVoxelExist_Flg4d() const
+bool ImageCore::IsForeVoxelExist_Flg4d()
 {
   const int num_frames = (int)m_flg4d.size();
   const int num_voxels = m_reso[0] * m_reso[1] * m_reso[2];
@@ -1117,7 +1127,7 @@ void ImageCore::BindVolumes()
   glActiveTextureARB(GL_TEXTURE0);
   m_vol.BindOgl();
   //glActiveTextureARB(GL_TEXTURE1);
-  //ImageCore::GetInst()->m_volGmag.bindOgl();
+  //ImageCore::m_volGmag.bindOgl();
   glActiveTextureARB(GL_TEXTURE2);
   m_vol_flg.BindOgl(false);
   glActiveTextureARB(GL_TEXTURE3);
