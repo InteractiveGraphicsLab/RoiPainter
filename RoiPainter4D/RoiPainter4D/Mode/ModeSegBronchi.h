@@ -157,13 +157,13 @@ public:
   virtual void RBtnUp     (const EVec2i& p, OglForCLI* ogl);
   virtual void MBtnDown   (const EVec2i& p, OglForCLI* ogl);
   virtual void MBtnUp     (const EVec2i &p, OglForCLI *ogl);
-  virtual void LBtnDclk   (const EVec2i &p, OglForCLI *ogl);
-  virtual void RBtnDclk   (const EVec2i &p, OglForCLI *ogl);
-  virtual void MBtnDclk   (const EVec2i &p, OglForCLI *ogl);
+  virtual void LBtnDclk   (const EVec2i &p, OglForCLI *ogl) {}
+  virtual void RBtnDclk   (const EVec2i &p, OglForCLI *ogl) {}
+  virtual void MBtnDclk   (const EVec2i &p, OglForCLI *ogl) {}
   virtual void MouseMove  (const EVec2i &p, OglForCLI *ogl);
   virtual void MouseWheel (const EVec2i &p, short z_delta, OglForCLI *ogl);
   virtual void KeyDown    (int nChar) ;
-  virtual void KeyUp      (int nChar) ;
+  virtual void KeyUp      (int nChar) {}
   // -----------------------------------------------------------------
 
   void UpControlPointSize();

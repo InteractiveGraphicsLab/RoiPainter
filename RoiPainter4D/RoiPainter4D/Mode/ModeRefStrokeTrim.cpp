@@ -152,8 +152,6 @@ void ModeRefStrokeTrim::LBtnUp(const EVec2i &p, OglForCLI *ogl)
   m_stroke2d.clear();
   m_stroke3d.clear();
   ogl->BtnUp();
-
-  FormMain_RedrawMainPanel();
 }
 
 
@@ -178,7 +176,6 @@ void ModeRefStrokeTrim::RBtnUp(const EVec2i &p, OglForCLI *ogl)
 {
   m_bR = false;
   ogl->BtnUp();
-  FormMain_RedrawMainPanel();
 }
 
 
@@ -195,7 +192,6 @@ void ModeRefStrokeTrim::MBtnUp(const EVec2i &p, OglForCLI *ogl)
 {
   m_bM = false;
   ogl->BtnUp();
-  FormMain_RedrawMainPanel();
 }
 
 
@@ -215,8 +211,6 @@ void ModeRefStrokeTrim::MouseMove(const EVec2i &p, OglForCLI *ogl)
   {
     ogl->MouseMove(p);
   }
-
-  FormMain_RedrawMainPanel();
 }
 
 
@@ -224,14 +218,9 @@ void ModeRefStrokeTrim::MouseMove(const EVec2i &p, OglForCLI *ogl)
 void ModeRefStrokeTrim::MouseWheel(const EVec2i &p, short z_delta,  OglForCLI *ogl)
 {
   WheelingCrssecOrZoom(p, z_delta, ogl);
-  FormMain_RedrawMainPanel();
 }
 
 
-
-void ModeRefStrokeTrim::LBtnDclk(const EVec2i &p, OglForCLI *ogl) {}
-void ModeRefStrokeTrim::RBtnDclk(const EVec2i &p, OglForCLI *ogl) {}
-void ModeRefStrokeTrim::MBtnDclk(const EVec2i &p, OglForCLI *ogl) {}
 
 void ModeRefStrokeTrim::KeyDown(int nChar)
 {
@@ -254,12 +243,6 @@ void ModeRefStrokeTrim::KeyDown(int nChar)
   {
     m_b_draw_crssec = !m_b_draw_crssec;
   }
-}
-
-
-
-void ModeRefStrokeTrim::KeyUp(int nChar)
-{
 }
 
 

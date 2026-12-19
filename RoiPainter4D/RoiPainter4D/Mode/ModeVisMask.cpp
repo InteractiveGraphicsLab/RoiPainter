@@ -1,6 +1,7 @@
 #pragma unmanaged
 #include "ModeVisMask.h"
 #include "ImageCore.h"
+#include "CrssecCore.h"
 #include "OglForCLI.h"
 
 #pragma managed
@@ -15,22 +16,7 @@ using namespace RoiPainter4D;
 
 ModeVisMask::ModeVisMask()
 {
-  std::cout << "ModeVisMask const...----------------------\n";
-  m_bL = m_bR = m_bM = false;
-  std::cout << "ModeVisMask DONE -------------------------\n";
-}
-
-
-
-ModeVisMask::~ModeVisMask()
-{
-}
-
-
-
-bool ModeVisMask::CanEndMode()
-{
-  return true;
+  m_b_draw_stroke = false;
 }
 
 
@@ -38,6 +24,7 @@ bool ModeVisMask::CanEndMode()
 void ModeVisMask::StartMode()
 {
   m_bL = m_bR = m_bM = false;
+  m_b_draw_stroke = false;
 
   UpdateImageCoreVisVolumes();
   FormVisMask_Show();
@@ -46,21 +33,39 @@ void ModeVisMask::StartMode()
 
 
 
-////////////////////////////////////////////////////////////////////////////
-//MouseListener/////////////////////////////////////////////////////////////
+///////////////////////////////////////////////////////////////////////////////
+//Mouse Listeners//////////////////////////////////////////////////////////////
+
 void ModeVisMask::LBtnDown(const EVec2i &p, OglForCLI *ogl)
 {
   m_bL = true;
-  ogl->BtnDown_Trans(p);
+  m_stroke.clear();
+
+  if (IsCtrlKeyOn())
+  {
+    m_b_draw_stroke = true;
+  }
+  else
+  {
+    ogl->BtnDown_Trans(p);
+  }
 }
 
 
 
 void ModeVisMask::LBtnUp(const EVec2i &p, OglForCLI *ogl)
 {
+  if (m_b_draw_stroke)
+  {
+    EVec3f cuboid = ImageCore::GetCuboid();
+    CrssecCore::GenerateCurvedCrssec(cuboid, ogl->GetCamPos(), m_stroke);
+  }
+
   m_bL = false;
+  m_b_draw_stroke = false;
+  m_stroke.clear();
+
   ogl->BtnUp();
-  FormMain_RedrawMainPanel();
 }
 
 
@@ -77,7 +82,6 @@ void ModeVisMask::RBtnUp(const EVec2i &p, OglForCLI *ogl)
 {
   m_bR = false;
   ogl->BtnUp();
-  FormMain_RedrawMainPanel();
 }
 
 
@@ -94,23 +98,24 @@ void ModeVisMask::MBtnUp(const EVec2i &p, OglForCLI *ogl)
 {
   m_bM = false;
   ogl->BtnUp();
-  FormMain_RedrawMainPanel();
 }
 
 
-
-void ModeVisMask::LBtnDclk(const EVec2i &p, OglForCLI *ogl) {}
-void ModeVisMask::RBtnDclk(const EVec2i &p, OglForCLI *ogl) {}
-void ModeVisMask::MBtnDclk(const EVec2i &p, OglForCLI *ogl) {}
-void ModeVisMask::KeyDown(int nChar) {}
-void ModeVisMask::KeyUp(int nChar) {}
 
 void ModeVisMask::MouseMove(const EVec2i &p, OglForCLI *ogl)
 {
   if (!m_bL && !m_bR && !m_bM) return;
 
-  ogl->MouseMove(p);
-  FormMain_RedrawMainPanel();
+  if (m_b_draw_stroke)
+  {
+    EVec3f ray_pos, ray_dir;
+    ogl->GetCursorRay(p, ray_pos, ray_dir);
+    m_stroke.push_back(ray_pos + 0.1f * ray_dir);
+  }
+  else
+  {
+    ogl->MouseMove(p);
+  }
 }
 
 
@@ -118,21 +123,25 @@ void ModeVisMask::MouseMove(const EVec2i &p, OglForCLI *ogl)
 void ModeVisMask::MouseWheel(const EVec2i &p, short z_delta, OglForCLI *ogl)
 {
   WheelingCrssecOrZoom(p, z_delta, ogl);
-  FormMain_RedrawMainPanel();
 }
 
 
 
-void ModeVisMask::DrawScene(const EVec3f &cam_pos, const EVec3f &cam_cnt)
+void ModeVisMask::DrawScene(const EVec3f &cam_pos, const EVec3f &cam_center)
 {
   ImageCore::UpdateOGLMaskColorImg();
 
   BindAllVolumes();
-  DrawCrssecMask(!IsShiftKeyOn());
+  DrawCrssecMask(!IsSpaceKeyOn());
 
-  if ( FormVisParam_bRendVol() )
+  if (m_b_draw_stroke)
   {
-    DrawVolumeMask(cam_pos, cam_cnt);
+    DrawPolyLine(EVec3f(1, 1, 0), 3, m_stroke);
+  }
+
+  if (FormVisParam_bRendVol())
+  {
+    DrawVolumeMask(cam_pos, cam_center);
   }
 }
 

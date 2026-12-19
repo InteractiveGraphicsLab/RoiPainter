@@ -128,7 +128,6 @@ void ModeSegRGrow::LBtnDown(const EVec2i &p, OglForCLI *ogl)
   {
     ogl->BtnDown_Trans(p);
   }
-  FormMain_RedrawMainPanel();
 }
 
 
@@ -145,8 +144,6 @@ void ModeSegRGrow::LBtnUp(const EVec2i &p, OglForCLI *ogl)
   m_b_draw_cutstroke = false;
   m_bL = false;
   ogl->BtnUp();
-
-  FormMain_RedrawMainPanel();
 }
 
 
@@ -170,7 +167,6 @@ void ModeSegRGrow::RBtnDown(const EVec2i &p, OglForCLI *ogl)
   {
     ogl->BtnDown_Rot(p);
   }
-  FormMain_RedrawMainPanel();
 }
 
 
@@ -179,7 +175,6 @@ void ModeSegRGrow::RBtnUp(const EVec2i &p, OglForCLI *ogl)
 {
   m_bR = false;
   ogl->BtnUp();
-  FormMain_RedrawMainPanel();
 }
 
 
@@ -196,7 +191,6 @@ void ModeSegRGrow::MBtnUp(const EVec2i &p, OglForCLI *ogl)
 {
   m_bM = false;
   ogl->BtnUp();
-  FormMain_RedrawMainPanel();
 }
 
 
@@ -223,8 +217,6 @@ void ModeSegRGrow::MouseMove(const EVec2i &p, OglForCLI *ogl)
   {
     ogl->MouseMove(p);
   }
-
-  FormMain_RedrawMainPanel();
 }
 
 
@@ -232,16 +224,9 @@ void ModeSegRGrow::MouseMove(const EVec2i &p, OglForCLI *ogl)
 void ModeSegRGrow::MouseWheel(const EVec2i &p, short z_delta, OglForCLI *ogl)
 {
   WheelingCrssecOrZoom(p, z_delta, ogl);
-  FormMain_RedrawMainPanel();
 }
 
 
-
-void ModeSegRGrow::LBtnDclk(const EVec2i &p, OglForCLI *ogl) {}
-void ModeSegRGrow::RBtnDclk(const EVec2i &p, OglForCLI *ogl) {}
-void ModeSegRGrow::MBtnDclk(const EVec2i &p, OglForCLI *ogl) {}
-void ModeSegRGrow::KeyDown(int nChar) {}
-void ModeSegRGrow::KeyUp  (int nChar) {}
 
 int ModeSegRGrow::PickControlPoints(const EVec3f &ray_pos, const EVec3f &ray_dir)
 {

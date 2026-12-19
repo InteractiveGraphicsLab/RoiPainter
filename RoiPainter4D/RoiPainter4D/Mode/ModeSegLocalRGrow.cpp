@@ -276,7 +276,6 @@ void ModeSegLocalRGrow::LBtnUp(const EVec2i &p, OglForCLI *ogl)
   m_bL = false;
   ogl->BtnUp();
   FormMain_setCursorDefault();
-  FormMain_RedrawMainPanel();
 }
 
 
@@ -285,7 +284,6 @@ void ModeSegLocalRGrow::RBtnUp(const EVec2i &p, OglForCLI *ogl)
 {
   m_bR = false;
   ogl->BtnUp();
-  FormMain_RedrawMainPanel();
 }
 
 
@@ -294,7 +292,6 @@ void ModeSegLocalRGrow::MBtnUp(const EVec2i &p, OglForCLI *ogl)
 {
   m_bM = false;
   ogl->BtnUp();
-  FormMain_RedrawMainPanel();
 }
 
 
@@ -334,15 +331,9 @@ void ModeSegLocalRGrow::LBtnDclk(const EVec2i &p, OglForCLI *ogl)
   }
 
   FormSegLocalRGrow_UpdateSeedSelection();
-  FormMain_RedrawMainPanel();
 }
 
 
-
-void ModeSegLocalRGrow::RBtnDclk(const EVec2i &p, OglForCLI *ogl){}
-void ModeSegLocalRGrow::MBtnDclk(const EVec2i &p, OglForCLI *ogl){}
-void ModeSegLocalRGrow::KeyDown(int nChar) {}
-void ModeSegLocalRGrow::KeyUp(int nChar) {}
 
 void ModeSegLocalRGrow::MouseMove(const EVec2i &p, OglForCLI *ogl)
 {
@@ -389,8 +380,6 @@ void ModeSegLocalRGrow::MouseMove(const EVec2i &p, OglForCLI *ogl)
   {
     ogl->MouseMove(p);
   }
-
-  FormMain_RedrawMainPanel();
 }
 
 
@@ -414,8 +403,6 @@ void ModeSegLocalRGrow::MouseWheel(const EVec2i &p, short z_delta, OglForCLI *og
   {
     WheelingCrssecOrZoom(p, z_delta, ogl);
   }
-
-  FormMain_RedrawMainPanel();
 }
 
 

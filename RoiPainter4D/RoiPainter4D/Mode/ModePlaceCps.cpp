@@ -225,8 +225,6 @@ void ModePlaceCps::LBtnDown(const EVec2i& p, OglForCLI* ogl)
   {
     ogl->BtnDown_Trans(p);
   }
-
-  FormMain_RedrawMainPanel();
 }
 
 
@@ -245,7 +243,6 @@ void ModePlaceCps::LBtnUp(const EVec2i& p, OglForCLI* ogl)
   m_drag_tmpcpid = -1;
 
   ogl->BtnUp();
-  FormMain_RedrawMainPanel();
 }
 
 
@@ -260,13 +257,9 @@ void ModePlaceCps::RBtnDown(const EVec2i& p, OglForCLI* ogl)
     EVec3f ray_pos, ray_dir;
     ogl->GetCursorRay(p, ray_pos, ray_dir);
 
-    if (pick_to_erase_cps(ray_pos, ray_dir, m_cp_rad, m_cps[f]))
+    if (!pick_to_erase_cps(ray_pos, ray_dir, m_cp_rad, m_cps[f]))
     {
-      FormMain_RedrawMainPanel();
-    }
-    else if (pick_to_erase_cps(ray_pos, ray_dir, m_cp_rad, m_template_cps))
-    {
-      FormMain_RedrawMainPanel();
+      pick_to_erase_cps(ray_pos, ray_dir, m_cp_rad, m_template_cps);
     }
   }
   else
@@ -281,7 +274,6 @@ void ModePlaceCps::RBtnUp(const EVec2i& p, OglForCLI* ogl)
 {
   m_bR = false;
   ogl->BtnUp();
-  RoiPainter4D::FormMain_RedrawMainPanel();
 }
 
 
@@ -298,14 +290,9 @@ void ModePlaceCps::MBtnUp(const EVec2i& p, OglForCLI* ogl)
 {
   m_bM = false;
   ogl->BtnUp();
-  RoiPainter4D::FormMain_RedrawMainPanel();
 }
 
 
-
-void ModePlaceCps::LBtnDclk(const EVec2i& p, OglForCLI* ogl) {}
-void ModePlaceCps::RBtnDclk(const EVec2i& p, OglForCLI* ogl) {}
-void ModePlaceCps::MBtnDclk(const EVec2i& p, OglForCLI* ogl) {}
 
 void ModePlaceCps::MouseMove(const EVec2i& p, OglForCLI* ogl)
 {
@@ -336,8 +323,6 @@ void ModePlaceCps::MouseMove(const EVec2i& p, OglForCLI* ogl)
   {
     ogl->MouseMove(p);
   }
-
-  FormMain_RedrawMainPanel();
 }
 
 
@@ -345,19 +330,9 @@ void ModePlaceCps::MouseMove(const EVec2i& p, OglForCLI* ogl)
 void ModePlaceCps::MouseWheel(const EVec2i& p, short z_delta, OglForCLI* ogl)
 {
   WheelingCrssecOrZoom(p, z_delta, ogl);
-  FormMain_RedrawMainPanel();
 }
 
 
-
-void ModePlaceCps::KeyDown(int nChar)
-{
-  FormMain_RedrawMainPanel();
-}
-
-
-
-void ModePlaceCps::KeyUp(int nChar) {}
 
 static void DrawColoredCPs(
     const TMesh &cp_mesh,

@@ -911,6 +911,7 @@ System::Void FormMain::FormMainPanel_MouseUp(
     ModeCore::MBtnUp(EVec2i(e->X, e->Y), m_ogl);
   if (e->Button == System::Windows::Forms::MouseButtons::Right)
     ModeCore::RBtnUp(EVec2i(e->X, e->Y), m_ogl);
+  RedrawMainPanel();
 }
 
 
@@ -920,6 +921,9 @@ System::Void FormMain::FormMainPanel_MouseMove(
     System::Windows::Forms::MouseEventArgs^ e)
 {
   ModeCore::MouseMove(EVec2i(e->X, e->Y), m_ogl);
+
+  // ボタンを押しているときだけ再描画する
+  if (e->Button != System::Windows::Forms::MouseButtons::None) RedrawMainPanel();
 }
 
 
@@ -934,6 +938,7 @@ System::Void FormMain::FormMainPanel_MouseDown(
     ModeCore::MBtnDown(EVec2i(e->X, e->Y), m_ogl);
   if (e->Button == System::Windows::Forms::MouseButtons::Right)
     ModeCore::RBtnDown(EVec2i(e->X, e->Y), m_ogl);
+  RedrawMainPanel();
 }
 
 
@@ -948,6 +953,7 @@ System::Void FormMain::FormMainPanel_DblClick(
   }
   if (e->Button == System::Windows::Forms::MouseButtons::Middle) ModeCore::MBtnDblClk(EVec2i(e->X, e->Y), m_ogl);
   if (e->Button == System::Windows::Forms::MouseButtons::Right) ModeCore::RBtnDblClk(EVec2i(e->X, e->Y), m_ogl);
+  RedrawMainPanel();
 }
 
 
@@ -959,6 +965,7 @@ System::Void FormMain::FormMain_MouseWheel(
   int x = e->X - this->FormMainPanel->Location.X;
   int y = e->Y - this->FormMainPanel->Location.Y;
   ModeCore::MouseWheel(EVec2i(x, y), e->Delta, m_ogl);
+  RedrawMainPanel();
 }
 
 

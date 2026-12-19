@@ -173,7 +173,6 @@ void ModeSegJointTracker::LBtnUp   (const EVec2i &p, OglForCLI *ogl)
   m_dragcp << -1, -1;
   m_handle_rot.setIdentity();
   ogl->BtnUp();
-  FormMain_RedrawMainPanel();
 }
 
 
@@ -209,9 +208,6 @@ void ModeSegJointTracker::MBtnUp   (const EVec2i &p, OglForCLI *ogl)
 }
 
 
-
-void ModeSegJointTracker::RBtnDclk (const EVec2i &p, OglForCLI *ogl){}
-void ModeSegJointTracker::MBtnDclk (const EVec2i &p, OglForCLI *ogl){}
 
 void ModeSegJointTracker::LBtnDclk (const EVec2i &p, OglForCLI *ogl)
 {
@@ -346,8 +342,6 @@ void ModeSegJointTracker::MouseMove(const EVec2i &p, OglForCLI *ogl)
   {
     ogl->MouseMove( p );
   }
-
-  FormMain_RedrawMainPanel();
 }
 
 
@@ -358,10 +352,7 @@ void ModeSegJointTracker::MouseWheel(
     OglForCLI *ogl)
 {
   WheelingCrssecOrZoom(p, z_delta, ogl);
-  FormMain_RedrawMainPanel();
 }
-void ModeSegJointTracker::KeyDown(int nChar){}
-void ModeSegJointTracker::KeyUp(int nChar){}
 
 void ModeSegJointTracker::DrawRegistSurfaces( int frameidx )
 {
@@ -492,7 +483,6 @@ void ModeSegJointTracker::DrawScene(
     DrawVolumeSeg(cam_pos, cam_cnt);
   }
 }
-
 
 
 

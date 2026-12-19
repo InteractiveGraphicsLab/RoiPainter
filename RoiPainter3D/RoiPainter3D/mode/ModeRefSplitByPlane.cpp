@@ -165,7 +165,6 @@ void ModeRefSplitByPlane::LBtnDclk(const EVec2i& p, OglForCLI* ogl)
   if (pick_idx != -1)
   {
     m_cps.erase(m_cps.begin() + pick_idx);
-    RedrawScene();
     return;
   }
 
@@ -173,14 +172,10 @@ void ModeRefSplitByPlane::LBtnDclk(const EVec2i& p, OglForCLI* ogl)
   if (PickCrssec(ray_pos, ray_dir, pos) != CRSSEC_NON)
   {
     m_cps.push_back(pos);
-    RedrawScene();
   }
 }
 
 
-
-void ModeRefSplitByPlane::RBtnDclk(const EVec2i& p, OglForCLI* ogl) {}
-void ModeRefSplitByPlane::MBtnDclk(const EVec2i& p, OglForCLI* ogl) {}
 
 void ModeRefSplitByPlane::LBtnDown(const EVec2i& p, OglForCLI* ogl)
 {
@@ -202,8 +197,6 @@ void ModeRefSplitByPlane::LBtnDown(const EVec2i& p, OglForCLI* ogl)
   {
     ogl->BtnDown_Trans(p);
   }
-
-  RedrawScene();
 }
 
 
@@ -220,8 +213,6 @@ void ModeRefSplitByPlane::LBtnUp(const EVec2i& p, OglForCLI* ogl)
   m_bL = false;
   m_b_drawstroke = false;
   m_drag_cpid = -1;
-
-  RedrawScene();
 }
 
 
@@ -238,7 +229,6 @@ void ModeRefSplitByPlane::RBtnUp(const EVec2i& p, OglForCLI* ogl)
 {
   ogl->BtnUp();
   m_bR = false;
-  RedrawScene();
 }
 
 
@@ -255,7 +245,6 @@ void ModeRefSplitByPlane::MBtnUp(const EVec2i& p, OglForCLI* ogl)
 {
   ogl->BtnUp();
   m_bM = false;
-  RedrawScene();
 }
 
 
@@ -281,8 +270,6 @@ void ModeRefSplitByPlane::MouseMove(const EVec2i& p, OglForCLI* ogl)
   {
     ogl->MouseMove(p);
   }
-
-  RedrawScene(false);
 }
 
 
@@ -290,13 +277,9 @@ void ModeRefSplitByPlane::MouseMove(const EVec2i& p, OglForCLI* ogl)
 void ModeRefSplitByPlane::MouseWheel(const EVec2i& p, short z_delta, OglForCLI* ogl)
 {
   WheelingCrssecOrZoom(p, z_delta, ogl);
-  RedrawScene();
 }
 
 
-
-void ModeRefSplitByPlane::KeyDown(int nChar){}
-void ModeRefSplitByPlane::KeyUp(int nChar) {}
 
 void ModeRefSplitByPlane::DrawScene(
     const EVec3f& cam_pos,

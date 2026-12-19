@@ -207,7 +207,6 @@ void ModeSegGCut::LBtnUp(const EVec2i &p, OglForCLI *ogl)
   m_b_placing_cps = false;
   m_b_draw_cutsrtoke = false;
   ogl->BtnUp();
-  RedrawScene();
 }
 
 
@@ -232,7 +231,6 @@ void ModeSegGCut::RBtnUp(const EVec2i &p, OglForCLI *ogl)
   m_bR = false;
   m_b_placing_cps = false;
   ogl->BtnUp();
-  RedrawScene();
 }
 
 
@@ -256,14 +254,9 @@ void ModeSegGCut::MBtnUp(const EVec2i &p, OglForCLI *ogl)
 {
   m_bM = m_b_placing_cps = false;
   ogl->BtnUp();
-  RedrawScene();
 }
 
 
-
-void ModeSegGCut::LBtnDclk(const EVec2i &p, OglForCLI *ogl){}
-void ModeSegGCut::RBtnDclk(const EVec2i &p, OglForCLI *ogl) {}
-void ModeSegGCut::MBtnDclk(const EVec2i &p, OglForCLI *ogl) {}
 
 void ModeSegGCut::MouseMove(const EVec2i &p, OglForCLI *ogl)
 {
@@ -307,8 +300,6 @@ void ModeSegGCut::MouseMove(const EVec2i &p, OglForCLI *ogl)
   {
     ogl->MouseMove(p);
   }
-
-  RedrawScene(false);
 }
 
 
@@ -316,21 +307,6 @@ void ModeSegGCut::MouseMove(const EVec2i &p, OglForCLI *ogl)
 void ModeSegGCut::MouseWheel(const EVec2i &p, short z_delta, OglForCLI *ogl)
 {
   WheelingCrssecOrZoom(p, z_delta, ogl);
-  RedrawScene();
-}
-
-
-
-void ModeSegGCut::KeyDown(int nChar)
-{
-  RedrawScene();
-}
-
-
-
-void ModeSegGCut::KeyUp(int nChar)
-{
-  RedrawScene();
 }
 
 
@@ -1009,7 +985,5 @@ void ModeSegGCut::NewVolLoaded()
 
 
 #pragma managed
-
-
 
 

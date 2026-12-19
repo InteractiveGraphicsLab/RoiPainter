@@ -242,7 +242,6 @@ void ModeSegVoxelPaint::LBtnUp(const EVec2i &p, OglForCLI *ogl)
   m_paint_voxels.clear();
   m_bL = m_b_paintmode = m_b_lassomode = false;
   ogl->BtnUp();
-  RedrawScene();
 }
 
 
@@ -270,7 +269,6 @@ void ModeSegVoxelPaint::RBtnUp(const EVec2i &p, OglForCLI *ogl)
   m_paint_voxels.clear();
   m_bR = m_b_paintmode = m_b_lassomode = false;
   ogl->BtnUp();
-  RedrawScene();
 }
 
 
@@ -279,7 +277,6 @@ void ModeSegVoxelPaint::MBtnUp(const EVec2i &p, OglForCLI *ogl)
 {
   m_bM = false;
   ogl->BtnUp();
-  RedrawScene();
 }
 
 
@@ -311,7 +308,7 @@ void ModeSegVoxelPaint::MouseMove(const EVec2i &p, OglForCLI *ogl)
   {
     ogl->MouseMove(p);
   }
-  RedrawScene(true);
+  RedrawSubView();
 }
 
 
@@ -319,24 +316,6 @@ void ModeSegVoxelPaint::MouseMove(const EVec2i &p, OglForCLI *ogl)
 void ModeSegVoxelPaint::MouseWheel(const EVec2i &p, short z_delta, OglForCLI *ogl)
 {
   WheelingCrssecOrZoom(p, z_delta, ogl);
-
-  RedrawScene();
-}
-
-
-
-void ModeSegVoxelPaint::LBtnDclk(const EVec2i &p, OglForCLI *ogl) {}
-void ModeSegVoxelPaint::RBtnDclk(const EVec2i &p, OglForCLI *ogl) {}
-void ModeSegVoxelPaint::MBtnDclk(const EVec2i &p, OglForCLI *ogl) {}
-
-void ModeSegVoxelPaint::KeyDown(int nChar) {
-  RedrawScene();
-}
-
-
-
-void ModeSegVoxelPaint::KeyUp(int nChar) {
-  RedrawScene();
 }
 
 

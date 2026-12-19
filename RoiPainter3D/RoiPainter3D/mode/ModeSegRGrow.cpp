@@ -103,7 +103,6 @@ void ModeSegRGrow::LBtnUp(const EVec2i &p, OglForCLI *ogl)
   m_bL = m_b_drawstroke = false;
   m_drag_cp_id = -1;
   ogl->BtnUp();
-  RedrawScene();
 }
 
 
@@ -120,7 +119,6 @@ void ModeSegRGrow::RBtnUp(const EVec2i &p, OglForCLI *ogl)
 {
   m_bR = false;
   ogl->BtnUp();
-  RedrawScene();
 }
 
 
@@ -137,7 +135,6 @@ void ModeSegRGrow::MBtnUp(const EVec2i &p, OglForCLI *ogl)
 {
   m_bM = false;
   ogl->BtnUp();
-  RedrawScene();
 }
 
 
@@ -151,7 +148,6 @@ void ModeSegRGrow::LBtnDclk(const EVec2i &p, OglForCLI *ogl)
   if (PickControlPoints(ray_pos, ray_dir, m_cps, m_cp_radius, cpid))
   {
     m_cps.erase( m_cps.begin() + cpid );
-    RedrawScene();
     return;
   }
 
@@ -159,7 +155,6 @@ void ModeSegRGrow::LBtnDclk(const EVec2i &p, OglForCLI *ogl)
   if (PickCrssec(ray_pos, ray_dir, pos) != CRSSEC_NON)
   {
     m_cps.push_back( pos );
-    RedrawScene();
     return;
   }
 
@@ -167,9 +162,6 @@ void ModeSegRGrow::LBtnDclk(const EVec2i &p, OglForCLI *ogl)
 }
 
 
-
-void ModeSegRGrow::RBtnDclk(const EVec2i &p, OglForCLI *ogl) {}
-void ModeSegRGrow::MBtnDclk(const EVec2i &p, OglForCLI *ogl) {}
 
 void ModeSegRGrow::MouseMove(const EVec2i &p, OglForCLI *ogl)
 {
@@ -191,8 +183,6 @@ void ModeSegRGrow::MouseMove(const EVec2i &p, OglForCLI *ogl)
   {
     ogl->MouseMove(p);
   }
-
-  RedrawScene(false);
 }
 
 
@@ -200,13 +190,9 @@ void ModeSegRGrow::MouseMove(const EVec2i &p, OglForCLI *ogl)
 void ModeSegRGrow::MouseWheel(const EVec2i &p, short z_delta, OglForCLI *ogl)
 {
   WheelingCrssecOrZoom(p, z_delta, ogl);
-  RedrawScene();
 }
 
 
-
-void ModeSegRGrow::KeyDown(int nChar) { RedrawScene(); }
-void ModeSegRGrow::KeyUp  (int nChar) { RedrawScene(); }
 
 void ModeSegRGrow::DrawScene(
   const EVec3f &cam_pos,

@@ -173,9 +173,6 @@ void ModeRefStrokeTrim::finishSegmentation()
 ////////////////////////////////////////////////////////////////////////
 //Mouse Listener ///////////////////////////////////////////////////////
 
-void ModeRefStrokeTrim::LBtnDclk(const EVec2i &p, OglForCLI *ogl) {}
-void ModeRefStrokeTrim::RBtnDclk(const EVec2i &p, OglForCLI *ogl) {}
-void ModeRefStrokeTrim::MBtnDclk(const EVec2i &p, OglForCLI *ogl) {}
 
 void ModeRefStrokeTrim::LBtnDown(const EVec2i &p, OglForCLI *ogl)
 {
@@ -214,7 +211,6 @@ void ModeRefStrokeTrim::LBtnUp(const EVec2i &p, OglForCLI *ogl)
   m_b_drawingstroke = false;
   m_stroke2d.clear();
   m_stroke3d.clear();
-  RedrawScene();
 }
 
 
@@ -245,7 +241,6 @@ void ModeRefStrokeTrim::RBtnUp(const EVec2i &p, OglForCLI *ogl)
 {
   ogl->BtnUp();
   m_bR = false;
-  RedrawScene();
 }
 
 
@@ -264,7 +259,6 @@ void ModeRefStrokeTrim::MBtnUp(const EVec2i &p, OglForCLI *ogl)
 {
   ogl->BtnUp();
   m_bM = false;
-  RedrawScene();
 }
 
 
@@ -284,7 +278,6 @@ void ModeRefStrokeTrim::MouseMove(const EVec2i &p, OglForCLI *ogl)
   {
     ogl->MouseMove( p );
   }
-  RedrawScene( false );
 }
 
 
@@ -299,7 +292,6 @@ void ModeRefStrokeTrim::MouseWheel(const EVec2i &p, short z_delta, OglForCLI *og
   {
     m_logger.Add("WHEELZOOM");
   }
-  RedrawScene();
 }
 
 
@@ -336,12 +328,9 @@ void ModeRefStrokeTrim::KeyDown(int nChar)
   }
 
   ImageCore::m_vol_flag.SetUpdated();
-  RedrawScene();
 }
 
 
-
-void ModeRefStrokeTrim::KeyUp(int nChar) {}
 
 void ModeRefStrokeTrim::DrawScene(const EVec3f &cam_pos, const EVec3f &cam_center)
 {
@@ -476,7 +465,5 @@ void ModeRefStrokeTrim::UpdateVolFlgByStroke( OglForCLI *ogl)
 
   std::cout << "...done\n";
 }
-
-
 
 

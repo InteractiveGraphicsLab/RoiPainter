@@ -316,8 +316,6 @@ void ModeSegSwallowOrgans::LBtnDown(const EVec2i& p, OglForCLI* ogl)
       //start drawing rect
       m_b_draw_selectionrect = true;
       for (int i = 0; i < 4; ++i) m_selectrect[i] = EVec3f(0, 0, 0);
-
-      FormMain_RedrawMainPanel();
     }
   }
   else
@@ -369,7 +367,6 @@ void ModeSegSwallowOrgans::LBtnUp(const EVec2i& p, OglForCLI* ogl)
   m_bL = false;
   ogl->BtnUp();
   FormMain_setCursorDefault();
-  FormMain_RedrawMainPanel();
 }
 
 
@@ -398,7 +395,6 @@ void ModeSegSwallowOrgans::RBtnUp(const EVec2i& p, OglForCLI* ogl)
 {
   m_bR = false;
   ogl->BtnUp();
-  FormMain_RedrawMainPanel();
 }
 
 
@@ -415,7 +411,6 @@ void ModeSegSwallowOrgans::MBtnUp(const EVec2i& p, OglForCLI* ogl)
 {
   m_bM = false;
   ogl->BtnUp();
-  FormMain_RedrawMainPanel();
 }
 
 
@@ -476,7 +471,6 @@ void ModeSegSwallowOrgans::MouseMove(const EVec2i& p, OglForCLI* ogl)
   }
 
   m_prevpt = p;
-  FormMain_RedrawMainPanel();
 }
 
 
@@ -487,15 +481,9 @@ void ModeSegSwallowOrgans::MouseWheel(
   OglForCLI* ogl)
 {
   WheelingCrssecOrZoom(p, z_delta, ogl);
-  FormMain_RedrawMainPanel();
 }
 
 
-
-void ModeSegSwallowOrgans::LBtnDclk(const EVec2i& p, OglForCLI* ogl) {}
-void ModeSegSwallowOrgans::RBtnDclk(const EVec2i& p, OglForCLI* ogl) {}
-void ModeSegSwallowOrgans::MBtnDclk(const EVec2i& p, OglForCLI* ogl) {}
-void ModeSegSwallowOrgans::KeyUp(int nChar) {}
 
 void ModeSegSwallowOrgans::KeyDown(int nChar)
 {
@@ -899,7 +887,5 @@ void ModeSegSwallowOrgans::RedoCpManipulation()
     m_undo_piv += 1;
   }
 }
-
-
 
 

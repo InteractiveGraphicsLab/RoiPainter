@@ -220,7 +220,6 @@ void ModeSegRigidIcp::LBtnUp(const EVec2i &p, OglForCLI *ogl)
   m_b_rot_srcsurf   = false;
 
   ogl->BtnUp();
-  FormMain_RedrawMainPanel();
 }
 
 
@@ -237,7 +236,6 @@ void ModeSegRigidIcp::RBtnUp(const EVec2i &p, OglForCLI *ogl)
 {
   m_bR = false;
   ogl->BtnUp();
-  FormMain_RedrawMainPanel();
 }
 
 
@@ -254,14 +252,9 @@ void ModeSegRigidIcp::MBtnUp(const EVec2i &p, OglForCLI *ogl)
 {
   m_bM = false;
   ogl->BtnUp();
-  FormMain_RedrawMainPanel();
 }
 
 
-
-void ModeSegRigidIcp::LBtnDclk(const EVec2i &p, OglForCLI *ogl) {}
-void ModeSegRigidIcp::RBtnDclk(const EVec2i &p, OglForCLI *ogl) {}
-void ModeSegRigidIcp::MBtnDclk(const EVec2i &p, OglForCLI *ogl) {}
 
 static void SetMat(const EMat3d &rot, const EVec3d &trans, EMat4d &mat)
 {
@@ -323,7 +316,6 @@ void ModeSegRigidIcp::MouseMove(const EVec2i &p, OglForCLI *ogl)
   }
 
   m_pre_mouse_point = p;
-  FormMain_RedrawMainPanel();
 }
 
 
@@ -331,20 +323,14 @@ void ModeSegRigidIcp::MouseMove(const EVec2i &p, OglForCLI *ogl)
 void ModeSegRigidIcp::MouseWheel(const EVec2i &p, short z_delta, OglForCLI *ogl)
 {
   WheelingCrssecOrZoom(p, z_delta, ogl);
-
-  FormMain_RedrawMainPanel();
 }
 
 
-
-void ModeSegRigidIcp::KeyUp(int nChar) {}
 
 void ModeSegRigidIcp::KeyDown(int nChar)
 {
   if (nChar == VK_TAB)
     m_b_show_source_and_iso_surface = !m_b_show_source_and_iso_surface;
-
-  FormMain_RedrawMainPanel();
 }
 
 

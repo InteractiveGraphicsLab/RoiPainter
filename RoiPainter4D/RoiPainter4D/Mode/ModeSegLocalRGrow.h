@@ -136,12 +136,12 @@ public:
   void RBtnDown  (const EVec2i &p, OglForCLI *ogl);
   void MBtnDown  (const EVec2i &p, OglForCLI *ogl);
   void LBtnDclk  (const EVec2i &p, OglForCLI *ogl);
-  void RBtnDclk  (const EVec2i &p, OglForCLI *ogl);
-  void MBtnDclk  (const EVec2i &p, OglForCLI *ogl);
+  void RBtnDclk  (const EVec2i &p, OglForCLI *ogl) {}
+  void MBtnDclk  (const EVec2i &p, OglForCLI *ogl) {}
   void MouseMove (const EVec2i &p, OglForCLI *ogl);
   void MouseWheel(const EVec2i &p, short z_delta, OglForCLI *ogl);
-  void KeyDown( int nChar );
-  void KeyUp  ( int nChar );
+  void KeyDown( int nChar ) {}
+  void KeyUp  ( int nChar ) {}
   void StartMode();
   bool CanEndMode();
   void DrawScene(const EVec3f &camP, const EVec3f &camF);

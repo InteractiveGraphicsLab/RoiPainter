@@ -3,7 +3,6 @@
 #include "OglForCLI.h"
 #include "ImageCore.h"
 #include "CrssecCore.h"
-#include <iostream>
 
 #pragma managed
 #include "FormMain.h"
@@ -17,16 +16,7 @@ using namespace RoiPainter3D;
 
 ModeVisNormal::ModeVisNormal()
 {
-  std::cout << "ModeVisNormal...\n";
   m_b_draw_stroke = false;
-  std::cout << "ModeVisNormal done\n";
-}
-
-
-
-bool ModeVisNormal::CanEndMode()
-{
-  return true;
 }
 
 
@@ -34,6 +24,7 @@ bool ModeVisNormal::CanEndMode()
 void ModeVisNormal::StartMode()
 {
   m_bL = m_bR = m_bM = false;
+  m_b_draw_stroke = false;
   FormVisNorm_Show();
 
   //Lock/Unlock pitch box
@@ -45,10 +36,10 @@ void ModeVisNormal::StartMode()
 void ModeVisNormal::LBtnDown(const EVec2i &p, OglForCLI *ogl)
 {
   m_bL = true;
+  m_stroke.clear();
 
   if (IsCtrlKeyOn())
   {
-    m_stroke.clear();
     m_b_draw_stroke = true;
   }
   else
@@ -67,11 +58,11 @@ void ModeVisNormal::LBtnUp(const EVec2i &p, OglForCLI *ogl)
     CrssecCore::GenerateCurvedCrssec(cuboid, ogl->GetCamPos(), m_stroke);
   }
 
-  m_b_draw_stroke = false;
   m_bL = false;
-  ogl->BtnUp();
+  m_b_draw_stroke = false;
+  m_stroke.clear();
 
-  RedrawScene();
+  ogl->BtnUp();
 }
 
 
@@ -88,7 +79,6 @@ void ModeVisNormal::RBtnUp(const EVec2i &p, OglForCLI *ogl)
 {
   m_bR = false;
   ogl->BtnUp();
-  RedrawScene(false);
 }
 
 
@@ -105,7 +95,6 @@ void ModeVisNormal::MBtnUp(const EVec2i &p, OglForCLI *ogl)
 {
   m_bM = false;
   ogl->BtnUp();
-  RedrawScene(false);
 }
 
 
@@ -125,12 +114,10 @@ void ModeVisNormal::MouseMove(const EVec2i &p, OglForCLI *ogl)
   if (m_b_draw_stroke)
   {
     m_stroke.push_back(ray_pos + 0.1f * ray_dir);
-    RedrawScene(false);
   }
   else if (m_bL || m_bR || m_bM)
   {
     ogl->MouseMove(p);
-    RedrawScene(false);
   }
 }
 
@@ -139,7 +126,6 @@ void ModeVisNormal::MouseMove(const EVec2i &p, OglForCLI *ogl)
 void ModeVisNormal::MouseWheel(const EVec2i &p, short z_delta, OglForCLI *ogl)
 {
   WheelingCrssecOrZoom(p, z_delta, ogl);
-  RedrawScene();
 }
 
 

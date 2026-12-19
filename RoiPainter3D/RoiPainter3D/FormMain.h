@@ -555,5 +555,6 @@ namespace RoiPainter3D {
 
   void FormMain_SetBkColor(float r, float g, float b);
   void RedrawScene(bool redraw_subview = true);
+  void RedrawSubView();
 }
 

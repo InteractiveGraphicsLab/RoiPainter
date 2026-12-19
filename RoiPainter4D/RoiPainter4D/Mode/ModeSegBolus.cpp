@@ -126,13 +126,6 @@ void ModeSegBolus::FinishSegmentation()
 
 
 
-void ModeSegBolus::KeyDown(int nChar)
-{
-  FormMain_RedrawMainPanel();
-}
-
-
-
 //////////Mouse Listener//////////
 void ModeSegBolus::LBtnUp(const EVec2i &p, OglForCLI *ogl)
 {
@@ -146,7 +139,6 @@ void ModeSegBolus::LBtnUp(const EVec2i &p, OglForCLI *ogl)
   m_b_drag_cylinder = false;
   m_b_draw_cutstroke = false;
   ogl->BtnUp();
-  FormMain_RedrawMainPanel();
 }
 
 
@@ -157,7 +149,6 @@ void ModeSegBolus::RBtnUp(const EVec2i &p, OglForCLI *ogl)
   m_drag_cpid = -1;
   m_b_drag_cylinder = false;
   ogl->BtnUp();
-  FormMain_RedrawMainPanel();
 }
 
 
@@ -168,7 +159,6 @@ void ModeSegBolus::MBtnUp(const EVec2i &p, OglForCLI *ogl)
   m_drag_cpid = -1;
   m_b_drag_cylinder = false;
   ogl->BtnUp();
-  FormMain_RedrawMainPanel();
 }
 
 
@@ -259,8 +249,6 @@ void ModeSegBolus::LBtnDclk(const EVec2i &p, OglForCLI *ogl)
     UpdateFormItemsForCylinder();
     m_b_updated_cylinder = true;
   }
-
-  FormMain_RedrawMainPanel();
 }
 
 
@@ -289,8 +277,6 @@ void ModeSegBolus::RBtnDclk(const EVec2i &p, OglForCLI *ogl)
 }
 
 
-
-void ModeSegBolus::MBtnDclk(const EVec2i &p, OglForCLI *ogl){}
 
 void ModeSegBolus::MouseMove(const EVec2i &p, OglForCLI *ogl)
 {
@@ -328,7 +314,6 @@ void ModeSegBolus::MouseMove(const EVec2i &p, OglForCLI *ogl)
   {
     ogl->MouseMove(p);
   }
-  FormMain_RedrawMainPanel();
 }
 
 
@@ -336,8 +321,6 @@ void ModeSegBolus::MouseMove(const EVec2i &p, OglForCLI *ogl)
 void ModeSegBolus::MouseWheel(const EVec2i &p, short z_delta, OglForCLI *ogl)
 {
   WheelingCrssecOrZoom(p, z_delta, ogl);
-
-  FormMain_RedrawMainPanel();
 }
 
 

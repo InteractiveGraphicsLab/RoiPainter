@@ -251,8 +251,6 @@ void ModeSegBronchi::LBtnDown(const EVec2i &p, OglForCLI *ogl)
   {
     ogl->BtnDown_Trans(p);
   }
-
-  FormMain_RedrawMainPanel();
 }
 
 
@@ -278,8 +276,6 @@ void ModeSegBronchi::LBtnUp(const EVec2i &p, OglForCLI *ogl)
   m_b_draw_cutstroke = false;
   m_bL = false;
   ogl->BtnUp();
-
-  FormMain_RedrawMainPanel();
 
   if (DEBUG_MODE) std::cout << "end LBtnU\n";
 }
@@ -308,7 +304,6 @@ void ModeSegBronchi::RBtnDown(const EVec2i &p, OglForCLI *ogl)
   {
     ogl->BtnDown_Rot(p);
   }
-  FormMain_RedrawMainPanel();
 
   if (DEBUG_MODE) std::cout << "end RBtnD\n";
 }
@@ -320,7 +315,6 @@ void ModeSegBronchi::RBtnUp(const EVec2i &p, OglForCLI *ogl)
   m_pick_cp = nullptr;
   m_bR = false;
   ogl->BtnUp();
-  FormMain_RedrawMainPanel();
 }
 
 
@@ -337,14 +331,9 @@ void ModeSegBronchi::MBtnUp(const EVec2i &p, OglForCLI *ogl)
 {
   m_bM = false;
   ogl->BtnUp();
-  FormMain_RedrawMainPanel();
 }
 
 
-
-void ModeSegBronchi::LBtnDclk(const EVec2i &p, OglForCLI *ogl) {}
-void ModeSegBronchi::RBtnDclk(const EVec2i &p, OglForCLI *ogl) {}
-void ModeSegBronchi::MBtnDclk(const EVec2i &p, OglForCLI *ogl) {}
 
 void ModeSegBronchi::MouseMove(const EVec2i &p, OglForCLI *ogl)
 {
@@ -370,8 +359,6 @@ void ModeSegBronchi::MouseMove(const EVec2i &p, OglForCLI *ogl)
   {
     ogl->MouseMove(p);
   }
-
-  FormMain_RedrawMainPanel();
 }
 
 
@@ -379,7 +366,6 @@ void ModeSegBronchi::MouseMove(const EVec2i &p, OglForCLI *ogl)
 void ModeSegBronchi::MouseWheel(const EVec2i &p, short z_delta, OglForCLI *ogl)
 {
   WheelingCrssecOrZoom(p, z_delta, ogl);
-  FormMain_RedrawMainPanel();
 }
 
 
@@ -402,8 +388,6 @@ void ModeSegBronchi::KeyDown(int nChar)
 }
 
 
-
-void ModeSegBronchi::KeyUp(int nChar) {}
 
 void ModeSegBronchi::UpControlPointSize()
 {

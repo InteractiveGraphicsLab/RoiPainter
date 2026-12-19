@@ -64,7 +64,6 @@ void ModeMdlPlaceLandmarks::LBtnUp(const EVec2i& p, OglForCLI* ogl)
   m_bL = false;
   ogl->BtnUp();
   m_drag_lmk_ID = -1;
-  RedrawScene();
 }
 
 
@@ -119,7 +118,6 @@ void ModeMdlPlaceLandmarks::RBtnDown(const EVec2i& p, OglForCLI* ogl)
     EVec3f ray_pos, ray_dir, pos;
     ogl->GetCursorRay(p, ray_pos, ray_dir);
     PickToEraseLandmark(ray_pos, ray_dir, m_lmk, m_lmk_radius);
-    RedrawScene();
   }
   else
   {
@@ -137,10 +135,6 @@ void ModeMdlPlaceLandmarks::MBtnDown(const EVec2i& p, OglForCLI* ogl)
 
 
 
-void ModeMdlPlaceLandmarks::LBtnDclk(const EVec2i& p, OglForCLI* ogl) {}
-void ModeMdlPlaceLandmarks::RBtnDclk(const EVec2i& p, OglForCLI* ogl) {}
-void ModeMdlPlaceLandmarks::MBtnDclk(const EVec2i& p, OglForCLI* ogl) {}
-
 void ModeMdlPlaceLandmarks::MouseMove(const EVec2i& p, OglForCLI* ogl)
 {
   if (!m_bL && !m_bR && !m_bM) return;
@@ -154,15 +148,13 @@ void ModeMdlPlaceLandmarks::MouseMove(const EVec2i& p, OglForCLI* ogl)
   }
 
   ogl->MouseMove(p);
-  RedrawScene();
+  RedrawSubView();
 }
 
 
 
 void ModeMdlPlaceLandmarks::MouseWheel(const EVec2i& p, short z_delta, OglForCLI* ogl) {}
 
-void ModeMdlPlaceLandmarks::KeyDown(int nChar) {}
-void ModeMdlPlaceLandmarks::KeyUp(int nChar) {}
 
 bool ModeMdlPlaceLandmarks::CanEndMode()
 {

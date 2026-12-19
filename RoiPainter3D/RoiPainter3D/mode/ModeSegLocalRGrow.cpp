@@ -353,7 +353,6 @@ void ModeSegLocalRGrow::LBtnDclk(const EVec2i &p, OglForCLI *ogl)
   {
     PickCrssecToaddCP(ray_pos, ray_dir, true );
   }
-  RedrawScene();
 }
 
 
@@ -370,7 +369,6 @@ void ModeSegLocalRGrow::RBtnDclk(const EVec2i &p, OglForCLI *ogl)
   {
     PickCrssecToaddCP(ray_pos, ray_dir, false );
   }
-  RedrawScene();
 }
 
 
@@ -383,7 +381,6 @@ void ModeSegLocalRGrow::MBtnDclk(const EVec2i &p, OglForCLI *ogl)
   EVec3f ray_pos, ray_dir;
   ogl->GetCursorRay(p, ray_pos, ray_dir);
   PickToRemoveSeedCP(ray_pos, ray_dir);
-  RedrawScene();
 }
 
 
@@ -415,8 +412,6 @@ void ModeSegLocalRGrow::LBtnDown(const EVec2i &p, OglForCLI *ogl)
   {
     ogl->BtnDown_Trans(p);
   }
-
-  RedrawScene();
 }
 
 
@@ -437,7 +432,6 @@ void ModeSegLocalRGrow::LBtnUp(const EVec2i &p, OglForCLI *ogl)
   m_bL = false;
   m_drag_seedcp_id << -1, -1;
   ogl->BtnUp();
-  RedrawScene();
 }
 
 
@@ -460,8 +454,6 @@ void ModeSegLocalRGrow::RBtnDown(const EVec2i &p, OglForCLI *ogl)
   {
     ogl->BtnDown_Rot(p);
   }
-
-  RedrawScene();
 }
 
 
@@ -471,7 +463,6 @@ void ModeSegLocalRGrow::RBtnUp(const EVec2i &p, OglForCLI *ogl)
   ogl->BtnUp();
   m_bR = false;
   m_drag_seedcp_id << -1, -1;
-  RedrawScene();
 }
 
 
@@ -488,7 +479,6 @@ void ModeSegLocalRGrow::MBtnDown(const EVec2i &p, OglForCLI *ogl)
   if ( PickToRemoveSeedCP(ray_pos, ray_dir) )
   {
     FormSegLocalRGrow_updateAllItems();
-    RedrawScene();
   }
   else
   {
@@ -503,7 +493,6 @@ void ModeSegLocalRGrow::MBtnUp(const EVec2i &p, OglForCLI *ogl)
   ogl->BtnUp();
   m_bM = false;
   m_drag_seedcp_id << -1, -1;
-  RedrawScene();
 }
 
 
@@ -608,8 +597,6 @@ void ModeSegLocalRGrow::MouseMove(const EVec2i &p, OglForCLI *ogl)
   {
     ogl->MouseMove( p );
   }
-
-  RedrawScene(false);
 }
 
 
@@ -650,7 +637,6 @@ void ModeSegLocalRGrow::MouseWheel(const EVec2i &p, short z_delta, OglForCLI *og
     //m_logger.Add("WHEELZOOM");
     ogl->ZoomCamera(z_delta * 0.1f);
   }
-  RedrawScene();
 }
 
 
@@ -664,15 +650,6 @@ void ModeSegLocalRGrow::KeyDown(int nChar)
     m_activeseed_idx = -1;
     FormSegLocalRGrow_updateAllItems();
   }
-
-  RedrawScene();
-}
-
-
-
-void ModeSegLocalRGrow::KeyUp  (int nChar)
-{
-  RedrawScene();
 }
 
 

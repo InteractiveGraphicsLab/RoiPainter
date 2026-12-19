@@ -225,7 +225,6 @@ void ModeSegPixPaint::LBtnUp(const EVec2i &p, OglForCLI *ogl)
   m_b_paintpixels = m_b_drawlasso = false;
 
   ogl->BtnUp();
-  FormMain_RedrawMainPanel();
 }
 
 
@@ -269,8 +268,6 @@ void ModeSegPixPaint::RBtnUp(const EVec2i &p, OglForCLI *ogl)
 
   m_bR = m_b_paintpixels = m_b_drawlasso = false;
   ogl->BtnUp();
-
-  FormMain_RedrawMainPanel();
 }
 
 
@@ -287,7 +284,6 @@ void ModeSegPixPaint::MBtnUp(const EVec2i &p, OglForCLI *ogl)
 {
   m_bM = false;
   ogl->BtnUp();
-  FormMain_RedrawMainPanel();
 }
 
 
@@ -319,8 +315,6 @@ void ModeSegPixPaint::MouseMove(const EVec2i &p, OglForCLI *ogl)
   {
     ogl->MouseMove(p);
   }
-
-  FormMain_RedrawMainPanel();
 }
 
 
@@ -328,16 +322,9 @@ void ModeSegPixPaint::MouseMove(const EVec2i &p, OglForCLI *ogl)
 void ModeSegPixPaint::MouseWheel(const EVec2i &p, short z_delta, OglForCLI *ogl)
 {
   WheelingCrssecOrZoom(p, z_delta, ogl);
-  FormMain_RedrawMainPanel();
 }
 
 
-
-void ModeSegPixPaint::LBtnDclk(const EVec2i &p, OglForCLI *ogl) {}
-void ModeSegPixPaint::RBtnDclk(const EVec2i &p, OglForCLI *ogl) {}
-void ModeSegPixPaint::MBtnDclk(const EVec2i &p, OglForCLI *ogl) {}
-void ModeSegPixPaint::KeyDown(int nChar) {}
-void ModeSegPixPaint::KeyUp(int nChar) {}
 
 void ModeSegPixPaint::DrawScene(const EVec3f &cam_pos, const EVec3f &cam_cnt)
 {

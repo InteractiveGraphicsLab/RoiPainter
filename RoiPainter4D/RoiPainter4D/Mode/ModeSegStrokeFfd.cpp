@@ -243,7 +243,6 @@ void ModeSegStrokeFfd::LBtnDown(const EVec2i& p, OglForCLI* ogl)
   }
 
   m_prevpt = m_initpt = p;
-  FormMain_RedrawMainPanel();
 }
 
 
@@ -269,8 +268,6 @@ void ModeSegStrokeFfd::LBtnUp(const EVec2i& p, OglForCLI* ogl)
   m_b_draw_selectionrect = false;
   m_draghandle_id = OHDL_NON;
   ogl->BtnUp();
-
-  FormMain_RedrawMainPanel();
 }
 
 
@@ -336,7 +333,6 @@ void ModeSegStrokeFfd::RBtnDown(const EVec2i& p, OglForCLI* ogl)
   }
 
   m_prevpt = m_initpt = p;
-  FormMain_RedrawMainPanel();
 }
 
 
@@ -355,7 +351,6 @@ void ModeSegStrokeFfd::RBtnUp(const EVec2i& p, OglForCLI* ogl)
   m_b_draw_selectionrect = false;
   m_bR = false;
   ogl->BtnUp();
-  FormMain_RedrawMainPanel();
 }
 
 
@@ -372,7 +367,6 @@ void ModeSegStrokeFfd::MBtnUp(const EVec2i& p, OglForCLI* ogl)
 {
   m_bM = false;
   ogl->BtnUp();
-  FormMain_RedrawMainPanel();
 }
 
 
@@ -434,7 +428,6 @@ void ModeSegStrokeFfd::MouseMove(const EVec2i& p, OglForCLI* ogl)
   }
 
   m_prevpt = p;
-  FormMain_RedrawMainPanel();
 }
 
 
@@ -445,7 +438,6 @@ void ModeSegStrokeFfd::MouseWheel(
   OglForCLI* ogl)
 {
   WheelingCrssecOrZoom(p, z_delta, ogl);
-  FormMain_RedrawMainPanel();
 }
 
 
@@ -476,10 +468,6 @@ void ModeSegStrokeFfd::RBtnDclk(const EVec2i& p, OglForCLI* ogl)
 }
 
 
-
-void ModeSegStrokeFfd::MBtnDclk(const EVec2i& p, OglForCLI* ogl) {}
-
-void ModeSegStrokeFfd::KeyUp(int nChar) {}
 
 void ModeSegStrokeFfd::KeyDown(int nChar)
 {

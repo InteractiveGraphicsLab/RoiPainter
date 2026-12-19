@@ -227,9 +227,6 @@ void ModeSegParallelWires::CancelSegmentation()
 
 //-------------------------------------------------------------
 // Mouse Listener ---------------------------------------------
-void ModeSegParallelWires::LBtnDclk  (const EVec2i &p, OglForCLI *ogl){}
-void ModeSegParallelWires::RBtnDclk  (const EVec2i &p, OglForCLI *ogl){}
-void ModeSegParallelWires::MBtnDclk  (const EVec2i &p, OglForCLI *ogl){}
 
 void ModeSegParallelWires::LBtnDown  (const EVec2i &p, OglForCLI *ogl)
 {
@@ -258,8 +255,6 @@ void ModeSegParallelWires::LBtnDown  (const EVec2i &p, OglForCLI *ogl)
       int idx = wires[ wireidx ].AddCP( pos );
       m_draging_cpid << wireidx, idx;
     }
-
-    RedrawScene();
   }
   else
   {
@@ -290,7 +285,6 @@ void ModeSegParallelWires::RBtnDown  (const EVec2i &p, OglForCLI *ogl)
     {
       m_wires_zx[ m_planezx_idx ].PickToEraseCP( rayp, rayd );
     }
-    RedrawScene();
   }
   else
   {
@@ -321,8 +315,6 @@ void ModeSegParallelWires::MBtnDown  (const EVec2i &p, OglForCLI *ogl)
     {
       m_wires_zx[ m_planezx_idx ].PickToEraseCP( rayp, rayd );
     }
-
-    RedrawScene();
   }
   else
   {
@@ -381,8 +373,6 @@ void ModeSegParallelWires::MouseMove (const EVec2i &p, OglForCLI *ogl)
   {
     ogl->MouseMove(p);
   }
-
-  RedrawScene(false);
 }
 
 
@@ -426,8 +416,6 @@ void ModeSegParallelWires::MouseWheel(
 
     CrssecCore::SetPlanePosition(CRSSEC_ZX, (m_planezx_idx + 0.5f) * pitch[1], cuboid);
   }
-
-  RedrawScene();
 }
 
 
@@ -467,13 +455,10 @@ void ModeSegParallelWires::KeyDown(int nChar)
 
       CrssecCore::SetPlanePosition(CRSSEC_ZX, (m_planezx_idx + 0.5f) * pitch[1], cuboid);
     }
-    RedrawScene();
   }
 }
 
 
-
-void ModeSegParallelWires::KeyUp  (int nChar){}
 
 void ModeSegParallelWires::DrawScene(
     const EVec3f &cam_pos,

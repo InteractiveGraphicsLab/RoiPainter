@@ -252,8 +252,6 @@ void ModeRefCurveDeform::LBtnDown(const EVec2i& p, OglForCLI* ogl)
   {
     ogl->BtnDown_Trans(p);
   }
-
-  FormMain_RedrawMainPanel();
 }
 
 
@@ -272,7 +270,6 @@ void ModeRefCurveDeform::LBtnUp(const EVec2i& p, OglForCLI* ogl)
   }
 
   ogl->BtnUp();
-  FormMain_RedrawMainPanel();
 }
 
 
@@ -322,8 +319,6 @@ void ModeRefCurveDeform::RBtnDown(const EVec2i& p, OglForCLI* ogl)
     m_select_info.Clear();
     ogl->BtnDown_Rot(p);
   }
-
-  FormMain_RedrawMainPanel();
 }
 
 
@@ -332,7 +327,6 @@ void ModeRefCurveDeform::RBtnUp(const EVec2i& p, OglForCLI* ogl)
 {
   m_bR = false;
   ogl->BtnUp();
-  FormMain_RedrawMainPanel();
 }
 
 
@@ -341,7 +335,6 @@ void ModeRefCurveDeform::MBtnDown(const EVec2i& p, OglForCLI* ogl)
 {
   m_bM = true;
   ogl->BtnDown_Zoom(p);
-  FormMain_RedrawMainPanel();
 }
 
 
@@ -350,7 +343,6 @@ void ModeRefCurveDeform::MBtnUp(const EVec2i& p, OglForCLI* ogl)
 {
   m_bM = false;
   ogl->BtnUp();
-  FormMain_RedrawMainPanel();
 }
 
 
@@ -384,8 +376,6 @@ void ModeRefCurveDeform::MouseMove(const EVec2i& p, OglForCLI* ogl)
   {
     ogl->MouseMove(p);
   }
-
-  FormMain_RedrawMainPanel();
 }
 
 
@@ -396,14 +386,9 @@ void ModeRefCurveDeform::MouseWheel(
   OglForCLI* ogl)
 {
   WheelingCrssecOrZoom(p, z_delta, ogl);
-  FormMain_RedrawMainPanel();
 }
 
 
-
-void ModeRefCurveDeform::MBtnDclk(const EVec2i& p, OglForCLI* ogl){}
-void ModeRefCurveDeform::LBtnDclk(const EVec2i& p, OglForCLI* ogl){}
-void ModeRefCurveDeform::RBtnDclk(const EVec2i& p, OglForCLI* ogl){}
 
 void ModeRefCurveDeform::DrawScene(
     const EVec3f& cam_pos,
@@ -1220,5 +1205,3 @@ void ModeRefCurveDeform::KeyDown(int nChar)
 }
 
 
-
-void ModeRefCurveDeform::KeyUp(int nChar) {}

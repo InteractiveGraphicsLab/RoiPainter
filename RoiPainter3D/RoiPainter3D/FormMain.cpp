@@ -84,6 +84,7 @@ System::Void FormMain::FormMainPanel_MouseDown(System::Object^  sender, System::
   if (e->Button == System::Windows::Forms::MouseButtons::Left  ) ModeCore::LBtnDown(EVec2i(e->X, e->Y), m_ogl);
   if (e->Button == System::Windows::Forms::MouseButtons::Middle) ModeCore::MBtnDown(EVec2i(e->X, e->Y), m_ogl);
   if (e->Button == System::Windows::Forms::MouseButtons::Right ) ModeCore::RBtnDown(EVec2i(e->X, e->Y), m_ogl);
+  RedrawScene();
 }
 
 
@@ -91,6 +92,9 @@ System::Void FormMain::FormMainPanel_MouseDown(System::Object^  sender, System::
 System::Void FormMain::FormMainPanel_MouseMove(System::Object^  sender, System::Windows::Forms::MouseEventArgs^  e)
 {
   ModeCore::MouseMove(EVec2i(e->X, e->Y), m_ogl);
+
+  // ボタンを押しているときだけ再描画する（サブビューは描かない）
+  if (e->Button != System::Windows::Forms::MouseButtons::None) RedrawScene(false);
 }
 
 
@@ -100,6 +104,7 @@ System::Void FormMain::FormMainPanel_MouseUp  (System::Object^  sender, System::
   if (e->Button == System::Windows::Forms::MouseButtons::Left  ) ModeCore::LBtnUp(EVec2i(e->X, e->Y), m_ogl);
   if (e->Button == System::Windows::Forms::MouseButtons::Middle) ModeCore::MBtnUp(EVec2i(e->X, e->Y), m_ogl);
   if (e->Button == System::Windows::Forms::MouseButtons::Right ) ModeCore::RBtnUp(EVec2i(e->X, e->Y), m_ogl);
+  RedrawScene();
 }
 
 
@@ -112,6 +117,7 @@ System::Void FormMain::FormMainPanel_MouseDoubleClick(System::Object^  sender, S
   }
   if (e->Button == System::Windows::Forms::MouseButtons::Middle) ModeCore::MBtnDblClk(EVec2i(e->X, e->Y), m_ogl);
   if (e->Button == System::Windows::Forms::MouseButtons::Right) ModeCore::RBtnDblClk(EVec2i(e->X, e->Y), m_ogl);
+  RedrawScene();
 }
 
 
@@ -154,6 +160,7 @@ System::Void FormMain::FormMain_MouseWheel(System::Object^  sender, System::Wind
   int y = e->Y - this->FormMainPanel->Location.Y;
 
   ModeCore::MouseWheel(EVec2i(x, y), e->Delta, m_ogl);
+  RedrawScene();
 }
 
 
@@ -590,7 +597,7 @@ System::Void FormMain::FormMain_KeyDown(System::Object^  sender, System::Windows
   if (m_prevKeyID == (int)e->KeyCode) return;
   ModeCore::KeyDown((int)e->KeyCode);
   m_prevKeyID = (int)e->KeyCode;
-  redrawMainPanel();
+  RedrawScene();
 }
 
 
@@ -599,7 +606,7 @@ System::Void FormMain::FormMain_KeyUp(System::Object^  sender, System::Windows::
 {
   ModeCore::KeyUp((int)e->KeyCode);
   m_prevKeyID = -1;
-  redrawMainPanel();
+  RedrawScene();
 }
 
 
@@ -744,6 +751,15 @@ void RoiPainter3D::RedrawScene(bool redraw_subview)
     FormSubView::GetInstY()->RedrawPanel();
     FormSubView::GetInstZ()->RedrawPanel();
   }
+}
+
+
+
+void RoiPainter3D::RedrawSubView()
+{
+  FormSubView::GetInstX()->RedrawPanel();
+  FormSubView::GetInstY()->RedrawPanel();
+  FormSubView::GetInstZ()->RedrawPanel();
 }
 
 
