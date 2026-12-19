@@ -183,7 +183,7 @@ void ModeMdlPlaceLandmarks::FinishSegmentation()
 {
   ImageCore::SetForegroundAsNewMask();
   ModeCore::ModeSwitch(MODE_VIS_MASK);
-  RedrawScene();
+  FormMain_RedrawMainPanel();
 }
 
 
@@ -313,6 +313,6 @@ void ModeMdlPlaceLandmarks::ImportLandmarks(std::string fname)
   for (int i = 0; i < m_lmk.size(); i++)
     ReadFromFstream(ifs, m_lmk[i]);
   ifs.close();
-  RedrawScene();
+  FormMain_RedrawMainPanel();
 }
 

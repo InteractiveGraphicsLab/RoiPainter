@@ -103,7 +103,7 @@ void ModeSegLocalRGrow::FinishSegmentation()
   m_seeds.clear();
   ImageCore::SetForegroundAsNewMask();
   ModeCore::ModeSwitch( MODE_VIS_MASK );
-  RedrawScene();
+  FormMain_RedrawMainPanel();
 }
 
 
@@ -183,7 +183,7 @@ void ModeSegLocalRGrow::CancelSegmentation()
   m_seeds.clear();
   FormSegLocalRGrow_updateAllItems();
   ModeCore::ModeSwitch(MODE_VIS_NORMAL);
-  RedrawScene();
+  FormMain_RedrawMainPanel();
 }
 
 

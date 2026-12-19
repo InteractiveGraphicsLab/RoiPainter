@@ -32,7 +32,7 @@ System::Void FormSegParallelWires::m_btn_exportwires_Click(
   if (!ShowSaveFileDlg("wire data (*.txt)|*.txt", fname)) return;
 
   ModeSegParallelWires::GetInst()->ExportWireInfo(fname);
-  FormMain::GetInst()->redrawMainPanel();
+  FormMain::GetInst()->RedrawMainPanel();
 }
 
 
@@ -46,7 +46,7 @@ System::Void FormSegParallelWires::m_btn_importwires_Click(
 
   ModeSegParallelWires::GetInst()->ImportWireInfo(fname);
   FormVisParam::GetInst()->PitchUpdated();
-  FormMain::GetInst()->redrawMainPanel();
+  FormMain::GetInst()->RedrawMainPanel();
 }
 
 
@@ -56,7 +56,7 @@ System::Void FormSegParallelWires::m_btn_cancel_Click(
     System::EventArgs^  e)
 {
   ModeSegParallelWires::GetInst()->CancelSegmentation();
-  FormMain::GetInst()->redrawMainPanel();
+  FormMain::GetInst()->RedrawMainPanel();
 }
 
 
@@ -66,7 +66,7 @@ System::Void FormSegParallelWires::m_btn_finish_Click(
     System::EventArgs^  e)
 {
   ModeSegParallelWires::GetInst()->FinishSegmentation();
-  FormMain::GetInst()->redrawMainPanel();
+  FormMain::GetInst()->RedrawMainPanel();
 }
 
 
@@ -75,7 +75,7 @@ System::Void FormSegParallelWires::m_radiobtn_planexy_CheckedChanged(
     System::Object^  sender,
     System::EventArgs^  e)
 {
-  FormMain::GetInst()->redrawMainPanel();
+  FormMain::GetInst()->RedrawMainPanel();
 }
 
 
@@ -84,7 +84,7 @@ System::Void FormSegParallelWires::m_radiobtn_planeyz_CheckedChanged(
     System::Object^  sender,
     System::EventArgs^  e)
 {
-  FormMain::GetInst()->redrawMainPanel();
+  FormMain::GetInst()->RedrawMainPanel();
 }
 
 
@@ -93,7 +93,7 @@ System::Void FormSegParallelWires::m_radiobtn_planezx_CheckedChanged(
     System::Object^  sender,
     System::EventArgs^  e)
 {
-  FormMain::GetInst()->redrawMainPanel();
+  FormMain::GetInst()->RedrawMainPanel();
 }
 
 
@@ -102,7 +102,7 @@ System::Void FormSegParallelWires::m_checkbox_showwires_CheckedChanged(
     System::Object^  sender,
     System::EventArgs^  e)
 {
-  FormMain::GetInst()->redrawMainPanel();
+  FormMain::GetInst()->RedrawMainPanel();
 }
 
 
@@ -113,7 +113,7 @@ System::Void FormSegParallelWires::m_trackbar_cpsize_Scroll(
 {
   float rate = m_trackbar_cpsize->Value / 100.0f;
   ModeSegParallelWires::GetInst()->SetControlPointSize(rate);
-  FormMain::GetInst()->redrawMainPanel();
+  FormMain::GetInst()->RedrawMainPanel();
 }
 
 

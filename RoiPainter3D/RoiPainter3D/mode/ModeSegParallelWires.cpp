@@ -204,7 +204,7 @@ void ModeSegParallelWires::FinishSegmentation()
 
   ImageCore::SetForegroundAsNewMask();
   ModeCore::ModeSwitch( MODE_VIS_MASK );
-  RedrawScene();
+  FormMain_RedrawMainPanel();
 }
 
 
@@ -220,7 +220,7 @@ void ModeSegParallelWires::CancelSegmentation()
   m_wires_zx.clear();
 
   ModeCore::ModeSwitch( MODE_VIS_MASK );
-  RedrawScene();
+  FormMain_RedrawMainPanel();
 }
 
 

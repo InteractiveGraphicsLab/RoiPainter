@@ -35,7 +35,7 @@ FormSegGCut::FormSegGCut(void)
 System::Void FormSegGCut::btn_clearAllCPs_Click(System::Object^  sender, System::EventArgs^  e)
 {
   ModeSegGCut::GetInst()->ClearAllCPs();
-  RedrawScene();
+  FormMain_RedrawMainPanel();
 }
 
 
@@ -68,9 +68,9 @@ System::Void FormSegGCut::rbtn_thick3_CheckedChanged(System::Object^  sender, Sy
 System::Void FormSegGCut::checkBox_bandOnlyBack_CheckedChanged(System::Object^  sender, System::EventArgs^  e) {}
 System::Void FormSegGCut::btn_cancel_Click(System::Object^ sender, System::EventArgs^   e) {
   ModeSegGCut::GetInst()->CancelSegmentation();
-  RedrawScene();
+  FormMain_RedrawMainPanel();
 }
 System::Void FormSegGCut::btn_finish_Click(System::Object^ sender, System::EventArgs^  e) {
   ModeSegGCut::GetInst()->FinishSegmentation();
-  RedrawScene();
+  FormMain_RedrawMainPanel();
 }

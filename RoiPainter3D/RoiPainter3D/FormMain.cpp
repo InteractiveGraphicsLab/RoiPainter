@@ -84,7 +84,8 @@ System::Void FormMain::FormMainPanel_MouseDown(System::Object^  sender, System::
   if (e->Button == System::Windows::Forms::MouseButtons::Left  ) ModeCore::LBtnDown(EVec2i(e->X, e->Y), m_ogl);
   if (e->Button == System::Windows::Forms::MouseButtons::Middle) ModeCore::MBtnDown(EVec2i(e->X, e->Y), m_ogl);
   if (e->Button == System::Windows::Forms::MouseButtons::Right ) ModeCore::RBtnDown(EVec2i(e->X, e->Y), m_ogl);
-  RedrawScene();
+  RedrawMainPanel();
+  RedrawSubView();
 }
 
 
@@ -94,7 +95,7 @@ System::Void FormMain::FormMainPanel_MouseMove(System::Object^  sender, System::
   ModeCore::MouseMove(EVec2i(e->X, e->Y), m_ogl);
 
   // ボタンを押しているときだけ再描画する（サブビューは描かない）
-  if (e->Button != System::Windows::Forms::MouseButtons::None) RedrawScene(false);
+  if (e->Button != System::Windows::Forms::MouseButtons::None) RedrawMainPanel();
 }
 
 
@@ -104,7 +105,8 @@ System::Void FormMain::FormMainPanel_MouseUp  (System::Object^  sender, System::
   if (e->Button == System::Windows::Forms::MouseButtons::Left  ) ModeCore::LBtnUp(EVec2i(e->X, e->Y), m_ogl);
   if (e->Button == System::Windows::Forms::MouseButtons::Middle) ModeCore::MBtnUp(EVec2i(e->X, e->Y), m_ogl);
   if (e->Button == System::Windows::Forms::MouseButtons::Right ) ModeCore::RBtnUp(EVec2i(e->X, e->Y), m_ogl);
-  RedrawScene();
+  RedrawMainPanel();
+  RedrawSubView();
 }
 
 
@@ -117,7 +119,8 @@ System::Void FormMain::FormMainPanel_MouseDoubleClick(System::Object^  sender, S
   }
   if (e->Button == System::Windows::Forms::MouseButtons::Middle) ModeCore::MBtnDblClk(EVec2i(e->X, e->Y), m_ogl);
   if (e->Button == System::Windows::Forms::MouseButtons::Right) ModeCore::RBtnDblClk(EVec2i(e->X, e->Y), m_ogl);
-  RedrawScene();
+  RedrawMainPanel();
+  RedrawSubView();
 }
 
 
@@ -125,7 +128,7 @@ System::Void FormMain::FormMainPanel_MouseDoubleClick(System::Object^  sender, S
 System::Void FormMain::FormMainPanel_Resize   (System::Object^  sender, System::EventArgs^  e)
 {
   if (m_ogl == 0) return;
-  redrawMainPanel();
+  RedrawMainPanel();
 }
 
 
@@ -133,7 +136,7 @@ System::Void FormMain::FormMainPanel_Resize   (System::Object^  sender, System::
 System::Void FormMain::FormMainPanel_Paint    (System::Object^  sender, System::Windows::Forms::PaintEventArgs^  e)
 {
   if (m_ogl == 0) return;
-  redrawMainPanel();
+  RedrawMainPanel();
 }
 
 
@@ -160,7 +163,8 @@ System::Void FormMain::FormMain_MouseWheel(System::Object^  sender, System::Wind
   int y = e->Y - this->FormMainPanel->Location.Y;
 
   ModeCore::MouseWheel(EVec2i(x, y), e->Delta, m_ogl);
-  RedrawScene();
+  RedrawMainPanel();
+  RedrawSubView();
 }
 
 
@@ -192,7 +196,7 @@ bool FormMain::pickViewAngleIndicator(int x, int y)
   camC = 0.5 * cuboid;
   camP = camC + ((float)D) * camP;
   m_ogl->SetCam(camP, camC, camY);
-  redrawMainPanel();
+  RedrawMainPanel();
   return true;
 }
 
@@ -272,7 +276,7 @@ void FormMain::initializeOtherForms()
 static float lambi[3][4] = {{0.3f, 0.3f, 0.3f, 1},{0, 0, 0, 0},{0, 0, 0, 0}};
 static float ldiff[3][4] = {{1.0f, 1.0f, 1.0f, 1},{0.5f,0.5f,0.5f,1}, {0.5f,0.5f,0.5f,1}};
 
-void FormMain::redrawMainPanel()
+void FormMain::RedrawMainPanel()
 {
   static bool isFirst = true;
   if (isFirst)
@@ -360,7 +364,7 @@ System::Void FormMain::open2DSlicesToolStripMenuItem_Click      (System::Object^
   ModeSegGCut ::GetInst()->NewVolLoaded();
   FormVisParam::GetInst()->initAllItemsForNewImg();
   initCameraPosition();
-  redrawMainPanel();
+  RedrawMainPanel();
 }
 
 
@@ -378,7 +382,7 @@ System::Void FormMain::open2DSlicesdcmToolStripMenuItem_Click   (System::Object^
   ModeSegGCut ::GetInst()->NewVolLoaded();
   FormVisParam::GetInst()->initAllItemsForNewImg();
   initCameraPosition();
-  redrawMainPanel();
+  RedrawMainPanel();
 }
 
 
@@ -397,7 +401,7 @@ System::Void FormMain::open3DVolumetraw3DToolStripMenuItem_Click(System::Object^
   ModeSegGCut ::GetInst()->NewVolLoaded();
   FormVisParam::GetInst()->initAllItemsForNewImg();
   initCameraPosition();
-  redrawMainPanel();
+  RedrawMainPanel();
 }
 
 
@@ -413,7 +417,7 @@ System::Void FormMain::open3DVolumedcmToolStripMenuItem_Click   (System::Object^
   ModeSegGCut ::GetInst()->NewVolLoaded();
   FormVisParam::GetInst()->initAllItemsForNewImg();
   initCameraPosition();
-  redrawMainPanel();
+  RedrawMainPanel();
 }
 
 
@@ -432,7 +436,7 @@ System::Void FormMain::open3DVolumefavToolStripMenuItem_Click   (System::Object^
   ModeSegGCut ::GetInst()->NewVolLoaded();
   FormVisParam::GetInst()->initAllItemsForNewImg();
   initCameraPosition();
-  redrawMainPanel();
+  RedrawMainPanel();
 }
 
 
@@ -451,7 +455,7 @@ System::Void FormMain::open3DVolumepvmSphToolStripMenuItem_Click(System::Object^
   ModeSegGCut ::GetInst()->NewVolLoaded();
   FormVisParam::GetInst()->initAllItemsForNewImg();
   initCameraPosition();
-  redrawMainPanel();
+  RedrawMainPanel();
 }
 
 
@@ -461,7 +465,7 @@ System::Void FormMain::saveMaskmskToolStripMenuItem_Click(System::Object^  sende
   std::string fname;
   if (!ShowSaveFileDlg("RoiPainter Mask data (*.msk)|*.msk", fname)) return;
   ImageCore::SaveMask(fname.c_str());
-  redrawMainPanel();
+  RedrawMainPanel();
 }
 
 
@@ -475,7 +479,7 @@ System::Void FormMain::loadMaskmskToolStripMenuItem_Click(System::Object^  sende
     if (FormStackOrder_showModalDialog() == 1) ImageCore::FlipMaskInZ();
   }
   ModeCore::ModeSwitch( MODE_VIS_MASK);
-  redrawMainPanel();
+  RedrawMainPanel();
 }
 
 
@@ -597,7 +601,8 @@ System::Void FormMain::FormMain_KeyDown(System::Object^  sender, System::Windows
   if (m_prevKeyID == (int)e->KeyCode) return;
   ModeCore::KeyDown((int)e->KeyCode);
   m_prevKeyID = (int)e->KeyCode;
-  RedrawScene();
+  RedrawMainPanel();
+  RedrawSubView();
 }
 
 
@@ -606,7 +611,8 @@ System::Void FormMain::FormMain_KeyUp(System::Object^  sender, System::Windows::
 {
   ModeCore::KeyUp((int)e->KeyCode);
   m_prevKeyID = -1;
-  RedrawScene();
+  RedrawMainPanel();
+  RedrawSubView();
 }
 
 
@@ -614,64 +620,64 @@ System::Void FormMain::FormMain_KeyUp(System::Object^  sender, System::Windows::
 // mode switch items
 System::Void FormMain::visualizationStandardToolStripMenuItem_Click(System::Object^  sender, System::EventArgs^  e){
   ModeCore::ModeSwitch(MODE_VIS_NORMAL);
-  redrawMainPanel();
+  RedrawMainPanel();
 }
 System::Void FormMain::visualizationMaskToolStripMenuItem_Click(System::Object^  sender, System::EventArgs^  e){
   ModeCore::ModeSwitch(MODE_VIS_MASK);
-  redrawMainPanel();
+  RedrawMainPanel();
 }
 
 
 
 System::Void FormMain::segmentationThresholdToolStripMenuItem_Click(System::Object^  sender, System::EventArgs^  e) {
   ModeCore::ModeSwitch(MODE_SEG_RGROW);
-  redrawMainPanel();
+  RedrawMainPanel();
 }
 
 
 
 System::Void FormMain::segmentationGraphCutToolStripMenuItem_Click(System::Object^  sender, System::EventArgs^  e) {
   ModeCore::ModeSwitch(MODE_SEG_GCUT);
-  redrawMainPanel();
+  RedrawMainPanel();
 }
 
 
 
 System::Void FormMain::segmentationToolStripMenuItem_Click(System::Object^  sender, System::EventArgs^  e) {
   ModeCore::ModeSwitch(MODE_SEG_VOXPAINT);
-  redrawMainPanel();
+  RedrawMainPanel();
 }
 
 
 
 System::Void FormMain::refinementVoxelPaintToolStripMenuItem_Click(System::Object^  sender, System::EventArgs^  e) {
   ModeCore::ModeSwitch(MODE_REF_VOXPAINT);
-  redrawMainPanel();
+  RedrawMainPanel();
 }
 
 
 
 System::Void FormMain::refinementStrokeTrimmingToolStripMenuItem_Click(System::Object^  sender, System::EventArgs^  e) {
   ModeCore::ModeSwitch(MODE_REF_STRKTRIM);
-  redrawMainPanel();
+  RedrawMainPanel();
 }
 System::Void FormMain::refinementSplitByPlaneToolStripMenuItem_Click(System::Object^ sender, System::EventArgs^ e) {
   ModeCore::ModeSwitch(MODE_REF_SPLITPLANE);
-  redrawMainPanel();
+  RedrawMainPanel();
 }
 
 
 
 System::Void FormMain::segmentationToolStripMenuItem1_Click(System::Object^  sender, System::EventArgs^  e) {
   ModeCore::ModeSwitch(MODE_SEG_LCLRGROW);
-  redrawMainPanel();
+  RedrawMainPanel();
 }
 
 
 
 System::Void FormMain::segmentationParallelWiresToolStripMenuItem_Click(System::Object^  sender, System::EventArgs^  e){
   ModeCore::ModeSwitch(MODE_SEG_PARAWIRE);
-  redrawMainPanel();
+  RedrawMainPanel();
 }
 
 
@@ -679,7 +685,7 @@ System::Void FormMain::segmentationParallelWiresToolStripMenuItem_Click(System::
 System::Void FormMain::modelingPlaceLandMarksToolStripMenuItem_Click(System::Object^ sender, System::EventArgs^ e)
 {
   ModeCore::ModeSwitch(MODE_MDL_PLACELMK);
-  redrawMainPanel();
+  RedrawMainPanel();
 }
 
 
@@ -741,9 +747,9 @@ void RoiPainter3D::FormMain_SetBkColor(float r, float g, float b) {
 
 
 
-void RoiPainter3D::RedrawScene(bool redraw_subview)
+void RoiPainter3D::FormMain_RedrawMainPanel(bool redraw_subview)
 {
-  FormMain::GetInst()->redrawMainPanel();
+  FormMain::GetInst()->RedrawMainPanel();
 
   if (redraw_subview)
   {

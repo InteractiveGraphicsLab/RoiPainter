@@ -79,7 +79,7 @@ namespace RoiPainter3D {
     }
 
   public:
-    void redrawMainPanel();
+    void RedrawMainPanel();
     void initCameraPosition();
     void setBkColor(float r, float g, float b);
     OglForCLI     *GetOgl(){ return m_ogl;}
@@ -554,7 +554,7 @@ namespace RoiPainter3D {
 
 
   void FormMain_SetBkColor(float r, float g, float b);
-  void RedrawScene(bool redraw_subview = true);
+  void FormMain_RedrawMainPanel(bool redraw_subview = true);
   void RedrawSubView();
 }
 

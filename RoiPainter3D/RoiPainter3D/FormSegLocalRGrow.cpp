@@ -151,7 +151,7 @@ System::Void FormSegLocalRGrow::btn_runLocalRGrow_Click(
     System::EventArgs^  e)
 {
   ModeSegLocalRGrow::GetInst()->RunLocalRegionGrow();
-  RedrawScene();
+  FormMain_RedrawMainPanel();
 }
 
 
@@ -161,7 +161,7 @@ System::Void FormSegLocalRGrow::btn_cancel_Click(
     System::EventArgs^  e)
 {
   ModeSegLocalRGrow::GetInst()->CancelSegmentation();
-  RedrawScene();
+  FormMain_RedrawMainPanel();
 }
 
 
@@ -171,7 +171,7 @@ System::Void FormSegLocalRGrow::btn_finish_Click(
     System::EventArgs^  e)
 {
   ModeSegLocalRGrow::GetInst()->FinishSegmentation();
-  RedrawScene();
+  FormMain_RedrawMainPanel();
 }
 
 
@@ -182,7 +182,7 @@ System::Void FormSegLocalRGrow::button_addforeseed_Click(
 {
   ModeSegLocalRGrow::GetInst()->AddNewSeed(true);
   FormSegLocalRGrow_updateAllItems();
-  RedrawScene();
+  FormMain_RedrawMainPanel();
 }
 
 
@@ -193,7 +193,7 @@ System::Void FormSegLocalRGrow::button_addbackseed_Click(
 {
   ModeSegLocalRGrow::GetInst()->AddNewSeed(false);
   FormSegLocalRGrow_updateAllItems();
-  RedrawScene();
+  FormMain_RedrawMainPanel();
 }
 
 
@@ -250,7 +250,7 @@ System::Void FormSegLocalRGrow::trackBar_radius_Scroll(
   if( 0 <= activeSeedId && activeSeedId < seeds.size())
     seeds[activeSeedId].m_radius = val;
 
-  RedrawScene();
+  FormMain_RedrawMainPanel();
   m_item_updating = false;
 }
 
@@ -356,7 +356,7 @@ void FormSegLocalRGrow::TextboxRadiusChangedLeave(bool b_Leave)
   int  active_id         = ModeSegLocalRGrow::GetInst()->m_activeseed_idx;
   std::vector<LRGSeed> &seeds = ModeSegLocalRGrow::GetInst()->m_seeds;
   if( 0 <= active_id && active_id < seeds.size()) seeds[active_id].m_radius = x;
-  RedrawScene(true);
+  FormMain_RedrawMainPanel(true);
 
   m_item_updating = false;
 }

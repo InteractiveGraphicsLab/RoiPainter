@@ -98,7 +98,7 @@ void ModeRefSplitByPlane::StartMode()
 void ModeRefSplitByPlane::cancelSegmentation()
 {
   ModeCore::ModeSwitch(MODE_VIS_MASK);
-  RedrawScene();
+  FormMain_RedrawMainPanel();
 }
 
 
@@ -129,7 +129,7 @@ void ModeRefSplitByPlane::finishSegmentation()
   ImageCore::m_vol_mask.SetUpdated();
   ImageCore::m_vol_flag.SetUpdated();
   ModeCore::ModeSwitch(MODE_VIS_MASK);
-  RedrawScene();
+  FormMain_RedrawMainPanel();
 }
 
 
@@ -389,7 +389,7 @@ void ModeRefSplitByPlane::FlipPlaneNormal()
 {
   m_plane_norm *= -1;
   m_plane_y = m_plane_norm.cross(m_plane_x);
-  RedrawScene();
+  FormMain_RedrawMainPanel();
 }
 
 
@@ -420,7 +420,7 @@ void ModeRefSplitByPlane::SplitVolumeByPlane()
   }
   ImageCore::m_vol_flag.SetUpdated();
   m_is_updated = true;
-  RedrawScene();
+  FormMain_RedrawMainPanel();
 }
 
 

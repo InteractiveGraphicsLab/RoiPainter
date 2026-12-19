@@ -147,7 +147,7 @@ void ModeSegGCut::FinishSegmentation ()
 
   ImageCore::SetForegroundAsNewMask();
   ModeCore::ModeSwitch( MODE_VIS_MASK );
-  RedrawScene();
+  FormMain_RedrawMainPanel();
 }
 
 
@@ -158,7 +158,7 @@ void ModeSegGCut::CancelSegmentation ()
   m_cps_fore.clear();
   m_cps_back.clear();
   ModeCore::ModeSwitch( MODE_VIS_MASK );
-  RedrawScene();
+  FormMain_RedrawMainPanel();
 }
 
 
@@ -167,7 +167,7 @@ void ModeSegGCut::ClearAllCPs()
 {
   m_cps_fore.clear();
   m_cps_back.clear();
-  RedrawScene();
+  FormMain_RedrawMainPanel();
 }
 
 
@@ -852,7 +852,7 @@ void ModeSegGCut::RunGraphCutWsdLv(float lambda)
 
   delete[] minCut ;
 
-  RedrawScene();
+  FormMain_RedrawMainPanel();
 }
 
 
@@ -965,7 +965,7 @@ void ModeSegGCut::RunGraphCutVoxLv(float lambda, int band_width, bool b_genband_
   delete[] mincut;
   delete[] vol_nodeid;
   ImageCore::m_vol_flag.SetUpdated();
-  RedrawScene();
+  FormMain_RedrawMainPanel();
 }
 
 

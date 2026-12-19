@@ -126,7 +126,7 @@ void ModeRefStrokeTrim::cancelSegmentation()
   m_undo_vol = 0;
 
   ModeCore::ModeSwitch( MODE_VIS_MASK );
-  RedrawScene();
+  FormMain_RedrawMainPanel();
 }
 
 
@@ -165,7 +165,7 @@ void ModeRefStrokeTrim::finishSegmentation()
   m_undo_vol = 0;
 
   ModeCore::ModeSwitch( MODE_VIS_MASK );
-  RedrawScene();
+  FormMain_RedrawMainPanel();
 }
 
 

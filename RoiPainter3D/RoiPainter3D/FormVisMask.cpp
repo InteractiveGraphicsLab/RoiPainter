@@ -97,7 +97,7 @@ System::Void FormVisMask::btnColorPallet_Click  (
   ImageCore::ActiveMask_SetColor( c );
 
   updateList();
-  RedrawScene();
+  FormMain_RedrawMainPanel();
 }
 
 
@@ -108,7 +108,7 @@ System::Void FormVisMask::checkbox_lock_CheckedChanged(
 {
   bool locked = (checkbox_lock->CheckState == CheckState::Checked);
   ImageCore::ActiveMask_SetLocked( locked );
-  RedrawScene();
+  FormMain_RedrawMainPanel();
 }
 
 
@@ -118,7 +118,7 @@ System::Void FormVisMask::trackbar_alpha_Scroll (
     System::EventArgs^  e)
 {
   ImageCore::ActiveMask_SetAlpha( trackbar_alpha->Value / 100.0f);
-  RedrawScene();
+  FormMain_RedrawMainPanel();
 }
 
 
@@ -131,7 +131,7 @@ System::Void FormVisMask::btnDelete_Click(
   if (ShowMsgDlg_YesNo("Do you want to DELETE the selected mask?", "caution") == false) return;
   ImageCore::ActiveMask_Delete();
   updateList();
-  RedrawScene();
+  FormMain_RedrawMainPanel();
 }
 
 
@@ -156,7 +156,7 @@ System::Void FormVisMask::btnMergeTo_Click(
   ImageCore::MergeMaskIDs(trgt_ids);
 
   updateList();
-  RedrawScene();
+  FormMain_RedrawMainPanel();
 }
 
 
@@ -168,7 +168,7 @@ System::Void FormVisMask::btnErode_Click(
 {
   ImageCore::ActiveMask_Erode();
   updateList();
-  RedrawScene();
+  FormMain_RedrawMainPanel();
 }
 
 
@@ -179,7 +179,7 @@ System::Void FormVisMask::btnDilate_Click(
 {
   ImageCore::ActiveMask_Dilate();
   updateList();
-  RedrawScene();
+  FormMain_RedrawMainPanel();
 }
 
 
@@ -204,7 +204,7 @@ System::Void FormVisMask::btnFillHole_Click(
 
   ImageCore::FillHole( trgt_ids, 0);
   updateList();
-  RedrawScene();
+  FormMain_RedrawMainPanel();
 }
 
 
@@ -255,7 +255,7 @@ System::Void FormVisMask::btnSmartFillHole_Click(
 
   ImageCore::FillHole(trgt_ids, dilation_size);
   updateList();
-  RedrawScene();
+  FormMain_RedrawMainPanel();
 }
 
 
