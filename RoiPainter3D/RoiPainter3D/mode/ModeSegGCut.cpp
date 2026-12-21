@@ -6,7 +6,6 @@
 #include "tcolor.h"
 
 #pragma managed
-#include "FormMain.h"
 #include "FormVisParam.h"
 #include "FormSegGCut.h"
 #include "formutil.h"
@@ -147,7 +146,6 @@ void ModeSegGCut::FinishSegmentation ()
 
   ImageCore::SetForegroundAsNewMask();
   ModeCore::ModeSwitch( MODE_VIS_MASK );
-  FormMain_RedrawMainPanel();
 }
 
 
@@ -158,7 +156,6 @@ void ModeSegGCut::CancelSegmentation ()
   m_cps_fore.clear();
   m_cps_back.clear();
   ModeCore::ModeSwitch( MODE_VIS_MASK );
-  FormMain_RedrawMainPanel();
 }
 
 
@@ -167,7 +164,6 @@ void ModeSegGCut::ClearAllCPs()
 {
   m_cps_fore.clear();
   m_cps_back.clear();
-  FormMain_RedrawMainPanel();
 }
 
 
@@ -851,8 +847,6 @@ void ModeSegGCut::RunGraphCutWsdLv(float lambda)
       << (t4-t3)/(double)CLOCKS_PER_SEC << "\n";
 
   delete[] minCut ;
-
-  FormMain_RedrawMainPanel();
 }
 
 
@@ -965,7 +959,6 @@ void ModeSegGCut::RunGraphCutVoxLv(float lambda, int band_width, bool b_genband_
   delete[] mincut;
   delete[] vol_nodeid;
   ImageCore::m_vol_flag.SetUpdated();
-  FormMain_RedrawMainPanel();
 }
 
 

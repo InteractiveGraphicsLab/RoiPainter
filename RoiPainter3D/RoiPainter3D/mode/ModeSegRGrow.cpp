@@ -7,7 +7,6 @@
 #include "tcolor.h"
 
 #pragma managed
-#include "FormMain.h"
 #include "FormVisParam.h"
 #include "FormSegRGrow.h"
 #include "formutil.h"
@@ -230,7 +229,6 @@ void ModeSegRGrow::RunThresholding(short min_v, short max_v)
 
   ImageCore::m_vol_flag.SetUpdated();
   m_b_roi_update = true;
-  FormMain_RedrawMainPanel();
 }
 
 
@@ -288,7 +286,6 @@ void ModeSegRGrow::RunRegionGrow6(short minv, short maxv)
 
   ImageCore::m_vol_flag.SetUpdated();
   m_b_roi_update = true;
-  FormMain_RedrawMainPanel();
 
   std::cout << "runRegionGrow6...DONE\n\n";
 }
@@ -371,7 +368,6 @@ void ModeSegRGrow::RunRegionGrow26(short minV, short maxV)
 
   ImageCore::m_vol_flag.SetUpdated();
   m_b_roi_update = true;
-  FormMain_RedrawMainPanel();
   std::cout << "runRegionGrow26...DONE\n\n";
 }
 
@@ -381,7 +377,6 @@ void ModeSegRGrow::RunDilation()
 {
   ImageCore::m_vol_flag.Dilate();
   m_b_roi_update = true;
-  FormMain_RedrawMainPanel();
 }
 
 
@@ -390,7 +385,6 @@ void ModeSegRGrow::RunErosion()
 {
   ImageCore::m_vol_flag.Erode();
   m_b_roi_update = true;
-  FormMain_RedrawMainPanel();
 }
 
 
@@ -419,7 +413,6 @@ void ModeSegRGrow::RunFillHole()
 
   ImageCore::m_vol_flag.SetUpdated();
   m_b_roi_update = true;
-  FormMain_RedrawMainPanel();
 }
 
 
@@ -448,7 +441,6 @@ void ModeSegRGrow::FinishSegmentation()
   ImageCore::SetForegroundAsNewMask();
   m_b_roi_update = false;
   ModeCore::ModeSwitch( MODE_VIS_MASK );
-  FormMain_RedrawMainPanel();
 }
 
 

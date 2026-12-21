@@ -48,6 +48,7 @@ System::Void FormSegGCut::trackBar_lambda_Scroll(System::Object^  sender, System
 
 System::Void FormSegGCut::btn_runGraphCutWS_Click(System::Object^  sender, System::EventArgs^  e) {
   ModeSegGCut::GetInst()->RunGraphCutWsdLv( trackBar_lambda->Value * SLIDER_RATE );
+  FormMain_RedrawMainPanel();
 }
 
 
@@ -57,6 +58,7 @@ System::Void FormSegGCut::btn_runGraphCutVoxel_Click(System::Object^  sender, Sy
   int seamW = rbtn_thick1->Checked ? 1 :
               rbtn_thick2->Checked ? 2 : 3;
   ModeSegGCut::GetInst()->RunGraphCutVoxLv( lambda, seamW, checkBox_bandOnlyBack->Checked ? true:false );
+  FormMain_RedrawMainPanel();
 }
 
 

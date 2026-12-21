@@ -9,7 +9,6 @@
 #include "tmath.h"
 
 #pragma managed
-#include "FormMain.h"
 #include "FormVisParam.h"
 #include "FormSegRGrow.h"
 #include "formutil.h"
@@ -56,7 +55,6 @@ void ModeSegRGrow::FinishSegmentation()
 
   ImageCore::SetForegroundAsNewMask();
   ModeCore::ModeSwitch(MODE_VIS_MASK);
-  FormMain_RedrawMainPanel();
 }
 
 
@@ -66,7 +64,6 @@ void ModeSegRGrow::cancelSegmentation()
   if (ShowMsgDlg_YesNo("現在の分割結果を破棄してよいですか\nDo you want to cancel current segmentation?", "cancel?"))
   {
     ModeCore::ModeSwitch(MODE_VIS_NORMAL);
-    FormMain_RedrawMainPanel();
   }
 }
 
@@ -304,7 +301,6 @@ void ModeSegRGrow::RunThresholding_AllFrame(const short minv, const short maxv)
   }
 
   UpdateImageCoreVisVolumes();
-  FormMain_RedrawMainPanel();
   m_b_modified = true;
 }
 
@@ -329,7 +325,6 @@ void ModeSegRGrow::RunThresholding_OneFrame(const short minv, const short maxv, 
   }
 
   UpdateImageCoreVisVolumes();
-  FormMain_RedrawMainPanel();
   m_b_modified = true;
 }
 
@@ -399,7 +394,6 @@ void ModeSegRGrow::RunRegionGrow4D(const short minv, const short maxv)
   std::cout << "runRegionGrow8...DONE\n\n";
 
   UpdateImageCoreVisVolumes();
-  FormMain_RedrawMainPanel();
   m_b_modified = true;
 }
 
@@ -464,7 +458,6 @@ void ModeSegRGrow::RunRegionGrow3D_OneFrame(const short minv, const short maxv, 
   }
 
   UpdateImageCoreVisVolumes();
-  FormMain_RedrawMainPanel();
   m_b_modified = true;
   std::cout << "runRegionGrow6...DONE\n\n";
 }
@@ -475,7 +468,6 @@ void ModeSegRGrow::RunErosion3D_AllFrame()
 {
   ImageCore::Flg4d_ErodeAll();
   UpdateImageCoreVisVolumes();
-  FormMain_RedrawMainPanel();
 }
 
 
@@ -484,7 +476,6 @@ void ModeSegRGrow::RunDilation3D_AllFrame()
 {
   ImageCore::Flg4d_DilateAll();
   UpdateImageCoreVisVolumes();
-  FormMain_RedrawMainPanel();
 }
 
 
@@ -493,6 +484,5 @@ void ModeSegRGrow::RunFillHole3D_AllFrame()
 {
   ImageCore::Flg4d_FillHoleAll();
   UpdateImageCoreVisVolumes();
-  FormMain_RedrawMainPanel();
 }
 

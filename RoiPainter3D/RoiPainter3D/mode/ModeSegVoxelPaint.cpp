@@ -136,7 +136,6 @@ void ModeSegVoxelPaint::FinishSegmentation()
 void ModeSegVoxelPaint::CancelSegmentation()
 {
   ModeCore::ModeSwitch( MODE_VIS_MASK );
-  FormMain_RedrawMainPanel();
 }
 
 

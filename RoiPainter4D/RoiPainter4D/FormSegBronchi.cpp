@@ -37,6 +37,7 @@ System::Void RoiPainter4D::FormSegBronchi::file_loadCp_Click(System::Object^ sen
   std::string fname;
   if (!ShowOpenFileDlg("load cp file (*.txt;)|*.txt;", fname)) return;
   ModeSegBronchi::GetInst()->LoadCp(fname);
+  FormMain_RedrawMainPanel();
 
   return System::Void();
 }
@@ -58,6 +59,7 @@ System::Void RoiPainter4D::FormSegBronchi::copyPrevFrameButton_Click(System::Obj
 {
   std::cout << "Push copy prev frame\n";
   ModeSegBronchi::GetInst()->CopyPrevFrameCp();
+  FormMain_RedrawMainPanel();
   return System::Void();
 }
 
@@ -66,6 +68,7 @@ System::Void RoiPainter4D::FormSegBronchi::copyPrevFrameButton_Click(System::Obj
 System::Void RoiPainter4D::FormSegBronchi::upControlPointSize_buttonClick(System::Object^ sender, System::EventArgs^ e)
 {
   ModeSegBronchi::GetInst()->UpControlPointSize();
+  FormMain_RedrawMainPanel();
 
   return System::Void();
 }
@@ -75,6 +78,7 @@ System::Void RoiPainter4D::FormSegBronchi::upControlPointSize_buttonClick(System
 System::Void RoiPainter4D::FormSegBronchi::downControlPointSize_buttonClick(System::Object^ sender, System::EventArgs^ e)
 {
   ModeSegBronchi::GetInst()->DownControlPointSize();
+  FormMain_RedrawMainPanel();
 
   return System::Void();
 }
@@ -84,6 +88,7 @@ System::Void RoiPainter4D::FormSegBronchi::downControlPointSize_buttonClick(Syst
 System::Void RoiPainter4D::FormSegBronchi::upPathWidth_buttonClick(System::Object^ sender, System::EventArgs^ e)
 {
   ModeSegBronchi::GetInst()->UpPathWidth();
+  FormMain_RedrawMainPanel();
 
   return System::Void();
 }
@@ -93,6 +98,7 @@ System::Void RoiPainter4D::FormSegBronchi::upPathWidth_buttonClick(System::Objec
 System::Void RoiPainter4D::FormSegBronchi::downPathWidth_buttonClick(System::Object^ sender, System::EventArgs^ e)
 {
   ModeSegBronchi::GetInst()->DownPathWidth();
+  FormMain_RedrawMainPanel();
 
   return System::Void();
 }
@@ -122,6 +128,7 @@ System::Void RoiPainter4D::FormSegBronchi::runCurrentFrameRGrow_buttonClick(Syst
   }
 
   ModeSegBronchi::GetInst()->RunOneFrameRegionGrow(thresh_minmax_fl, FormVisParam_getframeI(), former_age, latter_age, Growth_width_layer, RGrow_layer);
+  FormMain_RedrawMainPanel();
 }
 
 
@@ -129,6 +136,7 @@ System::Void RoiPainter4D::FormSegBronchi::runCurrentFrameRGrow_buttonClick(Syst
 System::Void RoiPainter4D::FormSegBronchi::finishSegmentation_buttonClick(System::Object^ sender, System::EventArgs^ e)
 {
   ModeSegBronchi::GetInst()->FinishSegmentation();
+  FormMain_RedrawMainPanel();
 
   return System::Void();
 }

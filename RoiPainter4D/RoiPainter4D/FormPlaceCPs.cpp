@@ -53,6 +53,7 @@ System::Void FormPlaceCPs::button_import_cpinfo__Click(System::Object^ sender, S
   std::string fname;
   if (!ShowOpenFileDlg("CP info (*.txt)|*.txt", fname)) return;
   ModePlaceCps::GetInst()->ImportControlPoints(fname);
+  FormMain_RedrawMainPanel();
 }
 
 
@@ -60,6 +61,7 @@ System::Void FormPlaceCPs::button_import_cpinfo__Click(System::Object^ sender, S
 System::Void FormPlaceCPs::button_finish_placement__Click(System::Object^ sender, System::EventArgs^ e)
 {
   ModePlaceCps::GetInst()->FinishSegmentation();
+  FormMain_RedrawMainPanel();
 }
 
 

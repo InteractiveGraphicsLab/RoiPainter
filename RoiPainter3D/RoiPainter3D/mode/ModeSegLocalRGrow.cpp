@@ -13,7 +13,6 @@
 #include <map>
 
 #pragma managed
-#include "FormMain.h"
 #include "FormVisParam.h"
 #include "FormSegLocalRGrow.h"
 #include "formutil.h"
@@ -103,7 +102,6 @@ void ModeSegLocalRGrow::FinishSegmentation()
   m_seeds.clear();
   ImageCore::SetForegroundAsNewMask();
   ModeCore::ModeSwitch( MODE_VIS_MASK );
-  FormMain_RedrawMainPanel();
 }
 
 
@@ -183,7 +181,6 @@ void ModeSegLocalRGrow::CancelSegmentation()
   m_seeds.clear();
   FormSegLocalRGrow_updateAllItems();
   ModeCore::ModeSwitch(MODE_VIS_NORMAL);
-  FormMain_RedrawMainPanel();
 }
 
 

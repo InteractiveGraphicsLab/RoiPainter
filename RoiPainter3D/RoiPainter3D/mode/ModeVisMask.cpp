@@ -6,7 +6,6 @@
 #pragma managed
 #include "FormVisMask.h"
 #include "FormVisParam.h"
-#include "FormMain.h"
 #pragma unmanaged
 
 using namespace RoiPainter3D;

@@ -56,7 +56,7 @@ System::Void FormSegParallelWires::m_btn_cancel_Click(
     System::EventArgs^  e)
 {
   ModeSegParallelWires::GetInst()->CancelSegmentation();
-  FormMain::GetInst()->RedrawMainPanel();
+  FormMain_RedrawMainPanel();
 }
 
 
@@ -66,7 +66,7 @@ System::Void FormSegParallelWires::m_btn_finish_Click(
     System::EventArgs^  e)
 {
   ModeSegParallelWires::GetInst()->FinishSegmentation();
-  FormMain::GetInst()->RedrawMainPanel();
+  FormMain_RedrawMainPanel();
 }
 
 

@@ -425,7 +425,6 @@ void ModeRefStrokeTrim::finishTrim()
 
   ImageCore::SetForegroundAsNewMask();
   ModeCore::ModeSwitch(MODE_VIS_MASK);
-  FormMain_RedrawMainPanel();
 }
 
 
@@ -436,6 +435,5 @@ void ModeRefStrokeTrim::cancelBtnClick()
   {
     m_b_modified = false;
     ModeCore::ModeSwitch(MODE_VIS_NORMAL);
-    FormMain_RedrawMainPanel();
   }
 }

@@ -73,6 +73,7 @@ System::Void FormMdlPlaceLMKs::m_btn_import_Click(System::Object^ sender, System
   std::string fname;
   if (!ShowOpenFileDlg("LMK info (*.txt)|*.txt", fname)) return;
   ModeMdlPlaceLandmarks::GetInst()->ImportLandmarks(fname);
+  FormMain_RedrawMainPanel();
 }
 
 
@@ -89,5 +90,6 @@ System::Void FormMdlPlaceLMKs::m_btn_export_Click(System::Object^ sender, System
 System::Void FormMdlPlaceLMKs::m_btn_finish_Click(System::Object^ sender, System::EventArgs^ e)
 {
   ModeMdlPlaceLandmarks::GetInst()->FinishSegmentation();
+  FormMain_RedrawMainPanel();
 }
 

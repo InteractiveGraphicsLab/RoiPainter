@@ -62,7 +62,6 @@ void ModeSegBolus::StartMode()
   EVec2i minmax = ImageCore::GetVolMinMax();
   FormSegBolus_InitAllItems( minmax[0], minmax[1], 0.0001f, rad_max);
   FormSegBolus_Show();
-  FormMain_RedrawMainPanel();
   UpdateFormItemsForCylinder();
   UpdateImageCoreVisVolumes();
 
@@ -94,7 +93,6 @@ void ModeSegBolus::CancelSegmentation()
   m_vol_cyl = 0;
 
   ModeCore::ModeSwitch(MODE_VIS_NORMAL);
-  FormMain_RedrawMainPanel();
 }
 
 
@@ -121,7 +119,6 @@ void ModeSegBolus::FinishSegmentation()
   m_b_updated_cylinder = false;
 
   ModeCore::ModeSwitch(MODE_VIS_MASK);
-  FormMain_RedrawMainPanel();
 }
 
 
@@ -433,7 +430,6 @@ void ModeSegBolus::LoadCylinderInfoFromTextFile(std::string filePath, bool to_pe
   }
 
   UpdateFormItemsForCylinder();
-  FormMain_RedrawMainPanel();
   m_b_updated_cylinder = true;
 }
 
@@ -521,7 +517,6 @@ void ModeSegBolus::SetRadius1(float length)
   if (m_active_cid >= 0 && m_active_cid < (int)m_cylinders.size())
   {
     m_cylinders[m_active_cid].SetRadius1( length );
-    FormMain_RedrawMainPanel();
     m_b_updated_cylinder = true;
   }
 }
@@ -533,7 +528,6 @@ void ModeSegBolus::SetRadius2(float length)
   if (m_active_cid >= 0 && m_active_cid < (int)m_cylinders.size())
   {
     m_cylinders[m_active_cid].SetRadius2(length);
-    FormMain_RedrawMainPanel();
     m_b_updated_cylinder = true;
   }
 }
@@ -545,7 +539,6 @@ void  ModeSegBolus::SetTwistAngle(float theta)
   if (m_active_cid >= 0 && m_active_cid < (int)m_cylinders.size())
   {
     m_cylinders[m_active_cid].SetTwistAngle( theta );
-    FormMain_RedrawMainPanel();
     m_b_updated_cylinder = true;
   }
 }
@@ -606,7 +599,6 @@ void ModeSegBolus::AddNewCylinder()
   m_active_cid = (int)m_cylinders.size() - 1;
 
   UpdateFormItemsForCylinder();
-  FormMain_RedrawMainPanel();
   m_b_updated_cylinder = true;
 }
 
@@ -635,7 +627,6 @@ void ModeSegBolus::RunThresholdingInCylinderOneFrame( const short minv, const sh
 
   m_b_modified = true;
   UpdateImageCoreVisVolumes();
-  FormMain_RedrawMainPanel();
 }
 
 
@@ -668,7 +659,6 @@ void ModeSegBolus::RunThresholdingInCylinderAllFrame(const short minv, const sho
 
   m_b_modified = true;
   UpdateImageCoreVisVolumes();
-  FormMain_RedrawMainPanel();
 }
 
 
@@ -677,7 +667,6 @@ void ModeSegBolus::RunErosionOneFrame()
 {
   ImageCore::Flg4d_ErodeOne(FormVisParam_getframeI());
   UpdateImageCoreVisVolumes();
-  FormMain_RedrawMainPanel();
   m_b_modified = true;
 }
 
@@ -687,7 +676,6 @@ void ModeSegBolus::RunErosionAllFrame()
 {
   ImageCore::Flg4d_ErodeAll();
   UpdateImageCoreVisVolumes();
-  FormMain_RedrawMainPanel();
   m_b_modified = true;
 }
 
@@ -716,7 +704,6 @@ void ModeSegBolus::RunDilationOneFrame()
 
   m_b_modified = true;
   UpdateImageCoreVisVolumes();
-  FormMain_RedrawMainPanel();
 }
 
 
@@ -749,7 +736,6 @@ void ModeSegBolus::RunDilationAllFrame()
 
   m_b_modified = true;
   UpdateImageCoreVisVolumes();
-  FormMain_RedrawMainPanel();
 }
 
 
@@ -913,7 +899,6 @@ void ModeSegBolus::RunRegionGrowingInCylinderOneFrame(const short minv, const sh
 
   m_b_modified = true;
   UpdateImageCoreVisVolumes();
-  FormMain_RedrawMainPanel();
 }
 
 
@@ -953,7 +938,6 @@ void ModeSegBolus::RunRegionGrowingInCylinderAllFrame(const short minv, const sh
 
   m_b_modified = true;
   UpdateImageCoreVisVolumes();
-  FormMain_RedrawMainPanel();
 }
 
 
@@ -1034,7 +1018,6 @@ void ModeSegBolus::RunRegionGrowingInCylinder4D(const short minv, const short ma
 
   m_b_modified = true;
   UpdateImageCoreVisVolumes();
-  FormMain_RedrawMainPanel();
 }
 
 

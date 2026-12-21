@@ -108,7 +108,6 @@ void ModeSegSwallowOrgans::FinishSegmentation()
   m_meshseq.Clear();
 
   ModeCore::ModeSwitch(MODE_VIS_MASK);
-  FormMain_RedrawMainPanel();
 }
 
 
@@ -119,7 +118,6 @@ void ModeSegSwallowOrgans::CancelSegmentation()
     ShowMsgDlg_YesNo(MESSAGE_TRUSH_LEAVE, "cancel?"))
   {
     ModeCore::ModeSwitch(MODE_VIS_NORMAL);
-    FormMain_RedrawMainPanel();
   }
 }
 
@@ -160,7 +158,6 @@ void ModeSegSwallowOrgans::FillInMesh()
 
   FormMain_SetProgressValue(0);
   UpdateImageCoreVisVolumes();
-  FormMain_RedrawMainPanel();
 }
 
 
@@ -202,7 +199,6 @@ void ModeSegSwallowOrgans::LoadCageSequence(std::string fname)
   m_meshseq.ImportCageSequenceFromTxt(fname);
   m_manip_log.clear();
   m_undo_piv = -1;
-  FormMain_RedrawMainPanel();
 }
 
 
@@ -235,7 +231,6 @@ void ModeSegSwallowOrgans::LoadNewMeshAndCage
   m_undo_piv = -1;
 
   FormSegSwallowOrgans_UpdateList();
-  FormMain_RedrawMainPanel();
 }
 
 
@@ -706,8 +701,6 @@ void  ModeSegSwallowOrgans::CheckoutPointGroup(int idx)
 
     if (FormSegSwallowOrgans_bFitCrssec()) FitCrssecToSelectedCageVtx();
   }
-
-  FormMain_RedrawMainPanel();
 }
 
 
@@ -724,7 +717,6 @@ void  ModeSegSwallowOrgans::DeletePointGroup(int idx)
     m_groups[idx].m_ids.clear();
 
     FormSegSwallowOrgans_UpdateList();
-    FormMain_RedrawMainPanel();
   }
 }
 
@@ -763,7 +755,6 @@ void  ModeSegSwallowOrgans::LoadPointGroup(std::string fname)
   ifs.close();
 
   FormSegSwallowOrgans_UpdateList();
-  FormMain_RedrawMainPanel();
 }
 
 

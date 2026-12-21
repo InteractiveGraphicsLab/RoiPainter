@@ -109,10 +109,6 @@ private:
 
 
 
-//void LockSelectedStroke();
-//void UnlockSelectedStroke();
-//void UpdateSharedStroke();
-
 #endif
 
 

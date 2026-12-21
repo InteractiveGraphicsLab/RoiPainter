@@ -1,5 +1,6 @@
 #pragma managed
 #include "FormSegRGrow.h"
+#include "FormMain.h"
 #include "FormVisParam.h"
 
 #pragma unmanaged
@@ -34,6 +35,7 @@ System::Void FormSegRGrow::btn_runThresholding_Click(System::Object^  sender, Sy
   short minV = minThresholdBar->Value;
   short maxV = maxThresholdBar->Value;
   ModeSegRGrow::GetInst()->RunThresholding_AllFrame(minV, maxV);
+  FormMain_RedrawMainPanel();
 }
 
 
@@ -43,6 +45,7 @@ System::Void FormSegRGrow::btn_runRegionGrow_Click(System::Object^  sender, Syst
   short minV = minThresholdBar->Value;
   short maxV = maxThresholdBar->Value;
   ModeSegRGrow::GetInst()->RunRegionGrow4D(minV, maxV);
+  FormMain_RedrawMainPanel();
 }
 
 
@@ -53,6 +56,7 @@ System::Void FormSegRGrow::btn_runThresholding_1frame_Click(System::Object^  sen
   short minV = minThresholdBar->Value;
   short maxV = maxThresholdBar->Value;
   ModeSegRGrow::GetInst()->RunThresholding_OneFrame(minV, maxV, frameI);
+  FormMain_RedrawMainPanel();
 }
 
 
@@ -63,6 +67,7 @@ System::Void FormSegRGrow::btn_runRegionGrow_1frame_Click(System::Object^  sende
   short minV = minThresholdBar->Value;
   short maxV = maxThresholdBar->Value;
   ModeSegRGrow::GetInst()->RunRegionGrow3D_OneFrame(minV, maxV, frameI);
+  FormMain_RedrawMainPanel();
 }
 
 
@@ -70,6 +75,7 @@ System::Void FormSegRGrow::btn_runRegionGrow_1frame_Click(System::Object^  sende
 System::Void FormSegRGrow::btn_erode_Click(System::Object^  sender, System::EventArgs^  e)
 {
   ModeSegRGrow::GetInst()->RunErosion3D_AllFrame();
+  FormMain_RedrawMainPanel();
 }
 
 
@@ -77,6 +83,7 @@ System::Void FormSegRGrow::btn_erode_Click(System::Object^  sender, System::Even
 System::Void FormSegRGrow::btn_dilate_Click(System::Object^  sender, System::EventArgs^  e)
 {
   ModeSegRGrow::GetInst()->RunDilation3D_AllFrame();
+  FormMain_RedrawMainPanel();
 }
 
 
@@ -84,6 +91,7 @@ System::Void FormSegRGrow::btn_dilate_Click(System::Object^  sender, System::Eve
 System::Void FormSegRGrow::btn_fillHole_Click(System::Object^  sender, System::EventArgs^  e)
 {
   ModeSegRGrow::GetInst()->RunFillHole3D_AllFrame();
+  FormMain_RedrawMainPanel();
 }
 
 
@@ -91,6 +99,7 @@ System::Void FormSegRGrow::btn_fillHole_Click(System::Object^  sender, System::E
 System::Void FormSegRGrow::btn_ok_Click(System::Object^  sender, System::EventArgs^  e)
 {
   ModeSegRGrow::GetInst()->FinishSegmentation();
+  FormMain_RedrawMainPanel();
 }
 
 
@@ -98,6 +107,7 @@ System::Void FormSegRGrow::btn_ok_Click(System::Object^  sender, System::EventAr
 System::Void FormSegRGrow::btn_cancel_Click(System::Object^  sender, System::EventArgs^  e)
 {
   ModeSegRGrow::GetInst()->cancelSegmentation();
+  FormMain_RedrawMainPanel();
 }
 
 

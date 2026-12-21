@@ -111,7 +111,6 @@ void ModeSegStrokeFfd::FinishSegmentation()
 
   ImageCore::SetForegroundAsNewMask();
   ModeCore::ModeSwitch(MODE_VIS_MASK);
-  FormMain_RedrawMainPanel();
   b_in_FinishAndStore = false;
 }
 
@@ -640,7 +639,6 @@ void ModeSegStrokeFfd::Deform()
     for (int i = 0; i < 20; ++i)
     {
       DeformByStroke::Deform(m_meshseq, curves, frame_idx, alpha, beta, gamma);
-      FormMain_RedrawMainPanel();
     }
     std::cout << "Deformed.\n";
   }
@@ -655,7 +653,6 @@ void ModeSegStrokeFfd::LoadMeshAndCage(const std::string& fpath_mesh, const std:
   const EVec3f cuboid  = ImageCore::GetCuboid();
   m_meshseq.Clear();
   m_meshseq.Initialize(num_frames, cuboid, fpath_mesh, fpath_cage);
-  FormMain_RedrawMainPanel();
   FormMain_ActivateMainForm();
 }
 
@@ -806,7 +803,6 @@ void ModeSegStrokeFfd::LoadState(const std::string& fpath)
   }
 
   file.close();
-  FormMain_RedrawMainPanel();
   FormMain_ActivateMainForm();
 }
 
@@ -843,7 +839,6 @@ void ModeSegStrokeFfd::Undo_LoadSnapShot()
   m_shared_curves = snap.shared_curves;
   m_meshseq.SetCageVertices(frame_idx, snap.cage_verts);
 
-  FormMain_RedrawMainPanel();
   FormMain_ActivateMainForm();
 }
 
@@ -856,7 +851,6 @@ void ModeSegStrokeFfd::CopyFromPrevFrame()
   std::cout << "Copy from previous frame.\n";
   Do_RecordSnapShot();
   m_curves[frame_idx] = m_curves[frame_idx - 1];
-  FormMain_RedrawMainPanel();
   FormMain_ActivateMainForm();
 }
 
@@ -873,7 +867,6 @@ void ModeSegStrokeFfd::CopyCageToAllFrames()
     if (i == frame_idx) continue;
     m_meshseq.SetCageVertices(i, verts, true);
   }
-  FormMain_RedrawMainPanel();
   FormMain_ActivateMainForm();
 }
 
@@ -895,7 +888,6 @@ void ModeSegStrokeFfd::MakeSelectedStroke_Shared()
   curves.erase(curves.begin() + m_select_info.curve_idx);
   m_shared_curves.push_back(SharedCurves(num_frames, frame_idx, src));
 
-  FormMain_RedrawMainPanel();
   FormMain_ActivateMainForm();
 }
 
@@ -914,7 +906,6 @@ void ModeSegStrokeFfd::FlipSelectedStrokeNormalSide()
   {
     m_curves[frame_idx][cidx].FlipNormal();
   }
-  FormMain_RedrawMainPanel();
   FormMain_ActivateMainForm();
 }
 
@@ -940,7 +931,6 @@ void ModeSegStrokeFfd::MakeSelectedStroke_Unshared()
   }
 
   m_shared_curves.erase(m_shared_curves.begin() + m_select_info.curve_idx);
-  FormMain_RedrawMainPanel();
   FormMain_ActivateMainForm();
 }
 
@@ -950,26 +940,3 @@ void ModeSegStrokeFfd::ClearSelectionInfo()
 {
   m_select_info.Clear();
 }
-
-
-
-/*
-void ModeSegStrokeFfd::LockSelectedStroke()
-{
-  const int frame_idx = FormVisParam_getframeI();
-  DeformationStrokes& dstrokes = m_strokes[frame_idx];
-  dstrokes.Lock_SelStroke();
-  UpdateSharedStroke();
-  FormMain_RedrawMainPanel();
-}
-
-
-void ModeSegStrokeFfd::UnlockSelectedStroke()
-{
-  const int frame_idx = FormVisParam_getframeI();
-  DeformationStrokes& dstrokes = m_strokes[frame_idx];
-  dstrokes.Unlock_SelStroke();
-  UpdateSharedStroke();
-  FormMain_RedrawMainPanel();
-}
-*/

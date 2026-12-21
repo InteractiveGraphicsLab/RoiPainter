@@ -131,6 +131,7 @@ System::Void FormSegBolus::m_btn_thresholding_allframe_Clicked(
     System::EventArgs^  e)
 {
   ModeSegBolus::GetInst()->RunThresholdingInCylinderAllFrame( m_trackbar_minthresh->Value, m_trackbar_maxthresh->Value);
+  FormMain_RedrawMainPanel();
 }
 
 
@@ -140,6 +141,7 @@ System::Void FormSegBolus::m_btn_thresholding_currframe_Clicked(
     System::EventArgs^  e)
 {
   ModeSegBolus::GetInst()->RunThresholdingInCylinderOneFrame( m_trackbar_minthresh->Value, m_trackbar_maxthresh->Value);
+  FormMain_RedrawMainPanel();
 }
 
 
@@ -149,6 +151,7 @@ System::Void FormSegBolus::m_btn_regiongrow_allframe_Clicked(
     System::EventArgs^  e)
 {
   ModeSegBolus::GetInst()->RunRegionGrowingInCylinderAllFrame( m_trackbar_minthresh->Value, m_trackbar_maxthresh->Value);
+  FormMain_RedrawMainPanel();
 }
 
 
@@ -158,6 +161,7 @@ System::Void FormSegBolus::m_btn_regiongrow_currframe_Clicked(
     System::EventArgs^  e)
 {
   ModeSegBolus::GetInst()->RunRegionGrowingInCylinderOneFrame( m_trackbar_minthresh->Value, m_trackbar_maxthresh->Value);
+  FormMain_RedrawMainPanel();
 }
 
 
@@ -167,6 +171,7 @@ System::Void FormSegBolus::m_btn_regiongrow4d_Clicked(
     System::EventArgs^  e)
 {
   ModeSegBolus::GetInst()->RunRegionGrowingInCylinder4D(m_trackbar_minthresh->Value, m_trackbar_maxthresh->Value);
+  FormMain_RedrawMainPanel();
 }
 
 
@@ -176,6 +181,7 @@ System::Void FormSegBolus::m_btn_erode_currframe_Clicked(
     System::EventArgs^  e)
 {
   ModeSegBolus::GetInst()->RunErosionOneFrame();
+  FormMain_RedrawMainPanel();
 }
 
 
@@ -185,6 +191,7 @@ System::Void FormSegBolus::m_btn_dilate_currframe_Clicked(
     System::EventArgs^  e)
 {
   ModeSegBolus::GetInst()->RunDilationOneFrame();
+  FormMain_RedrawMainPanel();
 }
 
 
@@ -194,6 +201,7 @@ System::Void FormSegBolus::m_btn_erode_allframe_Clicked(
     System::EventArgs^  e)
 {
   ModeSegBolus::GetInst()->RunErosionAllFrame();
+  FormMain_RedrawMainPanel();
 }
 
 
@@ -203,6 +211,7 @@ System::Void FormSegBolus::m_btn_dilate_allframe_Clicked(
     System::EventArgs^  e)
 {
   ModeSegBolus::GetInst()->RunDilationAllFrame();
+  FormMain_RedrawMainPanel();
 }
 
 
@@ -212,6 +221,7 @@ System::Void FormSegBolus::m_btn_createnewcylinder_Clicked(
     System::EventArgs^  e)
 {
   ModeSegBolus::GetInst()->AddNewCylinder();
+  FormMain_RedrawMainPanel();
 }
 
 
@@ -223,6 +233,7 @@ System::Void FormSegBolus::m_btn_loadcylinder_fit_Clicked(
   std::string fname;
   if (!ShowOpenFileDlg("cylinder info files(*.txt;)|*.txt;", fname)) return;
   ModeSegBolus::GetInst()->LoadCylinderInfoFromTextFile(fname, true);
+  FormMain_RedrawMainPanel();
 }
 
 
@@ -234,6 +245,7 @@ System::Void FormSegBolus::m_btn_loadcylinder_Clicked(
   std::string fname;
   if (!ShowOpenFileDlg("cylinder info files(*.txt;)|*.txt;", fname)) return;
   ModeSegBolus::GetInst()->LoadCylinderInfoFromTextFile(fname, false);
+  FormMain_RedrawMainPanel();
 }
 
 
@@ -254,6 +266,7 @@ System::Void FormSegBolus::m_btn_cancel_Clicked(
     System::EventArgs^  e)
 {
   ModeSegBolus::GetInst()->CancelSegmentation();
+  FormMain_RedrawMainPanel();
 }
 
 
@@ -264,6 +277,7 @@ System::Void FormSegBolus::m_btn_finish_Clicked(
 {
   m_btn_savecylinder_Clicked(sender, e);
   ModeSegBolus::GetInst()->FinishSegmentation();
+  FormMain_RedrawMainPanel();
 }
 
 
@@ -273,6 +287,7 @@ System::Void FormSegBolus::m_trackbar_cylinder_radius1_Scroll(
     System::EventArgs^  e)
 {
   ModeSegBolus::GetInst()->SetRadius1( m_trackbar_cylinder_radius1->Value / (float)TRACKBAR_RATIO);
+  FormMain_RedrawMainPanel();
 }
 
 
@@ -282,6 +297,7 @@ System::Void FormSegBolus::m_trackbar_cylinder_radius2_Scroll(
     System::EventArgs^  e)
 {
   ModeSegBolus::GetInst()->SetRadius2( m_trackbar_cylinder_radius2->Value / (float)TRACKBAR_RATIO);
+  FormMain_RedrawMainPanel();
 }
 
 
@@ -291,6 +307,7 @@ System::Void FormSegBolus::m_trackbar_cylinder_twistangle_Scroll(
     System::EventArgs^  e)
 {
   ModeSegBolus::GetInst()->SetTwistAngle( (float)( M_PI * m_trackbar_cylinder_twistangle->Value / 360 ) );
+  FormMain_RedrawMainPanel();
 }
 
 

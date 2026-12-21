@@ -104,15 +104,6 @@ void ModePlaceCps::FinishSegmentation()
   ImageCore::SetForegroundAsNewMask();
 
   ModeCore::ModeSwitch(MODE_VIS_MASK);
-  FormMain_RedrawMainPanel();
-}
-
-
-
-void ModePlaceCps::CancelSegmentation()
-{
-  ModeCore::ModeSwitch(MODE_VIS_MASK);
-  RoiPainter4D::FormMain_RedrawMainPanel();
 }
 
 
@@ -541,8 +532,6 @@ void ModePlaceCps::ImportControlPoints(std::string fname)
       ReadFromFstream(ifs, m_cps[f][i]);
   }
   ifs.close();
-
-  FormMain_RedrawMainPanel();
 }
 
 

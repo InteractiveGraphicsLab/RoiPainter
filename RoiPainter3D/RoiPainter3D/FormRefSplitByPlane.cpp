@@ -1,5 +1,6 @@
 #pragma managed
 #include "FormRefSplitByPlane.h"
+#include "FormMain.h"
 #include "formutil.h"
 
 #pragma unmanaged
@@ -14,6 +15,7 @@ using namespace System::Runtime::InteropServices;
 System::Void FormRefSplitByPlane::btn_cancel_Click(System::Object^ sender, System::EventArgs^ e)
 {
   ModeRefSplitByPlane::GetInst()->cancelSegmentation();
+  FormMain_RedrawMainPanel();
 }
 
 
@@ -21,6 +23,7 @@ System::Void FormRefSplitByPlane::btn_cancel_Click(System::Object^ sender, Syste
 System::Void FormRefSplitByPlane::btn_finish_Click(System::Object^ sender, System::EventArgs^ e)
 {
   ModeRefSplitByPlane::GetInst()->finishSegmentation();
+  FormMain_RedrawMainPanel();
 }
 
 
@@ -35,6 +38,7 @@ System::Void FormRefSplitByPlane::btn_gen_plane_Click(System::Object^ sender, Sy
 System::Void FormRefSplitByPlane::btn_split_by_plane_Click(System::Object^ sender, System::EventArgs^ e)
 {
   ModeRefSplitByPlane::GetInst()->SplitVolumeByPlane();
+  FormMain_RedrawMainPanel();
 }
 
 
@@ -52,6 +56,7 @@ System::Void FormRefSplitByPlane::btn_perform_analysis_Click(System::Object^ sen
 System::Void FormRefSplitByPlane::btn_flip_plane_Click(System::Object^ sender, System::EventArgs^ e)
 {
   ModeRefSplitByPlane::GetInst()->FlipPlaneNormal();
+  FormMain_RedrawMainPanel();
 }
 
 

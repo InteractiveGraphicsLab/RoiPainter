@@ -4,7 +4,6 @@
 #include "tmarchingcubes.h"
 
 #pragma managed
-#include "FormMain.h"
 #include "FormSegJointTracker.h"
 #include "FormVisParam.h"
 #include "formutil.h"

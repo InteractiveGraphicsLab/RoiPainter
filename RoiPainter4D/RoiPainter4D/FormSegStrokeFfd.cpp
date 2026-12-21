@@ -37,6 +37,7 @@ System::Void FormSegStrokeFfd::m_btn_loadmeshandcage_Click(System::Object^ sende
   if (!ShowOpenFileDlg("cage obj (*.obj;)|*.obj;", fpath_cage, "select cage (ケージモデルを選択してください)")) return;
 
   ModeSegStrokeFfd::GetInst()->LoadMeshAndCage(fpath_mesh, fpath_cage);
+  FormMain_RedrawMainPanel();
 }
 
 
@@ -61,6 +62,7 @@ System::Void FormSegStrokeFfd::m_btn_loadstate_Click(System::Object^ sender, Sys
   if (!ShowOpenFileDlg("state (*.txt;)|*.txt;", fpath, "select state (stateファイルを選択してください)")) return;
 
   ModeSegStrokeFfd::GetInst()->LoadState(fpath);
+  FormMain_RedrawMainPanel();
 }
 
 
@@ -79,6 +81,7 @@ System::Void FormSegStrokeFfd::m_btn_savestate_Click(System::Object^ sender, Sys
 System::Void FormSegStrokeFfd::m_btn_deform_Click(System::Object^ sender, System::EventArgs^ e)
 {
   ModeSegStrokeFfd::GetInst()->Deform();
+  FormMain_RedrawMainPanel();
 }
 
 
@@ -86,6 +89,7 @@ System::Void FormSegStrokeFfd::m_btn_deform_Click(System::Object^ sender, System
 System::Void FormSegStrokeFfd::m_btn_undo_Click(System::Object^ sender, System::EventArgs^ e)
 {
   ModeSegStrokeFfd::GetInst()->Undo_LoadSnapShot();
+  FormMain_RedrawMainPanel();
 }
 
 
@@ -93,6 +97,7 @@ System::Void FormSegStrokeFfd::m_btn_undo_Click(System::Object^ sender, System::
 System::Void FormSegStrokeFfd::m_btn_copyfromprevframe_Click(System::Object^ sender, System::EventArgs^ e)
 {
   ModeSegStrokeFfd::GetInst()->CopyFromPrevFrame();
+  FormMain_RedrawMainPanel();
 }
 
 
@@ -100,6 +105,7 @@ System::Void FormSegStrokeFfd::m_btn_copyfromprevframe_Click(System::Object^ sen
 System::Void FormSegStrokeFfd::m_btn_sharestroke_Click(System::Object^ sender, System::EventArgs^ e)
 {
   ModeSegStrokeFfd::GetInst()->MakeSelectedStroke_Shared();
+  FormMain_RedrawMainPanel();
 }
 
 
@@ -107,6 +113,7 @@ System::Void FormSegStrokeFfd::m_btn_sharestroke_Click(System::Object^ sender, S
 System::Void FormSegStrokeFfd::m_btn_flipnormal_Click(System::Object^ sender, System::EventArgs^ e)
 {
   ModeSegStrokeFfd::GetInst()->FlipSelectedStrokeNormalSide();
+  FormMain_RedrawMainPanel();
 }
 
 
@@ -114,6 +121,7 @@ System::Void FormSegStrokeFfd::m_btn_flipnormal_Click(System::Object^ sender, Sy
 System::Void FormSegStrokeFfd::m_btn_copycagetoallframes_Click(System::Object^ sender, System::EventArgs^ e)
 {
   ModeSegStrokeFfd::GetInst()->CopyCageToAllFrames();
+  FormMain_RedrawMainPanel();
 }
 
 
@@ -121,6 +129,7 @@ System::Void FormSegStrokeFfd::m_btn_copycagetoallframes_Click(System::Object^ s
 System::Void FormSegStrokeFfd::m_btn_finish_segmentation_Click(System::Object^ sender, System::EventArgs^ e)
 {
   ModeSegStrokeFfd::GetInst()->FinishSegmentation();
+  FormMain_RedrawMainPanel();
 }
 
 

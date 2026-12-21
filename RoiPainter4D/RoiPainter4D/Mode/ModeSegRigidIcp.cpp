@@ -101,7 +101,6 @@ void ModeSegRigidIcp::FinishSegmentation(const bool b_storeallframes)
   m_b_modified = false;
 
   ModeCore::ModeSwitch(MODE_VIS_MASK);
-  FormMain_RedrawMainPanel();
 }
 
 
@@ -119,7 +118,6 @@ void ModeSegRigidIcp::CancelSegmentation()
 
     m_b_modified = false;
     ModeCore::ModeSwitch(MODE_VIS_NORMAL);
-    FormMain_RedrawMainPanel();
   }
 }
 
@@ -641,7 +639,6 @@ void ModeSegRigidIcp::FillInMesh(
   m_b_modified = true;
 
   UpdateImageCoreVisVolumes();
-  FormMain_RedrawMainPanel();
 }
 
 

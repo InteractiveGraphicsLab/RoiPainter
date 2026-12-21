@@ -10,7 +10,6 @@
 
 #pragma managed
 #include "FormSegParallelWires.h"
-#include "FormMain.h"
 #include "FormVisParam.h"
 #include "formutil.h"
 
@@ -204,7 +203,6 @@ void ModeSegParallelWires::FinishSegmentation()
 
   ImageCore::SetForegroundAsNewMask();
   ModeCore::ModeSwitch( MODE_VIS_MASK );
-  FormMain_RedrawMainPanel();
 }
 
 
@@ -220,7 +218,6 @@ void ModeSegParallelWires::CancelSegmentation()
   m_wires_zx.clear();
 
   ModeCore::ModeSwitch( MODE_VIS_MASK );
-  FormMain_RedrawMainPanel();
 }
 
 

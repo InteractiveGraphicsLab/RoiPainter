@@ -6,7 +6,6 @@
 #include "CrssecCore.h"
 
 #pragma managed
-#include "FormMain.h"
 #include "FormVisParam.h"
 #include "FormSegBronchi.h"
 #include "formutil.h"
@@ -91,7 +90,6 @@ void ModeSegBronchi::StartMode()
   FormSegBronchi_Show();
   EVec2i vol_minmax = ImageCore::GetVolMinMax();
   FormSegBronchi_InitAllItems(vol_minmax[0], vol_minmax[1]);
-  FormMain_RedrawMainPanel();
 
   if (DEBUG_MODE) std::cout << "ModeSegBronchi...startMode DONE-----\n";
 }
@@ -136,7 +134,6 @@ void ModeSegBronchi::FinishSegmentation()
   ImageCore::SetForegroundAsNewMask();
   ModeCore::ModeSwitch(MODE_VIS_MASK);
   UpdateImageCoreVisVolumes();
-  FormMain_RedrawMainPanel();
 }
 
 
@@ -394,7 +391,6 @@ void ModeSegBronchi::UpControlPointSize()
   TreeObj::SetRadius(TreeObj::GetRadius() * 2);
   std::cout << TreeObj::GetRadius() << "\n";
   m_cp_mesh.InitAsIcosaHedron(TreeObj::GetRadius());
-  FormMain_RedrawMainPanel();
 }
 
 
@@ -408,7 +404,6 @@ void ModeSegBronchi::DownControlPointSize()
     TreeObj::SetRadius(r);
   }
   m_cp_mesh.InitAsIcosaHedron(TreeObj::GetRadius());
-  FormMain_RedrawMainPanel();
 }
 
 
@@ -417,7 +412,6 @@ void ModeSegBronchi::UpPathWidth()
 {
   TreeObj::SetPathWidth(TreeObj::GetPathWidth() * 2);
   std::cout << "width " << TreeObj::GetPathWidth() << "\n";
-  FormMain_RedrawMainPanel();
 }
 
 
@@ -430,7 +424,6 @@ void ModeSegBronchi::DownPathWidth()
     std::cout << "width " << w << "\n";
     TreeObj::SetPathWidth(w);
   }
-  FormMain_RedrawMainPanel();
 }
 
 
@@ -643,8 +636,6 @@ void ModeSegBronchi::LoGFilter(const int ksize, const double sigma)
   const int winlv_min = FormVisParam_getWinLvMin();
   const int winlv_max = FormVisParam_getWinLvMax();
   ImageCore::UpdateOGLVolume(winlv_min, winlv_max, fi);
-
-  FormMain_RedrawMainPanel();
 
   if (DEBUG_MODE) std::cout << "end LoGFilter\n";
 }
@@ -1148,8 +1139,6 @@ void ModeSegBronchi::ComputePathOneFrameAllCp(const int frame_idx)
 
     UpdatePath(frame_idx, piv_cp, false);
   }
-
-  FormMain_RedrawMainPanel();
 }
 
 
@@ -1305,7 +1294,6 @@ void ModeSegBronchi::RunOneFrameRegionGrow(
 
   UpdateImageCoreVisVolumes();
 
-  if (frame_idx == FormVisParam_getframeI()) FormMain_RedrawMainPanel();
 
   if (DEBUG_MODE) std::cout << "end RunPathRegionGrow\n";
 }

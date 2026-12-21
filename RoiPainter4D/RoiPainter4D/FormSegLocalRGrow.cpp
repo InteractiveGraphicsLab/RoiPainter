@@ -324,6 +324,7 @@ System::Void FormSegLocalRGrow::TextBox_KeyDown(System::Object^  sender, System:
 System::Void FormSegLocalRGrow::BtnCancelClick(System::Object^  sender, System::EventArgs^  e)
 {
   ModeSegLocalRGrow::GetInst()->CancelSegmentation();
+  FormMain_RedrawMainPanel();
 }
 
 
@@ -332,6 +333,7 @@ System::Void FormSegLocalRGrow::BtnCancelClick(System::Object^  sender, System::
 System::Void FormSegLocalRGrow::BtnFinishClick(System::Object^  sender, System::EventArgs^  e)
 {
   ModeSegLocalRGrow::GetInst()->FinishSegmentation();
+  FormMain_RedrawMainPanel();
 }
 
 
@@ -340,6 +342,7 @@ System::Void FormSegLocalRGrow::BtnFinishClick(System::Object^  sender, System::
 System::Void FormSegLocalRGrow::BtnRunLocalRGrowAllFrameClick(System::Object^  sender, System::EventArgs^  e)
 {
   ModeSegLocalRGrow::GetInst()->RunLocalRegionGrow_Allframe();
+  FormMain_RedrawMainPanel();
 }
 
 
@@ -347,6 +350,7 @@ System::Void FormSegLocalRGrow::BtnRunLocalRGrowAllFrameClick(System::Object^  s
 System::Void FormSegLocalRGrow::BtnRunLocalRGrowCurrentFrameClick(System::Object^  sender, System::EventArgs^  e)
 {
   ModeSegLocalRGrow::GetInst()->RunLocalRegionGrow_OnlyCurrentFrame();
+  FormMain_RedrawMainPanel();
 }
 
 

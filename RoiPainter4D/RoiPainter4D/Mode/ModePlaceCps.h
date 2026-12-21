@@ -71,7 +71,6 @@ public:
 
   void GenIsoSurface(const int isovalue, const bool do_all_frame, const int frame_index = -1);
   void FinishSegmentation();
-  void CancelSegmentation();
 
   void ExportControlPoints(std::string fname);
   void ImportControlPoints(std::string fname);

@@ -81,6 +81,7 @@ System::Void FormSegSwallowOrgans::m_btn_addmesh_Click     (System::Object^  sen
   if (!ShowOpenFileDlg("cage file (*.obj;)|*.obj;", cagename, "cage mesh (ケージモデルを選択してください)")) return;
 
   ModeSegSwallowOrgans::GetInst()->LoadNewMeshAndCage(meshname, cagename);
+  FormMain_RedrawMainPanel();
 }
 
 
@@ -109,6 +110,7 @@ System::Void FormSegSwallowOrgans::m_btn_loadcagetxt_Click(System::Object^  send
   std::string fname;
   if (!ShowOpenFileDlg("cage sequence info (*.txt;)|*.txt;", fname)) return;
   ModeSegSwallowOrgans::GetInst()->LoadCageSequence(fname);
+  FormMain_RedrawMainPanel();
 }
 
 
@@ -148,6 +150,7 @@ System::Void FormSegSwallowOrgans::m_btn_loaddeform_nextcage_Click(System::Objec
 System::Void FormSegSwallowOrgans::m_btn_finish_Click(System::Object^  sender, System::EventArgs^  e)
 {
   ModeSegSwallowOrgans::GetInst()->FinishSegmentation();
+  FormMain_RedrawMainPanel();
 }
 
 
@@ -155,6 +158,7 @@ System::Void FormSegSwallowOrgans::m_btn_finish_Click(System::Object^  sender, S
 System::Void FormSegSwallowOrgans::m_btn_cancel_Click(System::Object^  sender, System::EventArgs^  e)
 {
   ModeSegSwallowOrgans::GetInst()->CancelSegmentation();
+  FormMain_RedrawMainPanel();
 }
 
 
@@ -216,6 +220,7 @@ System::Void FormSegSwallowOrgans::m_btn_loadgroup_Click(
   if (!ShowOpenFileDlg("cage point group data (*.txt)|*.txt", fname)) return;
 
   ModeSegSwallowOrgans::GetInst()->LoadPointGroup(fname);
+  FormMain_RedrawMainPanel();
   UpdateList();
 }
 
@@ -257,6 +262,7 @@ System::Void FormSegSwallowOrgans::m_grouplist_KeyDown(
     {
       ModeSegSwallowOrgans::GetInst()->DeletePointGroup(
         m_grouplist->CurrentCell->RowIndex);
+      FormMain_RedrawMainPanel();
     }
     return;
   }
@@ -276,6 +282,7 @@ System::Void FormSegSwallowOrgans::m_grouplist_KeyDown(
   if ( 0 <= trgt && trgt < NUM_POINT_GROUPS )
   {
     ModeSegSwallowOrgans::GetInst()->CheckoutPointGroup(trgt);
+    FormMain_RedrawMainPanel();
     m_grouplist->CurrentCell = m_grouplist[0,trgt];
   }
 }
@@ -307,6 +314,7 @@ System::Void FormSegSwallowOrgans::m_grouplist_MouseDoubleClick(
   {
     ModeSegSwallowOrgans::GetInst()->CheckoutPointGroup(
       m_grouplist->CurrentCell->RowIndex);
+    FormMain_RedrawMainPanel();
   }
 }
 

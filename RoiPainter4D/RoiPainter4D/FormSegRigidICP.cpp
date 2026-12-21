@@ -145,6 +145,7 @@ System::Void FormSegRigidICP::BtnFinishandStoreCurrentFrameClick(
   button_finish_->Enabled = false;
   button_finish_currentframe->Enabled = false;
   ModeSegRigidIcp::GetInst()->FinishSegmentation(false);
+  FormMain_RedrawMainPanel();
 }
 
 
@@ -191,6 +192,7 @@ System::Void FormSegRigidICP::BtnFinishandStoreAllFrameClick(
     ExportICPMatrixSequence();
   }
   ModeSegRigidIcp::GetInst()->FinishSegmentation(true);
+  FormMain_RedrawMainPanel();
 }
 
 
@@ -198,6 +200,7 @@ System::Void FormSegRigidICP::BtnFinishandStoreAllFrameClick(
 System::Void FormSegRigidICP::BtnCancelClick(System::Object^  sender, System::EventArgs^  e)
 {
   ModeSegRigidIcp::GetInst()->CancelSegmentation();
+  FormMain_RedrawMainPanel();
 }
 
 

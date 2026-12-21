@@ -58,7 +58,6 @@ void ModeSegLocalRGrow::FinishSegmentation()
 
   m_seeds.clear();
   m_active_seed_id = -1;
-  FormMain_RedrawMainPanel();
 }
 
 
@@ -76,7 +75,6 @@ void ModeSegLocalRGrow::CancelSegmentation()
   if (ShowMsgDlg_YesNo(MESSAGE_TRUSH_LEAVE, "Cancel?"))
   {
     ModeCore::ModeSwitch(MODE_VIS_NORMAL);
-    FormMain_RedrawMainPanel();
   }
 }
 
@@ -203,7 +201,6 @@ void ModeSegLocalRGrow::LoadSeedInfo(std::string fname)
   m_active_seed_id = (int)m_seeds.size() - 1;
   FormSegLocalRGrow_SetCheckboxState( fixrad?true:false, fixpos?true:false, fixthresh?true:false);
   FormSegLocalRGrow_UpdateSeedSelection();
-  FormMain_RedrawMainPanel();
 }
 
 
@@ -787,7 +784,6 @@ void ModeSegLocalRGrow::RunLocalRegionGrow_Allframe()
   }
 
   UpdateImageCoreVisVolumes();
-  FormMain_RedrawMainPanel();
 }
 
 
@@ -798,7 +794,6 @@ void ModeSegLocalRGrow::RunLocalRegionGrow_OnlyCurrentFrame()
   RunLocalRegionGrow_OnlyTrgtFrame(frame_idx);
 
   UpdateImageCoreVisVolumes();
-  FormMain_RedrawMainPanel();
 }
 
 

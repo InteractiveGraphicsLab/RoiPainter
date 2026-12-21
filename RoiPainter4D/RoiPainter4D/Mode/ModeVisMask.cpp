@@ -5,7 +5,6 @@
 #include "OglForCLI.h"
 
 #pragma managed
-#include "FormMain.h"
 #include "FormVisParam.h"
 #include "FormVisMask.h"
 #pragma unmanaged

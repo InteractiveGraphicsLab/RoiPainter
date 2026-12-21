@@ -7,7 +7,6 @@
 #include "tvolumeutil.h"
 
 #pragma managed
-#include "FormMain.h"
 #include "FormVisParam.h"
 #include "FormSegPixPaint.h"
 #include "formutil.h"
@@ -58,7 +57,6 @@ void ModeSegPixPaint::FinishSegmentation()
   //このタイミングでisModified = false (しないとcanEndModeでダイアログが表示される)
   m_b_modified = false;
   ModeCore::ModeSwitch(MODE_VIS_MASK);
-  FormMain_RedrawMainPanel();
 }
 
 
@@ -69,7 +67,6 @@ void ModeSegPixPaint::CancelSegmentation()
   {
     m_b_modified = false;
     ModeCore::ModeSwitch(MODE_VIS_NORMAL);
-    FormMain_RedrawMainPanel();
   }
 }
 
