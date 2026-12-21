@@ -2,7 +2,6 @@
 #include "ModeRefStrokeTrim.h"
 
 #pragma managed
-#include "FormMain.h"
 #include "FormVisParam.h"
 #include "FormRefStrokeTrim.h"
 #include "FormSelectMskId.h"
@@ -419,9 +418,9 @@ void ModeRefStrokeTrim::finishTrim()
       if (     flg3d[i] == 255) flg3d[i] = 1;
       else if (flg3d[i] == 1  ) flg3d[i] = 255;
     }
-    FormMain_SetProgressValue( fi/(float)num_frames);
+    SetProgressValue( fi/(float)num_frames);
   }
-  FormMain_SetProgressValue(0);
+  SetProgressValue(0);
 
   ImageCore::SetForegroundAsNewMask();
   ModeCore::ModeSwitch(MODE_VIS_MASK);

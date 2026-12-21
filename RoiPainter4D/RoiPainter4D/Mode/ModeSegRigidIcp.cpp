@@ -6,7 +6,6 @@
 #include "CrssecCore.h"
 
 #pragma managed
-#include "FormMain.h"
 #include "FormVisParam.h"
 #include "FormSegRigidICP.h"
 #include "formutil.h"
@@ -562,7 +561,7 @@ void ModeSegRigidIcp::PerformTracking(
       std::cout << "frame " << prev_fidx << " mat \n" << m_icpmats[prev_fidx ] << "\n";
       std::cout << "frame " << f         << " mat \n" << m_icpmats[f] << "\n";
       std::cout << "done " << f << "\n\n";
-      FormMain_SetProgressValue( (float) ++count / trgtFrameList.size() );
+      SetProgressValue( (float) ++count / trgtFrameList.size() );
     }
   }
 
@@ -572,7 +571,7 @@ void ModeSegRigidIcp::PerformTracking(
 
   FillInMesh(start_index, end_index);
 
-  FormMain_SetProgressValue(0);
+  SetProgressValue(0);
 }
 
 
@@ -629,12 +628,12 @@ void ModeSegRigidIcp::FillInMesh(
 
     //progressbar
     float v = (float) ++count / (end_idx - start_idx + 1.0f);
-    FormMain_SetProgressValue( v );
+    SetProgressValue( v );
     std::cout << "fillInMesh " << f << "\n";
   }
   delete[] flgInOut;
 
-  FormMain_SetProgressValue(0);
+  SetProgressValue(0);
 
   m_b_modified = true;
 

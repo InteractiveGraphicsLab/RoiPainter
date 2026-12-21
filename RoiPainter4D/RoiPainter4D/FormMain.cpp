@@ -70,6 +70,10 @@ int main()
   ImageCore::Initialize();
   ModeCore::Initialize();
 
+  ImageCore    ::SetProgressFunc(FormMain_SetProgressValue);
+  ModeInterface::SetProgressFunc(FormMain_SetProgressValue);
+  ModeInterface::SetCursorFuncs(FormMain_setCursorNESW, FormMain_setCursorDefault);
+
   ModeVisMask::GetInst();
   ModeVisNormal::GetInst();
   ModeSegRGrow::GetInst();
@@ -107,7 +111,6 @@ FormMain::FormMain(void)
 
   m_progressbar->Minimum = 0;
   m_progressbar->Maximum = 100;
-  ImageCore::SetProgressFunc(FormMain_SetProgressValue);
 }
 
 
@@ -921,9 +924,8 @@ System::Void FormMain::FormMainPanel_MouseMove(
     System::Windows::Forms::MouseEventArgs^ e)
 {
   ModeCore::MouseMove(EVec2i(e->X, e->Y), m_ogl);
-
-  // ボタンを押しているときだけ再描画する
-  if (e->Button != System::Windows::Forms::MouseButtons::None) RedrawMainPanel();
+  if (e->Button != System::Windows::Forms::MouseButtons::None) 
+    RedrawMainPanel();
 }
 
 

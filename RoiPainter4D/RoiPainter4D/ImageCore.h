@@ -62,8 +62,8 @@ private:
   static int                    m_active_maskid; // selected mask id ( -1:none, 0...:mask_id)
   static std::vector<MaskData>  m_mask_data    ;
 
-  // 進捗を知らせる関数（Form 側からセットしてもらう。）
-  static void (*m_progress_func)(float);
+  // 進み具合のバーを更新する関数（起動時に main() で必ず登録する）
+  static void (*m_progress_func)(float value_0to1);
 
 public:
   //3D volume to send GPU
@@ -80,7 +80,8 @@ public:
   // main() で一度だけ呼ぶ（このタイミングでは Form を作って Show してはいけない）
   static void Initialize();
 
-  static void SetProgressFunc(void (*progress_func)(float)) { m_progress_func = progress_func; }
+  // 進み具合のバーを更新する関数を登録する（main() で Initialize() のあとに一度だけ呼ぶ）
+  static void SetProgressFunc(void (*func)(float value_0to1)) { m_progress_func = func; }
 
   //Image IO
   static void Load4DCT(std::vector<std::string> &files, std::vector<std::vector<std::string>> &filesInDirs, LOAD_FILE_TYPE type);
@@ -195,7 +196,8 @@ public:
   static std::vector<float> Calc8bitHistogram_visvol();
 
 private:
-  static void ReportProgress(float rate) { if (m_progress_func != nullptr) m_progress_func(rate); }
+  // 進み具合のバーを更新する（value_0to1 : 0〜1、終わったら 0 に戻す）
+  static void SetProgressValue(float value_0to1) { m_progress_func(value_0to1); }
 };
 
 

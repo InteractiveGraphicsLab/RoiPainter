@@ -7,7 +7,6 @@
 #pragma managed
 #include "../FormMdlPlaceLMKs.h"
 #include "../FormVisParam.h"
-#include "../FormMain.h"
 #include "FormMaskIDselection.h"
 #pragma unmanaged
 
@@ -148,7 +147,6 @@ void ModeMdlPlaceLandmarks::MouseMove(const EVec2i& p, OglForCLI* ogl)
   }
 
   ogl->MouseMove(p);
-  RedrawSubView();
 }
 
 

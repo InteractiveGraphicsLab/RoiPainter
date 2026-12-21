@@ -7,7 +7,6 @@
 #include <algorithm>
 
 #pragma managed
-#include "FormMain.h"
 #include "FormVisParam.h"
 #include "FormSegVoxelPaint.h"
 #include "FormMaskIDselection.h"
@@ -307,7 +306,6 @@ void ModeSegVoxelPaint::MouseMove(const EVec2i &p, OglForCLI *ogl)
   {
     ogl->MouseMove(p);
   }
-  RedrawSubView();
 }
 
 

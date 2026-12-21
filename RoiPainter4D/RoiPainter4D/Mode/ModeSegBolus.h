@@ -98,7 +98,7 @@ public:
 
   void UpdateFormItemsForCylinder();
 
-  void AddNewCylinder();
+  void AddNewCylinder(const EVec3f& cam_pos, const EVec3f& cam_center, const EVec3f& cam_up);
   void FillInCylinder();
 
   //3D/4D 画像処理

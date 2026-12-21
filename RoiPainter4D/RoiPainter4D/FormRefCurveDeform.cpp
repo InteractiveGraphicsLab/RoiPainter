@@ -31,6 +31,7 @@ System::Void FormRefCurveDeform::m_btn_genmesh_Click(System::Object^ sender, Sys
 {
   ModeRefCurveDeform::GetInst()->ConvertMaskToMesh();
   FormMain_RedrawMainPanel();
+  FormMain::GetInst()->ActivateMainForm();
 }
 
 
@@ -39,6 +40,7 @@ System::Void FormRefCurveDeform::m_btn_reload_mesh_Click(System::Object^ sender,
 {
   ModeRefCurveDeform::GetInst()->ReloadOrigMeshCurrentFrame();
   FormMain_RedrawMainPanel();
+  FormMain::GetInst()->ActivateMainForm();
 }
 
 
@@ -54,6 +56,7 @@ System::Void FormRefCurveDeform::m_finish_Click(System::Object^ sender, System::
 {
   ModeRefCurveDeform::GetInst()->FinishSegmentation();
   FormMain_RedrawMainPanel();
+  FormMain::GetInst()->ActivateMainForm();
 }
 
 
@@ -62,11 +65,13 @@ System::Void FormRefCurveDeform::m_btn_deform_Click(System::Object^ sender, Syst
 {
   ModeRefCurveDeform::GetInst()->DeformCurrentFrame();
   FormMain_RedrawMainPanel();
+  FormMain::GetInst()->ActivateMainForm();
 }
 System::Void FormRefCurveDeform::m_btn_deform_all_Click(System::Object^ sender, System::EventArgs^ e)
 {
   ModeRefCurveDeform::GetInst()->DeformAllFrame();
   FormMain_RedrawMainPanel();
+  FormMain::GetInst()->ActivateMainForm();
 }
 
 
@@ -75,6 +80,7 @@ System::Void FormRefCurveDeform::m_btn_undo_Click(System::Object^ sender, System
 {
   ModeRefCurveDeform::GetInst()->Undo_LoadSnapShot();
   FormMain_RedrawMainPanel();
+  FormMain::GetInst()->ActivateMainForm();
 }
 
 
@@ -83,6 +89,7 @@ System::Void FormRefCurveDeform::m_btn_copy_from_preframe_Click(System::Object^ 
 {
   ModeRefCurveDeform::GetInst()->CopyFromPrevFrame();
   FormMain_RedrawMainPanel();
+  FormMain::GetInst()->ActivateMainForm();
 }
 
 
@@ -91,6 +98,7 @@ System::Void FormRefCurveDeform::m_btn_copy_to_allframe_Click(System::Object^ se
 {
   ModeRefCurveDeform::GetInst()->CopyStrokesToAllFrame();
   FormMain_RedrawMainPanel();
+  FormMain::GetInst()->ActivateMainForm();
 }
 
 
@@ -115,6 +123,7 @@ System::Void FormRefCurveDeform::m_btn_sharestroke_Click(System::Object^ sender,
 {
   ModeRefCurveDeform::GetInst()->MakeSelectedStroke_Shared();
   FormMain_RedrawMainPanel();
+  FormMain::GetInst()->ActivateMainForm();
 }
 
 
@@ -123,6 +132,7 @@ System::Void FormRefCurveDeform::m_btn_flip_curve_normals_Click(System::Object^ 
 {
   ModeRefCurveDeform::GetInst()->FlipSelectedCurveNormals();
   FormMain_RedrawMainPanel();
+  FormMain::GetInst()->ActivateMainForm();
 }
 
 
@@ -131,6 +141,7 @@ System::Void FormRefCurveDeform::m_btn_toggle_curve_normals_Click(System::Object
 {
   ModeRefCurveDeform::GetInst()->ToggleSelectedCurveNormals();
   FormMain_RedrawMainPanel();
+  FormMain::GetInst()->ActivateMainForm();
 }
 
 
@@ -154,6 +165,7 @@ System::Void FormRefCurveDeform::m_btn_savestate_Click(System::Object^ sender, S
   if (!ShowSaveFileDlg("state (*.statelog;)|*.statelog;", fpath, "save state")) return;
 
   ModeRefCurveDeform::GetInst()->SaveState(fpath);
+  FormMain::GetInst()->ActivateMainForm();
 }
 
 
@@ -201,4 +213,5 @@ System::Void FormRefCurveDeform::m_btn_import_mha_meshes_Click(System::Object^ s
   if (!ModeRefCurveDeform::GetInst()->ImportMeshSequenceFromMha(file_paths, error))
     ShowMsgDlg_OK(error.c_str(), "Import MHA meshes");
   FormMain_RedrawMainPanel();
+  FormMain::GetInst()->ActivateMainForm();
 }

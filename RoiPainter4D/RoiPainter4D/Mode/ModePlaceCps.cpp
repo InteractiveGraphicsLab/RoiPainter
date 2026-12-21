@@ -7,7 +7,6 @@
 
 #pragma managed
 #include "FormPlaceCPs.h"
-#include "FormMain.h"
 #include "FormVisParam.h"
 #include "formutil.h"
 #pragma unmanaged
@@ -95,11 +94,11 @@ void ModePlaceCps::FinishSegmentation()
     }
 
     //progressbar
-    FormMain_SetProgressValue((float) f / num_frame);
+    SetProgressValue((float) f / num_frame);
     std::cout << "fillInMesh " << f << "\n";
   }
   delete[] flgInOut;
-  FormMain_SetProgressValue(0);
+  SetProgressValue(0);
 
   ImageCore::SetForegroundAsNewMask();
 

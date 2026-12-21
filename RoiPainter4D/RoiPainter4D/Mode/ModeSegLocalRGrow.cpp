@@ -10,7 +10,6 @@
 #include <iostream>
 
 #pragma managed
-#include "FormMain.h"
 #include "FormVisParam.h"
 #include "FormSegLocalRGrow.h"
 #include "formutil.h"
@@ -232,7 +231,7 @@ void ModeSegLocalRGrow::LBtnDown(const EVec2i &p, OglForCLI *ogl)
 
     if ( DistRayAndPoint(ray_pos, ray_dir, seed_pos) > 0.8 * seed_rad )
     {
-      FormMain_setCursorNESW();
+      SetCursorNESW();
       m_is_resize_activeseed = true;
     }
     else
@@ -272,7 +271,7 @@ void ModeSegLocalRGrow::LBtnUp(const EVec2i &p, OglForCLI *ogl)
   m_is_drag_activeseed = false;
   m_bL = false;
   ogl->BtnUp();
-  FormMain_setCursorDefault();
+  SetCursorDefault();
 }
 
 
@@ -347,13 +346,13 @@ void ModeSegLocalRGrow::MouseMove(const EVec2i &p, OglForCLI *ogl)
       const EVec3f seed_pos = m_seeds[ sid ].GetPosition(frame_idx);
       const float  seed_rad = m_seeds[ sid ].GetRadius  (frame_idx);
       if ( DistRayAndPoint(ray_pos, ray_dir, seed_pos) > 0.8 * seed_rad )
-        FormMain_setCursorNESW();
+        SetCursorNESW();
       else
-        FormMain_setCursorDefault();
+        SetCursorDefault();
     }
     else
     {
-      FormMain_setCursorDefault();
+      SetCursorDefault();
     }
     return;
   }

@@ -11,7 +11,6 @@
 
 #pragma managed
 #include "formutil.h"
-#include "FormMain.h"     // Main Window
 #include "FormVisParam.h" // 右上のダイアログ
 #include "FormSegStrokeFfd.h"
 #pragma unmanaged
@@ -96,12 +95,12 @@ void ModeSegStrokeFfd::FinishSegmentation()
                  (flgInOut[i] == 1) ? 255 : 1;
     }
 
-    FormMain_SetProgressValue((float)f / num_frames);
+    SetProgressValue((float)f / num_frames);
     std::cout << "fillInMesh " << f << "\n";
   }
   delete[] flgInOut;
 
-  FormMain_SetProgressValue(0);
+  SetProgressValue(0);
 
   if (!ImageCore::IsForeVoxelExist_Flg4d())
   {
@@ -642,7 +641,6 @@ void ModeSegStrokeFfd::Deform()
     }
     std::cout << "Deformed.\n";
   }
-  FormMain_ActivateMainForm();
 }
 
 
@@ -653,7 +651,6 @@ void ModeSegStrokeFfd::LoadMeshAndCage(const std::string& fpath_mesh, const std:
   const EVec3f cuboid  = ImageCore::GetCuboid();
   m_meshseq.Clear();
   m_meshseq.Initialize(num_frames, cuboid, fpath_mesh, fpath_cage);
-  FormMain_ActivateMainForm();
 }
 
 
@@ -663,7 +660,6 @@ void ModeSegStrokeFfd::SaveMeshAndCage(const std::string& fpath_mesh, const std:
   m_meshseq.ExportCageMeshSequenceAsObj(fpath_mesh, false);
   m_meshseq.ExportCageMeshSequenceAsObj(fpath_cage, true);
   std::cout << "Saved mesh and cage.\n";
-  FormMain_ActivateMainForm();
 }
 
 
@@ -714,7 +710,6 @@ void ModeSegStrokeFfd::SaveState(const std::string& _fpath)
   file.close();
 
   std::cout << "Save as: " + _fpath + "\n";
-  FormMain_ActivateMainForm();
 }
 
 
@@ -803,7 +798,6 @@ void ModeSegStrokeFfd::LoadState(const std::string& fpath)
   }
 
   file.close();
-  FormMain_ActivateMainForm();
 }
 
 
@@ -838,8 +832,6 @@ void ModeSegStrokeFfd::Undo_LoadSnapShot()
   m_curves = snap.curves;
   m_shared_curves = snap.shared_curves;
   m_meshseq.SetCageVertices(frame_idx, snap.cage_verts);
-
-  FormMain_ActivateMainForm();
 }
 
 
@@ -851,7 +843,6 @@ void ModeSegStrokeFfd::CopyFromPrevFrame()
   std::cout << "Copy from previous frame.\n";
   Do_RecordSnapShot();
   m_curves[frame_idx] = m_curves[frame_idx - 1];
-  FormMain_ActivateMainForm();
 }
 
 
@@ -867,7 +858,6 @@ void ModeSegStrokeFfd::CopyCageToAllFrames()
     if (i == frame_idx) continue;
     m_meshseq.SetCageVertices(i, verts, true);
   }
-  FormMain_ActivateMainForm();
 }
 
 
@@ -887,8 +877,6 @@ void ModeSegStrokeFfd::MakeSelectedStroke_Shared()
   PlanarCurve src = curves[m_select_info.curve_idx];
   curves.erase(curves.begin() + m_select_info.curve_idx);
   m_shared_curves.push_back(SharedCurves(num_frames, frame_idx, src));
-
-  FormMain_ActivateMainForm();
 }
 
 
@@ -906,7 +894,6 @@ void ModeSegStrokeFfd::FlipSelectedStrokeNormalSide()
   {
     m_curves[frame_idx][cidx].FlipNormal();
   }
-  FormMain_ActivateMainForm();
 }
 
 
@@ -931,7 +918,6 @@ void ModeSegStrokeFfd::MakeSelectedStroke_Unshared()
   }
 
   m_shared_curves.erase(m_shared_curves.begin() + m_select_info.curve_idx);
-  FormMain_ActivateMainForm();
 }
 
 

@@ -94,8 +94,10 @@ System::Void FormMain::FormMainPanel_MouseMove(System::Object^  sender, System::
 {
   ModeCore::MouseMove(EVec2i(e->X, e->Y), m_ogl);
 
-  // ボタンを押しているときだけ再描画する（サブビューは描かない）
-  if (e->Button != System::Windows::Forms::MouseButtons::None) RedrawMainPanel();
+  // ボタンを押しているときだけ再描画する
+  if (e->Button == System::Windows::Forms::MouseButtons::None) return;
+  RedrawMainPanel();
+  RedrawSubView();
 }
 
 

@@ -11,7 +11,6 @@
 
 #pragma managed
 #include "formutil.h"
-#include "FormMain.h"     // Main Window
 #include "FormVisParam.h" // 右上のダイアログ
 #include "FormRefCurveDeform.h"
 #include "FormSelectMskId.h"
@@ -487,8 +486,6 @@ void ModeRefCurveDeform::Undo_LoadSnapShot()
   m_shared_curves = snap.shared_curves;
   m_select_info.Clear();
   m_bL = false;
-
-  FormMain_ActivateMainForm();
 }
 
 
@@ -555,7 +552,6 @@ void ModeRefCurveDeform::ConvertMaskToMesh()
     ShowMsgDlg_OK(error.what(), "Create mesh models");
     return;
   }
-  FormMain_ActivateMainForm();
 }
 
 
@@ -616,7 +612,6 @@ void ModeRefCurveDeform::FinishSegmentation()
   }
 
   UpdateImageCoreVisVolumes();
-  FormMain_ActivateMainForm();
   ModeCore::ModeSwitch(MODE_VIS_MASK);
 }
 
@@ -628,8 +623,6 @@ void ModeRefCurveDeform::ReloadOrigMeshCurrentFrame()
   if (frame_idx < 0 || frame_idx >= (int)m_meshes_orig.size() ||
       frame_idx >= (int)m_meshes_def.size()) return;
   m_meshes_def[frame_idx] = m_meshes_orig[frame_idx];
-
-  FormMain_ActivateMainForm();
 }
 
 
@@ -645,7 +638,6 @@ void ModeRefCurveDeform::CopyFromPrevFrame()
   m_curves[frame_idx] = m_curves[frame_idx - 1];
   m_select_info.Clear();
   m_bL = false;
-  FormMain_ActivateMainForm();
 }
 
 
@@ -661,7 +653,6 @@ void ModeRefCurveDeform::CopyStrokesToAllFrame()
     m_curves[i] = m_curves[frame_idx];
   }
   std::cout << "Copy strokes to all frame.\n";
-  FormMain_ActivateMainForm();
 }
 
 
@@ -800,7 +791,6 @@ void ModeRefCurveDeform::_Deform(const int _frame_idx)
 void ModeRefCurveDeform::DeformCurrentFrame()
 {
   _Deform(FormVisParam_getframeI());
-  FormMain_ActivateMainForm();
 }
 
 
@@ -813,7 +803,6 @@ void ModeRefCurveDeform::DeformAllFrame()
   {
     _Deform(i);
   }
-  FormMain_ActivateMainForm();
 }
 
 
@@ -829,7 +818,6 @@ void ModeRefCurveDeform::FlipSelectedCurveNormals()
   const int curve_idx = m_select_info.curve_idx;
   if (m_select_info.is_shared) m_shared_curves[curve_idx].FlipNormal();
   else m_curves[frame_idx][curve_idx].FlipNormal();
-  FormMain_ActivateMainForm();
 }
 
 
@@ -837,7 +825,6 @@ void ModeRefCurveDeform::FlipSelectedCurveNormals()
 void ModeRefCurveDeform::ToggleSelectedCurveNormals()
 {
   m_b_show_normals = !m_b_show_normals;
-  FormMain_ActivateMainForm();
 }
 
 
@@ -860,8 +847,6 @@ void ModeRefCurveDeform::MakeSelectedStroke_Shared()
   m_shared_curves.push_back(SharedCurves(num_frames, frame_idx, src));
   m_select_info.is_shared = true;
   m_select_info.curve_idx = (int)m_shared_curves.size() - 1;
-
-  FormMain_ActivateMainForm();
 }
 
 
@@ -890,7 +875,6 @@ void ModeRefCurveDeform::MakeSelectedStroke_Unshared()
   m_shared_curves.erase(m_shared_curves.begin() + m_select_info.curve_idx);
   m_select_info.Clear();
   m_bL = false;
-  FormMain_ActivateMainForm();
 }
 
 
@@ -929,7 +913,6 @@ void ModeRefCurveDeform::SaveState(
   file.close();
 
   std::cout << "Save as: " + _fpath + "\n";
-  FormMain_ActivateMainForm();
 }
 
 
@@ -1105,7 +1088,6 @@ bool ModeRefCurveDeform::ImportMeshSequenceFromMha(
     error = std::string("Cannot import the mesh sequence: ") + exception.what();
     return false;
   }
-  FormMain_ActivateMainForm();
   return true;
 }
 

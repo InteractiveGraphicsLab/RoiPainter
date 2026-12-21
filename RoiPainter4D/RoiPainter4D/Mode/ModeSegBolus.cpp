@@ -7,7 +7,6 @@
 
 #pragma managed
 #include "FormSegBolus.h"
-#include "FormMain.h"
 #include "FormVisParam.h"
 #include "FormSelectMskId.h"
 #include "formutil.h"
@@ -553,18 +552,17 @@ void ModeSegBolus::FillInCylinder()
   memset( m_vol_cyl, 0, sizeof(byte) * num_voxels);
 
   for( int i=0; i < m_cylinders.size(); ++i)
-    m_cylinders[i].FillVoxelInCylinder( reso, pitch, FormMain_SetProgressValue, m_vol_cyl);
+    m_cylinders[i].FillVoxelInCylinder( reso, pitch, SetProgressValue, m_vol_cyl);
   m_b_updated_cylinder   = false;
 }
 
 
 
-void ModeSegBolus::AddNewCylinder()
+void ModeSegBolus::AddNewCylinder(
+    const EVec3f& cam_pos, 
+    const EVec3f& cam_center, 
+    const EVec3f& cam_up)
 {
-  const EVec3f cam_pos    = FormMain_GetOgl()->GetCamPos();
-  const EVec3f cam_center = FormMain_GetOgl()->GetCamCenter();
-  const EVec3f cam_up     = FormMain_GetOgl()->GetCamUp();
-
   EVec3f cp1 = EVec3f( 0,  0,  0);
   EVec3f cp2 = EVec3f(10, 10, 10);
 

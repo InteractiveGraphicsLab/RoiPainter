@@ -42,12 +42,29 @@ enum MODE_ID
 
 class ModeInterface
 {
+  // 進み具合のバーを更新する関数（起動時に main() で必ず登録する）
+  static void (*m_progress_func)(float value_0to1);
+
+  // マウスカーソルの形を変える関数（起動時に main() で必ず登録する）
+  static void (*m_cursor_nesw_func)();
+  static void (*m_cursor_default_func)();
+
 protected:
   bool m_bL, m_bM, m_bR;
 
   ModeInterface() { m_bL = m_bR = m_bM = false; }
 
 public:
+  // 進み具合のバーを更新する関数を登録する（main() で一度だけ呼ぶ）
+  static void SetProgressFunc(void (*func)(float value_0to1)) { m_progress_func = func; }
+
+  // マウスカーソルの形を変える関数を登録する（main() で一度だけ呼ぶ）
+  static void SetCursorFuncs(void (*nesw_func)(), void (*default_func)())
+  {
+    m_cursor_nesw_func    = nesw_func;
+    m_cursor_default_func = default_func;
+  }
+
   virtual void LBtnUp    (const EVec2i &p, OglForCLI *ogl) = 0;
   virtual void RBtnUp    (const EVec2i &p, OglForCLI *ogl) = 0;
   virtual void MBtnUp    (const EVec2i &p, OglForCLI *ogl) = 0;
@@ -105,6 +122,11 @@ protected:
 
   // 描画に使うボリュームと伝達関数の画像をすべて bind する
   static void BindAllVolumes();
+
+  // MainFormの関数を呼ぶためのラッパー関数
+  static void SetProgressValue(float value_0to1) { m_progress_func(value_0to1); }
+  static void SetCursorNESW()    { m_cursor_nesw_func(); }
+  static void SetCursorDefault() { m_cursor_default_func(); }
 
   // 断面のピック
   static CRSSEC_ID PickCrssec(const EVec3f& ray_pos, const EVec3f& ray_dir, EVec3f& pos);

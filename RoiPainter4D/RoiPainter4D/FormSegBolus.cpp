@@ -5,6 +5,7 @@
 
 #pragma unmanaged
 #include "./Mode/ModeSegBolus.h"
+#include "OglForCLI.h"
 #include <string>
 #include <vector>
 #pragma managed
@@ -220,7 +221,10 @@ System::Void FormSegBolus::m_btn_createnewcylinder_Clicked(
     System::Object^  sender,
     System::EventArgs^  e)
 {
-  ModeSegBolus::GetInst()->AddNewCylinder();
+  const OglForCLI* ogl = FormMain_GetOgl();
+  ModeSegBolus::GetInst()->AddNewCylinder(ogl->GetCamPos(), 
+                                          ogl->GetCamCenter(), 
+                                          ogl->GetCamUp());
   FormMain_RedrawMainPanel();
 }
 

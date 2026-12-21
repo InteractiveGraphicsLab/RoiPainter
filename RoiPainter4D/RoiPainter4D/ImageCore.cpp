@@ -243,9 +243,9 @@ void ImageCore::ActiveMask_Delete() {
   for (int fi = 0; fi < num_frames; ++fi)
   {
     RelabelMask(m_reso, old2new_id.data(), m_mask4d[fi]);
-    ReportProgress(fi/(float)num_frames);
+    SetProgressValue(fi/(float)num_frames);
   }
-  ReportProgress(0);
+  SetProgressValue(0);
 
   m_mask_data.erase(m_mask_data.begin() + m_active_maskid);
   m_active_maskid = 0;
@@ -283,9 +283,9 @@ void ImageCore::ActiveMask_Merge(const int &trgtMaskID) {
   for (int fi = 0; fi < num_frames; ++fi)
   {
     RelabelMask(m_reso, old2new_id.data(), m_mask4d[fi]);
-    ReportProgress(fi/(float)num_frames);
+    SetProgressValue(fi/(float)num_frames);
   }
-  ReportProgress(0);
+  SetProgressValue(0);
 
   m_mask_data.erase(m_mask_data.begin() + trgtMaskID);
   m_active_maskid = 0;
@@ -403,9 +403,9 @@ void ImageCore::ActiveMask_ErodeAll()
   const int num_frames = GetNumFrames();
   for (int i = 0; i < num_frames; ++i){
     ErodeTargetMask( m_reso, m_active_maskid, GetLockedMaskIdTable().data(), m_mask4d[i]);
-    ReportProgress(i/(float)num_frames);
+    SetProgressValue(i/(float)num_frames);
   }
-  ReportProgress(0);
+  SetProgressValue(0);
 }
 
 
@@ -417,9 +417,9 @@ void ImageCore::ActiveMask_DilateAll()
   const int num_frames = GetNumFrames();
   for (int i = 0; i < num_frames; ++i){
     DilateTargetMask( m_reso, m_active_maskid, GetLockedMaskIdTable().data(), m_mask4d[i] );
-    ReportProgress(i/(float)num_frames);
+    SetProgressValue(i/(float)num_frames);
   }
-  ReportProgress(0);
+  SetProgressValue(0);
 }
 
 
@@ -431,9 +431,9 @@ void ImageCore::ActiveMask_FillHoleAll()
   const int num_frames = GetNumFrames();
   for (int fI = 0; fI < num_frames; ++fI){
     FillHoleTargetMask( m_reso, m_active_maskid, GetLockedMaskIdTable().data(), m_mask4d[fI]);
-    ReportProgress(fI/(float)num_frames);
+    SetProgressValue(fI/(float)num_frames);
   }
-  ReportProgress(0);
+  SetProgressValue(0);
 }
 
 
@@ -1004,9 +1004,9 @@ void ImageCore::SetForegroundAsNewMask()
     for (int i = 0; i < num_voxel; ++i)
       if (flg3d[i] == 255)  mask3d[i] = newid ;
 
-    ReportProgress(fi/(float)num_frame);
+    SetProgressValue(fi/(float)num_frame);
   }
-  ReportProgress(0);
+  SetProgressValue(0);
 
   //store new region (色は MASK_COLORS を順に使う)
   static int color_idx = 0;
@@ -1086,9 +1086,9 @@ void ImageCore::Flg4d_FillHoleAll()
       if (flg3d[i] == 1)
         flg3d[i] = (flgs[i] == 255) ? 255 : 1;
 
-    ReportProgress(fi / float(num_frames));
+    SetProgressValue(fi / float(num_frames));
   }
-  ReportProgress(0);
+  SetProgressValue(0);
 
   delete[] flgs;
 

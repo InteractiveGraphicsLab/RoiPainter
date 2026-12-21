@@ -7,7 +7,6 @@
 
 #pragma managed
 #include "formutil.h"
-#include "FormMain.h"
 #include "FormVisParam.h"
 #include "FormSegSwallowOrgans.h"
 #include "FormSegSwallowOrganTimeline.h"
@@ -151,12 +150,12 @@ void ModeSegSwallowOrgans::FillInMesh()
                  (v_bin[i] == 1) ? 255 : 1;
     }
 
-    FormMain_SetProgressValue(f / (float)num_frames);
+    SetProgressValue(f / (float)num_frames);
     std::cout << "fillInMesh " << f << "/" << num_frames << "\n";
   }
   delete[] v_bin;
 
-  FormMain_SetProgressValue(0);
+  SetProgressValue(0);
   UpdateImageCoreVisVolumes();
 }
 
@@ -361,7 +360,7 @@ void ModeSegSwallowOrgans::LBtnUp(const EVec2i& p, OglForCLI* ogl)
 
   m_bL = false;
   ogl->BtnUp();
-  FormMain_setCursorDefault();
+  SetCursorDefault();
 }
 
 
@@ -419,12 +418,12 @@ void ModeSegSwallowOrgans::MouseMove(const EVec2i& p, OglForCLI* ogl)
 
   if (!m_bL && !m_bR && !m_bM)
   {
-    FormMain_setCursorDefault();
+    SetCursorDefault();
     if (IsShiftKeyOn() && m_meshseq.IsInitialized() && m_meshseq.GetNumSelectedVtx() > 0)
     {
       const EVec3f c  = m_meshseq.GetSelectedVtxCentroid(frame_idx);
       auto tmp_draghandle_id = PickHandle(c, m_handle_len, m_handle_wid, ray_pos, ray_dir, mode_trs);
-      if (tmp_draghandle_id != OHDL_NON) FormMain_setCursorNESW();
+      if (tmp_draghandle_id != OHDL_NON) SetCursorNESW();
     }
     return;
   }

@@ -18,6 +18,12 @@ using namespace RoiPainter4D;
 
 
 
+void (*ModeInterface::m_progress_func)(float value_0to1) = nullptr;
+void (*ModeInterface::m_cursor_nesw_func)()    = nullptr;
+void (*ModeInterface::m_cursor_default_func)() = nullptr;
+
+
+
 ///////////////////////////////////////////////////////////////////////////////
 //Draw Cross Sections//////////////////////////////////////////////////////////
 static void DrawCrossSections(GlslShader &shader, bool do_hilight)
