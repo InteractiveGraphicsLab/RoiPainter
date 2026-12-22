@@ -95,6 +95,9 @@ protected:
 
   // ホイール：断面をピックできたら動かして true、できなければカメラをズームして false を返す
   static bool WheelingCrssecOrZoom(const EVec2i& p, short z_delta, OglForCLI* ogl);
+
+  // 制御点の半径（今はピッチの2倍。ゆくゆくは FormVisParam で倍率を変えられるようにする）
+  static float GetCpRadius();
 };
 
 

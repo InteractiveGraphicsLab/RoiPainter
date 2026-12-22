@@ -136,26 +136,12 @@ protected:
   // ホイール：断面をピックできたら動かして true、できなければカメラをズームして false を返す
   static bool WheelingCrssecOrZoom(const EVec2i& p, short z_delta, OglForCLI* ogl);
 
+  // 制御点の半径（今はピッチの2倍。ゆくゆくは FormVisParam で倍率を変えられるようにする）
+  static float GetCpRadius();
+
   // マウスのドラッグ量 (dx, dy) から、カメラから見た物体の回転と平行移動を計算する
   static EMat3f CalcObjectRotationMatrixByMouseDrag(OglForCLI* ogl, int cursor_dx, int cursor_dy, float coef = 0.007f);
   static EVec3f CalcObjectTransVectorByMouseDrag   (OglForCLI* ogl, int cursor_dx, int cursor_dy, float coef = 0.1f);
-};
-
-
-
-class CtrlPt4D
-{
-public:
-  EVec3f pos;
-  int    frameI;
-
-  CtrlPt4D() {
-  }
-
-  CtrlPt4D(const int _frameI, const EVec3f &_pos) {
-    frameI = _frameI;
-    pos    = _pos;
-  }
 };
 
 

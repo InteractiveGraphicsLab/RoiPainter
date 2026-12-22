@@ -222,3 +222,11 @@ bool ModeInterface::WheelingCrssecOrZoom(const EVec2i& p, short z_delta, OglForC
     ogl->ZoomCamera(z_delta * 0.1f);
   return id != CRSSEC_NON;
 }
+
+
+
+// 制御点の半径（今はピッチの2倍。ゆくゆくは FormVisParam で倍率を変えられるようにする）
+float ModeInterface::GetCpRadius()
+{
+  return ImageCore::GetPitch()[0] * 2.0f;
+}

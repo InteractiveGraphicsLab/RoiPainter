@@ -106,7 +106,7 @@ System::Void FormSegRGrow::btn_ok_Click(System::Object^  sender, System::EventAr
 
 System::Void FormSegRGrow::btn_cancel_Click(System::Object^  sender, System::EventArgs^  e)
 {
-  ModeSegRGrow::GetInst()->cancelSegmentation();
+  ModeSegRGrow::GetInst()->CancelSegmentation();
   FormMain_RedrawMainPanel();
 }
 

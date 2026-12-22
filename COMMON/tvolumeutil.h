@@ -185,6 +185,56 @@ void GenVolFlgFromMask(
 // old2new_id は 256 個
 void RelabelMask( const EVec3i& reso, const byte* old2new_id, byte* vol_mask);
 
+// 閾値処理（img が [min_v, max_v] の中なら 255、外なら 1 にする）
+// voxel value (input/output)
+//   0 : never change
+//   1 : background
+// 255 : foreground
+void Thresholding3D(
+    const EVec3i& reso,
+    const short* img,
+    const short min_v,
+    const short max_v,
+    byte* vol_flg);
+
+// 6 近傍の領域拡張（seeds から、img が [min_v, max_v] に入るボクセルへ広げる）
+// voxel value (input/output)
+//   0 : never change
+//   1 : background（入力では 0 以外をすべて 1 に戻してから始める）
+// 255 : foreground
+// seeds         : シードのボクセル（xyzI）。条件に合わないシードは無視する
+// max_iteration : キューから取り出す回数の上限（上限なしなら INT_MAX）
+void RegionGrow3D_6(
+    const EVec3i& reso,
+    const short* img,
+    const short min_v,
+    const short max_v,
+    const std::vector<EVec4i>& seeds,
+    const int max_iteration,
+    byte* vol_flg);
+
+// 26 近傍の領域拡張（引数と vol_flg の意味は RegionGrow3D_6 と同じ）
+void RegionGrow3D_26(
+    const EVec3i& reso,
+    const short* img,
+    const short min_v,
+    const short max_v,
+    const std::vector<EVec4i>& seeds,
+    const int max_iteration,
+    byte* vol_flg);
+
+// 4D の領域拡張（空間の 6 近傍と、前後のフレームの同じボクセルへ広げる）
+// flg4d の各フレームの値の意味は RegionGrow3D_6 の vol_flg と同じ
+// img4d, flg4d : フレームごとのボリューム（フレーム数は flg4d.size()）
+// seeds        : シードのボクセル（x, y, z, フレーム番号）。条件に合わないシードは無視する
+void RegionGrow4D(
+    const EVec3i& reso,
+    const std::vector<short*>& img4d,
+    const short min_v,
+    const short max_v,
+    const std::vector<EVec4i>& seeds,
+    const std::vector<byte*>& flg4d);
+
 // voxel value (input/output)
 //   0 : background
 // 255 : foreground

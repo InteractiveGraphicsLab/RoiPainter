@@ -3,6 +3,7 @@
 #pragma unmanaged
 
 #include "ModeInterface.h"
+#include <vector>
 
 
 
@@ -11,6 +12,7 @@
 // shift + L click : place control point
 // shift + L drag  : move  control point
 // shift + R click : remove control point
+// ctrl  + L drag  : draw stroke to cut crssec
 //
 // (*) vol_flg[i]
 // 0   : not the target
@@ -21,12 +23,11 @@
 class ModeSegRGrow : public ModeInterface
 {
   //control points
-  float m_cp_radius;
-  int   m_drag_cpid; //-1 when false
-  std::vector<CtrlPt4D> m_cps;
+  EVec2i m_drag_cpid; // (frame_idx, cp_idx), (-1, -1) when not dragging
+  std::vector<std::vector<EVec3f>> m_cps; // [frame_idx][cp_idx]
 
   //cut stroke
-  bool m_b_draw_cutstroke;
+  bool m_b_draw_stroke;
   std::vector<EVec3f> m_stroke;
 
   //others
@@ -34,9 +35,11 @@ class ModeSegRGrow : public ModeInterface
 
   ModeSegRGrow();
 public:
-  ~ModeSegRGrow();
-
-  static ModeSegRGrow* GetInst() { static ModeSegRGrow p; return &p; }
+  static ModeSegRGrow* GetInst()
+  {
+    static ModeSegRGrow p;
+    return &p;
+  }
 
   // overload functions ---------------------------------------------
   void LBtnUp    (const EVec2i &p, OglForCLI *ogl);
@@ -50,28 +53,25 @@ public:
   void MBtnDclk  (const EVec2i &p, OglForCLI *ogl) {}
   void MouseMove (const EVec2i &p, OglForCLI *ogl);
   void MouseWheel(const EVec2i &p, short z_delta, OglForCLI *ogl);
+
   void KeyDown(int nChar) {}
-  void KeyUp (int nChar) {}
+  void KeyUp  (int nChar) {}
+
   bool CanEndMode();
-  void StartMode();
+  void StartMode ();
   void DrawScene(const EVec3f &cam_pos, const EVec3f &cam_center);
-  //-----------------------------------------------------------------
 
-  void RunThresholding_AllFrame(const short minv, const short maxv);
-  void RunThresholding_OneFrame(const short minv, const short maxv, const int frame_idx);
-
-  void RunRegionGrow4D (const short minv, const short maxv);
-  void RunRegionGrow3D_OneFrame(const short minv, const short maxv, const int frame_idx);
+  void RunThresholding_AllFrame(const short min_v, const short max_v);
+  void RunThresholding_OneFrame(const short min_v, const short max_v, const int frame_idx);
+  void RunRegionGrow4D         (const short min_v, const short max_v);
+  void RunRegionGrow3D_OneFrame(const short min_v, const short max_v, const int frame_idx);
 
   void RunDilation3D_AllFrame();
   void RunErosion3D_AllFrame();
   void RunFillHole3D_AllFrame();
 
   void FinishSegmentation();
-  void cancelSegmentation();
-
-private:
-  int PickControlPoints(const EVec3f &ray_pos, const EVec3f &ray_dir);
+  void CancelSegmentation();
 };
 
 

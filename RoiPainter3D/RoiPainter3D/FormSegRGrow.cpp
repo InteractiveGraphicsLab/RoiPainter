@@ -121,17 +121,14 @@ System::Void FormSegRGrow::btn_thresholding_Click(System::Object^  sender, Syste
   ModeSegRGrow::GetInst()->RunThresholding( (short)trackbar_min->Value, (short)trackbar_max->Value);
   FormMain_RedrawMainPanel();
 }
-
-
-
 System::Void FormSegRGrow::btn_rgrow6_Click(System::Object^  sender, System::EventArgs^    e)
 {
-  ModeSegRGrow::GetInst()->RunRegionGrow6((short)trackbar_min->Value, (short)trackbar_max->Value);
+  ModeSegRGrow::GetInst()->RunRegionGrow((short)trackbar_min->Value, (short)trackbar_max->Value, true);
   FormMain_RedrawMainPanel();
 }
 System::Void FormSegRGrow::btn_rgrow26_Click(System::Object^  sender, System::EventArgs^   e)
 {
-  ModeSegRGrow::GetInst()->RunRegionGrow26((short)trackbar_min->Value, (short)trackbar_max->Value);
+  ModeSegRGrow::GetInst()->RunRegionGrow((short)trackbar_min->Value, (short)trackbar_max->Value, false);
   FormMain_RedrawMainPanel();
 }
 System::Void FormSegRGrow::btn_erode_Click(System::Object^  sender, System::EventArgs^     e) {
@@ -148,6 +145,14 @@ System::Void FormSegRGrow::btn_fillhole_Click(System::Object^  sender, System::E
 }
 System::Void FormSegRGrow::btn_finish_Click(System::Object^  sender, System::EventArgs^    e) {
   ModeSegRGrow::GetInst()->FinishSegmentation();
+  FormMain_RedrawMainPanel();
+}
+
+
+
+System::Void FormSegRGrow::btn_cancel_Click(System::Object^  sender, System::EventArgs^  e)
+{
+  ModeSegRGrow::GetInst()->CancelSegmentation();
   FormMain_RedrawMainPanel();
 }
 

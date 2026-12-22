@@ -3,57 +3,40 @@
 #include "ImageCore.h"
 #include "ModeCore.h"
 #include "CrssecCore.h"
-#include "tqueue.h"
+#include "tvolumeutil.h"
+#include "tmesh.h"
 #include "tcolor.h"
 
 #pragma managed
 #include "FormVisParam.h"
 #include "FormSegRGrow.h"
 #include "formutil.h"
-
 #pragma unmanaged
 
 using namespace RoiPainter3D;
 
 
 
-//-----------------------------------------------------------------------------
-// usage of "vol_flg"
-//  0 : non target voxels (never change )
-//  1 : target & back ground voxels
-// 255: target & fore ground voxels
-//-----------------------------------------------------------------------------
 ModeSegRGrow::ModeSegRGrow()
 {
-  m_bL = m_bR = m_bM = false;
-  m_drag_cp_id   = -1;
-  m_cp_radius      = 0.1f;
-  m_b_roi_update = false;
-  m_b_drawstroke = false;
-}
-
-
-
-ModeSegRGrow::~ModeSegRGrow(){}
-
-bool ModeSegRGrow::CanEndMode()
-{
-  if( !m_b_roi_update) return true;
-  const char* msg = "Current Result is not stored. \nDo you want to leave?";
-  return ShowMsgDlg_YesNo(msg, "caution");
+  std::cout << "ModeSegRGrow\n";
 }
 
 
 
 void ModeSegRGrow::StartMode()
 {
+  //initialize field
+  m_bL = m_bR = m_bM = false;
+  m_b_draw_stroke = m_b_modified = false;
+  m_drag_cpid = -1;
+
   ImageCore::InitializeVolFlgByLockedMask();
 
   m_cps.clear();
-  m_cp_radius = ImageCore::GetPitch()[0] * 3;
 
   EVec2i vol_minmax = ImageCore::GetVolMinMax();
-  FormSegRGrow_InitAllItems(vol_minmax[0],vol_minmax[1]);
+  FormSegRGrow_InitAllItems(vol_minmax[0], vol_minmax[1]);
   FormSegRGrow_Show();
 
   //Unlock pitch box (ピッチ変更にしておく）
@@ -62,45 +45,57 @@ void ModeSegRGrow::StartMode()
 
 
 
-//////////////////////////////////////////////////////////
-// Mouse Listener (Camera manipuration & CP manipuration)
+bool ModeSegRGrow::CanEndMode()
+{
+  if (!m_b_modified) return true;
+  const char* msg = "Current Result is not stored. \nDo you want to leave?";
+  return ShowMsgDlg_YesNo(msg, "caution");
+}
+
+
+
+///////////////////////////////////////////////////////////////////////////////
+//Mouse Listeners//////////////////////////////////////////////////////////////
+
 void ModeSegRGrow::LBtnDown(const EVec2i &p, OglForCLI *ogl)
 {
   m_bL = true;
 
   if (IsCtrlKeyOn())
   {
-    //start cut stroke drawing
     m_stroke.clear();
-    m_b_drawstroke = true;
-    return;
+    m_b_draw_stroke = true;
   }
-
-  EVec3f ray_pos, ray_dir;
-  ogl->GetCursorRay(p, ray_pos, ray_dir);
-
-  if(PickControlPoints(ray_pos, ray_dir, m_cps, m_cp_radius, m_drag_cp_id))
+  else if (IsShiftKeyOn())
   {
-    //start dragging control point
-    return;
-  }
+    EVec3f ray_pos, ray_dir, pos;
+    ogl->GetCursorRay(p, ray_pos, ray_dir);
 
-  ogl->BtnDown_Trans(p);
+    const bool tf = PickControlPoints(ray_pos, ray_dir, m_cps, GetCpRadius(), m_drag_cpid);
+    if (!tf && PickCrssec(ray_pos, ray_dir, pos) != CRSSEC_NON)
+    {
+      m_cps.push_back(pos);
+      m_drag_cpid = (int)m_cps.size() - 1;
+    }
+  }
+  else
+  {
+    ogl->BtnDown_Trans(p);
+  }
 }
 
 
 
 void ModeSegRGrow::LBtnUp(const EVec2i &p, OglForCLI *ogl)
 {
-  if ( m_b_drawstroke )
+  if (m_b_draw_stroke)
   {
-    EVec3f cube = ImageCore::GetCuboid();
-    EVec3f cpos = ogl->GetCamPos();
-    CrssecCore::GenerateCurvedCrssec(cube, cpos, m_stroke);
+    EVec3f cuboid = ImageCore::GetCuboid();
+    CrssecCore::GenerateCurvedCrssec(cuboid, ogl->GetCamPos(), m_stroke);
   }
 
-  m_bL = m_b_drawstroke = false;
-  m_drag_cp_id = -1;
+  m_bL = m_b_draw_stroke = false;
+  m_drag_cpid = -1;
   ogl->BtnUp();
 }
 
@@ -108,8 +103,25 @@ void ModeSegRGrow::LBtnUp(const EVec2i &p, OglForCLI *ogl)
 
 void ModeSegRGrow::RBtnDown(const EVec2i &p, OglForCLI *ogl)
 {
-  ogl->BtnDown_Rot(p);
   m_bR = true;
+
+  if (IsShiftKeyOn())
+  {
+    if (m_bL) return; //左ドラッグ中は削除しない（制御点の番号がずれるため）
+
+    EVec3f ray_pos, ray_dir;
+    ogl->GetCursorRay(p, ray_pos, ray_dir);
+
+    int cpid;
+    if (PickControlPoints(ray_pos, ray_dir, m_cps, GetCpRadius(), cpid))
+    {
+      m_cps.erase(m_cps.begin() + cpid);
+    }
+  }
+  else
+  {
+    ogl->BtnDown_Rot(p);
+  }
 }
 
 
@@ -138,45 +150,21 @@ void ModeSegRGrow::MBtnUp(const EVec2i &p, OglForCLI *ogl)
 
 
 
-void ModeSegRGrow::LBtnDclk(const EVec2i &p, OglForCLI *ogl)
-{
-  EVec3f ray_pos, ray_dir;
-  ogl->GetCursorRay( p, ray_pos, ray_dir );
-
-  int cpid;
-  if (PickControlPoints(ray_pos, ray_dir, m_cps, m_cp_radius, cpid))
-  {
-    m_cps.erase( m_cps.begin() + cpid );
-    return;
-  }
-
-  EVec3f pos;
-  if (PickCrssec(ray_pos, ray_dir, pos) != CRSSEC_NON)
-  {
-    m_cps.push_back( pos );
-    return;
-  }
-
-  //なんとなくearly returnで書いてみたけど、可読性はどうなんだろうね。。
-}
-
-
-
 void ModeSegRGrow::MouseMove(const EVec2i &p, OglForCLI *ogl)
 {
-  if ( !m_bL && !m_bR && !m_bM ) return;
+  if (!m_bL && !m_bR && !m_bM) return;
 
   EVec3f ray_pos, ray_dir, pos;
   ogl->GetCursorRay(p, ray_pos, ray_dir);
 
-  if ( m_b_drawstroke )
+  if (m_b_draw_stroke)
   {
     m_stroke.push_back(ray_pos + 0.1f * ray_dir);
   }
-  else if ( m_drag_cp_id != -1)
+  else if (m_drag_cpid != -1)
   {
     CRSSEC_ID id = PickCrssec(ray_pos, ray_dir, pos);
-    if (id != CRSSEC_NON) m_cps[m_drag_cp_id] = pos;
+    if (id != CRSSEC_NON) m_cps[m_drag_cpid] = pos;
   }
   else
   {
@@ -193,11 +181,9 @@ void ModeSegRGrow::MouseWheel(const EVec2i &p, short z_delta, OglForCLI *ogl)
 
 
 
-void ModeSegRGrow::DrawScene(
-  const EVec3f &cam_pos,
-  const EVec3f &cam_center)
+void ModeSegRGrow::DrawScene(const EVec3f &cam_pos, const EVec3f &cam_center)
 {
-  if (m_b_drawstroke) DrawPolyLine(EVec3f(1, 1, 0), 3, m_stroke);
+  if (m_b_draw_stroke) DrawPolyLine(EVec3f(1, 1, 0), 3, m_stroke);
 
   BindAllVolumes();
   DrawCrssecSeg(!IsSpaceKeyOn());
@@ -209,166 +195,50 @@ void ModeSegRGrow::DrawScene(
 
   //draw control points
   glEnable(GL_LIGHTING);
-  TMesh::DrawSpheres(m_cps, m_cp_radius, C_RED, C_RED, C_WHITE, C_SHIN64);
+  TMesh::DrawSpheres(m_cps, GetCpRadius(), C_RED, C_RED, C_WHITE, C_SHIN64);
   glDisable(GL_LIGHTING);
 }
 
 
 
+///////////////////////////////////////////////////////////////////////////////
+//Segmentation/////////////////////////////////////////////////////////////////
+
 void ModeSegRGrow::RunThresholding(short min_v, short max_v)
 {
-  const int    n   = ImageCore::GetNumVoxels();
-  const short *vol = ImageCore::m_vol_orig;
-  byte *vol_flg    = ImageCore::m_vol_flag.GetVolumePtr();
-
-#pragma omp parallel for
-  for (int i = 0; i < n; ++i) if ( vol_flg[i] != 0 )
-  {
-    vol_flg[i] = (min_v <= vol[i] && vol[i] <= max_v) ? 255 : 1;
-  }
-
+  const EVec3i reso     = ImageCore::GetResolution();
+  const short* vol_orig = ImageCore::m_vol_orig;
+  byte* vol_flg         = ImageCore::m_vol_flag.GetVolumePtr();
+  Thresholding3D(reso, vol_orig, min_v, max_v, vol_flg);
   ImageCore::m_vol_flag.SetUpdated();
-  m_b_roi_update = true;
+  m_b_modified = true;
 }
 
 
 
-void ModeSegRGrow::RunRegionGrow6(short minv, short maxv)
+void ModeSegRGrow::RunRegionGrow(short min_v, short max_v, bool b_neighbor6)
 {
-  std::cout << "runRegionGrow6...";
-  //volFlg : 0:never change, 1:back, 255:fore
+  std::vector<EVec4i> seeds;
+  for (const auto& cp : m_cps) seeds.push_back(ImageCore::GetVoxelIdx4i(cp));
 
-  int W, H, D, WH, WHD;
-  std::tie(W, H, D, WH, WHD) = ImageCore::GetResolution5();
-
-  const short  *vol   = ImageCore::m_vol_orig;
-  byte         *vflg  = ImageCore::m_vol_flag.GetVolumePtr();
-
-  for (int i = 0; i < WHD; ++i) vflg[i] = ( vflg[i] == 0) ? 0 : 1;
-
-  const int maxnum_iteration =
+  const int max_iteration =
     FormSegRGrow_DoLimitIteration() ? FormSegRGrow_GetMaxIteration() : INT_MAX;
 
-  //CP --> pixel id
-  TQueue<EVec4i> Q;
-  for ( const auto cp : m_cps)
+  const EVec3i reso     = ImageCore::GetResolution();
+  const short* vol_orig = ImageCore::m_vol_orig;
+  byte* vol_flg         = ImageCore::m_vol_flag.GetVolumePtr();
+
+  if (b_neighbor6)
   {
-    EVec4i p = ImageCore::GetVoxelIdx4i(cp);
-    const int vi = p[3];
-    if ( vflg[vi] != 0 && minv <= vol[vi] && vol[vi] <= maxv)
-    {
-      Q.push_back( p );
-      vflg[vi] = 255;
-    }
+    RegionGrow3D_6(reso, vol_orig, min_v, max_v, seeds, max_iteration, vol_flg);
   }
-
-  int num_iter = 0;
-  while (!Q.empty())
+  else
   {
-    const int x = Q.front()[0];
-    const int y = Q.front()[1];
-    const int z = Q.front()[2];
-    const int I = Q.front()[3];
-    Q.pop_front();
-
-    //grow to 6  neighbors
-    int K;
-    K = I- 1; if ( x> 0  && vflg[K]==1 && minv<=vol[K] && vol[K]<=maxv) { vflg[K]=255; Q.push_back(EVec4i(x-1, y , z , K)); }
-    K = I- W; if ( y> 0  && vflg[K]==1 && minv<=vol[K] && vol[K]<=maxv) { vflg[K]=255; Q.push_back(EVec4i( x ,y-1, z , K)); }
-    K = I-WH; if ( z> 0  && vflg[K]==1 && minv<=vol[K] && vol[K]<=maxv) { vflg[K]=255; Q.push_back(EVec4i( x , y ,z-1, K)); }
-    K = I+ 1; if ( x<W-1 && vflg[K]==1 && minv<=vol[K] && vol[K]<=maxv) { vflg[K]=255; Q.push_back(EVec4i(x+1, y , z , K)); }
-    K = I+ W; if ( y<H-1 && vflg[K]==1 && minv<=vol[K] && vol[K]<=maxv) { vflg[K]=255; Q.push_back(EVec4i( x ,y+1, z , K)); }
-    K = I+WH; if ( z<D-1 && vflg[K]==1 && minv<=vol[K] && vol[K]<=maxv) { vflg[K]=255; Q.push_back(EVec4i( x , y ,z+1, K)); }
-
-    ++num_iter;
-    if( num_iter >= maxnum_iteration ) break;
+    RegionGrow3D_26(reso, vol_orig, min_v, max_v, seeds, max_iteration, vol_flg);
   }
 
   ImageCore::m_vol_flag.SetUpdated();
-  m_b_roi_update = true;
-
-  std::cout << "runRegionGrow6...DONE\n\n";
-}
-
-
-
-void ModeSegRGrow::RunRegionGrow26(short minV, short maxV)
-{
-  std::cout << "runRegionGrow26...";
-  //volFlg : 0:never change, 1:back, 255:fore
-
-  int W, H, D, WH, WHD;
-  std::tie(W,H,D,WH,WHD) = ImageCore::GetResolution5();
-
-  const short  *vol  = ImageCore::m_vol_orig;
-  byte         *vflg = ImageCore::m_vol_flag.GetVolumePtr();
-
-  for (int i = 0; i < WHD; ++i) vflg[i] = ( vflg[i] == 0) ? 0 : 1;
-
-  const int maxnum_iteration =
-    FormSegRGrow_DoLimitIteration() ? FormSegRGrow_GetMaxIteration() : INT_MAX;
-
-  TQueue<EVec4i> Q;
-  for ( const auto cp : m_cps)
-  {
-    EVec4i p = ImageCore::GetVoxelIdx4i(cp);
-    const int I = p[3];
-
-    if ( vflg[I] != 0 && minV <= vol[I] && vol[I] <= maxV)
-    {
-      Q.push_back( p );
-      vflg[I] = 255;
-    }
-  }
-
-  int num_iter = 0;
-  while (!Q.empty())
-  {
-    const int x = Q.front()[0];
-    const int y = Q.front()[1];
-    const int z = Q.front()[2];
-    const int I = Q.front()[3];
-    Q.pop_front();
-
-    //grow to 26  neighbors
-    int K;
-    K = I-1-W-WH; if (x> 0 &&y> 0 &&z> 0 && vflg[K] == 1 && minV<=vol[K] && vol[K]<=maxV) { vflg[K] = 255; Q.push_back(EVec4i(x-1, y-1, z-1, K)); }
-    K = I  -W-WH; if (       y> 0 &&z> 0 && vflg[K] == 1 && minV<=vol[K] && vol[K]<=maxV) { vflg[K] = 255; Q.push_back(EVec4i(x  , y-1, z-1, K)); }
-    K = I+1-W-WH; if (x<W-1&&y> 0 &&z> 0 && vflg[K] == 1 && minV<=vol[K] && vol[K]<=maxV) { vflg[K] = 255; Q.push_back(EVec4i(x+1, y-1, z-1, K)); }
-    K = I-1  -WH; if (x> 0        &&z> 0 && vflg[K] == 1 && minV<=vol[K] && vol[K]<=maxV) { vflg[K] = 255; Q.push_back(EVec4i(x-1, y  , z-1, K)); }
-    K = I    -WH; if (              z> 0 && vflg[K] == 1 && minV<=vol[K] && vol[K]<=maxV) { vflg[K] = 255; Q.push_back(EVec4i(x  , y  , z-1, K)); }
-    K = I+1  -WH; if (x<W-1       &&z> 0 && vflg[K] == 1 && minV<=vol[K] && vol[K]<=maxV) { vflg[K] = 255; Q.push_back(EVec4i(x+1, y  , z-1, K)); }
-    K = I-1+W-WH; if (x> 0 &&y<H-1&&z> 0 && vflg[K] == 1 && minV<=vol[K] && vol[K]<=maxV) { vflg[K] = 255; Q.push_back(EVec4i(x-1, y+1, z-1, K)); }
-    K = I  +W-WH; if (       y<H-1&&z> 0 && vflg[K] == 1 && minV<=vol[K] && vol[K]<=maxV) { vflg[K] = 255; Q.push_back(EVec4i(x  , y+1, z-1, K)); }
-    K = I+1+W-WH; if (x<W-1&&y<H-1&&z> 0 && vflg[K] == 1 && minV<=vol[K] && vol[K]<=maxV) { vflg[K] = 255; Q.push_back(EVec4i(x+1, y+1, z-1, K)); }
-
-    K = I-1-W   ; if (x> 0 &&y> 0        && vflg[K] == 1 && minV<=vol[K] && vol[K]<=maxV) { vflg[K] = 255; Q.push_back(EVec4i(x-1, y-1, z  , K)); }
-    K = I  -W   ; if (       y> 0        && vflg[K] == 1 && minV<=vol[K] && vol[K]<=maxV) { vflg[K] = 255; Q.push_back(EVec4i(x  , y-1, z  , K)); }
-    K = I+1-W   ; if (x<W-1&&y> 0        && vflg[K] == 1 && minV<=vol[K] && vol[K]<=maxV) { vflg[K] = 255; Q.push_back(EVec4i(x+1, y-1, z  , K)); }
-    K = I-1     ; if (x> 0               && vflg[K] == 1 && minV<=vol[K] && vol[K]<=maxV) { vflg[K] = 255; Q.push_back(EVec4i(x-1, y  , z  , K)); }
-    //K = I       ; if (                   && vflg[K] == 1 && minV<=vol[K] && vol[K]<=maxV) { vflg[K] = 255; Q.push_back(EVec4i(x  , y  , z  , K)); }
-    K = I+1     ; if (x<W-1              && vflg[K] == 1 && minV<=vol[K] && vol[K]<=maxV) { vflg[K] = 255; Q.push_back(EVec4i(x+1, y  , z  , K)); }
-    K = I-1+W   ; if (x> 0 &&y<H-1       && vflg[K] == 1 && minV<=vol[K] && vol[K]<=maxV) { vflg[K] = 255; Q.push_back(EVec4i(x-1, y+1, z  , K)); }
-    K = I  +W   ; if (       y<H-1       && vflg[K] == 1 && minV<=vol[K] && vol[K]<=maxV) { vflg[K] = 255; Q.push_back(EVec4i(x  , y+1, z  , K)); }
-    K = I+1+W   ; if (x<W-1&&y<H-1       && vflg[K] == 1 && minV<=vol[K] && vol[K]<=maxV) { vflg[K] = 255; Q.push_back(EVec4i(x+1, y+1, z  , K)); }
-
-    K = I-1-W+WH; if (x> 0 &&y> 0 &&z<D-1&& vflg[K] == 1 && minV<=vol[K] && vol[K]<=maxV) { vflg[K] = 255; Q.push_back(EVec4i(x-1, y-1, z+1, K)); }
-    K = I  -W+WH; if (       y> 0 &&z<D-1&& vflg[K] == 1 && minV<=vol[K] && vol[K]<=maxV) { vflg[K] = 255; Q.push_back(EVec4i(x  , y-1, z+1, K)); }
-    K = I+1-W+WH; if (x<W-1&&y> 0 &&z<D-1&& vflg[K] == 1 && minV<=vol[K] && vol[K]<=maxV) { vflg[K] = 255; Q.push_back(EVec4i(x+1, y-1, z+1, K)); }
-    K = I-1  +WH; if (x> 0        &&z<D-1&& vflg[K] == 1 && minV<=vol[K] && vol[K]<=maxV) { vflg[K] = 255; Q.push_back(EVec4i(x-1, y  , z+1, K)); }
-    K = I    +WH; if (              z<D-1&& vflg[K] == 1 && minV<=vol[K] && vol[K]<=maxV) { vflg[K] = 255; Q.push_back(EVec4i(x  , y  , z+1, K)); }
-    K = I+1  +WH; if (x<W-1       &&z<D-1&& vflg[K] == 1 && minV<=vol[K] && vol[K]<=maxV) { vflg[K] = 255; Q.push_back(EVec4i(x+1, y  , z+1, K)); }
-    K = I-1+W+WH; if (x> 0 &&y<H-1&&z<D-1&& vflg[K] == 1 && minV<=vol[K] && vol[K]<=maxV) { vflg[K] = 255; Q.push_back(EVec4i(x-1, y+1, z+1, K)); }
-    K = I  +W+WH; if (       y<H-1&&z<D-1&& vflg[K] == 1 && minV<=vol[K] && vol[K]<=maxV) { vflg[K] = 255; Q.push_back(EVec4i(x  , y+1, z+1, K)); }
-    K = I+1+W+WH; if (x<W-1&&y<H-1&&z<D-1&& vflg[K] == 1 && minV<=vol[K] && vol[K]<=maxV) { vflg[K] = 255; Q.push_back(EVec4i(x+1, y+1, z+1, K)); }
-
-    ++num_iter;
-    if( num_iter >= maxnum_iteration ) break;
-  }
-
-  ImageCore::m_vol_flag.SetUpdated();
-  m_b_roi_update = true;
-  std::cout << "runRegionGrow26...DONE\n\n";
+  m_b_modified = true;
 }
 
 
@@ -376,7 +246,7 @@ void ModeSegRGrow::RunRegionGrow26(short minV, short maxV)
 void ModeSegRGrow::RunDilation()
 {
   ImageCore::m_vol_flag.Dilate();
-  m_b_roi_update = true;
+  m_b_modified = true;
 }
 
 
@@ -384,66 +254,62 @@ void ModeSegRGrow::RunDilation()
 void ModeSegRGrow::RunErosion()
 {
   ImageCore::m_vol_flag.Erode();
-  m_b_roi_update = true;
+  m_b_modified = true;
 }
 
 
 
 void ModeSegRGrow::RunFillHole()
 {
-  //compute fill hole
-  OglImage3D flg( ImageCore::m_vol_flag );
-  const int N = flg.GetW() * flg.GetH() * flg.GetD();
+  const EVec3i reso    = ImageCore::GetResolution();
+  const int num_voxels = reso[0] * reso[1] * reso[2];
+  byte* vol_flg        = ImageCore::m_vol_flag.GetVolumePtr();
+
+  // 前景を 255、それ以外を 0 にしたコピーで穴を埋める
+  std::vector<byte> fore(num_voxels);
 
 #pragma omp parallel for
-  for (int i = 0; i < N; ++i)
+  for (int i = 0; i < num_voxels; ++i)
   {
-    flg[i] = (flg[i] == 255) ? 255 : 0;
+    fore[i] = (vol_flg[i] == 255) ? 255 : 0;
   }
 
-  flg.FillHole();
+  FillHole3D(reso, fore.data());
 
-  // update flg volume (never change voxel with vflg[i]==0)
-  byte *flg3d = ImageCore::m_vol_flag.GetVolumePtr();
-
-  for (int i = 0; i < N; ++i) if (flg3d[i] == 1)
+  // 背景（1）のところだけ書き戻す（ロック（0）は変えない）
+  for (int i = 0; i < num_voxels; ++i) if (vol_flg[i] == 1)
   {
-    flg3d[i] = (flg[i] == 255) ? 255 : 1;
+    vol_flg[i] = (fore[i] == 255) ? 255 : 1;
   }
 
   ImageCore::m_vol_flag.SetUpdated();
-  m_b_roi_update = true;
+  m_b_modified = true;
 }
 
 
 
 void ModeSegRGrow::FinishSegmentation()
 {
-  const int num_voxels = ImageCore::GetNumVoxels();
-  const byte *flg3d    = ImageCore::m_vol_flag.GetVolumePtr();
-
-  bool b_forevoxel_exist = false;
-  for ( int i = 0; i < num_voxels; ++i)
-  {
-    if ( flg3d[i] == 255)
-    {
-      b_forevoxel_exist = true;
-      break;
-    }
-  }
-
-  if ( !b_forevoxel_exist )
+  if (!ImageCore::IsForeVoxelExistInVolFlg())
   {
     ShowMsgDlg_OK("No foreground voxel exist\n", "caution");
     return;
   }
 
   ImageCore::SetForegroundAsNewMask();
-  m_b_roi_update = false;
-  ModeCore::ModeSwitch( MODE_VIS_MASK );
+  m_b_modified = false;
+  ModeCore::ModeSwitch(MODE_VIS_MASK);
 }
 
 
 
-#pragma managed
+void ModeSegRGrow::CancelSegmentation()
+{
+  const char* msg = "現在の分割結果を破棄してよいですか\nDo you want to cancel current segmentation?";
+  if (!ShowMsgDlg_YesNo(msg, "cancel?")) return;
+
+  //CanEndMode で、もう一度確認のダイアログが出ないようにする
+  m_b_modified = false;
+  ModeCore::ModeSwitch(MODE_VIS_NORMAL);
+}
 
