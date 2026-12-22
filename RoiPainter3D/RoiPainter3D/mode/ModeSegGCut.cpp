@@ -69,7 +69,7 @@ bool ModeSegGCut::CanEndMode()
 {
   if ( m_cps_fore.size() == 0 && m_cps_back.size() == 0 ) return true;
 
-  if( ShowMsgDlg_YesNo("Current Result is not stored. \nDo you want to leave?", "caution") )
+  if( ShowMsgDlg_YesNo(MESSAGE_TRASH_LEAVE, "caution") )
   {
     return true;
   }

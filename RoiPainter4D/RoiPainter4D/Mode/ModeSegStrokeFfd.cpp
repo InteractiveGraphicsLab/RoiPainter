@@ -36,7 +36,7 @@ static bool b_in_FinishAndStore = false;
 bool ModeSegStrokeFfd::CanEndMode()
 {
   if( b_in_FinishAndStore) return true;
-  return ShowMsgDlg_YesNo(MESSAGE_TRUSH_LEAVE, "Leaving?");
+  return ShowMsgDlg_YesNo(MESSAGE_TRASH_LEAVE, "Leaving?");
 }
 
 

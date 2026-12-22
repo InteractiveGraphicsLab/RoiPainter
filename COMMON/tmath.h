@@ -528,6 +528,27 @@ inline bool PickControlPoints(
 
 
 
+// 点 (x, y) が、閉じたストローク（最後の点と最初の点をつないだ多角形）の内側にあるか
+// 点から見た各辺の角度を足し合わせて（回転数で）判定する。stroke は 3 点以上
+inline bool IsInClosedStroke(const double x, const double y, const std::vector<EVec2i>& stroke)
+{
+  EVec2d d1, d2;
+  d1 << stroke.back ()[0] - x, stroke.back ()[1] - y;
+  d2 << stroke.front()[0] - x, stroke.front()[1] - y;
+  double sum = CalcAngle(d1, d2);
+
+  for (int i = 1; i < (int)stroke.size(); ++i)
+  {
+    d1 << stroke[i - 1][0] - x, stroke[i - 1][1] - y;
+    d2 << stroke[i    ][0] - x, stroke[i    ][1] - y;
+    sum += CalcAngle(d1, d2);
+  }
+
+  return fabs(sum) > M_PI * 1.5;
+}
+
+
+
 //------------------------------------------------------------------
 // 点群・ポリライン (Verts*)
 //------------------------------------------------------------------
@@ -735,6 +756,34 @@ void GetMaxMinOfArray(
     if (src[i] < minV) minV = src[i];
     if (src[i] > maxV) maxV = src[i];
   }
+}
+
+
+
+// 閉じたストロークの内側を 255、外側を 0 にした W x H の画像を作る
+// stroke は画像と同じ座標系で 3 点以上（最後の点と最初の点をつないで閉じる）
+inline std::vector<byte> GenStrokeInOutImage(const int W, const int H, const std::vector<EVec2i>& stroke)
+{
+  std::vector<byte> img(W * H, 0);
+  byte* img_ptr = img.data();
+
+  // ストロークを囲む範囲（1 画素広げる）だけを調べる
+  EVec2i bb_min, bb_max;
+  CalcBoundingBox(stroke, bb_min, bb_max);
+  bb_min[0] = std::max(  0  , bb_min[0] - 1);
+  bb_min[1] = std::max(  0  , bb_min[1] - 1);
+  bb_max[0] = std::min(W - 1, bb_max[0] + 1);
+  bb_max[1] = std::min(H - 1, bb_max[1] + 1);
+
+#pragma omp parallel for
+  for (int y = bb_min[1]; y < bb_max[1]; ++y)
+  {
+    for (int x = bb_min[0]; x < bb_max[0]; ++x)
+    {
+      if (IsInClosedStroke(x, y, stroke)) img_ptr[x + y * W] = 255;
+    }
+  }
+  return img;
 }
 
 

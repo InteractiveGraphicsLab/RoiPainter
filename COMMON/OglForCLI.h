@@ -429,4 +429,60 @@ inline void DrawPolyLine(
 
 
 
+// vol_flg が 255 のボクセルのうち、画面上でストロークの内側に投影されるものの番号を返す
+// stroke2d はマウスの座標（y が下向き）。3 点未満なら空を返す
+inline std::vector<int> GetVoxelsInsideStroke(
+    const OglForCLI& ogl,
+    const std::vector<EVec2i>& stroke2d,
+    const EVec3i& reso,
+    const EVec3f& pitch,
+    const byte* vol_flg)
+{
+  std::vector<int> voxel_ids;
+  if (stroke2d.size() < 3) return voxel_ids;
+
+  // 投影の行列と viewport を取る
+  if (!ogl.IsDrawing()) ogl.OglMakeCurrent();
+
+  double model_mat[16], proj_mat[16];
+  int vp[4];
+  glGetDoublev (GL_MODELVIEW_MATRIX , model_mat);
+  glGetDoublev (GL_PROJECTION_MATRIX, proj_mat );
+  glGetIntegerv(GL_VIEWPORT         , vp       );
+
+  // ストロークの内側を 255 にした画像（OpenGL の画面座標に合わせて y を反転してから作る）
+  std::vector<EVec2i> stroke = stroke2d;
+  for (auto& p : stroke) p[1] = vp[3] - p[1];
+  const std::vector<byte> inside_img = GenStrokeInOutImage(vp[2], vp[3], stroke);
+
+  // 前景のボクセルの中心を画面に投影して、内側に入るものを集める
+  const int W = reso[0];
+  const int H = reso[1];
+  const int D = reso[2], WH = W * H;
+
+  for (int z = 0; z < D; ++z)
+  for (int y = 0; y < H; ++y)
+  for (int x = 0; x < W; ++x)
+  {
+    const int I = x + y * W + z * WH;
+    if (vol_flg[I] != 255) continue;
+
+    double px, py, pz;
+    gluProject((x + 0.5) * pitch[0], (y + 0.5) * pitch[1], (z + 0.5) * pitch[2],
+               model_mat, proj_mat, vp, &px, &py, &pz);
+
+    if (0 <= px && px <= vp[2] - 1 &&
+        0 <= py && py <= vp[3] - 1 &&
+        inside_img[(int)px + (int)py * vp[2]] == 255)
+    {
+      voxel_ids.push_back(I);
+    }
+  }
+
+  if (!ogl.IsDrawing()) wglMakeCurrent(NULL, NULL);
+  return voxel_ids;
+}
+
+
+
 #endif

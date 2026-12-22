@@ -51,7 +51,7 @@ void ModeSegRGrow::StartMode()
 bool ModeSegRGrow::CanEndMode()
 {
   if (!m_b_modified) return true;
-  return ShowMsgDlg_YesNo(MESSAGE_TRUSH_LEAVE, "Leaving?");
+  return ShowMsgDlg_YesNo(MESSAGE_TRASH_LEAVE, "Leaving?");
 }
 
 

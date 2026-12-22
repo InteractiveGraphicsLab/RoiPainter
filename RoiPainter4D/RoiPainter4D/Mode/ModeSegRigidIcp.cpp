@@ -57,7 +57,7 @@ ModeSegRigidIcp::ModeSegRigidIcp()
 bool ModeSegRigidIcp::CanEndMode()
 {
   if (!m_b_modified) return true;
-  return ShowMsgDlg_YesNo(MESSAGE_TRUSH_LEAVE, "Leaving?");
+  return ShowMsgDlg_YesNo(MESSAGE_TRASH_LEAVE, "Leaving?");
 }
 
 
@@ -106,7 +106,7 @@ void ModeSegRigidIcp::FinishSegmentation(const bool b_storeallframes)
 
 void ModeSegRigidIcp::CancelSegmentation()
 {
-  if (!m_b_modified || ShowMsgDlg_YesNo(MESSAGE_TRUSH_LEAVE, "cancel?"))
+  if (!m_b_modified || ShowMsgDlg_YesNo(MESSAGE_TRASH_LEAVE, "cancel?"))
   {
     m_icpmats.clear();
     m_source_surface.Clear();

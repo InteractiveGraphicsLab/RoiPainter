@@ -88,7 +88,7 @@ bool ModeSegSwallowOrgans::CanEndMode()
   if (!m_meshseq.IsInitialized())
     return true;
   else return
-    ShowMsgDlg_YesNo(MESSAGE_TRUSH_LEAVE, "Leaving?");
+    ShowMsgDlg_YesNo(MESSAGE_TRASH_LEAVE, "Leaving?");
 }
 
 
@@ -114,7 +114,7 @@ void ModeSegSwallowOrgans::FinishSegmentation()
 void ModeSegSwallowOrgans::CancelSegmentation()
 {
   if (!m_meshseq.IsInitialized() ||
-    ShowMsgDlg_YesNo(MESSAGE_TRUSH_LEAVE, "cancel?"))
+    ShowMsgDlg_YesNo(MESSAGE_TRASH_LEAVE, "cancel?"))
   {
     ModeCore::ModeSwitch(MODE_VIS_NORMAL);
   }

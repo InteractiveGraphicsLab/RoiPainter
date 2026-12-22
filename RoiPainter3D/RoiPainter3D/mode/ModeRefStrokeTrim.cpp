@@ -16,40 +16,52 @@ using namespace RoiPainter3D;
 
 
 
-/*
-memo undoの仕組み
-
-1) ストロークが書かれたら
-    1) m_undo_idx を 1進める
-    2) m_redo_max に m_undo_idx を代入
-    3) m_undo_vol 内の m_redo_idx以上の画素値を0に
-    4) m_undo_vol 内の 削除された画素に m_undo_idxを代入
-
-2) Undo実行
-    1) m_undo_vol 内の m_undo_idx画素を 削除前の状態に
-    2) m_undo_idxを1戻す
-
-3) Redo実行
-    1) m_undo_idx < m_redo_idxのときのみ実行可
-    2) m_undo_idxを1進める
-    3) m_undo_vol 内の m_undo_idx画素を 削除
-*/
-
-ModeRefStrokeTrim::~ModeRefStrokeTrim()
+ModeRefStrokeTrim::ModeRefStrokeTrim()
 {
-  if( m_undo_vol ) delete[] m_undo_vol;
+  m_bL = m_bR = m_bM = m_b_draw_trimstroke = false;
+  m_b_modified = false;
 }
 
 
 
-ModeRefStrokeTrim::ModeRefStrokeTrim()
+void ModeRefStrokeTrim::StartMode()
 {
-  m_bL = m_bR = m_bM = m_b_drawingstroke = false;
-  m_b_modified = false;
+  m_bL = m_bR = m_bM = false;
+  m_b_draw_trimstroke = m_b_modified = false;
 
-  m_undo_vol = 0;
-  m_undo_idx = 0;
-  m_redo_max = 0;
+  const int maskid = FormMaskIdSelection_DoSingleSelection( ImageCore::GetMaskData(), ImageCore::GetActiveMaskID());
+
+  if (maskid < 0) {
+    ModeCore::ModeSwitch(MODE_VIS_NORMAL);
+    return;
+  }
+
+  if (maskid == 0) {
+    ShowMsgDlg_OK(MESSAGE_BKG_CANT_MODIFY, "message");
+    ModeCore::ModeSwitch(MODE_VIS_NORMAL);
+    return;
+  }
+
+  if (ImageCore::GetMaskData()[maskid].m_b_locked)
+  {
+    ShowMsgDlg_OK(MESSAGE_LOCKED_REGION, "caution");
+  }
+
+  FormRefStrokeTrim_Show();
+  CrssecCore::ClearCurvedCrssec();
+
+  const int  num_voxels = ImageCore::GetNumVoxels();
+  const byte* msk3d     = ImageCore::m_vol_mask.GetVolumePtr();
+  byte* flg3d           = ImageCore::m_vol_flag.GetVolumePtr();
+
+  for (int i = 0; i < num_voxels; ++i)
+    flg3d[i] = (msk3d[i] == maskid) ? 255 : 0;
+
+  ImageCore::m_vol_flag.SetUpdated();
+  m_history.Clear();
+
+  //Lock/Unlock pitch box
+  FormVisParam_UnlockPitchBox();
 }
 
 
@@ -57,110 +69,41 @@ ModeRefStrokeTrim::ModeRefStrokeTrim()
 bool ModeRefStrokeTrim::CanEndMode()
 {
   if( !m_b_modified ) return true;
+  return ShowMsgDlg_YesNo(MESSAGE_TRASH_LEAVE, "Leaving?");
+}
 
-  if (ShowMsgDlg_YesNo("Current Result is not stored. Do you want to leave?", "message") )
+
+
+void ModeRefStrokeTrim::CancelSegmentation()
+{
+  if (ShowMsgDlg_YesNo("現在のトリム結果を破棄してよいですか\nDo you want to cancel current Trimming?", "cancel?"))
   {
-    return true;
+    m_b_modified = false;
+    ModeCore::ModeSwitch(MODE_VIS_MASK);
   }
-  return false;
 }
 
 
 
-//volFlg
-// 0  : locked and never changed,
-// 1  : back
-//255 : fore
-void ModeRefStrokeTrim::StartMode()
+void ModeRefStrokeTrim::FinishSegmentation()
 {
-  m_b_modified = false;
-
-  m_trgt_maskid = FormMaskIdSelection_DoSingleSelection(
-    ImageCore::GetMaskData(),
-    ImageCore::GetActiveMaskID());
-
-  if( m_trgt_maskid < 0 ){
-    ModeCore::ModeSwitch(MODE_VIS_NORMAL);
-    return;
-  }
-
-  if( m_trgt_maskid == 0  ){
-    ShowMsgDlg_OK("Cant modify mask ID = 0", "message");
-    ModeCore::ModeSwitch(MODE_VIS_NORMAL);
-    return;
-  }
-
-  FormRefStrokeTrim_Show();
-  CrssecCore::ClearCurvedCrssec();
-
-  const int  nun_voxels = ImageCore::GetNumVoxels();
-  const byte *msk3d     = ImageCore::m_vol_mask.GetVolumePtr()  ;
-  byte       *flg3d     = ImageCore::m_vol_flag.GetVolumePtr()  ;
-
-  for (int i = 0; i < nun_voxels; ++i)
-    flg3d[i] = ( msk3d[i] == m_trgt_maskid) ? 255 : 0;
-
-  ImageCore::m_vol_flag.SetUpdated();
-
-  if ( m_undo_vol ) delete[] m_undo_vol;
-  m_undo_vol = new unsigned short[nun_voxels];
-  memset(m_undo_vol, 0, sizeof(unsigned short)*nun_voxels);
-  m_undo_idx = 0;
-  m_redo_max = 0;
-
-  //Lock/Unlock pitch box
-  FormVisParam_UnlockPitchBox();
-
-  m_logger.Open(OperationLogger::GetTimeStamp() + "_trimming_log.txt");
-}
-
-
-
-void ModeRefStrokeTrim::cancelSegmentation()
-{
-  m_logger.Add("Cancel");
-  m_logger.Close();
-
-  if( m_undo_vol ) delete[] m_undo_vol;
-  m_undo_vol = 0;
-
-  ModeCore::ModeSwitch( MODE_VIS_MASK );
-}
-
-
-
-void ModeRefStrokeTrim::finishSegmentation()
-{
-  m_logger.Add("Finish");
-  m_logger.Close();
-
   const int num_voxels = ImageCore::GetNumVoxels();
-  byte  *msk3d = ImageCore::m_vol_mask.GetVolumePtr();
   byte  *flg3d = ImageCore::m_vol_flag.GetVolumePtr();
 
-  //一旦 トリムされた画素のIDを0に
-  for( int i= 0; i < num_voxels; ++i)
-  {
-    if( msk3d[i] == m_trgt_maskid && flg3d[i] != 255 ) msk3d[i] = 0;
-  }
-
   //トリムされた領域を新しい領域として追加
-  bool bTrimRegionExist = false;
+  bool b_trim_voxel_exist = false;
   for( int i= 0; i < num_voxels; ++i)
   {
-    if( flg3d[i] == 1 ) bTrimRegionExist  = true;
+    if( flg3d[i] == 1 ) b_trim_voxel_exist  = true;
     flg3d[i] = ( flg3d[i] == 1 ) ? 255 : 0;
   }
-  if(bTrimRegionExist)
+  if(b_trim_voxel_exist)
     ImageCore::SetForegroundAsNewMask();
 
   ImageCore::m_vol_mask.SetUpdated();
   ImageCore::m_vol_flag.SetUpdated();
 
   m_b_modified = false;
-
-  if( m_undo_vol ) delete[] m_undo_vol;
-  m_undo_vol = 0;
 
   ModeCore::ModeSwitch( MODE_VIS_MASK );
 }
@@ -173,20 +116,13 @@ void ModeRefStrokeTrim::finishSegmentation()
 
 void ModeRefStrokeTrim::LBtnDown(const EVec2i &p, OglForCLI *ogl)
 {
-  m_logger.Add("LBtnDown");
-
   m_bL = true;
   m_stroke2d.clear();
   m_stroke3d.clear();
 
   if (IsShiftKeyOn())
   {
-    m_b_drawingstroke = true;
-    EVec3f rayP, rayD;
-    ogl->GetCursorRay(p,rayP,rayD);
-
-    m_stroke2d.push_back( p );
-    m_stroke3d.push_back( rayP + 0.1f * rayD );
+    m_b_draw_trimstroke = true;
   }
   else
   {
@@ -198,14 +134,25 @@ void ModeRefStrokeTrim::LBtnDown(const EVec2i &p, OglForCLI *ogl)
 
 void ModeRefStrokeTrim::LBtnUp(const EVec2i &p, OglForCLI *ogl)
 {
-  if( m_b_drawingstroke ) {
-    UpdateVolFlgByStroke(ogl);
-    m_logger.Add("DRAW_TRIMSTROKE");
+  if( m_b_draw_trimstroke )
+  {
+    const EVec3i reso = ImageCore::GetResolution();
+    const EVec3f pitch = ImageCore::GetPitch();
+    byte* flg3d = ImageCore::m_vol_flag.GetVolumePtr();
+
+    const std::vector<int> vids = GetVoxelsInsideStroke(*ogl, m_stroke2d, reso, pitch, flg3d);
+    if (!vids.empty())
+    {
+      for (const int i : vids) flg3d[i] = 1;
+      m_history.Add(0, vids);
+      ImageCore::m_vol_flag.SetUpdated();
+      m_b_modified = true;
+    }
   }
 
   ogl->BtnUp();
   m_bL = false;
-  m_b_drawingstroke = false;
+  m_b_draw_trimstroke = false;
   m_stroke2d.clear();
   m_stroke3d.clear();
 }
@@ -214,12 +161,10 @@ void ModeRefStrokeTrim::LBtnUp(const EVec2i &p, OglForCLI *ogl)
 
 void ModeRefStrokeTrim::RBtnDown(const EVec2i &p, OglForCLI *ogl)
 {
-  m_logger.Add("RBtnDown");
-
-  if (m_bL && m_b_drawingstroke)
+  if (m_bL && m_b_draw_trimstroke)
   {
     //cancel current trimming stroke
-    m_b_drawingstroke = false;
+    m_b_draw_trimstroke = false;
     m_bL = false;
     m_stroke2d.clear();
     m_stroke3d.clear();
@@ -244,8 +189,6 @@ void ModeRefStrokeTrim::RBtnUp(const EVec2i &p, OglForCLI *ogl)
 
 void ModeRefStrokeTrim::MBtnDown(const EVec2i &p, OglForCLI *ogl)
 {
-  m_logger.Add("MBtnDown");
-
   ogl->BtnDown_Zoom(p);
   m_bM = true ;
 }
@@ -264,12 +207,12 @@ void ModeRefStrokeTrim::MouseMove(const EVec2i &p, OglForCLI *ogl)
 {
   if( !m_bL && !m_bR && !m_bM ) return;
 
-  if (m_b_drawingstroke)
+  if (m_b_draw_trimstroke)
   {
-    EVec3f rayP, rayD;
-    ogl->GetCursorRay(p,rayP,rayD);
+    EVec3f ray_pos, ray_dir;
+    ogl->GetCursorRay(p,ray_pos,ray_dir);
     m_stroke2d.push_back( p);
-    m_stroke3d.push_back( rayP + 0.1f * rayD );
+    m_stroke3d.push_back( ray_pos + 0.1f * ray_dir );
   }
   else
   {
@@ -281,186 +224,46 @@ void ModeRefStrokeTrim::MouseMove(const EVec2i &p, OglForCLI *ogl)
 
 void ModeRefStrokeTrim::MouseWheel(const EVec2i &p, short z_delta, OglForCLI *ogl)
 {
-  if( WheelingCrssecOrZoom(p, z_delta, ogl ) )
-  {
-    m_logger.Add("WHEELCRSSEC");
-  }
-  else
-  {
-    m_logger.Add("WHEELZOOM");
-  }
+  WheelingCrssecOrZoom(p, z_delta, ogl);
 }
 
 
 
 void ModeRefStrokeTrim::KeyDown(int nChar)
 {
-  m_logger.Add("KeyDown");
-
-  if ( nChar != 'Z' && nChar != 'Y' ) return;
-
-  byte* flg3d    = ImageCore::m_vol_flag.GetVolumePtr();
-  int num_voxels = ImageCore::GetNumVoxels();
-
-  if (nChar == 'Z' && m_undo_idx > 0)
+  if (IsCtrlKeyOn() && nChar == 'Z') // UNDO 1 --> 255
   {
-    std::cout<< "undo!!\n";
-    m_logger.Add("UNDO");
+    const VoxelChangeHistory::Record* rec = m_history.Undo();
+    if (rec == nullptr) return;
 
-#pragma omp parallel for
-    for ( int i=0; i < num_voxels; ++i )
-      if ( m_undo_vol[i] == m_undo_idx ) flg3d[i] = 255;
-
-    m_undo_idx--;
+    byte* flg3d = ImageCore::m_vol_flag.GetVolumePtr();
+    for (const int i : rec->voxel_ids) flg3d[i] = 255;
+    ImageCore::m_vol_flag.SetUpdated();
   }
-  else if (nChar == 'Y' && m_undo_idx < m_redo_max)
+  else if (IsCtrlKeyOn() && nChar == 'Y') // REDO 255 --> 1
   {
-    std::cout<< "Redo!!\n";
-    m_logger.Add("REDO");
+    const VoxelChangeHistory::Record* rec = m_history.Redo();
+    if (rec == nullptr) return;
 
-    m_undo_idx++;
-#pragma omp parallel for
-    for ( int i=0; i < num_voxels; ++i )
-      if ( m_undo_vol[i] == m_undo_idx ) flg3d[i] = 1;
+    byte* flg3d = ImageCore::m_vol_flag.GetVolumePtr();
+    for (const int i : rec->voxel_ids) flg3d[i] = 1;
+    ImageCore::m_vol_flag.SetUpdated();
   }
-
-  ImageCore::m_vol_flag.SetUpdated();
 }
 
 
 
 void ModeRefStrokeTrim::DrawScene(const EVec3f &cam_pos, const EVec3f &cam_center)
 {
-  if (m_b_drawingstroke && m_stroke3d.size() > 1)
+  if (m_b_draw_trimstroke)
   {
-    DrawPolyLine( EVec3f(1,0,1), 4, m_stroke3d, true );
+    DrawPolyLine(EVec3f(1, 0, 1), 4, m_stroke3d, true);
   }
 
   BindAllVolumes();
   DrawCrssecSeg(!IsSpaceKeyOn());
-  if ( FormVisParam_bRendVol() && !IsSpaceKeyOn())
+  if (FormVisParam_bRendVol() && !IsSpaceKeyOn())
   {
     DrawVolumeSeg(cam_pos, cam_center);
   }
 }
-
-
-
-static bool IsInClosedStroke(double x, double y, const std::vector<EVec2i> &stroke)
-{
-  //stroke.size() > 3
-  EVec2d d1,d2;
-  double sum = 0;
-
-  d1 << stroke.back ()[0] - x, stroke.back() [1] - y;
-  d2 << stroke.front()[0] - x, stroke.front()[1] - y;
-  sum = CalcAngle(d1,d2);
-
-  for (int i = 1; i < (int)stroke.size(); ++i)
-  {
-    d1 << stroke[i-1][0] - x, stroke[i-1][1] - y;
-    d2 << stroke[ i ][0] - x, stroke[ i ][1] - y;
-    sum += CalcAngle(d1,d2);
-  }
-
-  return fabs(sum) > M_PI * 1.5;
-}
-
-
-
-void ModeRefStrokeTrim::UpdateVolFlgByStroke( OglForCLI *ogl)
-{
-  if( m_stroke2d.size() < 3 ) return;
-
-  int W,H,D,WH,WHD;
-  std::tie(W,H,D,WH,WHD) = ImageCore::GetResolution5();
-
-  byte *flg3d = ImageCore::m_vol_flag.GetVolumePtr() ;
-
-  //prepare undo
-  m_undo_idx += 1;
-  m_redo_max  = m_undo_idx;
-
-#pragma omp parallel for
-  for ( int i = 0; i < WHD; ++i)
-  {
-    if ( m_undo_vol[i] >= m_undo_idx)
-      m_undo_vol[i] = 0;
-  }
-
-  //get projection information
-  if( !ogl->IsDrawing() ) ogl->OglMakeCurrent();
-
-  double model_mat[16], projection_mat[16];
-  int viewport[4];
-  glGetDoublev(GL_MODELVIEW_MATRIX , model_mat      );
-  glGetDoublev(GL_PROJECTION_MATRIX, projection_mat );
-  glGetIntegerv(GL_VIEWPORT        , viewport       );
-
-  //gen screen_img (binary inside/outside image)
-  std::cout << "get 2D foreground image\n";
-
-  byte *screen_img = new byte[ viewport[2] * viewport[3] ];
-  memset( screen_img, 0, sizeof(byte) * viewport[2] * viewport[3] );
-
-  for( auto &p : m_stroke2d) p[1] = viewport[3] - p[1];
-
-  EVec2i bb_min, bb_max;
-  CalcBoundingBox(m_stroke2d, bb_min, bb_max);
-  bb_min[0] = std::max( 0           , bb_min[0] - 1);
-  bb_min[1] = std::max( 0           , bb_min[1] - 1);
-  bb_max[0] = std::min(viewport[2]-1, bb_max[0] + 1);
-  bb_max[1] = std::min(viewport[3]-1, bb_max[1] + 1);
-
-#pragma omp parallel for
-  for ( int y = bb_min[1]; y < bb_max[1]; ++y)
-  {
-    for ( int x = bb_min[0]; x < bb_max[0]; ++x)
-    {
-      if ( IsInClosedStroke( x, y, m_stroke2d ) )
-        screen_img[x + y * viewport[2] ] = 255;
-    }
-  }
-
-  //compute projection of all foreground voxels
-  std::cout << "compute projection of all voxels\n";
-  const EVec3f pitch = ImageCore::GetPitch();
-
-#pragma omp parallel for
-  for ( int z = 0; z < D; ++z)
-  {
-    for( int y = 0 ; y < H; ++y)
-    {
-      for ( int x = 0; x < W; ++x)
-      {
-        const int I = x + y * W + z * WH;
-        if( flg3d[I] != 255 ) continue;
-
-        double posx = (x + 0.5) * pitch[0];
-        double posy = (y + 0.5) * pitch[1];
-        double posz = (z + 0.5) * pitch[2];
-        double px, py, pz;
-        gluProject( posx,  posy, posz,  model_mat, projection_mat, viewport, &px, &py, &pz);
-
-        if( 0<= px && px <= viewport[2]-1 &&
-            0<= py && py <= viewport[3]-1 &&
-            screen_img[ (int)px + (int)py*viewport[2] ] == 255 )
-        {
-          flg3d[I] = 1;
-          m_undo_vol[I] = m_undo_idx;
-        }
-      }
-    }
-  }
-
-  delete[] screen_img;
-
-  if( !ogl->IsDrawing() ) wglMakeCurrent(NULL,NULL);
-
-  ImageCore::m_vol_flag.SetUpdated();
-  m_b_modified = true;
-
-  std::cout << "...done\n";
-}
-
-

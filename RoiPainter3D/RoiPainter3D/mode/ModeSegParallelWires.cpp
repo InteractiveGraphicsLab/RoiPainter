@@ -147,7 +147,7 @@ bool ModeSegParallelWires::CanEndMode()
 
   if ( !is_wire_exist ) return true;
 
-  if (ShowMsgDlg_YesNo("Current Wires will be trushed. Do you want to leave?", "message") )
+  if (ShowMsgDlg_YesNo("Current Wires will be trashed. Do you want to leave?", "message") )
   {
     return true;
   }

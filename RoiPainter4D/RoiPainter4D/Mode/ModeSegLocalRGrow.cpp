@@ -64,14 +64,14 @@ void ModeSegLocalRGrow::FinishSegmentation()
 bool ModeSegLocalRGrow::CanEndMode()
 {
   if ( !m_is_modified ) return true;
-  return (ShowMsgDlg_YesNo(MESSAGE_TRUSH_LEAVE, "Leaving?"));
+  return (ShowMsgDlg_YesNo(MESSAGE_TRASH_LEAVE, "Leaving?"));
 }
 
 
 
 void ModeSegLocalRGrow::CancelSegmentation()
 {
-  if (ShowMsgDlg_YesNo(MESSAGE_TRUSH_LEAVE, "Cancel?"))
+  if (ShowMsgDlg_YesNo(MESSAGE_TRASH_LEAVE, "Cancel?"))
   {
     ModeCore::ModeSwitch(MODE_VIS_NORMAL);
   }

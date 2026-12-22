@@ -75,7 +75,7 @@ void ModeSegBolus::StartMode()
 bool ModeSegBolus::CanEndMode()
 {
   if (!m_b_modified) return true;
-  if (ShowMsgDlg_YesNo(MESSAGE_TRUSH_LEAVE, "Leaving?")) return true;
+  if (ShowMsgDlg_YesNo(MESSAGE_TRASH_LEAVE, "Leaving?")) return true;
   return false;
 }
 
@@ -83,7 +83,7 @@ bool ModeSegBolus::CanEndMode()
 
 void ModeSegBolus::CancelSegmentation()
 {
-  if( !ShowMsgDlg_YesNo(MESSAGE_TRUSH_LEAVE, "Leaving?") ) return;
+  if( !ShowMsgDlg_YesNo(MESSAGE_TRASH_LEAVE, "Leaving?") ) return;
 
   m_b_modified = false;
 

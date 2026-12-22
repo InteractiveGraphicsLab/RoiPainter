@@ -43,7 +43,7 @@ bool ModeRefCurveDeform::CanEndMode()
 {
   if (!m_b_modified) return true;
 
-  return ShowMsgDlg_YesNo(MESSAGE_TRUSH_LEAVE, "Leaving?");
+  return ShowMsgDlg_YesNo(MESSAGE_TRASH_LEAVE, "Leaving?");
 }
 
 
@@ -66,7 +66,7 @@ void ModeRefCurveDeform::StartMode()
 
   if (m_target_mask_id == 0)
   {
-    ShowMsgDlg_OK("0th region (background) cannot be trimmed", "caution");
+    ShowMsgDlg_OK(MESSAGE_BKG_CANT_MODIFY, "caution");
     ModeCore::ModeSwitch(MODE_VIS_NORMAL);
     return;
   }

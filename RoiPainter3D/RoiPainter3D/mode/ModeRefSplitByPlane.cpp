@@ -66,7 +66,7 @@ void ModeRefSplitByPlane::StartMode()
 
   if (m_trgt_maskid == 0)
   {
-    ShowMsgDlg_OK("Cant modify mask ID = 0", "message");
+    ShowMsgDlg_OK(MESSAGE_BKG_CANT_MODIFY, "message");
     ModeCore::ModeSwitch(MODE_VIS_NORMAL);
     return;
   }

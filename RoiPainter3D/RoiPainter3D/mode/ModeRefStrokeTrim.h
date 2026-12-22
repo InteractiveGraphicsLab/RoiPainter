@@ -3,37 +3,42 @@
 #pragma unmanaged
 
 #include "ModeInterface.h"
-#include "OperationLogger.h"
+#include "tvoxelhistory.h"
 #include <vector>
 
 
 
+//-----------------------------------------------
+// (*) User Interface
+// shift + L drag  : draw trim stroke
+// R click (while drawing trim stroke) : cancel the stroke
+// ctrl  + Z       : undo trim
+// ctrl  + Y       : redo trim
+// Space (hold)    : hide volume and highlight on crssec
+//
+// (*) vol_flg
+// 0   : not the target
+// 1   : trimmed
+// 255 : not trimmed (highlighted in Green)
+//-----------------------------------------------
+
 class ModeRefStrokeTrim : public ModeInterface
 {
-  bool m_b_modified ;
-  bool m_b_drawingstroke;
-  int  m_trgt_maskid ;
-
-  int  m_undo_idx, m_redo_max;
-  unsigned short *m_undo_vol;
-
+  bool m_b_modified;
+  bool m_b_draw_trimstroke;
   std::vector<EVec2i> m_stroke2d;
   std::vector<EVec3f> m_stroke3d;
-
-  //only for user study
-  OperationLogger m_logger;
+  VoxelChangeHistory  m_history; // Undo / Redo 用
 
   ModeRefStrokeTrim();
 public:
-  ~ModeRefStrokeTrim();
-
-  static ModeRefStrokeTrim* GetInst() {
+  static ModeRefStrokeTrim* GetInst()
+  {
     static ModeRefStrokeTrim p;
     return &p;
   }
 
   // overload functions ---------------------------------------------
-
   void LBtnUp    (const EVec2i &p, OglForCLI *ogl);
   void RBtnUp    (const EVec2i &p, OglForCLI *ogl);
   void MBtnUp    (const EVec2i &p, OglForCLI *ogl);
@@ -53,11 +58,8 @@ public:
   void StartMode ();
   void DrawScene(const EVec3f &cam_pos, const EVec3f &cam_center);
 
-  void cancelSegmentation();
-  void finishSegmentation();
-
-private:
-  void UpdateVolFlgByStroke( OglForCLI *ogl);
+  void FinishSegmentation();
+  void CancelSegmentation();
 };
 
 

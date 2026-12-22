@@ -48,8 +48,7 @@ void ModeSegRGrow::StartMode()
 bool ModeSegRGrow::CanEndMode()
 {
   if (!m_b_modified) return true;
-  const char* msg = "Current Result is not stored. \nDo you want to leave?";
-  return ShowMsgDlg_YesNo(msg, "caution");
+  return ShowMsgDlg_YesNo(MESSAGE_TRASH_LEAVE, "Leaving?");
 }
 
 

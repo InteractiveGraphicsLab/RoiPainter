@@ -216,8 +216,14 @@ inline bool ShowMsgDlg_YesNo(const char* text, const char* caption)
 static const char* MESSAGE_NO_FOREGROUND =
 "前景領域がありません\n No foreground voxel exist\n";
 
-static const char* MESSAGE_TRUSH_LEAVE =
-"現在の分割結果を破棄してモードを変更しますか？\n Do you want to trush the current data and leave this mode?";
+static const char* MESSAGE_TRASH_LEAVE =
+"現在の分割結果を破棄してモードを変更しますか？\n Do you want to trash the current data and leave this mode?";
+
+static const char* MESSAGE_BKG_CANT_MODIFY =
+"0th region (background) cannot be modified";
+
+static const char* MESSAGE_LOCKED_REGION =
+"This region is locked, but it will be modified";
 
 
 

@@ -78,7 +78,7 @@ void ModeSegLocalRGrow::StartMode()
 bool ModeSegLocalRGrow::CanEndMode()
 {
   if ( m_seeds.size() == 0 ) return true;
-  if ( !ShowMsgDlg_YesNo("Current Result is not stored. Do you want to leave?", "message") )
+  if ( !ShowMsgDlg_YesNo(MESSAGE_TRASH_LEAVE, "message") )
   {
     return false;
   }
