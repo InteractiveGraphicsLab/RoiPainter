@@ -2,113 +2,68 @@
 #define MODE_MODESEGLOCALRGROW_H_
 #pragma unmanaged
 
+
+
+//-----------------------------------------------------------------------------
+// class ModeSegLocalRGrow
+// 球 / チューブ状のシードの内側だけで Region growing を行なうモード
+//
+// (*) User Interface
+// shift + L click : アクティブなシードがなければ、新しいシードを作る
+//                   アクティブなシードがあれば、アクティブな cp の後ろに cp を追加する
+//                   cp の上なら、その cp とシードをアクティブにする
+//                   何もない所なら、アクティブを解除する
+// shift + L drag  : move control point
+// shift + R click : remove control point (最後の cp を消すとシードも消える)
+// wheel on seed   : modify radius of active seed (alt : 大きく変える)
+// Esc / N         : deselect
+// ctrl  + L drag  : draw stroke to cut crssec
+// Space (hold)    : hide volume and seeds
+//
+// (*) usage of vol_flg
+//  0 : non target voxels (never change )
+//  1 : target & back ground voxels
+// 255: target & fore ground voxels
+//-----------------------------------------------------------------------------
+
 #include "ModeInterface.h"
-//#include "OperationLogger.h" //only for user study
+#include "tlocalrgrowseed.h"
 #include <vector>
-
-
-
-class LRGSeed
-{
-private:
-  static float m_cp_radius;
-public:
-  static void  SetCpRadius( float radius );
-  static float GetCpRadius( );
-
-public:
-  //m_pos.size() == 1: sphere, > 1: cylinder
-  std::vector < EVec3f > m_cps;
-  short  m_min_v, m_max_v;
-  float  m_radius;
-  int    m_flg_fore;
-
-  LRGSeed(
-    EVec3f position  = EVec3f(0,0,0),
-    short  min_val = 0,
-    short  max_val = 0,
-    int    b_fore = 0,
-    float radius = 0)
-  {
-    m_cps.clear();
-    m_cps.push_back(position);
-    m_min_v     = min_val;
-    m_max_v     = max_val;
-    m_flg_fore  = b_fore;
-    m_radius    = radius;
-  }
-
-  //copy constructure and =operator
-  LRGSeed(const LRGSeed &src)
-  {
-    Set(src);
-  }
-
-  LRGSeed &operator=(const LRGSeed &src)
-  {
-    Set(src);
-    return *this;
-  }
-
-  void Set(const LRGSeed &src)
-  {
-    m_cps = src.m_cps;
-    m_min_v    = src.m_min_v;
-    m_max_v    = src.m_max_v;
-    m_flg_fore = src.m_flg_fore;
-    m_radius   = src.m_radius;
-  }
-
-  void ModifyRadius(float delta){
-    m_radius += delta;
-    if( m_radius < 0.1 ) m_radius  = 0.1f;
-  }
-
-  void Draw        () const;
-  void DrawAsActive() const;
-};
+#include <string>
 
 
 
 class ModeSegLocalRGrow : public ModeInterface
 {
-private:
-  //seed id for moving (seed_id, cp_id)
-  EVec2i m_drag_seedcp_id;
+  std::vector<LocalRGrowSeed> m_seeds;
+  EVec2i m_active_id; // (seed_idx, cp_idx), (-1,-1) : no active seed
+  bool   m_b_drag_cp;
 
-  //cut stroke
-  bool m_b_drawstroke;
+  bool   m_b_draw_stroke;
   std::vector<EVec3f> m_stroke;
 
-  //only for user study
-  //OperationLogger m_logger;
+  // プレビュー線（アクティブな cp からカーソルまで）用
+  bool   m_b_cursor_on_crssec;
+  EVec3f m_cursor_pos;
 
-public:
-  // seeds and index of activated Seed (when -1 all seeds are non-activated)
-  int m_activeseed_idx;
-  std::vector<LRGSeed> m_seeds;
-
-private:
   ModeSegLocalRGrow();
 public:
-  ~ModeSegLocalRGrow();
-
-  static ModeSegLocalRGrow* GetInst() {
+  static ModeSegLocalRGrow* GetInst()
+  {
     static ModeSegLocalRGrow p;
     return &p;
   }
 
   // overload functions ---------------------------------------------
-
   void LBtnUp    (const EVec2i &p, OglForCLI *ogl);
   void RBtnUp    (const EVec2i &p, OglForCLI *ogl);
   void MBtnUp    (const EVec2i &p, OglForCLI *ogl);
   void LBtnDown  (const EVec2i &p, OglForCLI *ogl);
   void RBtnDown  (const EVec2i &p, OglForCLI *ogl);
   void MBtnDown  (const EVec2i &p, OglForCLI *ogl);
-  void LBtnDclk  (const EVec2i &p, OglForCLI *ogl);
-  void RBtnDclk  (const EVec2i &p, OglForCLI *ogl);
-  void MBtnDclk  (const EVec2i &p, OglForCLI *ogl);
+  void LBtnDclk  (const EVec2i &p, OglForCLI *ogl) {}
+  void RBtnDclk  (const EVec2i &p, OglForCLI *ogl) {}
+  void MBtnDclk  (const EVec2i &p, OglForCLI *ogl) {}
   void MouseMove (const EVec2i &p, OglForCLI *ogl);
   void MouseWheel(const EVec2i &p, short z_delta, OglForCLI *ogl);
 
@@ -122,19 +77,22 @@ public:
   void FinishSegmentation();
   void CancelSegmentation();
   void RunLocalRegionGrow();
-  void AddNewSeed(bool bForeBack);
-  void AddNewSeed(bool bForeBack, EVec3f &pos);
+  void LoadSeeds(const std::string& fname);
+  void SaveSeeds(const std::string& fname);
 
-  void  ImportSeedInfo(std::string fname);
-  void  ExportSeedInfo(std::string fname);
+  // for dialog -----------------------------------------------------
+  const std::vector<LocalRGrowSeed>& GetSeeds() const { return m_seeds; }
+  int  GetActiveSeedIdx() const { return m_active_id[0]; }
+  void SetActiveSeedIdx(int seed_idx);
+  void SetActiveSeedMinV  (short min_v);
+  void SetActiveSeedMaxV  (short max_v);
+  void SetActiveSeedRadius(float radius);
 
 private:
-  bool   PickActiveSeed    (const EVec3f &rayP, const EVec3f &rayD, EVec3f &pos);
-  EVec2i PickSeedCP        (const EVec3f &rayP, const EVec3f &rayD);
-  bool   PickToRemoveSeedCP(const EVec3f &rayP, const EVec3f &rayD);
-  bool   PickCrssecToaddCP (const EVec3f &rayP, const EVec3f &rayD, const bool b_fore);
-
-  int   GetLatestAddedSeedIdx(bool tf);
+  bool   IsActiveSeedExist() const;
+  void   AddNewSeed(const EVec3f& pos);
+  EVec2i PickCp  (const EVec3f& ray_pos, const EVec3f& ray_dir) const;
+  void   RemoveCp(const EVec2i& id);
 };
 
 

@@ -2,432 +2,149 @@
 #include "ModeSegLocalRGrow.h"
 #include "ImageCore.h"
 #include "ModeCore.h"
-#include "tmesh.h"
-#include "tcolor.h"
 #include "CrssecCore.h"
-#include "thandle3d.h"
-#include <fstream>
-#include <deque>
-#include <vector>
-#include <time.h>
-#include <map>
+#include "tvolumeutil.h"
+#include <algorithm>
+#include <climits>
 
 #pragma managed
+#include "FormMain.h"
 #include "FormVisParam.h"
 #include "FormSegLocalRGrow.h"
 #include "formutil.h"
-
 #pragma unmanaged
 
 using namespace RoiPainter3D;
 
 
 
-ModeSegLocalRGrow::~ModeSegLocalRGrow()
-{
-}
-
-
-
 ModeSegLocalRGrow::ModeSegLocalRGrow()
 {
-  m_bL = m_bR = m_bM = false;
-  m_activeseed_idx = -1;
-  m_drag_seedcp_id << -1, -1;
+  std::cout << "ModeSegLocalRGrow\n";
+  m_active_id << -1, -1;
 }
 
 
-
-//flg useage
-// 0   : locked
-// 1   : not yet segmented (background)
-// 2   : fixed background (negative) region
-// 3   : now visiting
-// 255 : fixed foreground (pogitive) region
 
 void ModeSegLocalRGrow::StartMode()
 {
-  //init vol_flg 0:locked, 1:others
+  //initialize field
+  m_bL = m_bR = m_bM = false;
+  m_b_drag_cp = m_b_draw_stroke = m_b_cursor_on_crssec = false;
+  m_active_id << -1, -1;
+  m_seeds.clear();
+  m_stroke.clear();
+
   ImageCore::InitializeVolFlgByLockedMask();
 
-  m_activeseed_idx = -1;
-
-  //init field & control point
-  m_b_drawstroke = false;
-  m_stroke.clear();
-  m_seeds .clear();
-  LRGSeed::SetCpRadius( ImageCore::GetPitch()[0] * 4.0f );
-
-  //show dialog
   FormSegLocalRGrow_Show();
-
-  float  max_radius = ImageCore::GetCuboid()[0];
-  EVec2i minmax     = ImageCore::GetVolMinMax();
-  FormSegLocalRGrow_setSliderRange( max_radius, minmax[0], minmax[1]);
+  const float  max_radius = ImageCore::GetCuboid()[0];
+  const EVec2i minmax     = ImageCore::GetVolMinMax();
+  FormSegLocalRGrow_setSliderRange(max_radius, minmax[0], minmax[1]);
   FormSegLocalRGrow_updateAllItems();
 
-  //Lock/Unlock pitch box
+  //シードの位置は mm で持つので、ピッチは変更できなくする
   FormVisParam_LockPitchBox();
-
-  //only for user study
-  //m_logger.Open(OperationLogger::GetTimeStamp() + "_log.txt");
 }
 
 
 
 bool ModeSegLocalRGrow::CanEndMode()
 {
-  if ( m_seeds.size() == 0 ) return true;
-  if ( !ShowMsgDlg_YesNo(MESSAGE_TRASH_LEAVE, "message") )
-  {
-    return false;
-  }
-  return true;
+  if (m_seeds.empty()) return true;
+  return ShowMsgDlg_YesNo(MESSAGE_TRASH_LEAVE, "Leaving?");
 }
 
 
 
 void ModeSegLocalRGrow::FinishSegmentation()
 {
-  if ( !ImageCore::IsForeVoxelExistInVolFlg() )
+  if (!ImageCore::IsForeVoxelExistInVolFlg())
   {
-    ShowMsgDlg_OK("No foreground region exist", "message");
+    ShowMsgDlg_OK("No foreground voxel exist\n", "caution");
     return;
   }
 
-  //export log
-  //m_logger.Close();
-  //ExportSeedInfo(OperationLogger::GetTimeStamp() + "_log.txtseedinfo.txt");
-
-  m_seeds.clear();
   ImageCore::SetForegroundAsNewMask();
-  ModeCore::ModeSwitch( MODE_VIS_MASK );
-}
-
-
-
-void  ModeSegLocalRGrow::ExportSeedInfo(std::string fname)
-{
-  //export
-  std::ofstream ofs( fname.c_str() );
-
-  if (!ofs){
-    std::cout << "failed to open the file " << fname << "\n";
-    return;
-  }
-
-  ofs << "Seedinfo\n";
-  ofs << "num_seed " << m_seeds.size() << "\n";
-  for ( auto s : m_seeds)
-  {
-    ofs << "num_cps " << s.m_cps.size() << "\n";
-    ofs << "flg_thresh_  " << s.m_flg_fore << " "
-                           << s.m_min_v    << " "
-                           << s.m_max_v    << " "
-                           << s.m_radius   << "\n";
-
-    for ( auto c : s.m_cps )
-      WriteToFstream(ofs, c);
-  }
-  ofs.close();
-}
-
-
-
-void  ModeSegLocalRGrow::ImportSeedInfo(std::string fname)
-{
-  m_activeseed_idx = -1;
-  m_seeds .clear();
-  auto minmax = ImageCore::GetVolMinMax();
-
-  std::ifstream ifs( fname.c_str() );
-
-  if (!ifs)
-  {
-    std::cout << "failed to open the file " << fname << "\n";
-  }
-
-  std::string buf;
-  int num_seeds;
-  ifs >> buf; // "Seedinfo\n"
-  ifs >> buf >> num_seeds; // "Seedinfo\n"
-
-  for ( int i=0; i < num_seeds; ++i )
-  {
-    int num_cps;
-    ifs >> buf >> num_cps; // "Seedinfo\n"
-
-    int flg, minv, maxv;
-    float radius;
-    ifs >> buf >> flg >> minv >> maxv >> radius;
-    minv = Crop(minmax[0], minmax[1], minv);
-    maxv = Crop(minmax[0], minmax[1], maxv);
-    m_seeds.push_back(LRGSeed(EVec3f(0,0,0), minv, maxv, flg, radius));
-
-    m_seeds.back().m_cps.resize(num_cps);
-    for ( auto& c : m_seeds.back().m_cps)
-    {
-      ReadFromFstream(ifs, c);
-    }
-  }
-
-  FormSegLocalRGrow_updateAllItems();
+  m_seeds.clear(); //CanEndMode で確認のダイアログが出ないように
+  ModeCore::ModeSwitch(MODE_VIS_MASK);
 }
 
 
 
 void ModeSegLocalRGrow::CancelSegmentation()
 {
-  m_seeds.clear();
-  FormSegLocalRGrow_updateAllItems();
-  ModeCore::ModeSwitch(MODE_VIS_NORMAL);
+  const char* msg = "現在のシードと分割結果を破棄してよいですか\nDo you want to cancel current segmentation?";
+  if (!m_seeds.empty() && !ShowMsgDlg_YesNo(msg, "cancel?")) return;
+
+  m_seeds.clear(); //CanEndMode で、もう一度確認のダイアログが出ないように
+  ModeCore::ModeSwitch(MODE_VIS_MASK);
 }
 
 
 
-int  ModeSegLocalRGrow::GetLatestAddedSeedIdx(bool tf)
-{
-  for ( int i = (int)m_seeds.size() - 1; i >= 0;  --i)
-  {
-    if ( tf && m_seeds[i].m_flg_fore ) return i;
-    if ( !tf && !m_seeds[i].m_flg_fore) return i;
-  }
-  return -1;
-}
-
-
-
-///////////////////////////////////////////////////////////////////////
-//Mouse Listener///////////////////////////////////////////////////////
-// current version(現在のもの)
-// Select seed    : L/R click on CP                   ok
-// Move CP        : L/R drag  on CP                   ok
-// Add seed 1     : L/R dblclick when no active seed  ok
-// Add seed 2     : Button on Dialog  ( new! )        ok
-// Add seed cp    : L dblclick when active seed exist ok
-// Remove seed(cp): L/R/M double click                ok
-//wheeling : zoom or modify radius or move slice      ok
-void ModeSegLocalRGrow::AddNewSeed(bool b_foreseed, EVec3f &cp_position)
-{
-  //m_logger.Add("AddNewSeed");
-
-  const EVec3f cuboid = ImageCore::GetCuboid();
-  const EVec2i minmax = ImageCore::GetVolMinMax();
-  const short  vol_v  = ImageCore::GetVoxelValue(cp_position);
-
-  //get initial threshold
-  int prev_seedidx = GetLatestAddedSeedIdx( b_foreseed );
-  short min_v, max_v;
-  float radius;
-  if ( prev_seedidx != -1 )
-  {
-    min_v  = m_seeds[prev_seedidx].m_min_v ;
-    max_v  = m_seeds[prev_seedidx].m_max_v ;
-    radius = m_seeds[prev_seedidx].m_radius;
-  }
-  else
-  {
-    min_v  = b_foreseed ? vol_v - 100 : minmax[0]  ;
-    max_v  = b_foreseed ? minmax[1]   : vol_v + 100;
-    radius = b_foreseed ? cuboid[0] * 0.05f : cuboid[0] * 0.02f;
-  }
-
-  min_v = std::max( min_v, (short)minmax[0]);
-  max_v = std::min( max_v, (short)minmax[1]);
-
-  m_seeds.push_back( LRGSeed( cp_position, min_v, max_v, b_foreseed, radius) );
-  m_activeseed_idx = (int)m_seeds.size() - 1;
-
-  //sort seed (Original code was by Hiryu Kamoshita)
-  //negativeは前半に積む
-  if( m_seeds.back().m_flg_fore == false)
-  {
-    for(int i = (int)m_seeds.size()-1; i > 0 ; --i)
-    {
-      //手前がnegativeなら終了
-      if( !m_seeds[i-1].m_flg_fore ) break;
-      //そうでなければ入れ替え
-      std::swap(m_seeds[i-1], m_seeds[i] );
-      m_activeseed_idx = i-1;
-    }
-  }
-}
-
-
-
-void ModeSegLocalRGrow::AddNewSeed(bool b_foreseed)
-{
-  //fix position (表示されている planeの中心に配置)
-  const EVec3f cuboid = ImageCore::GetCuboid();
-
-  EVec3f cp_position;
-  if ( FormVisParam_bPlaneXY() )
-  {
-    cp_position << cuboid[0]/2, cuboid[1]/2, CrssecCore::GetPlanePosition(CRSSEC_XY, cuboid);
-  }
-  else if ( FormVisParam_bPlaneYZ() )
-  {
-    cp_position << CrssecCore::GetPlanePosition(CRSSEC_YZ, cuboid), cuboid[1]/2, cuboid[2]/2;
-  }
-  else if ( FormVisParam_bPlaneZX() )
-  {
-    cp_position << cuboid[0]/2, CrssecCore::GetPlanePosition(CRSSEC_ZX, cuboid), cuboid[2]/2;
-  }
-  else
-  {
-    cp_position = cuboid * 0.5;
-  }
-  AddNewSeed( b_foreseed, cp_position);
-}
-
-
-
-bool ModeSegLocalRGrow::PickToRemoveSeedCP(
-    const EVec3f &ray_pos,
-    const EVec3f &ray_dir)
-{
-  EVec2i seedid_cpid = PickSeedCP(ray_pos, ray_dir);
-  int seedId = seedid_cpid[0];
-  int cpId   = seedid_cpid[1];
-
-  if(0 <= seedId && seedId < (int)m_seeds.size() )
-  {
-    m_seeds[ seedId ].m_cps.erase( m_seeds[seedId].m_cps.begin() + cpId );
-    //m_logger.Add("RemoveCP");
-
-    if( m_seeds[ seedId ].m_cps.size() == 0 )
-    {
-      m_seeds.erase( m_seeds.begin() + seedId );
-
-      if ( m_activeseed_idx == seedId )
-        m_activeseed_idx = -1;
-      else if ( m_activeseed_idx > seedId )
-        m_activeseed_idx--;
-    }
-    FormSegLocalRGrow_updateAllItems();
-    return true;
-  }
-  return false;
-}
-
-
-
-bool ModeSegLocalRGrow::PickCrssecToaddCP(
-    const EVec3f &ray_pos,
-    const EVec3f &ray_dir,
-    const bool b_fore)
-{
-  EVec3f pos;
-
-  if ( PickCrssec(ray_pos, ray_dir, pos) != CRSSEC_NON)
-  {
-    if ( m_activeseed_idx  == -1 )
-    {
-      AddNewSeed(b_fore, pos);
-    }
-    else
-    {
-      m_seeds[ m_activeseed_idx ].m_cps.push_back(pos);
-      //m_logger.Add("AddCP");
-    }
-    FormSegLocalRGrow_updateAllItems();
-    return true;
-  }
-  return false;
-}
-
-
-
-void ModeSegLocalRGrow::LBtnDclk(const EVec2i &p, OglForCLI *ogl)
-{
-  //m_logger.Add("LBtnDclk");
-
-  //pickしたシードを削除 or 新しいシードを追加
-  EVec3f ray_pos, ray_dir;
-  ogl->GetCursorRay(p, ray_pos, ray_dir);
-
-  if ( !PickToRemoveSeedCP(ray_pos, ray_dir) )
-  {
-    PickCrssecToaddCP(ray_pos, ray_dir, true );
-  }
-}
-
-
-
-void ModeSegLocalRGrow::RBtnDclk(const EVec2i &p, OglForCLI *ogl)
-{
-  //m_logger.Add("RBtnDclk");
-
-  //pickしたシードを削除 or 新しいシードを追加
-  EVec3f ray_pos, ray_dir;
-  ogl->GetCursorRay(p, ray_pos, ray_dir);
-
-  if ( !PickToRemoveSeedCP(ray_pos, ray_dir) )
-  {
-    PickCrssecToaddCP(ray_pos, ray_dir, false );
-  }
-}
-
-
-
-void ModeSegLocalRGrow::MBtnDclk(const EVec2i &p, OglForCLI *ogl)
-{
-  //m_logger.Add("MBtnDclk");
-
-  //pick to remove seed
-  EVec3f ray_pos, ray_dir;
-  ogl->GetCursorRay(p, ray_pos, ray_dir);
-  PickToRemoveSeedCP(ray_pos, ray_dir);
-}
-
-
+///////////////////////////////////////////////////////////////////////////////
+//Mouse Listeners//////////////////////////////////////////////////////////////
 
 void ModeSegLocalRGrow::LBtnDown(const EVec2i &p, OglForCLI *ogl)
 {
-  //m_logger.Add("LBtnDown");
-
   m_bL = true;
 
-  if ( IsCtrlKeyOn() )
+  if (IsCtrlKeyOn())
   {
-    m_b_drawstroke = true;
     m_stroke.clear();
+    m_b_draw_stroke = true;
     return;
   }
 
-  //pick to activate and drag
-  EVec3f ray_pos, ray_dir;
+  if (!IsShiftKeyOn())
+  {
+    ogl->BtnDown_Trans(p);
+    return;
+  }
+
+  EVec3f ray_pos, ray_dir, pos;
   ogl->GetCursorRay(p, ray_pos, ray_dir);
 
-  m_drag_seedcp_id = PickSeedCP(ray_pos, ray_dir);
-  if ( m_drag_seedcp_id[0] != -1)
+  const EVec2i id = PickCp(ray_pos, ray_dir);
+  if (id[0] != -1)
   {
-    m_activeseed_idx = m_drag_seedcp_id[0];
-    FormSegLocalRGrow_updateAllItems();
+    //cp の上 : その cp をアクティブにする
+    m_active_id = id;
+    m_b_drag_cp = true;
+  }
+  else if (PickCrssec(ray_pos, ray_dir, pos) == CRSSEC_NON)
+  {
+    //何もない所 : アクティブを解除する
+    m_active_id << -1, -1;
+  }
+  else if (IsActiveSeedExist())
+  {
+    //断面の上（アクティブあり）: アクティブな cp の後ろに cp を追加する
+    m_active_id[1] = m_seeds[m_active_id[0]].InsertCp(m_active_id[1], pos);
+    m_b_drag_cp = true;
   }
   else
   {
-    ogl->BtnDown_Trans(p);
+    //断面の上（アクティブなし）: 新しいシードを作る
+    AddNewSeed(pos);
+    m_b_drag_cp = true;
   }
+
+  FormSegLocalRGrow_updateAllItems();
 }
 
 
 
 void ModeSegLocalRGrow::LBtnUp(const EVec2i &p, OglForCLI *ogl)
 {
-  //if ( m_drag_seedcp_id[0] != -1)
-  //  m_logger.Add("MoveCP");
-
-  if (m_b_drawstroke)
+  if (m_b_draw_stroke)
   {
-    EVec3f cuboid  = ImageCore::GetCuboid();
-    EVec3f cam_pos = ogl->GetCamPos();
-    CrssecCore::GenerateCurvedCrssec( cuboid, cam_pos, m_stroke );
+    EVec3f cuboid = ImageCore::GetCuboid();
+    CrssecCore::GenerateCurvedCrssec(cuboid, ogl->GetCamPos(), m_stroke);
   }
 
-  m_b_drawstroke = false;
-  m_bL = false;
-  m_drag_seedcp_id << -1, -1;
+  m_bL = m_b_draw_stroke = m_b_drag_cp = false;
   ogl->BtnUp();
 }
 
@@ -435,164 +152,80 @@ void ModeSegLocalRGrow::LBtnUp(const EVec2i &p, OglForCLI *ogl)
 
 void ModeSegLocalRGrow::RBtnDown(const EVec2i &p, OglForCLI *ogl)
 {
-  //m_logger.Add("RBtnDown");
   m_bR = true;
 
-  //pick to activate and drag
-  EVec3f ray_pos, ray_dir;
-  ogl->GetCursorRay(p, ray_pos, ray_dir);
-  m_drag_seedcp_id = PickSeedCP(ray_pos, ray_dir);
-
-  if ( m_drag_seedcp_id[0] != -1){
-    m_activeseed_idx = m_drag_seedcp_id[0];
-    FormSegLocalRGrow_updateAllItems();
-  }
-  else
+  if (!IsShiftKeyOn())
   {
     ogl->BtnDown_Rot(p);
+    return;
   }
+
+  if (m_bL) return; //左ドラッグ中は削除しない（制御点の番号がずれるため）
+
+  EVec3f ray_pos, ray_dir;
+  ogl->GetCursorRay(p, ray_pos, ray_dir);
+
+  const EVec2i id = PickCp(ray_pos, ray_dir);
+  if (id[0] == -1) return;
+
+  RemoveCp(id);
+  FormSegLocalRGrow_updateAllItems();
 }
 
 
 
 void ModeSegLocalRGrow::RBtnUp(const EVec2i &p, OglForCLI *ogl)
 {
-  ogl->BtnUp();
   m_bR = false;
-  m_drag_seedcp_id << -1, -1;
+  ogl->BtnUp();
 }
 
 
 
 void ModeSegLocalRGrow::MBtnDown(const EVec2i &p, OglForCLI *ogl)
 {
-  //m_logger.Add("MBtnDown");
-
   m_bM = true;
-
-  //pick to remove seed
-  EVec3f ray_pos, ray_dir;
-  ogl->GetCursorRay(p, ray_pos, ray_dir);
-  if ( PickToRemoveSeedCP(ray_pos, ray_dir) )
-  {
-    FormSegLocalRGrow_updateAllItems();
-  }
-  else
-  {
-    ogl->BtnDown_Zoom(p);
-  }
+  ogl->BtnDown_Zoom(p);
 }
 
 
 
 void ModeSegLocalRGrow::MBtnUp(const EVec2i &p, OglForCLI *ogl)
 {
-  ogl->BtnUp();
   m_bM = false;
-  m_drag_seedcp_id << -1, -1;
-}
-
-
-
-EVec2i ModeSegLocalRGrow::PickSeedCP(const EVec3f &ray_pos, const EVec3f &ray_dir)
-{
-  //cross sectionの後ろは触らない
-  float max_depth = FLT_MAX;
-  EVec3f pos;
-  if ( PickCrssec(ray_pos, ray_dir, pos) != CRSSEC_NON)
-  {
-    max_depth = (pos - ray_pos).norm();
-  }
-
-  float CP_RADIUS = LRGSeed::GetCpRadius();
-  for(int i = 0; i < (int) m_seeds.size(); ++i)
-  {
-    for(int j = 0; j < (int) m_seeds[i].m_cps.size(); ++j)
-    {
-      const EVec3f p = m_seeds[i].m_cps[j];
-
-      if ( DistRayAndPoint(ray_pos, ray_dir, p ) < CP_RADIUS &&
-           (p-ray_pos).norm() < max_depth )
-      {
-        return EVec2i(i,j);
-      }
-    }
-  }
-  return EVec2i( -1, -1);
-}
-
-
-
-bool ModeSegLocalRGrow::PickActiveSeed(const EVec3f &ray_pos, const EVec3f &ray_dir, EVec3f &pos)
-{
-  if ( m_activeseed_idx < 0 || m_seeds.size() <= m_activeseed_idx)
-    return false;
-
-  //cross sectionの後ろは触らない
-  float max_depth = FLT_MAX;
-  EVec3f crssec_pos;
-  if ( PickCrssec(ray_pos, ray_dir, crssec_pos) != CRSSEC_NON)
-  {
-    max_depth = (crssec_pos - ray_pos).norm();
-  }
-
-  LRGSeed &s = m_seeds[m_activeseed_idx];
-
-  for ( const auto &cp : s.m_cps)
-  {
-    if ( DistRayAndPoint(ray_pos, ray_dir, cp) < s.m_radius
-         && (ray_pos - cp).norm() - s.m_radius < max_depth)
-    {
-      pos = cp;
-      return true;
-    }
-  }
-
-  for ( int i=1; i < (int)s.m_cps.size(); ++i)
-  {
-    const EVec3f cp1 = s.m_cps[i-1];
-    const EVec3f cp2 = s.m_cps[ i ];
-    //float t1, t2;
-    //if (t_distRayToLineSegment(ray_pos, ray_dir, cp1, cp2, t1, t2) < s.m_radius) {
-    //pos = (t2 < 0) ? cp1 :
-    //  (t2 > 1.0f) ? cp2 :
-    //  ray_pos + t1 * ray_dir;
-
-    EVec3f pos;
-    const float dist = DistRayAndLineSegm(ray_pos, ray_dir, cp1, cp2, pos);
-
-    if (dist < s.m_radius)
-    {
-      if ( (ray_pos - pos).norm() - s.m_radius < max_depth )
-        return true;
-    }
-  }
-  return false;
+  ogl->BtnUp();
 }
 
 
 
 void ModeSegLocalRGrow::MouseMove(const EVec2i &p, OglForCLI *ogl)
 {
-  if ( !m_bL && !m_bR && !m_bM ) return;
-
   EVec3f ray_pos, ray_dir, pos;
-  ogl->GetCursorRay( p, ray_pos, ray_dir);
+  ogl->GetCursorRay(p, ray_pos, ray_dir);
 
-  if ( m_b_drawstroke )
+  if (!m_bL && !m_bR && !m_bM)
   {
-    m_stroke.push_back( ray_pos + 0.1f * ray_dir );
+    //プレビュー線のためにカーソル位置を更新して再描画する（shift を押しているときだけ表示する）
+    if (!IsActiveSeedExist()) return;
+    m_b_cursor_on_crssec = (PickCrssec(ray_pos, ray_dir, m_cursor_pos) != CRSSEC_NON);
+    if (IsShiftKeyOn()) FormMain_RedrawMainPanel(false);
+    return;
   }
-  else if ( m_drag_seedcp_id[0] != -1 )
+
+  if (m_b_draw_stroke)
   {
-    if ( PickCrssec( ray_pos, ray_dir, pos) != CRSSEC_NON )
+    m_stroke.push_back(ray_pos + 0.1f * ray_dir);
+  }
+  else if (m_b_drag_cp)
+  {
+    if (PickCrssec(ray_pos, ray_dir, pos) != CRSSEC_NON)
     {
-      m_seeds[ m_drag_seedcp_id[0] ].m_cps[ m_drag_seedcp_id[1] ] = pos;
+      m_seeds[m_active_id[0]].SetCpPosition(m_active_id[1], pos);
     }
   }
   else
   {
-    ogl->MouseMove( p );
+    ogl->MouseMove(p);
   }
 }
 
@@ -600,39 +233,24 @@ void ModeSegLocalRGrow::MouseMove(const EVec2i &p, OglForCLI *ogl)
 
 void ModeSegLocalRGrow::MouseWheel(const EVec2i &p, short z_delta, OglForCLI *ogl)
 {
-  //active seed があり，それをピックしていればその半径を変更する
-  //crs sectionを触っていれば移動
-  //そうでなければredraw
-  EVec3f ray_pos, ray_dir, seedpos, crssecpos;
-  ogl->GetCursorRay( p, ray_pos, ray_dir);
+  EVec3f ray_pos, ray_dir, pos;
+  ogl->GetCursorRay(p, ray_pos, ray_dir);
 
-  bool pickseed   = PickActiveSeed(ray_pos, ray_dir , seedpos    );
-  bool pickcrssec = PickCrssec    (ray_pos, ray_dir, crssecpos );
-  if ( pickseed && pickcrssec)
+  //アクティブなシードが断面より手前でレイに当たっていれば、その半径を変える
+  float depth = FLT_MAX;
+  const bool b_tube   = IsActiveSeedExist() && m_seeds[m_active_id[0]].PickTube(ray_pos, ray_dir, depth);
+  const bool b_crssec = PickCrssec(ray_pos, ray_dir, pos) != CRSSEC_NON;
+
+  if (b_tube && (!b_crssec || depth < (pos - ray_pos).norm()))
   {
-    //手前を採用
-    EVec3f e = ogl->GetCamPos();
-    if ( (seedpos - e).norm() > (crssecpos-e).norm() )
-      pickseed = false;
-  }
-
-  if ( pickseed )
-  {
-    //m_logger.Add("WHEELSEED");
-
-    float d = IsAltKeyOn() ? (float)(z_delta * 0.1) : (float)(z_delta * 0.001);
-    m_seeds[ m_activeseed_idx ].ModifyRadius( d );
+    LocalRGrowSeed& seed = m_seeds[m_active_id[0]];
+    const float delta = IsAltKeyOn() ? z_delta * 0.1f : z_delta * 0.001f;
+    seed.SetRadius(seed.GetRadius() + delta);
     FormSegLocalRGrow_updateSliders();
-  }
-  else if( pickcrssec )
-  {
-    WheelingCrssecOrZoom(p, (short) (3 * z_delta), ogl ) ;
-    //m_logger.Add("WHEELCRSSEC");
   }
   else
   {
-    //m_logger.Add("WHEELZOOM");
-    ogl->ZoomCamera(z_delta * 0.1f);
+    WheelingCrssecOrZoom(p, z_delta, ogl);
   }
 }
 
@@ -640,450 +258,251 @@ void ModeSegLocalRGrow::MouseWheel(const EVec2i &p, short z_delta, OglForCLI *og
 
 void ModeSegLocalRGrow::KeyDown(int nChar)
 {
-  //m_logger.Add("KeyDown");
-
-  if ( nChar == 'n' || nChar == 'N' )
+  if (nChar == VK_ESCAPE || nChar == 'N')
   {
-    m_activeseed_idx = -1;
+    m_active_id << -1, -1;
     FormSegLocalRGrow_updateAllItems();
   }
 }
 
 
 
-void ModeSegLocalRGrow::DrawScene(
-    const EVec3f &cam_pos,
-    const EVec3f &cam_center)
+void ModeSegLocalRGrow::DrawScene(const EVec3f &cam_pos, const EVec3f &cam_center)
 {
+  if (m_b_draw_stroke) DrawPolyLine(EVec3f(1, 1, 0), 3, m_stroke);
+
   BindAllVolumes();
   DrawCrssecLRG(!IsSpaceKeyOn());
 
-  if (FormVisParam_bRendVol() && !IsSpaceKeyOn() )
+  if (FormVisParam_bRendVol() && !IsSpaceKeyOn())
   {
     DrawVolumeLRG(cam_pos, cam_center);
   }
 
-  //draw seeds
-  if( !IsSpaceKeyOn() && !IsAltKeyOn())
+  if (IsSpaceKeyOn()) return;
+
+  const float cp_radius = GetCpRadius();
+  for (const auto& s : m_seeds) s.DrawCps(cp_radius);
+
+  if (!IsActiveSeedExist()) return;
+
+  const LocalRGrowSeed& seed = m_seeds[m_active_id[0]];
+  seed.DrawActiveCp(m_active_id[1], cp_radius);
+
+  const bool b_btn = m_bL || m_bR || m_bM;
+  if (IsShiftKeyOn() && m_b_cursor_on_crssec && !b_btn)
   {
-    for( const auto& s : m_seeds) s.Draw( );
-    if(0 <= m_activeseed_idx && m_activeseed_idx < m_seeds.size())
-    {
-      m_seeds[m_activeseed_idx].DrawAsActive( );
-    }
+    seed.DrawPreviewLine(m_active_id[1], m_cursor_pos);
   }
 
-  if ( IsAltKeyOn() ) // for figure of the paper
-  {
-    //小さい順に書く
-    std::multimap<float, int> idx_map;
-    for ( int i=0; i < m_seeds.size(); ++i)
-      idx_map.insert(std::make_pair( m_seeds[i].m_radius,i ));
-
-    for( const auto& s : idx_map) m_seeds[s.second].DrawAsActive( );
-  }
-
-  if (m_b_drawstroke)
-  {
-    DrawPolyLine(EVec3f(1,1,0), 3, m_stroke);
-  }
+  seed.DrawTube(); //半透明なので最後に描く
 }
 
 
 
-static void s_LocalRegionGrow
-(
-  const int W,
-  const int H,
-  const int D,
-  const LRGSeed &seed ,
-  const short   *vol  ,
-  const EVec3f  &pitch,
-  byte* vol_f
-);
+///////////////////////////////////////////////////////////////////////////////
+//Seed operations//////////////////////////////////////////////////////////////
 
-// Local Region Grow
-// flg useage
-// 0   : lock
-// 1   : yet
-// 2   : negative region
-// 3   : now visiting
-// 255 : pogitive region
-void ModeSegLocalRGrow::RunLocalRegionGrow()
+bool ModeSegLocalRGrow::IsActiveSeedExist() const
 {
-  //m_logger.Add("RunLocalRegionGrow");
-
-  int W,H,D,WH,WHD;
-  std::tie(W,H,D,WH,WHD) = ImageCore::GetResolution5();
-  const short *vol   = ImageCore::m_vol_orig     ;
-  const EVec3f pitch = ImageCore::GetPitch()     ;
-
-  byte *flg3d = ImageCore::m_vol_flag.GetVolumePtr();
-
-  for (int i = 0; i < WHD; ++i ) flg3d[i] = (flg3d[i] == 0) ? 0 : 1;
-
-  byte *flg = new byte[ WHD ];
-
-  //seed毎にRegion growingを計算
-  for( int j = 0; j < (int) m_seeds.size(); ++j)
-  {
-    //flg初期化(0:locked, 1:yet fixed, 2:negative, 255:positive)
-    //前景seed : locked(0)とnegative(2)以外をyet(1)に
-    //背景seed : 領域計算は全体に対して行う
-    if ( m_seeds[j].m_flg_fore)
-    {
-      for ( int i = 0; i < WHD; ++i)
-        flg[i] = (flg3d[i] == 255) ? 1 : flg3d[i];
-    }
-    else
-    {
-      for ( int i = 0; i < WHD; ++i)
-        flg[i] = 1;
-    }
-
-    //region grow
-    s_LocalRegionGrow( W,H,D, m_seeds[j], vol, pitch, flg);
-
-    for (int i = 0; i < WHD; ++i )
-      if(flg[i] != 1)
-        flg3d[i] = flg[i];
-  }
-
-  delete[] flg;
-
-  ImageCore::m_vol_flag.SetUpdated();
-  std::cout << "Local Region Grow done\n";
+  return 0 <= m_active_id[0] && m_active_id[0] < (int)m_seeds.size();
 }
 
 
 
-// grow distans transform volume (vol_dist)
-// return minimum value of grown voxel
-static float s_DistTransGrowFronteer
-(
-    const int W, const int H, const int D,
-    const EVec3f &pitch,
-    std::deque<EVec4i> &Q1, //input : current fronteer
-    std::deque<EVec4i> &Q2, //output: new fronteer
-    float *vol_dist,
-    byte  *vol_flg
-)
+// 新しいシードを作ってアクティブにする
+// 閾値と半径は、シードがあれば最後のものから引き継ぐ
+// なければ、閾値はクリックした位置の値 -100 から最大値まで、半径はボリュームの x 方向の 5%
+void ModeSegLocalRGrow::AddNewSeed(const EVec3f& pos)
 {
-  const int WH = W*H, WHD = W*H*D;
-  float pX   = pitch[0];
-  float pY   = pitch[1];
-  float pZ   = pitch[2];
-  float pXY  = sqrt(pX*pX + pY*pY        );
-  float pYZ  = sqrt(        pY*pY + pZ*pZ);
-  float pXZ  = sqrt(pX*pX         + pZ*pZ);
-  float pXYZ = sqrt(pX*pX + pY*pY + pZ*pZ);
-
-  float min_dist = FLT_MAX;
-
-  while(!Q1.empty())
+  if (!m_seeds.empty())
   {
-    const int x = Q1.front()[0];
-    const int y = Q1.front()[1];
-    const int z = Q1.front()[2];
-    const int I = Q1.front()[3];
-    Q1.pop_front();
-
-    int K ;
-
-    //1. vol[I]の26近傍を見て，距離が最小となるものを入れる
-    //2. one ring分growさせる
-    //calc Dist for voxel (x,y,z)
-    //unisotropic volumeで、seedが曲線状なのでこの実装のほうが多少正確
-    K = I-1-W-WH; if(x>0  &&y>0  &&z>0  && vol_flg[K]) vol_dist[I] = std::min( vol_dist[I], vol_dist[K] + pXYZ );
-    K = I  -W-WH; if(       y>0  &&z>0  && vol_flg[K]) vol_dist[I] = std::min( vol_dist[I], vol_dist[K] + pYZ  );
-    K = I+1-W-WH; if(x<W-1&&y>0  &&z>0  && vol_flg[K]) vol_dist[I] = std::min( vol_dist[I], vol_dist[K] + pXYZ );
-    K = I-1  -WH; if(x>0         &&z>0  && vol_flg[K]) vol_dist[I] = std::min( vol_dist[I], vol_dist[K] + pXZ  );
-    K = I    -WH; if(              z>0  && vol_flg[K]) vol_dist[I] = std::min( vol_dist[I], vol_dist[K] + pZ   );
-    K = I+1  -WH; if(x<W-1       &&z>0  && vol_flg[K]) vol_dist[I] = std::min( vol_dist[I], vol_dist[K] + pXZ  );
-    K = I-1+W-WH; if(x>0  &&y<H-1&&z>0  && vol_flg[K]) vol_dist[I] = std::min( vol_dist[I], vol_dist[K] + pXYZ );
-    K = I  +W-WH; if(       y<H-1&&z>0  && vol_flg[K]) vol_dist[I] = std::min( vol_dist[I], vol_dist[K] + pYZ  );
-    K = I+1+W-WH; if(x<W-1&&y<H-1&&z>0  && vol_flg[K]) vol_dist[I] = std::min( vol_dist[I], vol_dist[K] + pXYZ );
-
-    K = I-1-W   ; if(x>0  &&y>0         && vol_flg[K]) vol_dist[I] = std::min( vol_dist[I], vol_dist[K] + pXY );
-    K = I  -W   ; if(       y>0         && vol_flg[K]) vol_dist[I] = std::min( vol_dist[I], vol_dist[K] + pY  );
-    K = I+1-W   ; if(x<W-1&&y>0         && vol_flg[K]) vol_dist[I] = std::min( vol_dist[I], vol_dist[K] + pXY );
-    K = I-1     ; if(x>0                && vol_flg[K]) vol_dist[I] = std::min( vol_dist[I], vol_dist[K] + pX  );
-    K = I+1     ; if(x<W-1              && vol_flg[K]) vol_dist[I] = std::min( vol_dist[I], vol_dist[K] + pX  );
-    K = I-1+W   ; if(x>0  &&y<H-1       && vol_flg[K]) vol_dist[I] = std::min( vol_dist[I], vol_dist[K] + pXY );
-    K = I  +W   ; if(       y<H-1       && vol_flg[K]) vol_dist[I] = std::min( vol_dist[I], vol_dist[K] + pY  );
-    K = I+1+W   ; if(x<W-1&&y<H-1       && vol_flg[K]) vol_dist[I] = std::min( vol_dist[I], vol_dist[K] + pXY );
-
-    K = I-1-W+WH; if(x>0  &&y>0  &&z<D-1&& vol_flg[K]) vol_dist[I] = std::min( vol_dist[I], vol_dist[K] + pXYZ );
-    K = I  -W+WH; if(       y>0  &&z<D-1&& vol_flg[K]) vol_dist[I] = std::min( vol_dist[I], vol_dist[K] + pYZ  );
-    K = I+1-W+WH; if(x<W-1&&y>0  &&z<D-1&& vol_flg[K]) vol_dist[I] = std::min( vol_dist[I], vol_dist[K] + pXYZ );
-    K = I-1  +WH; if(x>0         &&z<D-1&& vol_flg[K]) vol_dist[I] = std::min( vol_dist[I], vol_dist[K] + pXZ  );
-    K = I    +WH; if(              z<D-1&& vol_flg[K]) vol_dist[I] = std::min( vol_dist[I], vol_dist[K] + pZ   );
-    K = I+1  +WH; if(x<W-1       &&z<D-1&& vol_flg[K]) vol_dist[I] = std::min( vol_dist[I], vol_dist[K] + pXZ  );
-    K = I-1+W+WH; if(x>0  &&y<H-1&&z<D-1&& vol_flg[K]) vol_dist[I] = std::min( vol_dist[I], vol_dist[K] + pXYZ );
-    K = I  +W+WH; if(       y<H-1&&z<D-1&& vol_flg[K]) vol_dist[I] = std::min( vol_dist[I], vol_dist[K] + pYZ  );
-    K = I+1+W+WH; if(x<W-1&&y<H-1&&z<D-1&& vol_flg[K]) vol_dist[I] = std::min( vol_dist[I], vol_dist[K] + pXYZ );
-
-    //grow fronteer to deque
-    K = I-1-W-WH; if(x>0  &&y>0  &&z>0  &&!vol_flg[K]) { Q2.push_back(EVec4i(x-1, y-1, z-1, K)); vol_flg[K] = 1;}
-    K = I  -W-WH; if(       y>0  &&z>0  &&!vol_flg[K]) { Q2.push_back(EVec4i(x  , y-1, z-1, K)); vol_flg[K] = 1;}
-    K = I+1-W-WH; if(x<W-1&&y>0  &&z>0  &&!vol_flg[K]) { Q2.push_back(EVec4i(x+1, y-1, z-1, K)); vol_flg[K] = 1;}
-    K = I-1  -WH; if(x>0         &&z>0  &&!vol_flg[K]) { Q2.push_back(EVec4i(x-1, y  , z-1, K)); vol_flg[K] = 1;}
-    K = I    -WH; if(              z>0  &&!vol_flg[K]) { Q2.push_back(EVec4i(x  , y  , z-1, K)); vol_flg[K] = 1;}
-    K = I+1  -WH; if(x<W-1       &&z>0  &&!vol_flg[K]) { Q2.push_back(EVec4i(x+1, y  , z-1, K)); vol_flg[K] = 1;}
-    K = I-1+W-WH; if(x>0  &&y<H-1&&z>0  &&!vol_flg[K]) { Q2.push_back(EVec4i(x-1, y+1, z-1, K)); vol_flg[K] = 1;}
-    K = I  +W-WH; if(       y<H-1&&z>0  &&!vol_flg[K]) { Q2.push_back(EVec4i(x  , y+1, z-1, K)); vol_flg[K] = 1;}
-    K = I+1+W-WH; if(x<W-1&&y<H-1&&z>0  &&!vol_flg[K]) { Q2.push_back(EVec4i(x+1, y+1, z-1, K)); vol_flg[K] = 1;}
-
-    K = I-1-W   ; if(x>0  &&y>0         &&!vol_flg[K]) { Q2.push_back(EVec4i(x-1, y-1, z  , K)); vol_flg[K] = 1;}
-    K = I  -W   ; if(       y>0         &&!vol_flg[K]) { Q2.push_back(EVec4i(x  , y-1, z  , K)); vol_flg[K] = 1;}
-    K = I+1-W   ; if(x<W-1&&y>0         &&!vol_flg[K]) { Q2.push_back(EVec4i(x+1, y-1, z  , K)); vol_flg[K] = 1;}
-    K = I-1     ; if(x>0                &&!vol_flg[K]) { Q2.push_back(EVec4i(x-1, y  , z  , K)); vol_flg[K] = 1;}
-    K = I+1     ; if(x<W-1              &&!vol_flg[K]) { Q2.push_back(EVec4i(x+1, y  , z  , K)); vol_flg[K] = 1;}
-    K = I-1+W   ; if(x>0  &&y<H-1       &&!vol_flg[K]) { Q2.push_back(EVec4i(x-1, y+1, z  , K)); vol_flg[K] = 1;}
-    K = I  +W   ; if(       y<H-1       &&!vol_flg[K]) { Q2.push_back(EVec4i(x  , y+1, z  , K)); vol_flg[K] = 1;}
-    K = I+1+W   ; if(x<W-1&&y<H-1       &&!vol_flg[K]) { Q2.push_back(EVec4i(x+1, y+1, z  , K)); vol_flg[K] = 1;}
-
-    K = I-1-W+WH; if(x>0  &&y>0  &&z<D-1&&!vol_flg[K]) { Q2.push_back(EVec4i(x-1, y-1, z+1, K)); vol_flg[K] = 1;}
-    K = I  -W+WH; if(       y>0  &&z<D-1&&!vol_flg[K]) { Q2.push_back(EVec4i(x  , y-1, z+1, K)); vol_flg[K] = 1;}
-    K = I+1-W+WH; if(x<W-1&&y>0  &&z<D-1&&!vol_flg[K]) { Q2.push_back(EVec4i(x+1, y-1, z+1, K)); vol_flg[K] = 1;}
-    K = I-1  +WH; if(x>0         &&z<D-1&&!vol_flg[K]) { Q2.push_back(EVec4i(x-1, y  , z+1, K)); vol_flg[K] = 1;}
-    K = I    +WH; if(              z<D-1&&!vol_flg[K]) { Q2.push_back(EVec4i(x  , y  , z+1, K)); vol_flg[K] = 1;}
-    K = I+1  +WH; if(x<W-1       &&z<D-1&&!vol_flg[K]) { Q2.push_back(EVec4i(x+1, y  , z+1, K)); vol_flg[K] = 1;}
-    K = I-1+W+WH; if(x>0  &&y<H-1&&z<D-1&&!vol_flg[K]) { Q2.push_back(EVec4i(x-1, y+1, z+1, K)); vol_flg[K] = 1;}
-    K = I  +W+WH; if(       y<H-1&&z<D-1&&!vol_flg[K]) { Q2.push_back(EVec4i(x  , y+1, z+1, K)); vol_flg[K] = 1;}
-    K = I+1+W+WH; if(x<W-1&&y<H-1&&z<D-1&&!vol_flg[K]) { Q2.push_back(EVec4i(x+1, y+1, z+1, K)); vol_flg[K] = 1;}
-
-    min_dist = std::min( min_dist, vol_dist[I] );
-  }
-  return min_dist;
-}
-
-
-
-//Written by Shogo Tsuruoka 11/15
-//refactored by Takashi Ijiri 11/29
-static void s_calcDistTrans
-(
-  const std::deque<EVec4i> &seedPixels,
-  const float max_dist,
-  float *vol_dist //allocated
-)
-{
-  std::cout << "start Distance Transform...\n";
-  const EVec3f cuboid = ImageCore::GetCuboid();
-  const EVec3f pitch  = ImageCore::GetPitch ();
-
-  int W,H,D,WH,WHD;
-  std::tie(W,H,D,WH,WHD) = ImageCore::GetResolution5();
-
-  //vol_flg -- 0:yet, 1:visited.
-  byte *vol_flg = new byte[WHD];
-
-  for(int i = 0; i < WHD; ++i)
-  {
-    vol_dist[i] = FLT_MAX;
-    vol_flg [i] = 0;
-  }
-
-  //sphere !
-  if ( seedPixels.size() == 1 )
-  {
-    EVec3f s( (seedPixels[0][0]+0.5f)*pitch[0],
-              (seedPixels[0][1]+0.5f)*pitch[1],
-              (seedPixels[0][2]+0.5f)*pitch[2] );
-    for ( int z = 0; z < D; ++z )
-    {
-      float zp = (z+0.5f) * pitch[2];
-      if ( std::fabs( s[2]-zp) > max_dist ) continue;
-
-      for ( int y = 0; y < H; ++y )
-      {
-        float yp = (y+0.5f) * pitch[1];
-        if ( std::fabs( s[1]-yp) > max_dist ) continue;
-
-        for ( int x = 0; x < W; ++x )
-        {
-          float xp = (x+0.5f) * pitch[0];
-          if ( std::fabs( s[0]-xp) > max_dist ) continue;
-          vol_dist[x+y*W+z*WH] = sqrt( (xp-s[0])*(xp-s[0]) +
-                                        (yp-s[1])*(yp-s[1]) +
-                                        (zp-s[2])*(zp-s[2]) );
-        }
-      }
-    }
-
-    delete[] vol_flg;
-    return;
-  }
-
-  std::deque<EVec4i> Q1, Q2;
-
-  for (const auto &p : seedPixels)
-  {
-    Q1.push_back(p);
-    vol_dist[ p[3] ] = 0.0;
-    vol_flg [ p[3] ] = 1  ;
-  }
-
-  if( max_dist * 2 > cuboid[0] )
-  {
-    //R大きい場合は，distfieldの計算は無駄なので全て1にしてしまう
-    for(int i = 0; i < WHD; ++i) vol_dist[i] = 1;
+    const LocalRGrowSeed& last = m_seeds.back();
+    const float radius = last.GetRadius();
+    const short min_v  = last.GetMinV();
+    const short max_v  = last.GetMaxV();
+    m_seeds.push_back(LocalRGrowSeed(pos, radius, min_v, max_v));
   }
   else
   {
-    while( !Q1.empty() || !Q2.empty() )
-    {
-      float min_dist;
-      min_dist = s_DistTransGrowFronteer(W,H,D,pitch, Q1,Q2, vol_dist, vol_flg);
-      if( min_dist > max_dist) break;
-      min_dist = s_DistTransGrowFronteer(W,H,D,pitch, Q2,Q1, vol_dist, vol_flg);
-      if( min_dist > max_dist) break;
-    }
+    const EVec2i minmax = ImageCore::GetVolMinMax();
+    const int    value  = ImageCore::GetVoxelValue(pos);
+    const float  radius = ImageCore::GetCuboid()[0] * 0.05f;
+    const short  min_v  = (short)std::max(value - 100, minmax[0]);
+    const short  max_v  = (short)minmax[1];
+    m_seeds.push_back(LocalRGrowSeed(pos, radius, min_v, max_v));
   }
-
-  delete[] vol_flg;
-  std::cout << "...Distance Transform Done\n";
+  m_active_id << (int)m_seeds.size() - 1, 0;
 }
 
 
 
-//vol_f
-//入力時 : 0:locked, 1:yet fixed
-//出力時 : 0:locked, 1:yet(ないはず), 2:negative, 255:positive
-
-static void s_LocalRegionGrow
-(
-  const int W,
-  const int H,
-  const int D,
-  const LRGSeed &seed ,
-  const short   *vol  ,
-  const EVec3f  &pitch,
-  byte* vol_f
-)
+// 全シードの cp のうち、レイに当たる最も手前のものを返す（なければ (-1,-1)）
+// 断面より奥にある（見えない）cp は取らない。断面上の cp は取れるよう cp の半径分の余裕を持たせる
+EVec2i ModeSegLocalRGrow::PickCp(const EVec3f& ray_pos, const EVec3f& ray_dir) const
 {
-  if( seed.m_cps.size() == 0 )
+  const float cp_radius = GetCpRadius();
+
+  EVec3f crssec_pos;
+  float min_depth = FLT_MAX;
+  if (PickCrssec(ray_pos, ray_dir, crssec_pos) != CRSSEC_NON)
   {
-    std::cout << "never comes here, s_LocalRegionGrow\n";
+    min_depth = (crssec_pos - ray_pos).norm() + cp_radius;
+  }
+
+  EVec2i id(-1, -1);
+
+  for (int i = 0; i < (int)m_seeds.size(); ++i)
+  {
+    float depth;
+    const int cp_idx = m_seeds[i].PickCp(ray_pos, ray_dir, cp_radius, depth);
+    if (cp_idx == -1 || min_depth <= depth) continue;
+
+    min_depth = depth;
+    id << i, cp_idx;
+  }
+  return id;
+}
+
+
+
+// cp を削除する。cp が 0 個になったシードは削除する
+void ModeSegLocalRGrow::RemoveCp(const EVec2i& id)
+{
+  const bool b_empty = m_seeds[id[0]].RemoveCp(id[1]);
+
+  if (b_empty)
+  {
+    m_seeds.erase(m_seeds.begin() + id[0]);
+    if      (m_active_id[0] == id[0]) m_active_id << -1, -1;
+    else if (m_active_id[0] >  id[0]) m_active_id[0] -= 1;
     return;
   }
 
-  const int WH = W*H;
-
-  //1 seed --> seed pixel (最初と最後の二点 + ポリラインをsampling
-  std::deque<EVec4i> Q;
-
-  Q.push_back( ImageCore::GetVoxelIdx4i( seed.m_cps.front() ) );
-  if ( Q.size() >= 2)
-    Q.push_back( ImageCore::GetVoxelIdx4i( seed.m_cps.back () ) );
-
-  float len = pitch.norm() * 2;
-  for (int i = 1; i < seed.m_cps.size(); ++i)
+  //アクティブなシードの cp を消したら、アクティブな cp の番号を合わせる
+  if (m_active_id[0] == id[0] && id[1] <= m_active_id[1])
   {
-    const EVec3f &p1    = seed.m_cps[i - 1];
-    const EVec3f &p2    = seed.m_cps[  i  ];
-    const EVec3f dir    = (p2 - p1).normalized();
-    const float  length = (p2 - p1).norm();
+    m_active_id[1] = std::max(0, m_active_id[1] - 1);
+  }
+}
 
-    for (float step_len = 0; step_len < length; step_len += pitch[0] * 0.5f)
+
+
+///////////////////////////////////////////////////////////////////////////////
+//for dialog///////////////////////////////////////////////////////////////////
+
+// ダイアログのリストで選んだシードをアクティブにする（cp は最後のもの）
+void ModeSegLocalRGrow::SetActiveSeedIdx(int seed_idx)
+{
+  if (seed_idx < 0 || (int)m_seeds.size() <= seed_idx)
+  {
+    m_active_id << -1, -1;
+    return;
+  }
+  m_active_id << seed_idx, (int)m_seeds[seed_idx].GetCps().size() - 1;
+}
+
+
+
+void ModeSegLocalRGrow::SetActiveSeedMinV(short min_v)
+{
+  if (IsActiveSeedExist()) m_seeds[m_active_id[0]].SetMinV(min_v);
+}
+
+
+
+void ModeSegLocalRGrow::SetActiveSeedMaxV(short max_v)
+{
+  if (IsActiveSeedExist()) m_seeds[m_active_id[0]].SetMaxV(max_v);
+}
+
+
+
+void ModeSegLocalRGrow::SetActiveSeedRadius(float radius)
+{
+  if (IsActiveSeedExist()) m_seeds[m_active_id[0]].SetRadius(radius);
+}
+
+
+
+///////////////////////////////////////////////////////////////////////////////
+//Segmentation/////////////////////////////////////////////////////////////////
+
+// シードごとに、その範囲の内側だけで領域拡張して前景（255）にする
+// 毎回、全シードで最初から計算し直す
+void ModeSegLocalRGrow::RunLocalRegionGrow()
+{
+  if (m_seeds.empty()) return;
+
+  const EVec3i reso    = ImageCore::GetResolution();
+  const EVec3f pitch   = ImageCore::GetPitch();
+  const int num_voxels = ImageCore::GetNumVoxels();
+  const short* vol     = ImageCore::m_vol_orig;
+  byte* vol_flg        = ImageCore::m_vol_flag.GetVolumePtr();
+
+  //STEP0 前回の結果を消す（ロック（0）はそのまま、それ以外は 1）
+  for (int i = 0; i < num_voxels; ++i) vol_flg[i] = (vol_flg[i] == 0) ? 0 : 1;
+
+  //STEP1 ガード：ロック領域を膨張させたところも 0（立入禁止）にした作業用フラグを作る
+  std::vector<byte> guard_flg(vol_flg, vol_flg + num_voxels);
+  DilateLockedRegion(reso, FormSegLocalRGrow_GetGuardVoxels(), guard_flg.data());
+
+  //STEP2 シードごとに、範囲の内側かつ立入禁止でないところで領域拡張する
+  std::vector<byte> work(num_voxels);
+  std::string empty_seeds;
+
+  for (int si = 0; si < (int)m_seeds.size(); ++si)
+  {
+    const LocalRGrowSeed& seed = m_seeds[si];
+
+    std::fill(work.begin(), work.end(), 0);
+    seed.FillInside(reso, pitch, work.data());
+    for (int i = 0; i < num_voxels; ++i) if (guard_flg[i] == 0) work[i] = 0;
+
+    const std::vector<EVec4i> seed_voxels = seed.GetSeedVoxels(reso, pitch);
+    RegionGrow3D_6(reso, vol, seed.GetMinV(), seed.GetMaxV(), seed_voxels, INT_MAX, work.data());
+
+    int num_fore = 0;
+    for (int i = 0; i < num_voxels; ++i) if (work[i] == 255)
     {
-      EVec4i voxidx = ImageCore::GetVoxelIdx4i(p1 + step_len * dir);
-
-      if ( seed.m_min_v <= vol[voxidx[3]] && vol[voxidx[3]] <= seed.m_max_v)
-        Q.push_back( voxidx );
+      vol_flg[i] = 255;
+      ++num_fore;
     }
+    if (num_fore == 0) empty_seeds += " sd_" + std::to_string(si);
   }
 
-  //2 distance transform
-  const byte    VALUE    = seed.m_flg_fore ? 255 : 2;
-  const float   max_dist = seed.m_radius ;
-  const EVec3f &seedP    = seed.m_cps[0] ;
-  const float   minv     = seed.m_min_v  ;
-  const float   maxv     = seed.m_max_v  ;
+  ImageCore::m_vol_flag.SetUpdated();
 
-  float *dist = new float[ W*H*D ];
-  s_calcDistTrans( Q, max_dist, dist);
-
-  //3  region growing for pix dist[i] < max_dist
-  for (const auto &p : Q)
+  //何も取れなかったシード（閾値の外、ロックやガードの中にある）を知らせる
+  if (!empty_seeds.empty())
   {
-    if (vol_f[p[3]] == 1) vol_f[p[3]] = VALUE;
+    const std::string msg = "以下のシードからは領域が取れませんでした（閾値・ロック・ガードを確認してください）\n"
+                            "No region was extracted from these seeds :" + empty_seeds;
+    ShowMsgDlg_OK(msg.c_str(), "caution");
   }
+}
 
-  while ( !Q.empty() )
+
+
+// 今のシードを、読み込んだシードで置き換える
+void ModeSegLocalRGrow::LoadSeeds(const std::string& fname)
+{
+  if (!LoadLocalRGrowSeeds(fname, m_seeds))
   {
-    const int x = Q.front()[0];
-    const int y = Q.front()[1];
-    const int z = Q.front()[2];
-    const int I = Q.front()[3];
-    Q.pop_front();
-
-    if (vol_f[I] == 0 ) continue;
-
-    int K;
-    K = I - 1 ; if (x > 0   && vol_f[K] == 1 && dist[K] < max_dist && minv <= vol[K] && vol[K] <= maxv){ vol_f[K] = VALUE; Q.push_back(EVec4i(x - 1, y, z, K)); }
-    K = I - W ; if (y > 0   && vol_f[K] == 1 && dist[K] < max_dist && minv <= vol[K] && vol[K] <= maxv){ vol_f[K] = VALUE; Q.push_back(EVec4i(x, y - 1, z, K)); }
-    K = I - WH; if (z > 0   && vol_f[K] == 1 && dist[K] < max_dist && minv <= vol[K] && vol[K] <= maxv){ vol_f[K] = VALUE; Q.push_back(EVec4i(x, y, z - 1, K)); }
-    K = I + 1 ; if (x < W-1 && vol_f[K] == 1 && dist[K] < max_dist && minv <= vol[K] && vol[K] <= maxv){ vol_f[K] = VALUE; Q.push_back(EVec4i(x + 1, y, z, K)); }
-    K = I + W ; if (y < H-1 && vol_f[K] == 1 && dist[K] < max_dist && minv <= vol[K] && vol[K] <= maxv){ vol_f[K] = VALUE; Q.push_back(EVec4i(x, y + 1, z, K)); }
-    K = I + WH; if (z < D-1 && vol_f[K] == 1 && dist[K] < max_dist && minv <= vol[K] && vol[K] <= maxv){ vol_f[K] = VALUE; Q.push_back(EVec4i(x, y, z + 1, K)); }
+    ShowMsgDlg_OK("シードファイルを読み込めませんでした\nFailed to load the seed file", "caution");
+    return;
   }
-
-  delete[] dist;
+  m_active_id << -1, -1;
 }
 
 
 
-//
-// class LRGSeed
-//
-
-float LRGSeed::m_cp_radius = 1.0;
-void LRGSeed::SetCpRadius(float radius)
+void ModeSegLocalRGrow::SaveSeeds(const std::string& fname)
 {
-  m_cp_radius = radius;
-}
-
-
-
-float LRGSeed::GetCpRadius()
-{
-  return m_cp_radius;
-}
-
-
-
-void LRGSeed::Draw() const
-{
-  //draw seed
-  glEnable(GL_LIGHTING);
-  const float* c = m_flg_fore ? C_RED : C_BLUE;
-  TMesh::DrawSpheres(m_cps, m_cp_radius, c, c, C_WHITE, C_SHIN64);
-  glDisable(GL_LIGHTING);
-}
-
-
-
-void LRGSeed::DrawAsActive() const
-{
-  float r = (m_flg_fore == 1) ? 1.0f : 0;
-  float b = (m_flg_fore == 1) ? 0 : 1.0f;
-  float diff[4] = { r,0,b,0.3f };
-  float ambi[4] = { 2.0f*r,0,2.0f*b,1.0f };
-
-  glEnable(GL_CULL_FACE );
-  glCullFace(GL_BACK);
-  glEnable(GL_LIGHTING);
-  glEnable(GL_BLEND);
-
-  // 制御点を管でつなぎ、関節に球を置く
-  for (int i = 1; i < (int)m_cps.size(); ++i)
-    TMesh::DrawCylinderFlat(m_cps[i-1], m_cps[i], m_radius, diff, ambi, C_WHITE, C_SHIN64);
-  TMesh::DrawSpheres(m_cps, m_radius, diff, ambi, C_WHITE, C_SHIN64);
-
-  glDisable(GL_BLEND);
-  glDisable(GL_LIGHTING);
+  if (!SaveLocalRGrowSeeds(fname, m_seeds))
+  {
+    ShowMsgDlg_OK("シードファイルを保存できませんでした\nFailed to save the seed file", "caution");
+  }
 }
 
 

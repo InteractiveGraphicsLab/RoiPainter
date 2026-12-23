@@ -160,6 +160,7 @@
     <ClCompile Include="..\..\COMMON\HarmCoord3D.cpp" />
     <ClCompile Include="..\..\COMMON\FormSortFiles.cpp" />
     <ClCompile Include="..\..\COMMON\OglImage.cpp" />
+    <ClCompile Include="..\..\COMMON\tlocalrgrowseed.cpp" />
     <ClCompile Include="..\..\COMMON\tmarchingcubes.cpp" />
     <ClCompile Include="..\..\COMMON\tmesh.cpp" />
     <ClCompile Include="..\..\COMMON\tvolumeutil.cpp" />
@@ -208,6 +209,7 @@
   <ItemGroup>
     <ClInclude Include="..\..\3rdParty\dcmtk\tdcmtk.h" />
     <ClInclude Include="..\..\COMMON\DeformationStrokes.h" />
+    <ClInclude Include="..\..\COMMON\tlocalrgrowseed.h" />
     <ClInclude Include="Mode\DeformByStroke.h" />
     <ClInclude Include="..\..\COMMON\HarmCoord3D.h" />
     <ClInclude Include="..\..\COMMON\kcurves.h" />

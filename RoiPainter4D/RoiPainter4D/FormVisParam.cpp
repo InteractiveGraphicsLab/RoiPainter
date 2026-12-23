@@ -319,10 +319,7 @@ void FormVisParam::ChangeFrameI(int ofst)
   if (ModeCore::GetCurrentModeId() == MODE_REF_CURVEDEFORM)
     ModeRefCurveDeform::GetInst()->OnFrameChanged(timeSlider->Value);
 
-  if ( ModeCore::GetCurrentModeId() == MODE_SEG_LCLRGROW )
-    FormSegLocalRGrow_FrameIdxChanged();
-
-  else if ( ModeCore::GetCurrentModeId() == MODE_SEG_SWALLOW)
+  if ( ModeCore::GetCurrentModeId() == MODE_SEG_SWALLOW)
   {
     FormSegSwallowOrgans_FitCrssecToSelectedCageVtx();
     FormSegSwallowTimeline_RedrawPanel();

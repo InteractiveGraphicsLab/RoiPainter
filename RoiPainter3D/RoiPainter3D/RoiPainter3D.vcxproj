@@ -171,6 +171,7 @@
     <ClInclude Include="..\..\COMMON\tcolor.h" />
     <ClInclude Include="..\..\COMMON\thandle3d.h" />
     <ClInclude Include="..\..\COMMON\timageloader.h" />
+    <ClInclude Include="..\..\COMMON\tlocalrgrowseed.h" />
     <ClInclude Include="..\..\COMMON\tmarchingcubes.h" />
     <ClInclude Include="..\..\COMMON\formutil.h" />
     <ClInclude Include="..\..\COMMON\FormSortFiles.h">
@@ -253,6 +254,7 @@
     <ClCompile Include="..\..\COMMON\HarmCoord3D.cpp" />
     <ClCompile Include="..\..\COMMON\FormSortFiles.cpp" />
     <ClCompile Include="..\..\COMMON\OglImage.cpp" />
+    <ClCompile Include="..\..\COMMON\tlocalrgrowseed.cpp" />
     <ClCompile Include="..\..\COMMON\tmarchingcubes.cpp" />
     <ClCompile Include="..\..\COMMON\tmesh.cpp" />
     <ClCompile Include="..\..\COMMON\tvolumeutil.cpp" />

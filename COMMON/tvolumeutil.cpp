@@ -765,6 +765,72 @@ void Dilate3D(const EVec3i& reso, byte* vol)
 
 
 
+// 1 本の線の上で、値が 1 のボクセルを前後 n ボクセルずつ膨張させる
+// line[i * step] が線の i 番目のボクセル（i = 0, ..., len-1）。buf は len 個確保済み
+static void DilateLine(const int len, const int step, const int n, byte* line, byte* buf)
+{
+  //前から：直前の 1 からの距離が n 以下なら 1
+  int dist = n + 1;
+  for (int i = 0; i < len; ++i)
+  {
+    dist = line[i * step] ? 0 : dist + 1;
+    buf[i] = (dist <= n) ? 1 : 0;
+  }
+
+  //後ろから：直後の 1 からの距離が n 以下なら 1
+  dist = n + 1;
+  for (int i = len - 1; i >= 0; --i)
+  {
+    dist = line[i * step] ? 0 : dist + 1;
+    if (dist <= n) buf[i] = 1;
+  }
+
+  for (int i = 0; i < len; ++i) line[i * step] = buf[i];
+}
+
+
+
+void DilateLockedRegion(const EVec3i& reso, const int n, byte* vol_flg)
+{
+  if (n <= 0) return;
+
+  const int W = reso[0];
+  const int H = reso[1];
+  const int D = reso[2];
+  const int WH = W * H, WHD = W * H * D;
+
+  //ロック（0）を 1、それ以外を 0 にした作業用のボリューム
+  std::vector<byte> locked(WHD);
+  byte* lock = locked.data();
+  for (int i = 0; i < WHD; ++i) lock[i] = (vol_flg[i] == 0) ? 1 : 0;
+
+  //x, y, z の順に 1 次元の膨張をかける（一辺 2n+1 の立方体での膨張と同じになる）
+#pragma omp parallel for
+  for (int z = 0; z < D; ++z)
+  {
+    std::vector<byte> buf(W);
+    for (int y = 0; y < H; ++y) DilateLine(W, 1, n, &lock[y * W + z * WH], buf.data());
+  }
+
+#pragma omp parallel for
+  for (int z = 0; z < D; ++z)
+  {
+    std::vector<byte> buf(H);
+    for (int x = 0; x < W; ++x) DilateLine(H, W, n, &lock[x + z * WH], buf.data());
+  }
+
+#pragma omp parallel for
+  for (int y = 0; y < H; ++y)
+  {
+    std::vector<byte> buf(D);
+    for (int x = 0; x < W; ++x) DilateLine(D, WH, n, &lock[x + y * W], buf.data());
+  }
+
+  for (int i = 0; i < WHD; ++i) if (lock[i]) vol_flg[i] = 0;
+}
+
+
+
 void GenVolFlgFromMask(
     const EVec3i& reso,
     const byte* vol_mask,

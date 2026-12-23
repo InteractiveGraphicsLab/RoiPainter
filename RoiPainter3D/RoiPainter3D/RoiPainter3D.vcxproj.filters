@@ -180,6 +180,9 @@
     <ClInclude Include="..\..\COMMON\tvolumeutil.h">
       <Filter>COMMON</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\COMMON\tlocalrgrowseed.h">
+      <Filter>COMMON</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="app.rc">
@@ -305,6 +308,9 @@
       <Filter>MODE</Filter>
     </ClCompile>
     <ClCompile Include="..\..\COMMON\tvolumeutil.cpp">
+      <Filter>COMMON</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\COMMON\tlocalrgrowseed.cpp">
       <Filter>COMMON</Filter>
     </ClCompile>
   </ItemGroup>

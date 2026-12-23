@@ -18,71 +18,54 @@ namespace RoiPainter4D {
   public ref class FormSegLocalRGrow : public System::Windows::Forms::Form
   {
   private:
+    System::Windows::Forms::Label^ m_label1;
+    System::Windows::Forms::Label^ m_label3;
+    System::Windows::Forms::Label^ m_label4;
+    System::Windows::Forms::Label^ m_label5;
+    System::Windows::Forms::TextBox^ textBox_minV;
+    System::Windows::Forms::TextBox^ textBox_maxV;
+    System::Windows::Forms::TextBox^ textBox_radius;
+    System::Windows::Forms::TrackBar^ trackBar_minV;
+    System::Windows::Forms::TrackBar^ trackBar_maxV;
+    System::Windows::Forms::TrackBar^ trackBar_radius;
+    System::Windows::Forms::Label^ m_label_guard;
+    System::Windows::Forms::TextBox^ textBox_guard;
+    System::Windows::Forms::TrackBar^ trackBar_guard;
+    System::Windows::Forms::Button^ btn_cancel;
+    System::Windows::Forms::Button^ btn_finish;
+    System::Windows::Forms::Button^ btn_run_currframe;
+    System::Windows::Forms::Button^ btn_run_allframe;
+    System::Windows::Forms::Button^ m_btn_loadseeds;
+    System::Windows::Forms::Button^ m_btn_saveseeds;
+    System::Windows::Forms::DataGridView^ maskList;
+    System::Windows::Forms::DataGridViewTextBoxColumn^ seedColumn;
+    System::ComponentModel::Container^ components;
 
-    // dialog itemを更新する際に trueになるフラグ
-    // textbox->Value = newtext　などでtextchangedイベントが呼ばれてしまうことなどがあるのでこれを回避するために利用する
+    bool m_bListUpdating;
     bool m_item_updating;
 
-  private:
-    System::Windows::Forms::DataGridView^ m_list_seeds;
-    System::Windows::Forms::CheckBox^ m_checkbox_allframesamepos;
-    System::Windows::Forms::CheckBox^ m_checkbox_allframesamerad;
-    System::Windows::Forms::CheckBox^ m_checkbox_allframesamethresh;
-    System::Windows::Forms::TrackBar^ m_bar_radius;
-    System::Windows::Forms::TrackBar^ m_bar_threshmax;
-    System::Windows::Forms::TrackBar^ m_bar_threshmin;
-    System::Windows::Forms::TextBox^ m_text_radius;
-    System::Windows::Forms::TextBox^ m_text_threshmin;
-    System::Windows::Forms::TextBox^ m_text_threshmax;
-    System::Windows::Forms::Label^ m_label_radius;
-    System::Windows::Forms::Label^ m_label_threshmin;
-    System::Windows::Forms::Label^ m_label_threshmax;
-    System::Windows::Forms::Label^ label2;
-    System::Windows::Forms::Label^ label1;
-    System::Windows::Forms::Label^ label3;
-    System::Windows::Forms::Label^ label5;
-    System::Windows::Forms::Button^ m_btn_loadseedinfo;
-    System::Windows::Forms::Button^ m_btn_runlocalregiongrow_allframes;
-    System::Windows::Forms::Button^ m_btn_cancel;
-    System::Windows::Forms::Button^ m_btn_finish;
-    System::Windows::Forms::Button^ m_btn_runlocalregiongrow_onlyone;
-    System::Windows::Forms::GroupBox^ m_groupbox_runrgrow;
-    System::Windows::Forms::Button^ m_btn_saveseedinfo;
-    System::Windows::Forms::DataGridViewTextBoxColumn^ radius;
-    System::Windows::Forms::DataGridViewTextBoxColumn^ editframe;
-
     static FormSegLocalRGrow^ m_singleton;
-
-    FormSegLocalRGrow(void)
-    {
-      InitializeComponent();
-      m_item_updating    = false;
-      this->ControlBox  = false;
-      this->MaximizeBox = false;
-    }
-
   public:
-    static FormSegLocalRGrow^ GetInst() {
+    static FormSegLocalRGrow^ GetInst()
+    {
       if (m_singleton == nullptr) m_singleton = gcnew FormSegLocalRGrow();
       return m_singleton;
     }
 
-    void InitAllItems(float max_radius, int volmin, int volmax);
-    void UpdateSeedList();
-    void UpdateSeedInfoItems();
+    void UpdateAllItems();
+    void UpdateList();
+    void UpdateSliders();
+    void SetSliderRange(float maxRadius, short minV, short maxV);
+    int  GetGuardVoxels() { return trackBar_guard->Value; }
 
-    void TextboxRadiusChangedLeave(bool b_Leave);
-
-    void SetCheckboxState( const bool usesamerad, const bool usesamepos, const bool usesamethresh ){
-      m_checkbox_allframesamerad->Checked    = usesamerad;
-      m_checkbox_allframesamepos->Checked    = usesamepos;
-      m_checkbox_allframesamethresh->Checked = usesamethresh;
+  private:
+    FormSegLocalRGrow(void)
+    {
+      InitializeComponent();
+      this->ControlBox = false;
+      m_bListUpdating = false;
+      m_item_updating = false;
     }
-
-    //getter for flgs
-    bool IsSameRadiusAllFrame  (){ return m_checkbox_allframesamerad   ->Checked; }
-    bool IsSameThreshAllFrame  (){ return m_checkbox_allframesamethresh->Checked; }
-    bool IsSamePositionAllFrame(){ return m_checkbox_allframesamepos   ->Checked; }
 
   protected:
     /// <summary>
@@ -100,7 +83,6 @@ namespace RoiPainter4D {
     /// <summary>
     /// 必要なデザイナー変数です。
     /// </summary>
-    System::ComponentModel::Container ^components;
 
 #pragma region Windows Form Designer generated code
     /// <summary>
@@ -109,410 +91,373 @@ namespace RoiPainter4D {
     /// </summary>
     void InitializeComponent(void)
     {
-      this->m_list_seeds = (gcnew System::Windows::Forms::DataGridView());
-      this->radius = (gcnew System::Windows::Forms::DataGridViewTextBoxColumn());
-      this->editframe = (gcnew System::Windows::Forms::DataGridViewTextBoxColumn());
-      this->m_btn_runlocalregiongrow_allframes = (gcnew System::Windows::Forms::Button());
-      this->m_btn_cancel = (gcnew System::Windows::Forms::Button());
-      this->m_btn_finish = (gcnew System::Windows::Forms::Button());
-      this->m_btn_runlocalregiongrow_onlyone = (gcnew System::Windows::Forms::Button());
-      this->m_btn_loadseedinfo = (gcnew System::Windows::Forms::Button());
-      this->m_groupbox_runrgrow = (gcnew System::Windows::Forms::GroupBox());
-      this->m_bar_threshmax = (gcnew System::Windows::Forms::TrackBar());
-      this->m_bar_threshmin = (gcnew System::Windows::Forms::TrackBar());
-      this->m_text_threshmin = (gcnew System::Windows::Forms::TextBox());
-      this->m_text_threshmax = (gcnew System::Windows::Forms::TextBox());
-      this->m_checkbox_allframesamethresh = (gcnew System::Windows::Forms::CheckBox());
-      this->m_bar_radius = (gcnew System::Windows::Forms::TrackBar());
-      this->m_checkbox_allframesamerad = (gcnew System::Windows::Forms::CheckBox());
-      this->m_text_radius = (gcnew System::Windows::Forms::TextBox());
-      this->m_label_radius = (gcnew System::Windows::Forms::Label());
-      this->m_label_threshmin = (gcnew System::Windows::Forms::Label());
-      this->m_label_threshmax = (gcnew System::Windows::Forms::Label());
-      this->m_checkbox_allframesamepos = (gcnew System::Windows::Forms::CheckBox());
-      this->m_btn_saveseedinfo = (gcnew System::Windows::Forms::Button());
-      this->label2 = (gcnew System::Windows::Forms::Label());
-      this->label1 = (gcnew System::Windows::Forms::Label());
-      this->label3 = (gcnew System::Windows::Forms::Label());
-      this->label5 = (gcnew System::Windows::Forms::Label());
-      (cli::safe_cast<System::ComponentModel::ISupportInitialize^>(this->m_list_seeds))->BeginInit();
-      this->m_groupbox_runrgrow->SuspendLayout();
-      (cli::safe_cast<System::ComponentModel::ISupportInitialize^>(this->m_bar_threshmax))->BeginInit();
-      (cli::safe_cast<System::ComponentModel::ISupportInitialize^>(this->m_bar_threshmin))->BeginInit();
-      (cli::safe_cast<System::ComponentModel::ISupportInitialize^>(this->m_bar_radius))->BeginInit();
+      this->maskList = (gcnew System::Windows::Forms::DataGridView());
+      this->seedColumn = (gcnew System::Windows::Forms::DataGridViewTextBoxColumn());
+      this->m_label1 = (gcnew System::Windows::Forms::Label());
+      this->m_label3 = (gcnew System::Windows::Forms::Label());
+      this->m_label4 = (gcnew System::Windows::Forms::Label());
+      this->m_label5 = (gcnew System::Windows::Forms::Label());
+      this->btn_cancel = (gcnew System::Windows::Forms::Button());
+      this->btn_finish = (gcnew System::Windows::Forms::Button());
+      this->btn_run_currframe = (gcnew System::Windows::Forms::Button());
+      this->btn_run_allframe = (gcnew System::Windows::Forms::Button());
+      this->textBox_minV = (gcnew System::Windows::Forms::TextBox());
+      this->textBox_maxV = (gcnew System::Windows::Forms::TextBox());
+      this->textBox_radius = (gcnew System::Windows::Forms::TextBox());
+      this->trackBar_minV = (gcnew System::Windows::Forms::TrackBar());
+      this->trackBar_maxV = (gcnew System::Windows::Forms::TrackBar());
+      this->trackBar_radius = (gcnew System::Windows::Forms::TrackBar());
+      this->m_label_guard = (gcnew System::Windows::Forms::Label());
+      this->textBox_guard = (gcnew System::Windows::Forms::TextBox());
+      this->trackBar_guard = (gcnew System::Windows::Forms::TrackBar());
+      this->m_btn_loadseeds = (gcnew System::Windows::Forms::Button());
+      this->m_btn_saveseeds = (gcnew System::Windows::Forms::Button());
+      (cli::safe_cast<System::ComponentModel::ISupportInitialize^>(this->maskList))->BeginInit();
+      (cli::safe_cast<System::ComponentModel::ISupportInitialize^>(this->trackBar_minV))->BeginInit();
+      (cli::safe_cast<System::ComponentModel::ISupportInitialize^>(this->trackBar_maxV))->BeginInit();
+      (cli::safe_cast<System::ComponentModel::ISupportInitialize^>(this->trackBar_radius))->BeginInit();
+      (cli::safe_cast<System::ComponentModel::ISupportInitialize^>(this->trackBar_guard))->BeginInit();
       this->SuspendLayout();
       //
-      // m_list_seeds
+      // maskList
       //
-      this->m_list_seeds->AllowUserToAddRows = false;
-      this->m_list_seeds->AllowUserToDeleteRows = false;
-      this->m_list_seeds->AllowUserToResizeColumns = false;
-      this->m_list_seeds->AllowUserToResizeRows = false;
-      this->m_list_seeds->AutoSizeColumnsMode = System::Windows::Forms::DataGridViewAutoSizeColumnsMode::AllCells;
-      this->m_list_seeds->AutoSizeRowsMode = System::Windows::Forms::DataGridViewAutoSizeRowsMode::AllCells;
-      this->m_list_seeds->BackgroundColor = System::Drawing::SystemColors::ButtonShadow;
-      this->m_list_seeds->ColumnHeadersHeightSizeMode = System::Windows::Forms::DataGridViewColumnHeadersHeightSizeMode::AutoSize;
-      this->m_list_seeds->Columns->AddRange(gcnew cli::array< System::Windows::Forms::DataGridViewColumn^  >(2) {
-        this->radius,
-          this->editframe
+      this->maskList->AllowUserToAddRows = false;
+      this->maskList->AllowUserToDeleteRows = false;
+      this->maskList->AllowUserToResizeColumns = false;
+      this->maskList->AutoSizeColumnsMode = System::Windows::Forms::DataGridViewAutoSizeColumnsMode::AllCells;
+      this->maskList->AutoSizeRowsMode = System::Windows::Forms::DataGridViewAutoSizeRowsMode::AllCells;
+      this->maskList->BackgroundColor = System::Drawing::SystemColors::ButtonShadow;
+      this->maskList->ColumnHeadersHeightSizeMode = System::Windows::Forms::DataGridViewColumnHeadersHeightSizeMode::AutoSize;
+      this->maskList->Columns->AddRange(gcnew cli::array< System::Windows::Forms::DataGridViewColumn^  >(1) {
+        this->seedColumn
       });
-      this->m_list_seeds->Location = System::Drawing::Point(4, 67);
-      this->m_list_seeds->MultiSelect = false;
-      this->m_list_seeds->Name = L"m_list_seeds";
-      this->m_list_seeds->ReadOnly = true;
-      this->m_list_seeds->RowHeadersVisible = false;
-      this->m_list_seeds->RowTemplate->Height = 21;
-      this->m_list_seeds->SelectionMode = System::Windows::Forms::DataGridViewSelectionMode::FullRowSelect;
-      this->m_list_seeds->Size = System::Drawing::Size(141, 204);
-      this->m_list_seeds->TabIndex = 0;
-      this->m_list_seeds->SelectionChanged += gcnew System::EventHandler(this, &FormSegLocalRGrow::SeedListSelectionChanged);
+      this->maskList->Location = System::Drawing::Point(10, 255);
+      this->maskList->MultiSelect = false;
+      this->maskList->Name = L"maskList";
+      this->maskList->ReadOnly = true;
+      this->maskList->RowHeadersVisible = false;
+      this->maskList->RowTemplate->Height = 21;
+      this->maskList->SelectionMode = System::Windows::Forms::DataGridViewSelectionMode::FullRowSelect;
+      this->maskList->Size = System::Drawing::Size(109, 399);
+      this->maskList->TabIndex = 26;
+      this->maskList->CellContentClick += gcnew System::Windows::Forms::DataGridViewCellEventHandler(this, &FormSegLocalRGrow::maskList_CellContentClick);
+      this->maskList->SelectionChanged += gcnew System::EventHandler(this, &FormSegLocalRGrow::maskList_SelectionChanged);
       //
-      // radius
+      // seedColumn
       //
-      this->radius->AutoSizeMode = System::Windows::Forms::DataGridViewAutoSizeColumnMode::None;
-      this->radius->Frozen = true;
-      this->radius->HeaderText = L"rad";
-      this->radius->Name = L"radius";
-      this->radius->ReadOnly = true;
-      this->radius->Resizable = System::Windows::Forms::DataGridViewTriState::False;
-      this->radius->SortMode = System::Windows::Forms::DataGridViewColumnSortMode::NotSortable;
-      this->radius->Width = 60;
+      this->seedColumn->AutoSizeMode = System::Windows::Forms::DataGridViewAutoSizeColumnMode::Fill;
+      this->seedColumn->HeaderText = L"seed";
+      this->seedColumn->Name = L"seedColumn";
+      this->seedColumn->ReadOnly = true;
+      this->seedColumn->Resizable = System::Windows::Forms::DataGridViewTriState::False;
+      this->seedColumn->SortMode = System::Windows::Forms::DataGridViewColumnSortMode::NotSortable;
       //
-      // editframe
+      // m_label1
       //
-      this->editframe->AutoSizeMode = System::Windows::Forms::DataGridViewAutoSizeColumnMode::None;
-      this->editframe->Frozen = true;
-      this->editframe->HeaderText = L"edit frame";
-      this->editframe->Name = L"editframe";
-      this->editframe->ReadOnly = true;
-      this->editframe->Width = 200;
-      //
-      // m_btn_runlocalregiongrow_allframes
-      //
-      this->m_btn_runlocalregiongrow_allframes->Location = System::Drawing::Point(144, 19);
-      this->m_btn_runlocalregiongrow_allframes->Name = L"m_btn_runlocalregiongrow_allframes";
-      this->m_btn_runlocalregiongrow_allframes->Size = System::Drawing::Size(130, 35);
-      this->m_btn_runlocalregiongrow_allframes->TabIndex = 2;
-      this->m_btn_runlocalregiongrow_allframes->Text = L"all frame";
-      this->m_btn_runlocalregiongrow_allframes->UseVisualStyleBackColor = true;
-      this->m_btn_runlocalregiongrow_allframes->Click += gcnew System::EventHandler(this, &FormSegLocalRGrow::BtnRunLocalRGrowAllFrameClick);
-      //
-      // m_btn_cancel
-      //
-      this->m_btn_cancel->Location = System::Drawing::Point(199, 353);
-      this->m_btn_cancel->Name = L"m_btn_cancel";
-      this->m_btn_cancel->Size = System::Drawing::Size(82, 33);
-      this->m_btn_cancel->TabIndex = 3;
-      this->m_btn_cancel->Text = L"cancel";
-      this->m_btn_cancel->UseVisualStyleBackColor = true;
-      this->m_btn_cancel->Click += gcnew System::EventHandler(this, &FormSegLocalRGrow::BtnCancelClick);
-      //
-      // m_btn_finish
-      //
-      this->m_btn_finish->Location = System::Drawing::Point(17, 353);
-      this->m_btn_finish->Name = L"m_btn_finish";
-      this->m_btn_finish->Size = System::Drawing::Size(178, 33);
-      this->m_btn_finish->TabIndex = 4;
-      this->m_btn_finish->Text = L"Finish And Store";
-      this->m_btn_finish->UseVisualStyleBackColor = true;
-      this->m_btn_finish->Click += gcnew System::EventHandler(this, &FormSegLocalRGrow::BtnFinishClick);
-      //
-      // m_btn_runlocalregiongrow_onlyone
-      //
-      this->m_btn_runlocalregiongrow_onlyone->Location = System::Drawing::Point(10, 19);
-      this->m_btn_runlocalregiongrow_onlyone->Name = L"m_btn_runlocalregiongrow_onlyone";
-      this->m_btn_runlocalregiongrow_onlyone->Size = System::Drawing::Size(128, 35);
-      this->m_btn_runlocalregiongrow_onlyone->TabIndex = 0;
-      this->m_btn_runlocalregiongrow_onlyone->Text = L"current frame";
-      this->m_btn_runlocalregiongrow_onlyone->UseVisualStyleBackColor = true;
-      this->m_btn_runlocalregiongrow_onlyone->Click += gcnew System::EventHandler(this, &FormSegLocalRGrow::BtnRunLocalRGrowCurrentFrameClick);
-      //
-      // m_btn_loadseedinfo
-      //
-      this->m_btn_loadseedinfo->Location = System::Drawing::Point(209, 254);
-      this->m_btn_loadseedinfo->Name = L"m_btn_loadseedinfo";
-      this->m_btn_loadseedinfo->Size = System::Drawing::Size(40, 23);
-      this->m_btn_loadseedinfo->TabIndex = 17;
-      this->m_btn_loadseedinfo->Text = L"Load";
-      this->m_btn_loadseedinfo->UseVisualStyleBackColor = true;
-      this->m_btn_loadseedinfo->Click += gcnew System::EventHandler(this, &FormSegLocalRGrow::BtnLoadSeedInfoClick);
-      //
-      // m_groupbox_runrgrow
-      //
-      this->m_groupbox_runrgrow->Controls->Add(this->m_btn_runlocalregiongrow_onlyone);
-      this->m_groupbox_runrgrow->Controls->Add(this->m_btn_runlocalregiongrow_allframes);
-      this->m_groupbox_runrgrow->Font = (gcnew System::Drawing::Font(L"メイリオ", 9, static_cast<System::Drawing::FontStyle>((System::Drawing::FontStyle::Bold | System::Drawing::FontStyle::Italic)),
-        System::Drawing::GraphicsUnit::Point, static_cast<System::Byte>(128)));
-      this->m_groupbox_runrgrow->Location = System::Drawing::Point(7, 286);
-      this->m_groupbox_runrgrow->Name = L"m_groupbox_runrgrow";
-      this->m_groupbox_runrgrow->Size = System::Drawing::Size(280, 61);
-      this->m_groupbox_runrgrow->TabIndex = 5;
-      this->m_groupbox_runrgrow->TabStop = false;
-      this->m_groupbox_runrgrow->Text = L"Run Local Region Grow";
-      //
-      // m_bar_threshmax
-      //
-      this->m_bar_threshmax->BackColor = System::Drawing::SystemColors::Control;
-      this->m_bar_threshmax->Location = System::Drawing::Point(150, 164);
-      this->m_bar_threshmax->Name = L"m_bar_threshmax";
-      this->m_bar_threshmax->Size = System::Drawing::Size(152, 45);
-      this->m_bar_threshmax->TabIndex = 0;
-      this->m_bar_threshmax->TickStyle = System::Windows::Forms::TickStyle::None;
-      this->m_bar_threshmax->Scroll += gcnew System::EventHandler(this, &FormSegLocalRGrow::BarThreshMaxScroll);
-      //
-      // m_bar_threshmin
-      //
-      this->m_bar_threshmin->BackColor = System::Drawing::SystemColors::Control;
-      this->m_bar_threshmin->Location = System::Drawing::Point(150, 124);
-      this->m_bar_threshmin->Name = L"m_bar_threshmin";
-      this->m_bar_threshmin->Size = System::Drawing::Size(152, 45);
-      this->m_bar_threshmin->TabIndex = 1;
-      this->m_bar_threshmin->TickStyle = System::Windows::Forms::TickStyle::None;
-      this->m_bar_threshmin->Scroll += gcnew System::EventHandler(this, &FormSegLocalRGrow::BarThreshMinScroll);
-      //
-      // m_text_threshmin
-      //
-      this->m_text_threshmin->Location = System::Drawing::Point(221, 104);
-      this->m_text_threshmin->Name = L"m_text_threshmin";
-      this->m_text_threshmin->Size = System::Drawing::Size(42, 19);
-      this->m_text_threshmin->TabIndex = 6;
-      this->m_text_threshmin->TextChanged += gcnew System::EventHandler(this, &FormSegLocalRGrow::textboxThreshMinChanged);
-      this->m_text_threshmin->Leave += gcnew System::EventHandler(this, &FormSegLocalRGrow::textboxThreshMinLeave);
-      this->m_text_threshmin->KeyDown += gcnew System::Windows::Forms::KeyEventHandler(this, &FormSegLocalRGrow::TextBox_KeyDown);
-      //
-      // m_text_threshmax
-      //
-      this->m_text_threshmax->Location = System::Drawing::Point(221, 145);
-      this->m_text_threshmax->Name = L"m_text_threshmax";
-      this->m_text_threshmax->Size = System::Drawing::Size(42, 19);
-      this->m_text_threshmax->TabIndex = 7;
-      this->m_text_threshmax->TextChanged += gcnew System::EventHandler(this, &FormSegLocalRGrow::textboxThreshMaxChanged);
-      this->m_text_threshmax->Leave += gcnew System::EventHandler(this, &FormSegLocalRGrow::textboxThreshMaxLeave);
-      this->m_text_threshmax->KeyDown += gcnew System::Windows::Forms::KeyEventHandler(this, &FormSegLocalRGrow::TextBox_KeyDown);
-      //
-      // m_checkbox_allframesamethresh
-      //
-      this->m_checkbox_allframesamethresh->AutoSize = true;
-      this->m_checkbox_allframesamethresh->Checked = true;
-      this->m_checkbox_allframesamethresh->CheckState = System::Windows::Forms::CheckState::Checked;
-      this->m_checkbox_allframesamethresh->Font = (gcnew System::Drawing::Font(L"Calibri", 9, System::Drawing::FontStyle::Bold, System::Drawing::GraphicsUnit::Point,
+      this->m_label1->AutoSize = true;
+      this->m_label1->Font = (gcnew System::Drawing::Font(L"Consolas", 11.25F, System::Drawing::FontStyle::Regular, System::Drawing::GraphicsUnit::Point,
         static_cast<System::Byte>(0)));
-      this->m_checkbox_allframesamethresh->Location = System::Drawing::Point(151, 211);
-      this->m_checkbox_allframesamethresh->Name = L"m_checkbox_allframesamethresh";
-      this->m_checkbox_allframesamethresh->Size = System::Drawing::Size(151, 18);
-      this->m_checkbox_allframesamethresh->TabIndex = 10;
-      this->m_checkbox_allframesamethresh->Text = L"Same Thresh for All Frms";
-      this->m_checkbox_allframesamethresh->UseVisualStyleBackColor = true;
+      this->m_label1->Location = System::Drawing::Point(11, 5);
+      this->m_label1->Margin = System::Windows::Forms::Padding(2, 0, 2, 0);
+      this->m_label1->Name = L"m_label1";
+      this->m_label1->Size = System::Drawing::Size(340, 198);
+      this->m_label1->TabIndex = 28;
+      this->m_label1->Text = L"Shift + L click\r\n   on cp       : select the seed\r\n   on crssec   : place new seed, or\r\n                 add cp to active seed\r\n   on empty    : deselect\r\nShift + L drag  : move cp\r\nShift + R click : delete cp\r\nWheel on seed   : change radius\r\nEsc             : deselect\r\nCtrl  + L drag  : cut stroke\r\nSpace (hold)    : hide volume & seeds";
       //
-      // m_bar_radius
+      // m_label3
       //
-      this->m_bar_radius->BackColor = System::Drawing::SystemColors::Control;
-      this->m_bar_radius->Location = System::Drawing::Point(150, 79);
-      this->m_bar_radius->Name = L"m_bar_radius";
-      this->m_bar_radius->Size = System::Drawing::Size(153, 45);
-      this->m_bar_radius->TabIndex = 2;
-      this->m_bar_radius->TickStyle = System::Windows::Forms::TickStyle::None;
-      this->m_bar_radius->Scroll += gcnew System::EventHandler(this, &FormSegLocalRGrow::BarRadiusScroll);
-      //
-      // m_checkbox_allframesamerad
-      //
-      this->m_checkbox_allframesamerad->AutoSize = true;
-      this->m_checkbox_allframesamerad->Checked = true;
-      this->m_checkbox_allframesamerad->CheckState = System::Windows::Forms::CheckState::Checked;
-      this->m_checkbox_allframesamerad->Font = (gcnew System::Drawing::Font(L"Calibri", 9, System::Drawing::FontStyle::Bold, System::Drawing::GraphicsUnit::Point,
-        static_cast<System::Byte>(0)));
-      this->m_checkbox_allframesamerad->Location = System::Drawing::Point(151, 192);
-      this->m_checkbox_allframesamerad->Name = L"m_checkbox_allframesamerad";
-      this->m_checkbox_allframesamerad->Size = System::Drawing::Size(151, 18);
-      this->m_checkbox_allframesamerad->TabIndex = 12;
-      this->m_checkbox_allframesamerad->Text = L"Same Radius for All Frms";
-      this->m_checkbox_allframesamerad->UseVisualStyleBackColor = true;
-      //
-      // m_text_radius
-      //
-      this->m_text_radius->Location = System::Drawing::Point(190, 60);
-      this->m_text_radius->Name = L"m_text_radius";
-      this->m_text_radius->Size = System::Drawing::Size(42, 19);
-      this->m_text_radius->TabIndex = 8;
-      this->m_text_radius->TextChanged += gcnew System::EventHandler(this, &FormSegLocalRGrow::textboxRadiusChanged);
-      this->m_text_radius->Leave += gcnew System::EventHandler(this, &FormSegLocalRGrow::textboxRadiusLeave);
-      this->m_text_radius->KeyDown += gcnew System::Windows::Forms::KeyEventHandler(this, &FormSegLocalRGrow::TextBox_KeyDown);
-      //
-      // m_label_radius
-      //
-      this->m_label_radius->AutoSize = true;
-      this->m_label_radius->Location = System::Drawing::Point(150, 63);
-      this->m_label_radius->Name = L"m_label_radius";
-      this->m_label_radius->Size = System::Drawing::Size(36, 12);
-      this->m_label_radius->TabIndex = 11;
-      this->m_label_radius->Text = L"radius";
-      //
-      // m_label_threshmin
-      //
-      this->m_label_threshmin->AutoSize = true;
-      this->m_label_threshmin->Location = System::Drawing::Point(150, 107);
-      this->m_label_threshmin->Name = L"m_label_threshmin";
-      this->m_label_threshmin->Size = System::Drawing::Size(64, 12);
-      this->m_label_threshmin->TabIndex = 18;
-      this->m_label_threshmin->Text = L"Thresh MIN";
-      //
-      // m_label_threshmax
-      //
-      this->m_label_threshmax->AutoSize = true;
-      this->m_label_threshmax->Location = System::Drawing::Point(150, 149);
-      this->m_label_threshmax->Name = L"m_label_threshmax";
-      this->m_label_threshmax->Size = System::Drawing::Size(68, 12);
-      this->m_label_threshmax->TabIndex = 19;
-      this->m_label_threshmax->Text = L"Thresh MAX";
-      //
-      // m_checkbox_allframesamepos
-      //
-      this->m_checkbox_allframesamepos->AutoSize = true;
-      this->m_checkbox_allframesamepos->Font = (gcnew System::Drawing::Font(L"Calibri", 9, System::Drawing::FontStyle::Bold, System::Drawing::GraphicsUnit::Point,
-        static_cast<System::Byte>(0)));
-      this->m_checkbox_allframesamepos->Location = System::Drawing::Point(151, 230);
-      this->m_checkbox_allframesamepos->Name = L"m_checkbox_allframesamepos";
-      this->m_checkbox_allframesamepos->Size = System::Drawing::Size(157, 18);
-      this->m_checkbox_allframesamepos->TabIndex = 20;
-      this->m_checkbox_allframesamepos->Text = L"Same Position for All Frms";
-      this->m_checkbox_allframesamepos->UseVisualStyleBackColor = true;
-      //
-      // m_btn_saveseedinfo
-      //
-      this->m_btn_saveseedinfo->Location = System::Drawing::Point(255, 254);
-      this->m_btn_saveseedinfo->Name = L"m_btn_saveseedinfo";
-      this->m_btn_saveseedinfo->Size = System::Drawing::Size(40, 23);
-      this->m_btn_saveseedinfo->TabIndex = 21;
-      this->m_btn_saveseedinfo->Text = L"Save";
-      this->m_btn_saveseedinfo->UseVisualStyleBackColor = true;
-      this->m_btn_saveseedinfo->Click += gcnew System::EventHandler(this, &FormSegLocalRGrow::BtnSaveSeedInfoClick);
-      //
-      // label2
-      //
-      this->label2->AutoSize = true;
-      this->label2->Font = (gcnew System::Drawing::Font(L"游ゴシック", 9.75F, System::Drawing::FontStyle::Bold, System::Drawing::GraphicsUnit::Point,
+      this->m_label3->AutoSize = true;
+      this->m_label3->Font = (gcnew System::Drawing::Font(L"メイリオ", 9, System::Drawing::FontStyle::Regular, System::Drawing::GraphicsUnit::Point,
         static_cast<System::Byte>(128)));
-      this->label2->Location = System::Drawing::Point(4, 3);
-      this->label2->Name = L"label2";
-      this->label2->Size = System::Drawing::Size(299, 17);
-      this->label2->TabIndex = 22;
-      this->label2->Text = L"Shift + L-Dblclick : ADD/Delete control point";
+      this->m_label3->Location = System::Drawing::Point(125, 258);
+      this->m_label3->Margin = System::Windows::Forms::Padding(2, 0, 2, 0);
+      this->m_label3->Name = L"m_label3";
+      this->m_label3->Size = System::Drawing::Size(30, 18);
+      this->m_label3->TabIndex = 33;
+      this->m_label3->Text = L"min";
       //
-      // label1
+      // m_label4
       //
-      this->label1->AutoSize = true;
-      this->label1->Font = (gcnew System::Drawing::Font(L"游ゴシック", 9.75F, System::Drawing::FontStyle::Bold, System::Drawing::GraphicsUnit::Point,
+      this->m_label4->AutoSize = true;
+      this->m_label4->Font = (gcnew System::Drawing::Font(L"メイリオ", 9, System::Drawing::FontStyle::Regular, System::Drawing::GraphicsUnit::Point,
         static_cast<System::Byte>(128)));
-      this->label1->Location = System::Drawing::Point(4, 20);
-      this->label1->Name = L"label1";
-      this->label1->Size = System::Drawing::Size(282, 17);
-      this->label1->TabIndex = 23;
-      this->label1->Text = L"Shift + L-drag : move point/change radius";
+      this->m_label4->Location = System::Drawing::Point(124, 304);
+      this->m_label4->Margin = System::Windows::Forms::Padding(2, 0, 2, 0);
+      this->m_label4->Name = L"m_label4";
+      this->m_label4->Size = System::Drawing::Size(34, 18);
+      this->m_label4->TabIndex = 34;
+      this->m_label4->Text = L"max";
       //
-      // label3
+      // m_label5
       //
-      this->label3->AutoSize = true;
-      this->label3->Font = (gcnew System::Drawing::Font(L"游ゴシック", 9.75F, System::Drawing::FontStyle::Bold, System::Drawing::GraphicsUnit::Point,
+      this->m_label5->AutoSize = true;
+      this->m_label5->Font = (gcnew System::Drawing::Font(L"メイリオ", 9, System::Drawing::FontStyle::Regular, System::Drawing::GraphicsUnit::Point,
         static_cast<System::Byte>(128)));
-      this->label3->Location = System::Drawing::Point(4, 37);
-      this->label3->Name = L"label3";
-      this->label3->Size = System::Drawing::Size(167, 17);
-      this->label3->TabIndex = 23;
-      this->label3->Text = L"s key : hide control point";
+      this->m_label5->Location = System::Drawing::Point(121, 351);
+      this->m_label5->Margin = System::Windows::Forms::Padding(2, 0, 2, 0);
+      this->m_label5->Name = L"m_label5";
+      this->m_label5->Size = System::Drawing::Size(43, 18);
+      this->m_label5->TabIndex = 35;
+      this->m_label5->Text = L"radius";
       //
-      // label5
+      // btn_cancel
       //
-      this->label5->AutoSize = true;
-      this->label5->Location = System::Drawing::Point(151, 259);
-      this->label5->Name = L"label5";
-      this->label5->Size = System::Drawing::Size(53, 12);
-      this->label5->TabIndex = 19;
-      this->label5->Text = L"Seed Info";
+      this->btn_cancel->Font = (gcnew System::Drawing::Font(L"メイリオ", 9, System::Drawing::FontStyle::Bold, System::Drawing::GraphicsUnit::Point,
+        static_cast<System::Byte>(128)));
+      this->btn_cancel->Location = System::Drawing::Point(16, 658);
+      this->btn_cancel->Margin = System::Windows::Forms::Padding(2);
+      this->btn_cancel->Name = L"btn_cancel";
+      this->btn_cancel->Size = System::Drawing::Size(94, 38);
+      this->btn_cancel->TabIndex = 27;
+      this->btn_cancel->Text = L"CANCEL";
+      this->btn_cancel->UseVisualStyleBackColor = true;
+      this->btn_cancel->Click += gcnew System::EventHandler(this, &FormSegLocalRGrow::btn_cancel_Click);
+      //
+      // btn_finish
+      //
+      this->btn_finish->Font = (gcnew System::Drawing::Font(L"メイリオ", 9, System::Drawing::FontStyle::Bold, System::Drawing::GraphicsUnit::Point,
+        static_cast<System::Byte>(128)));
+      this->btn_finish->Location = System::Drawing::Point(114, 658);
+      this->btn_finish->Margin = System::Windows::Forms::Padding(2);
+      this->btn_finish->Name = L"btn_finish";
+      this->btn_finish->Size = System::Drawing::Size(202, 38);
+      this->btn_finish->TabIndex = 27;
+      this->btn_finish->Text = L"FINISH and store region";
+      this->btn_finish->UseVisualStyleBackColor = true;
+      this->btn_finish->Click += gcnew System::EventHandler(this, &FormSegLocalRGrow::btn_finish_Click);
+      //
+      // btn_run_currframe
+      //
+      this->btn_run_currframe->Font = (gcnew System::Drawing::Font(L"メイリオ", 9, System::Drawing::FontStyle::Bold, System::Drawing::GraphicsUnit::Point,
+        static_cast<System::Byte>(128)));
+      this->btn_run_currframe->Location = System::Drawing::Point(127, 467);
+      this->btn_run_currframe->Margin = System::Windows::Forms::Padding(2);
+      this->btn_run_currframe->Name = L"btn_run_currframe";
+      this->btn_run_currframe->Size = System::Drawing::Size(189, 30);
+      this->btn_run_currframe->TabIndex = 32;
+      this->btn_run_currframe->Text = L"Run (Current Frame)";
+      this->btn_run_currframe->UseVisualStyleBackColor = true;
+      this->btn_run_currframe->Click += gcnew System::EventHandler(this, &FormSegLocalRGrow::btn_run_currframe_Click);
+      //
+      // btn_run_allframe
+      //
+      this->btn_run_allframe->Font = (gcnew System::Drawing::Font(L"メイリオ", 9, System::Drawing::FontStyle::Bold, System::Drawing::GraphicsUnit::Point,
+        static_cast<System::Byte>(128)));
+      this->btn_run_allframe->Location = System::Drawing::Point(127, 500);
+      this->btn_run_allframe->Margin = System::Windows::Forms::Padding(2);
+      this->btn_run_allframe->Name = L"btn_run_allframe";
+      this->btn_run_allframe->Size = System::Drawing::Size(189, 30);
+      this->btn_run_allframe->TabIndex = 33;
+      this->btn_run_allframe->Text = L"Run (All Frames)";
+      this->btn_run_allframe->UseVisualStyleBackColor = true;
+      this->btn_run_allframe->Click += gcnew System::EventHandler(this, &FormSegLocalRGrow::btn_run_allframe_Click);
+      //
+      // textBox_minV
+      //
+      this->textBox_minV->Location = System::Drawing::Point(165, 258);
+      this->textBox_minV->Margin = System::Windows::Forms::Padding(2);
+      this->textBox_minV->Name = L"textBox_minV";
+      this->textBox_minV->Size = System::Drawing::Size(76, 19);
+      this->textBox_minV->TabIndex = 36;
+      this->textBox_minV->TextChanged += gcnew System::EventHandler(this, &FormSegLocalRGrow::textBox_minV_TextChanged);
+      this->textBox_minV->Leave += gcnew System::EventHandler(this, &FormSegLocalRGrow::textBox_minV_Leave);
+      this->textBox_minV->KeyDown += gcnew System::Windows::Forms::KeyEventHandler(this, &FormSegLocalRGrow::TextBox_KeyDown);
+      //
+      // textBox_maxV
+      //
+      this->textBox_maxV->Location = System::Drawing::Point(165, 304);
+      this->textBox_maxV->Margin = System::Windows::Forms::Padding(2);
+      this->textBox_maxV->Name = L"textBox_maxV";
+      this->textBox_maxV->Size = System::Drawing::Size(76, 19);
+      this->textBox_maxV->TabIndex = 36;
+      this->textBox_maxV->TextChanged += gcnew System::EventHandler(this, &FormSegLocalRGrow::textBox_maxV_TextChanged);
+      this->textBox_maxV->Leave += gcnew System::EventHandler(this, &FormSegLocalRGrow::textBox_maxV_Leave);
+      this->textBox_maxV->KeyDown += gcnew System::Windows::Forms::KeyEventHandler(this, &FormSegLocalRGrow::TextBox_KeyDown);
+      //
+      // textBox_radius
+      //
+      this->textBox_radius->Location = System::Drawing::Point(164, 351);
+      this->textBox_radius->Margin = System::Windows::Forms::Padding(2);
+      this->textBox_radius->Name = L"textBox_radius";
+      this->textBox_radius->Size = System::Drawing::Size(76, 19);
+      this->textBox_radius->TabIndex = 36;
+      this->textBox_radius->TextChanged += gcnew System::EventHandler(this, &FormSegLocalRGrow::textBox_radius_TextChanged);
+      this->textBox_radius->Leave += gcnew System::EventHandler(this, &FormSegLocalRGrow::textBox_radius_Leave);
+      this->textBox_radius->KeyDown += gcnew System::Windows::Forms::KeyEventHandler(this, &FormSegLocalRGrow::TextBox_KeyDown);
+      //
+      // trackBar_minV
+      //
+      this->trackBar_minV->Location = System::Drawing::Point(127, 278);
+      this->trackBar_minV->Margin = System::Windows::Forms::Padding(2);
+      this->trackBar_minV->Name = L"trackBar_minV";
+      this->trackBar_minV->Size = System::Drawing::Size(191, 45);
+      this->trackBar_minV->TabIndex = 37;
+      this->trackBar_minV->TickStyle = System::Windows::Forms::TickStyle::None;
+      this->trackBar_minV->Scroll += gcnew System::EventHandler(this, &FormSegLocalRGrow::trackBar_minV_Scroll);
+      //
+      // trackBar_maxV
+      //
+      this->trackBar_maxV->Location = System::Drawing::Point(127, 323);
+      this->trackBar_maxV->Margin = System::Windows::Forms::Padding(2);
+      this->trackBar_maxV->Name = L"trackBar_maxV";
+      this->trackBar_maxV->Size = System::Drawing::Size(191, 45);
+      this->trackBar_maxV->TabIndex = 38;
+      this->trackBar_maxV->TickStyle = System::Windows::Forms::TickStyle::None;
+      this->trackBar_maxV->Scroll += gcnew System::EventHandler(this, &FormSegLocalRGrow::trackBar_maxV_Scroll);
+      //
+      // trackBar_radius
+      //
+      this->trackBar_radius->Location = System::Drawing::Point(128, 370);
+      this->trackBar_radius->Margin = System::Windows::Forms::Padding(2);
+      this->trackBar_radius->Name = L"trackBar_radius";
+      this->trackBar_radius->Size = System::Drawing::Size(190, 45);
+      this->trackBar_radius->TabIndex = 39;
+      this->trackBar_radius->TickStyle = System::Windows::Forms::TickStyle::None;
+      this->trackBar_radius->Scroll += gcnew System::EventHandler(this, &FormSegLocalRGrow::trackBar_radius_Scroll);
+      //
+      // m_label_guard
+      //
+      this->m_label_guard->AutoSize = true;
+      this->m_label_guard->Font = (gcnew System::Drawing::Font(L"メイリオ", 9, System::Drawing::FontStyle::Regular, System::Drawing::GraphicsUnit::Point,
+        static_cast<System::Byte>(128)));
+      this->m_label_guard->Location = System::Drawing::Point(121, 403);
+      this->m_label_guard->Margin = System::Windows::Forms::Padding(2, 0, 2, 0);
+      this->m_label_guard->Name = L"m_label_guard";
+      this->m_label_guard->Size = System::Drawing::Size(180, 18);
+      this->m_label_guard->TabIndex = 44;
+      this->m_label_guard->Text = L"guard around locked (voxels)";
+      //
+      // textBox_guard
+      //
+      this->textBox_guard->Location = System::Drawing::Point(127, 425);
+      this->textBox_guard->Margin = System::Windows::Forms::Padding(2);
+      this->textBox_guard->Name = L"textBox_guard";
+      this->textBox_guard->Size = System::Drawing::Size(39, 19);
+      this->textBox_guard->TabIndex = 45;
+      this->textBox_guard->Text = L"1";
+      this->textBox_guard->TextChanged += gcnew System::EventHandler(this, &FormSegLocalRGrow::textBox_guard_TextChanged);
+      this->textBox_guard->Leave += gcnew System::EventHandler(this, &FormSegLocalRGrow::textBox_guard_Leave);
+      this->textBox_guard->KeyDown += gcnew System::Windows::Forms::KeyEventHandler(this, &FormSegLocalRGrow::TextBox_KeyDown);
+      //
+      // trackBar_guard
+      //
+      this->trackBar_guard->Location = System::Drawing::Point(170, 425);
+      this->trackBar_guard->Margin = System::Windows::Forms::Padding(2);
+      this->trackBar_guard->Maximum = 10;
+      this->trackBar_guard->Name = L"trackBar_guard";
+      this->trackBar_guard->Size = System::Drawing::Size(148, 45);
+      this->trackBar_guard->TabIndex = 46;
+      this->trackBar_guard->TickStyle = System::Windows::Forms::TickStyle::None;
+      this->trackBar_guard->Value = 1;
+      this->trackBar_guard->Scroll += gcnew System::EventHandler(this, &FormSegLocalRGrow::trackBar_guard_Scroll);
+      //
+      // m_btn_loadseeds
+      //
+      this->m_btn_loadseeds->Font = (gcnew System::Drawing::Font(L"メイリオ", 9, System::Drawing::FontStyle::Bold, System::Drawing::GraphicsUnit::Point,
+        static_cast<System::Byte>(128)));
+      this->m_btn_loadseeds->Location = System::Drawing::Point(124, 536);
+      this->m_btn_loadseeds->Margin = System::Windows::Forms::Padding(2);
+      this->m_btn_loadseeds->Name = L"m_btn_loadseeds";
+      this->m_btn_loadseeds->Size = System::Drawing::Size(94, 29);
+      this->m_btn_loadseeds->TabIndex = 42;
+      this->m_btn_loadseeds->Text = L"load seeds";
+      this->m_btn_loadseeds->UseVisualStyleBackColor = true;
+      this->m_btn_loadseeds->Click += gcnew System::EventHandler(this, &FormSegLocalRGrow::m_btn_loadseeds_Click);
+      //
+      // m_btn_saveseeds
+      //
+      this->m_btn_saveseeds->Font = (gcnew System::Drawing::Font(L"メイリオ", 9, System::Drawing::FontStyle::Bold, System::Drawing::GraphicsUnit::Point,
+        static_cast<System::Byte>(128)));
+      this->m_btn_saveseeds->Location = System::Drawing::Point(222, 536);
+      this->m_btn_saveseeds->Margin = System::Windows::Forms::Padding(2);
+      this->m_btn_saveseeds->Name = L"m_btn_saveseeds";
+      this->m_btn_saveseeds->Size = System::Drawing::Size(94, 29);
+      this->m_btn_saveseeds->TabIndex = 43;
+      this->m_btn_saveseeds->Text = L"save seeds";
+      this->m_btn_saveseeds->UseVisualStyleBackColor = true;
+      this->m_btn_saveseeds->Click += gcnew System::EventHandler(this, &FormSegLocalRGrow::m_btn_saveseeds_Click);
       //
       // FormSegLocalRGrow
       //
       this->AutoScaleDimensions = System::Drawing::SizeF(6, 12);
       this->AutoScaleMode = System::Windows::Forms::AutoScaleMode::Font;
-      this->ClientSize = System::Drawing::Size(307, 394);
-      this->Controls->Add(this->label3);
-      this->Controls->Add(this->label1);
-      this->Controls->Add(this->label2);
-      this->Controls->Add(this->m_btn_saveseedinfo);
-      this->Controls->Add(this->m_checkbox_allframesamepos);
-      this->Controls->Add(this->m_checkbox_allframesamethresh);
-      this->Controls->Add(this->m_checkbox_allframesamerad);
-      this->Controls->Add(this->m_bar_threshmax);
-      this->Controls->Add(this->label5);
-      this->Controls->Add(this->m_label_threshmax);
-      this->Controls->Add(this->m_text_threshmin);
-      this->Controls->Add(this->m_label_threshmin);
-      this->Controls->Add(this->m_text_threshmax);
-      this->Controls->Add(this->m_label_radius);
-      this->Controls->Add(this->m_text_radius);
-      this->Controls->Add(this->m_btn_loadseedinfo);
-      this->Controls->Add(this->m_bar_radius);
-      this->Controls->Add(this->m_groupbox_runrgrow);
-      this->Controls->Add(this->m_btn_finish);
-      this->Controls->Add(this->m_btn_cancel);
-      this->Controls->Add(this->m_list_seeds);
-      this->Controls->Add(this->m_bar_threshmin);
+      this->ClientSize = System::Drawing::Size(360, 703);
+      this->Controls->Add(this->m_btn_saveseeds);
+      this->Controls->Add(this->m_btn_loadseeds);
+      this->Controls->Add(this->btn_run_allframe);
+      this->Controls->Add(this->btn_run_currframe);
+      this->Controls->Add(this->trackBar_guard);
+      this->Controls->Add(this->textBox_guard);
+      this->Controls->Add(this->m_label_guard);
+      this->Controls->Add(this->trackBar_radius);
+      this->Controls->Add(this->textBox_radius);
+      this->Controls->Add(this->textBox_maxV);
+      this->Controls->Add(this->textBox_minV);
+      this->Controls->Add(this->m_label5);
+      this->Controls->Add(this->m_label4);
+      this->Controls->Add(this->m_label3);
+      this->Controls->Add(this->m_label1);
+      this->Controls->Add(this->btn_finish);
+      this->Controls->Add(this->btn_cancel);
+      this->Controls->Add(this->maskList);
+      this->Controls->Add(this->trackBar_minV);
+      this->Controls->Add(this->trackBar_maxV);
+      this->Margin = System::Windows::Forms::Padding(2);
       this->Name = L"FormSegLocalRGrow";
       this->Text = L"FormSegLocalRGrow";
-      (cli::safe_cast<System::ComponentModel::ISupportInitialize^>(this->m_list_seeds))->EndInit();
-      this->m_groupbox_runrgrow->ResumeLayout(false);
-      (cli::safe_cast<System::ComponentModel::ISupportInitialize^>(this->m_bar_threshmax))->EndInit();
-      (cli::safe_cast<System::ComponentModel::ISupportInitialize^>(this->m_bar_threshmin))->EndInit();
-      (cli::safe_cast<System::ComponentModel::ISupportInitialize^>(this->m_bar_radius))->EndInit();
+      (cli::safe_cast<System::ComponentModel::ISupportInitialize^>(this->maskList))->EndInit();
+      (cli::safe_cast<System::ComponentModel::ISupportInitialize^>(this->trackBar_minV))->EndInit();
+      (cli::safe_cast<System::ComponentModel::ISupportInitialize^>(this->trackBar_maxV))->EndInit();
+      (cli::safe_cast<System::ComponentModel::ISupportInitialize^>(this->trackBar_radius))->EndInit();
+      (cli::safe_cast<System::ComponentModel::ISupportInitialize^>(this->trackBar_guard))->EndInit();
       this->ResumeLayout(false);
       this->PerformLayout();
     }
-
 #pragma endregion
-  private: System::Void BarRadiusScroll   (System::Object^  sender, System::EventArgs^  e);
-  private: System::Void BarThreshMinScroll(System::Object^  sender, System::EventArgs^  e);
-  private: System::Void BarThreshMaxScroll(System::Object^  sender, System::EventArgs^  e);
-  private: System::Void textboxRadiusChanged   (System::Object^  sender, System::EventArgs^  e);
-  private: System::Void textboxThreshMaxChanged(System::Object^  sender, System::EventArgs^  e);
-  private: System::Void textboxThreshMaxLeave(System::Object^  sender, System::EventArgs^  e);
-  private: void TextboxThreshMaxChangedLeave(bool b_Leave);
-  private: System::Void textboxThreshMinChanged(System::Object^  sender, System::EventArgs^  e);
-  private: System::Void TextBox_KeyDown(System::Object^  sender, System::Windows::Forms::KeyEventArgs^  e);
-  private: System::Void textboxThreshMinLeave(System::Object^  sender, System::EventArgs^  e);
-  private: void TextboxThreshMinChangedLeave(bool b_Leave);
-  private: System::Void BtnCancelClick      (System::Object^  sender, System::EventArgs^  e);
-  private: System::Void BtnFinishClick      (System::Object^  sender, System::EventArgs^  e);
-  private: System::Void BtnLoadSeedInfoClick(System::Object^  sender, System::EventArgs^  e);
-  private: System::Void BtnSaveSeedInfoClick(System::Object^  sender, System::EventArgs^  e) ;
-  private: System::Void BtnRunLocalRGrowAllFrameClick    (System::Object^  sender, System::EventArgs^  e);
-  private: System::Void BtnRunLocalRGrowCurrentFrameClick(System::Object^  sender, System::EventArgs^  e);
-  private: System::Void CheckBoxMeshDrawChanged(System::Object^  sender, System::EventArgs^  e);
-  private: System::Void SeedListSelectionChanged(System::Object^  sender, System::EventArgs^  e);
-  private: System::Void textboxRadiusLeave(System::Object^ sender, System::EventArgs^ e) ;
+  private:
+    System::Void maskList_CellContentClick(System::Object^  sender, System::Windows::Forms::DataGridViewCellEventArgs^  e) ;
+    System::Void maskList_SelectionChanged(System::Object^  sender, System::EventArgs^  e) ;
+    System::Void trackBar_minV_Scroll(System::Object^  sender, System::EventArgs^  e) ;
+    System::Void trackBar_maxV_Scroll(System::Object^  sender, System::EventArgs^  e) ;
+    System::Void trackBar_radius_Scroll(System::Object^  sender, System::EventArgs^  e);
+    System::Void trackBar_guard_Scroll(System::Object^  sender, System::EventArgs^  e);
+    System::Void textBox_guard_TextChanged(System::Object^  sender, System::EventArgs^  e);
+    System::Void textBox_guard_Leave(System::Object^  sender, System::EventArgs^  e);
+    void TextboxGuardChangedLeave(bool b_Leave);
+    System::Void btn_run_currframe_Click(System::Object^  sender, System::EventArgs^  e);
+    System::Void btn_run_allframe_Click(System::Object^  sender, System::EventArgs^  e);
+    System::Void btn_cancel_Click(System::Object^  sender, System::EventArgs^  e) ;
+    System::Void btn_finish_Click(System::Object^  sender, System::EventArgs^  e) ;
+    System::Void textBox_minV_TextChanged(System::Object^  sender, System::EventArgs^  e) ;
+    System::Void textBox_minV_Leave(System::Object^  sender, System::EventArgs^  e);
+    void TextboxMinVChangedLeave(bool b_Leave);
+    System::Void textBox_maxV_TextChanged(System::Object^  sender, System::EventArgs^  e) ;
+    System::Void textBox_maxV_Leave(System::Object^  sender, System::EventArgs^  e);
+    void TextboxMaxVChangedLeave(bool b_Leave);
+    System::Void textBox_radius_TextChanged(System::Object^  sender, System::EventArgs^  e);
+    System::Void TextBox_KeyDown(System::Object^  sender, System::Windows::Forms::KeyEventArgs^  e);
+    System::Void textBox_radius_Leave(System::Object^  sender, System::EventArgs^  e);
+    void TextboxRadiusChangedLeave(bool b_Leave);
+    System::Void m_btn_loadseeds_Click(System::Object^  sender, System::EventArgs^  e);
+    System::Void m_btn_saveseeds_Click(System::Object^  sender, System::EventArgs^  e);
   };
 
 
 
-  inline void  FormSegLocalRGrow_Show() { FormSegLocalRGrow::GetInst()->Show(); }
-  inline void  FormSegLocalRGrow_Hide() { FormSegLocalRGrow::GetInst()->Hide(); }
-  inline void  FormSegLocalRGrow_InitAllItems(float max_radius, int volmin, int volmax)
-  {
-    FormSegLocalRGrow::GetInst()->InitAllItems(max_radius, volmin, volmax);
-  }
-  inline bool  FormSegLocalRGrow_DoSetSamePosForAllFrame   () { return FormSegLocalRGrow::GetInst()->IsSamePositionAllFrame(); }
-  inline bool  FormSegLocalRGrow_DoSetSameThreshForAllFrame() { return FormSegLocalRGrow::GetInst()->IsSameThreshAllFrame  (); }
-  inline bool  FormSegLocalRGrow_DoSetSameRadForAllFrame   () { return FormSegLocalRGrow::GetInst()->IsSameRadiusAllFrame  (); }
-  inline void  FormSegLocalRGrow_UpdateSeedSelection() {
-    FormSegLocalRGrow::GetInst()->UpdateSeedInfoItems();
-    FormSegLocalRGrow::GetInst()->UpdateSeedList();
-  }
-  inline void  FormSegLocalRGrow_FrameIdxChanged() {
-    FormSegLocalRGrow::GetInst()->UpdateSeedInfoItems();
-    FormSegLocalRGrow::GetInst()->UpdateSeedList();
-  }
+  inline void FormSegLocalRGrow_Show(){ FormSegLocalRGrow::GetInst()->Show();}
+  inline void FormSegLocalRGrow_Hide(){ FormSegLocalRGrow::GetInst()->Hide();}
 
-
-
-  inline void FormSegLocalRGrow_SetCheckboxState(const bool usesamerad, const bool usesamepos, const bool usesamethresh){
-    FormSegLocalRGrow::GetInst()->SetCheckboxState(usesamerad, usesamepos, usesamethresh);
+  inline void FormSegLocalRGrow_updateAllItems  (){
+    FormSegLocalRGrow::GetInst()->UpdateAllItems();
+  }
+  inline void FormSegLocalRGrow_setSliderRange(float maxRadius, short minV, short maxV){
+    FormSegLocalRGrow::GetInst()->SetSliderRange(maxRadius, minV, maxV);
+  }
+  inline void FormSegLocalRGrow_updateSliders(){
+    FormSegLocalRGrow::GetInst()->UpdateSliders();
+  }
+  // ガード（ロック領域を何ボクセル膨張させて領域拡張から守るか）
+  inline int FormSegLocalRGrow_GetGuardVoxels(){
+    return FormSegLocalRGrow::GetInst()->GetGuardVoxels();
   }
 }

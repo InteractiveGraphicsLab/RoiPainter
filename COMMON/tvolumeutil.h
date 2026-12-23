@@ -169,6 +169,11 @@ void Erode3D(const EVec3i& reso, byte* vol);
 // 255 : foreground
 void Dilate3D(const EVec3i& reso, byte* vol);
 
+// ロックされた領域（vol_flg が 0）を n ボクセル膨張させ、増えたところも 0 にする（ガード）
+// 膨張は 26 近傍の膨張を n 回くり返したもの（一辺 2n+1 の立方体）と同じ。n <= 0 なら何もしない
+// ボリュームの外はロックとみなさない
+void DilateLockedRegion(const EVec3i& reso, const int n, byte* vol_flg);
+
 // マスクから Erode3D / Dilate3D 用のフラグのボリュームを作る
 //   vol_mask[i] == trgt_mask_id      --> 255（対象）
 //   maskid_locked[vol_mask[i]] != 0  --> 0  （ロックされた領域）

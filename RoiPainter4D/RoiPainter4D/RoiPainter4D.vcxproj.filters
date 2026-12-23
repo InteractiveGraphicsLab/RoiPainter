@@ -171,6 +171,9 @@
     <ClCompile Include="Mode\ModeRefCurveDeform.cpp">
       <Filter>Mode</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\COMMON\tlocalrgrowseed.cpp">
+      <Filter>COMMON</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="FormMain.h">
@@ -346,6 +349,9 @@
     </ClInclude>
     <ClInclude Include="Mode\RefCurveDeformData.h">
       <Filter>Mode</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\COMMON\tlocalrgrowseed.h">
+      <Filter>COMMON</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
