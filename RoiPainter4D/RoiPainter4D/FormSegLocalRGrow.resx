@@ -117,10 +117,15 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-  <metadata name="radius.UserAddedColumn" type="System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089">
-    <value>True</value>
-  </metadata>
-  <metadata name="editframe.UserAddedColumn" type="System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089">
-    <value>True</value>
-  </metadata>
+  <data name="m_label1.Text" xml:space="preserve">
+    <value>Shift + L click
+ -on cp    : select seed
+ -on crssec: place new seed OR
+             add cp to active seed
+ -on empty : deselect seed
+Shift + L drag  : move cp
+Shift + R click : delete cp
+Wheel on seed   : change radius
+Esc             : deselect</value>
+  </data>
 </root>
