@@ -389,7 +389,6 @@ namespace RoiPainter4D {
       this->switch_segBolus->Name = L"switch_segBolus";
       this->switch_segBolus->Size = System::Drawing::Size(304, 22);
       this->switch_segBolus->Text = L"Seg Local Region Growing (curved cylinder)";
-      this->switch_segBolus->Click += gcnew System::EventHandler(this, &FormMain::switch_SegBolus_Click);
       //
       // toolStripSeparator2
       //
@@ -545,9 +544,6 @@ namespace RoiPainter4D {
     System::Void switch_segStrokeFFD_Click(System::Object^ sender, System::EventArgs^ e);
     System::Void switch_placeCPs_Click(System::Object^ sender, System::EventArgs^ e);
     System::Void switch_RefCurveDeform_Click(System::Object^ sender, System::EventArgs^ e);
-
-    //edit shionozaki
-    System::Void switch_SegBolus_Click(System::Object^  sender, System::EventArgs^  e) ;
     System::Void switch_refStrokeTrim_Click(System::Object^  sender, System::EventArgs^  e);
     System::Void FormMain_KeyDown(System::Object^  sender, System::Windows::Forms::KeyEventArgs^  e);
     System::Void FormMain_KeyUp(System::Object^  sender, System::Windows::Forms::KeyEventArgs^  e);

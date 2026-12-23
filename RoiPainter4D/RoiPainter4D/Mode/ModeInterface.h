@@ -25,7 +25,6 @@ enum MODE_ID
   MODE_SEG_RGROW    ,  // ModeSegRGrow
   MODE_SEG_RIGIDICP ,  // ModeSegRigidIcp    (SJTrackerより)
   MODE_SEG_LCLRGROW ,  // ModeSegLocalRGrow  (Local Region Growing by Hikaru Shionozaki)
-  MODE_SEG_BOLUS    ,  // ModeSegBolus       (by Shionozaki Thesis )
   MODE_SEG_JTRACKER ,  // ModeJontTracker    (For Hokkaidou Univ)
   MODE_SEG_SWALLOW  ,  // ModeSegSwallowOrgans
   MODE_SEG_BRONCHI  ,  // ModeSegBronchi   (by Takata) FormSegModeBronchi

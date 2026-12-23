@@ -8,7 +8,6 @@
 #include "Mode/ModeSegPixPaint.h"
 #include "Mode/ModeSegRigidIcp.h"
 #include "Mode/ModeSegLocalRGrow.h"
-#include "Mode/ModeSegBolus.h"
 #include "Mode/ModeSegSwallowOrgans.h"
 #include "Mode/ModeRefStrokeTrim.h"
 #include "Mode/ModeSegJointTracker.h"
@@ -25,7 +24,6 @@
 #include "FormSegRigidICP.h"
 #include "FormSegLocalRGrow.h"
 #include "FormSegJointTracker.h"
-#include "FormSegBolus.h"
 #include "FormSegSwallowOrgans.h"
 #include "FormSegSwallowOrganTimeline.h"
 #include "FormSegBronchi.h"
@@ -65,7 +63,6 @@ void ModeCore::ModeSwitch(MODE_ID m)
   else if (m == MODE_SEG_PIXPAINT ) { m_mode = ModeSegPixPaint     ::GetInst(); m_mode_id = m; }
   else if (m == MODE_SEG_RIGIDICP ) { m_mode = ModeSegRigidIcp     ::GetInst(); m_mode_id = m; }
   else if (m == MODE_SEG_LCLRGROW ) { m_mode = ModeSegLocalRGrow   ::GetInst(); m_mode_id = m; }
-  else if (m == MODE_SEG_BOLUS    ) { m_mode = ModeSegBolus        ::GetInst(); m_mode_id = m; }
   else if (m == MODE_SEG_SWALLOW  ) { m_mode = ModeSegSwallowOrgans::GetInst(); m_mode_id = m; }
   else if (m == MODE_SEG_JTRACKER ) { m_mode = ModeSegJointTracker ::GetInst(); m_mode_id = m; }
   else if (m == MODE_SEG_STROKEFFD) { m_mode = ModeSegStrokeFfd    ::GetInst(); m_mode_id = m; }
@@ -79,7 +76,6 @@ void ModeCore::ModeSwitch(MODE_ID m)
   FormVisMask_Hide();
   FormVisNorm_Hide();
   FormSegRGrow_Hide();
-  FormSegBolus_Hide();
   FormPlaceCPs_Hide();
   FormSegRigidICPHide();
   FormSegBronchi_Hide();

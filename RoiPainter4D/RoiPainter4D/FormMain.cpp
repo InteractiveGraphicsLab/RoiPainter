@@ -10,7 +10,6 @@
 #include "FormSegSwallowOrgans.h"
 #include "FormSegSwallowOrganTimeline.h"
 #include "FormSegJointTracker.h"
-#include "FormSegBolus.h"
 #include "FormRefStrokeTrim.h"
 #include "FormSegBronchi.h"
 #include "FormLoadFrameIdx.h"
@@ -84,7 +83,6 @@ int main()
   ModeRefStrokeTrim::GetInst();
   //ModeSegStrokeFfd::GetInst();
   ModeRefCurveDeform::GetInst();
-  FormSegBolus::GetInst();
 
   std::cout << "FormMain::GetInst()->ShowDialog() \n";
   FormMain::GetInst()->ShowDialog();
@@ -150,7 +148,6 @@ void FormMain::InitializeSingletons()
   FormSegPixPaint::GetInst()->Show();
   FormSegRigidICP::GetInst()->Show();
   FormSegLocalRGrow::GetInst()->Show();
-  FormSegBolus::GetInst()->Show();
   FormRefStrokeTrim::GetInst()->Show();
   FormSegSwallowOrgans::GetInst()->Show();
   FormSegSwallowOrganTimeline::GetInst()->Show();
@@ -168,7 +165,6 @@ void FormMain::InitializeSingletons()
   FormSegPixPaint::GetInst()->Hide();
   FormSegRigidICP::GetInst()->Hide();
   FormSegLocalRGrow::GetInst()->Hide();
-  FormSegBolus::GetInst()->Hide();
   FormRefStrokeTrim::GetInst()->Hide();
   FormSegSwallowOrgans::GetInst()->Hide();
   FormSegSwallowOrganTimeline::GetInst()->Hide();
@@ -185,7 +181,6 @@ void FormMain::InitializeSingletons()
   FormSegPixPaint::GetInst()->Owner = this;
   FormSegRigidICP::GetInst()->Owner = this;
   FormSegLocalRGrow::GetInst()->Owner = this;
-  FormSegBolus::GetInst()->Owner = this;
   FormRefStrokeTrim::GetInst()->Owner = this;
   FormSegSwallowOrgans::GetInst()->Owner = this;
   FormSegStrokeFfd::GetInst()->Owner = this;
@@ -383,7 +378,6 @@ void FormMain::ReplaceOtherForms()
   FormSegRigidICP     ::GetInst()->Location = Point(thisX + thisW, thisY + dlgH);
   FormSegLocalRGrow   ::GetInst()->Location = Point(thisX + thisW, thisY + dlgH);
   FormRefStrokeTrim   ::GetInst()->Location = Point(thisX + thisW, thisY + dlgH);
-  FormSegBolus        ::GetInst()->Location = Point(thisX + thisW, thisY + dlgH);
   FormSegSwallowOrgans::GetInst()->Location = Point(thisX + thisW, thisY + dlgH);
   FormSegJointTracker ::GetInst()->Location = Point(thisX + thisW, thisY + dlgH);
   FormSegBronchi      ::GetInst()->Location = Point(thisX + thisW, thisY + dlgH);
@@ -475,14 +469,6 @@ System::Void FormMain::switch_segSwallowOrgans_Click(System::Object^  sender, Sy
 
 System::Void FormMain::switch_refStrokeTrim_Click(System::Object^  sender, System::EventArgs^  e) {
   ModeCore::ModeSwitch(MODE_REF_STRKTRIM);
-  RedrawMainPanel();
-}
-
-
-
-System::Void FormMain::switch_SegBolus_Click(System::Object^  sender, System::EventArgs^  e)
-{
-  ModeCore::ModeSwitch(MODE_SEG_BOLUS);
   RedrawMainPanel();
 }
 

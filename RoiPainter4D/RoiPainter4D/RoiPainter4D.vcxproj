@@ -171,7 +171,6 @@
     <ClCompile Include="FormMain.cpp" />
     <ClCompile Include="FormPlaceCPs.cpp" />
     <ClCompile Include="FormRefStrokeTrim.cpp" />
-    <ClCompile Include="FormSegBolus.cpp" />
     <ClCompile Include="FormSegBronchi.cpp" />
     <ClCompile Include="FormSegJointTracker.cpp" />
     <ClCompile Include="FormSegLocalRGrow.cpp" />
@@ -193,7 +192,6 @@
     <ClCompile Include="Mode\ModeInterface.cpp" />
     <ClCompile Include="Mode\ModePlaceCps.cpp" />
     <ClCompile Include="Mode\ModeRefStrokeTrim.cpp" />
-    <ClCompile Include="Mode\ModeSegBolus.cpp" />
     <ClCompile Include="Mode\ModeSegBronchi.cpp" />
     <ClCompile Include="Mode\ModeSegJointTracker.cpp" />
     <ClCompile Include="Mode\ModeSegLocalRGrow.cpp" />
@@ -241,9 +239,6 @@
       <FileType>CppForm</FileType>
     </ClInclude>
     <ClInclude Include="FormRefStrokeTrim.h">
-      <FileType>CppForm</FileType>
-    </ClInclude>
-    <ClInclude Include="FormSegBolus.h">
       <FileType>CppForm</FileType>
     </ClInclude>
     <ClInclude Include="FormSegBronchi.h">
@@ -294,7 +289,6 @@
     <ClInclude Include="Mode\ModeInterface.h" />
     <ClInclude Include="Mode\ModePlaceCps.h" />
     <ClInclude Include="Mode\ModeRefStrokeTrim.h" />
-    <ClInclude Include="Mode\ModeSegBolus.h" />
     <ClInclude Include="Mode\ModeSegBronchi.h" />
     <ClInclude Include="Mode\ModeSegJointTracker.h" />
     <ClInclude Include="Mode\ModeSegLocalRGrow.h" />
@@ -325,9 +319,6 @@
     </EmbeddedResource>
     <EmbeddedResource Include="FormRefStrokeTrim.resx">
       <DependentUpon>FormRefStrokeTrim.h</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="FormSegBolus.resx">
-      <DependentUpon>FormSegBolus.h</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="FormSegBronchi.resx">
       <DependentUpon>FormSegBronchi.h</DependentUpon>

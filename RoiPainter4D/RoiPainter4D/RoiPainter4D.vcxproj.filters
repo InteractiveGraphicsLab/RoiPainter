@@ -93,12 +93,6 @@
     <ClCompile Include="FormSegLocalRGrow.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
-    <ClCompile Include="Mode\ModeSegBolus.cpp">
-      <Filter>Mode</Filter>
-    </ClCompile>
-    <ClCompile Include="FormSegBolus.cpp">
-      <Filter>ソース ファイル</Filter>
-    </ClCompile>
     <ClCompile Include="SplineCurve3D.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
@@ -243,12 +237,6 @@
       <Filter>Mode</Filter>
     </ClInclude>
     <ClInclude Include="FormSegLocalRGrow.h">
-      <Filter>ヘッダー ファイル</Filter>
-    </ClInclude>
-    <ClInclude Include="Mode\ModeSegBolus.h">
-      <Filter>Mode</Filter>
-    </ClInclude>
-    <ClInclude Include="FormSegBolus.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
     <ClInclude Include="SplineCurve3D.h">
