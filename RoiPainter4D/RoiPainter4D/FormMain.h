@@ -53,7 +53,6 @@ namespace RoiPainter4D {
     System::Windows::Forms::ToolStripMenuItem^ file_export4dct_mha;
     System::Windows::Forms::ToolStripMenuItem^ file_export4dct_trawss;
 
-    System::Windows::Forms::ToolStripMenuItem^ switch_segBolus;
     System::Windows::Forms::ToolStripSeparator^ toolStripSeparator1;
     System::Windows::Forms::ToolStripSeparator^ toolStripSeparator2;
     System::Windows::Forms::ToolStripSeparator^ toolStripSeparator3;
@@ -148,7 +147,6 @@ namespace RoiPainter4D {
       this->switch_visRegionGrow = (gcnew System::Windows::Forms::ToolStripMenuItem());
       this->switch_segRigidICP = (gcnew System::Windows::Forms::ToolStripMenuItem());
       this->switch_segLocalRrow = (gcnew System::Windows::Forms::ToolStripMenuItem());
-      this->switch_segBolus = (gcnew System::Windows::Forms::ToolStripMenuItem());
       this->toolStripSeparator2 = (gcnew System::Windows::Forms::ToolStripSeparator());
       this->switch_refStrokeTrim = (gcnew System::Windows::Forms::ToolStripMenuItem());
       this->toolStripSeparator3 = (gcnew System::Windows::Forms::ToolStripSeparator());
@@ -326,10 +324,10 @@ namespace RoiPainter4D {
       //
       // modeSwitchToolStripMenuItem
       //
-      this->modeSwitchToolStripMenuItem->DropDownItems->AddRange(gcnew cli::array< System::Windows::Forms::ToolStripItem^  >(19) {
+      this->modeSwitchToolStripMenuItem->DropDownItems->AddRange(gcnew cli::array< System::Windows::Forms::ToolStripItem^  >(18) {
         this->switch_visNorm,
           this->switch_visMask, this->toolStripSeparator1, this->switch_segPaint, this->switch_visRegionGrow, this->switch_segRigidICP,
-          this->switch_segLocalRrow, this->switch_segBolus, this->switch_segSwallowOrgans, this->switch_segStrokeFFD, this->toolStripSeparator2,
+          this->switch_segLocalRrow, this->switch_segSwallowOrgans, this->switch_segStrokeFFD, this->toolStripSeparator2,
           this->switch_refStrokeTrim, this->switch_RefCurveDeform, this->toolStripSeparator3, this->switch_placeCPs, this->switch_segBronchi,
           this->switch_segSwallowTempGen, this->switch_segClosestPix, this->switch_segJointTracker
       });
@@ -383,12 +381,6 @@ namespace RoiPainter4D {
       this->switch_segLocalRrow->Size = System::Drawing::Size(304, 22);
       this->switch_segLocalRrow->Text = L"Seg Local Region Growing (Sphere)";
       this->switch_segLocalRrow->Click += gcnew System::EventHandler(this, &FormMain::switch_segLocalRrow_Click);
-      //
-      // switch_segBolus
-      //
-      this->switch_segBolus->Name = L"switch_segBolus";
-      this->switch_segBolus->Size = System::Drawing::Size(304, 22);
-      this->switch_segBolus->Text = L"Seg Local Region Growing (curved cylinder)";
       //
       // toolStripSeparator2
       //

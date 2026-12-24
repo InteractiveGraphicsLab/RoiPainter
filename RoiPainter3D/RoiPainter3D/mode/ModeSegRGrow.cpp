@@ -39,7 +39,6 @@ void ModeSegRGrow::StartMode()
   FormSegRGrow_InitAllItems(vol_minmax[0], vol_minmax[1]);
   FormSegRGrow_Show();
 
-  //Unlock pitch box (ピッチ変更にしておく）
   FormVisParam_UnlockPitchBox();
 }
 
@@ -64,8 +63,10 @@ void ModeSegRGrow::LBtnDown(const EVec2i &p, OglForCLI *ogl)
   {
     m_stroke.clear();
     m_b_draw_stroke = true;
+    return;
   }
-  else if (IsShiftKeyOn())
+
+  if (IsShiftKeyOn())
   {
     EVec3f ray_pos, ray_dir, pos;
     ogl->GetCursorRay(p, ray_pos, ray_dir);
@@ -76,11 +77,10 @@ void ModeSegRGrow::LBtnDown(const EVec2i &p, OglForCLI *ogl)
       m_cps.push_back(pos);
       m_drag_cpid = (int)m_cps.size() - 1;
     }
+    return;
   }
-  else
-  {
-    ogl->BtnDown_Trans(p);
-  }
+
+  ogl->BtnDown_Trans(p);
 }
 
 
@@ -89,8 +89,8 @@ void ModeSegRGrow::LBtnUp(const EVec2i &p, OglForCLI *ogl)
 {
   if (m_b_draw_stroke)
   {
-    EVec3f cuboid = ImageCore::GetCuboid();
-    CrssecCore::GenerateCurvedCrssec(cuboid, ogl->GetCamPos(), m_stroke);
+    EVec3f c = ImageCore::GetCuboid();
+    CrssecCore::GenerateCurvedCrssec(c, ogl->GetCamPos(), m_stroke);
   }
 
   m_bL = m_b_draw_stroke = false;
@@ -102,12 +102,12 @@ void ModeSegRGrow::LBtnUp(const EVec2i &p, OglForCLI *ogl)
 
 void ModeSegRGrow::RBtnDown(const EVec2i &p, OglForCLI *ogl)
 {
+  if (m_bL) return; //左ドラッグ中は何もしない
+
   m_bR = true;
 
   if (IsShiftKeyOn())
   {
-    if (m_bL) return; //左ドラッグ中は削除しない（制御点の番号がずれるため）
-
     EVec3f ray_pos, ray_dir;
     ogl->GetCursorRay(p, ray_pos, ray_dir);
 
@@ -116,11 +116,9 @@ void ModeSegRGrow::RBtnDown(const EVec2i &p, OglForCLI *ogl)
     {
       m_cps.erase(m_cps.begin() + cpid);
     }
+    return;
   }
-  else
-  {
-    ogl->BtnDown_Rot(p);
-  }
+  ogl->BtnDown_Rot(p);
 }
 
 
@@ -207,7 +205,7 @@ void ModeSegRGrow::RunThresholding(short min_v, short max_v)
 {
   const EVec3i reso     = ImageCore::GetResolution();
   const short* vol_orig = ImageCore::m_vol_orig;
-  byte* vol_flg         = ImageCore::m_vol_flag.GetVolumePtr();
+  byte*        vol_flg  = ImageCore::m_vol_flag.GetVolumePtr();
   Thresholding3D(reso, vol_orig, min_v, max_v, vol_flg);
   ImageCore::m_vol_flag.SetUpdated();
   m_b_modified = true;
@@ -215,7 +213,7 @@ void ModeSegRGrow::RunThresholding(short min_v, short max_v)
 
 
 
-void ModeSegRGrow::RunRegionGrow(short min_v, short max_v, bool b_neighbor6)
+void ModeSegRGrow::RunRegionGrow(short min_v, short max_v)
 {
   std::vector<EVec4i> seeds;
   for (const auto& cp : m_cps) seeds.push_back(ImageCore::GetVoxelIdx4i(cp));
@@ -223,19 +221,34 @@ void ModeSegRGrow::RunRegionGrow(short min_v, short max_v, bool b_neighbor6)
   const int max_iteration =
     FormSegRGrow_DoLimitIteration() ? FormSegRGrow_GetMaxIteration() : INT_MAX;
 
-  const EVec3i reso     = ImageCore::GetResolution();
+  const EVec3i reso  = ImageCore::GetResolution();
+  const int    WHD   = reso[0] * reso[1] * reso[2];
+  const int    guard = FormSegRGrow_GetGuardVoxels();
+  byte* vol_flg = ImageCore::m_vol_flag.GetVolumePtr();
+
+  std::vector<byte> vol(WHD);
+  
+  // 初期化とguard 領域作成
+  for (int i = 0; i < WHD; ++i)
+  {
+    vol[i]     = (vol_flg[i] == 0) ? 255 : 1;
+    vol_flg[i] = (vol_flg[i] == 0) ? 0   : 1;
+  }
+
+  for (int k = 0; k < guard; ++k) 
+    Dilate3D(reso, vol.data());
+
+  for (int i = 0; i < WHD; ++i) 
+    vol[i] = (vol[i] == 255) ? 0 : 1;
+
+  // region growing
   const short* vol_orig = ImageCore::m_vol_orig;
-  byte* vol_flg         = ImageCore::m_vol_flag.GetVolumePtr();
+  RegionGrow3D(reso, vol_orig, min_v, max_v, seeds, max_iteration, vol.data());
 
-  if (b_neighbor6)
-  {
-    RegionGrow3D_6(reso, vol_orig, min_v, max_v, seeds, max_iteration, vol_flg);
-  }
-  else
-  {
-    RegionGrow3D_26(reso, vol_orig, min_v, max_v, seeds, max_iteration, vol_flg);
-  }
-
+  // set results
+  for (int i = 0; i < WHD; ++i) 
+    if (vol[i] == 255) vol_flg[i] = 255;
+  
   ImageCore::m_vol_flag.SetUpdated();
   m_b_modified = true;
 }
@@ -307,8 +320,7 @@ void ModeSegRGrow::CancelSegmentation()
   const char* msg = "現在の分割結果を破棄してよいですか\nDo you want to cancel current segmentation?";
   if (!ShowMsgDlg_YesNo(msg, "cancel?")) return;
 
-  //CanEndMode で、もう一度確認のダイアログが出ないようにする
-  m_b_modified = false;
+  m_b_modified = false; // タイミング大切
   ModeCore::ModeSwitch(MODE_VIS_NORMAL);
 }
 

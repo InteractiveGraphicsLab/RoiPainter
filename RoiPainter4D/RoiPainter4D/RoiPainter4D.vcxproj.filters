@@ -96,9 +96,6 @@
     <ClCompile Include="SplineCurve3D.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
-    <ClCompile Include="GeneralizedCylinder.cpp">
-      <Filter>ソース ファイル</Filter>
-    </ClCompile>
     <ClCompile Include="FormSegSwallowOrgans.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
@@ -242,9 +239,6 @@
     <ClInclude Include="SplineCurve3D.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="GeneralizedCylinder.h">
-      <Filter>ヘッダー ファイル</Filter>
-    </ClInclude>
     <ClInclude Include="FormSegSwallowOrgans.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
@@ -374,9 +368,6 @@
       <Filter>リソース ファイル</Filter>
     </EmbeddedResource>
     <EmbeddedResource Include="FormSegLocalRGrow.resx">
-      <Filter>リソース ファイル</Filter>
-    </EmbeddedResource>
-    <EmbeddedResource Include="FormSegBolus.resx">
       <Filter>リソース ファイル</Filter>
     </EmbeddedResource>
     <EmbeddedResource Include="FormSegPixPaint.resx">

@@ -221,18 +221,7 @@ void FormSegLocalRGrow::TextboxMinVChangedLeave(bool b_Leave)
   if (m_item_updating) return;
   m_item_updating = true;
 
-  int x;
-  if (Int32::TryParse(textBox_minV->Text, x))
-  {
-    x = Crop(trackBar_minV->Minimum, trackBar_minV->Maximum, x);
-  }
-  else
-  {
-    x = trackBar_minV->Value;
-  }
-  trackBar_minV->Value = x;
-  if (b_Leave) textBox_minV->Text = x.ToString();
-
+  const int x = SyncTrackbarToTextbox(textBox_minV, trackBar_minV, b_Leave);
   ModeSegLocalRGrow::GetInst()->SetActiveSeedMinV((short)x);
   m_item_updating = false;
 }
@@ -258,18 +247,7 @@ void FormSegLocalRGrow::TextboxMaxVChangedLeave(bool b_Leave)
   if (m_item_updating) return;
   m_item_updating = true;
 
-  int x;
-  if (Int32::TryParse(textBox_maxV->Text, x))
-  {
-    x = Crop(trackBar_maxV->Minimum, trackBar_maxV->Maximum, x);
-  }
-  else
-  {
-    x = trackBar_maxV->Value;
-  }
-  trackBar_maxV->Value = x;
-  if (b_Leave) textBox_maxV->Text = x.ToString();
-
+  const int x = SyncTrackbarToTextbox(textBox_maxV, trackBar_maxV, b_Leave);
   ModeSegLocalRGrow::GetInst()->SetActiveSeedMaxV((short)x);
   m_item_updating = false;
 }
@@ -329,50 +307,12 @@ System::Void FormSegLocalRGrow::textBox_radius_Leave(System::Object^  sender, Sy
 
 
 
-// ガードは全シード共通の値なので、モードには渡さず実行時に読んでもらう
+// ガードは全シード共通の値なので、モードには渡さず実行時に読んでもらう（テキストボックスは表示専用）
 System::Void FormSegLocalRGrow::trackBar_guard_Scroll(
     System::Object^  sender,
     System::EventArgs^  e)
 {
-  m_item_updating = true;
   textBox_guard->Text = trackBar_guard->Value.ToString();
-  m_item_updating = false;
-}
-
-
-
-void FormSegLocalRGrow::TextboxGuardChangedLeave(bool b_Leave)
-{
-  if (m_item_updating) return;
-  m_item_updating = true;
-
-  int x;
-  if (Int32::TryParse(textBox_guard->Text, x))
-  {
-    x = Crop(trackBar_guard->Minimum, trackBar_guard->Maximum, x);
-  }
-  else
-  {
-    x = trackBar_guard->Value;
-  }
-  trackBar_guard->Value = x;
-  if (b_Leave) textBox_guard->Text = x.ToString();
-
-  m_item_updating = false;
-}
-
-
-
-System::Void FormSegLocalRGrow::textBox_guard_TextChanged(System::Object^  sender, System::EventArgs^  e)
-{
-  TextboxGuardChangedLeave(false);
-}
-
-
-
-System::Void FormSegLocalRGrow::textBox_guard_Leave(System::Object^  sender, System::EventArgs^  e)
-{
-  TextboxGuardChangedLeave(true);
 }
 
 

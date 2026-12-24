@@ -294,10 +294,47 @@ void ModeSegRGrow::RunRegionGrow4D(const short min_v, const short max_v)
     }
   }
 
-  const EVec3i reso = ImageCore::GetResolution();
-  const auto& img4d = ImageCore::m_img4d;
-  auto& flg4d       = ImageCore::m_flg4d;
-  RegionGrow4D(reso, img4d, min_v, max_v, seeds, flg4d);
+  const EVec3i reso       = ImageCore::GetResolution();
+  const int    WHD        = reso[0] * reso[1] * reso[2];
+  const int    num_frames = ImageCore::GetNumFrames();
+  const int    guard      = FormSegRGrow_GetGuardVoxels();
+  const auto&  img4d      = ImageCore::m_img4d;
+  auto&        flg4d      = ImageCore::m_flg4d;
+
+  // 全フレームを一度に広げるので、作業用のボリュームも全フレーム分つくる
+  std::vector<std::vector<byte>> vol4d(num_frames, std::vector<byte>(WHD));
+  std::vector<byte*> vol4d_ptr(num_frames);
+  for (int f = 0; f < num_frames; ++f) vol4d_ptr[f] = vol4d[f].data();
+
+  // 初期化＆guard 領域作成
+#pragma omp parallel for
+  for (int f = 0; f < num_frames; ++f)
+  {
+    byte* vol   = vol4d_ptr[f];
+    byte* flg3d = flg4d[f];
+    for (int i = 0; i < WHD; ++i)
+    {
+      vol[i]   = (flg3d[i] == 0) ? 255 : 1;
+      flg3d[i] = (flg3d[i] == 0) ? 0   : 1;
+    }
+
+    for (int k = 0; k < guard; ++k)
+      Dilate3D(reso, vol);
+
+    for (int i = 0; i < WHD; ++i)
+      vol[i] = (vol[i] == 255) ? 0 : 1;
+  }
+
+  // region growing
+  RegionGrow4D(reso, img4d, min_v, max_v, seeds, vol4d_ptr);
+
+  // set results
+  for (int f = 0; f < num_frames; ++f)
+  {
+    for (int i = 0; i < WHD; ++i)
+      if (vol4d_ptr[f][i] == 255) flg4d[f][i] = 255;
+  }
+
   UpdateImageCoreVisVolumes();
   m_b_modified = true;
 }
@@ -312,10 +349,34 @@ void ModeSegRGrow::RunRegionGrow3D_OneFrame(const short min_v, const short max_v
   std::vector<EVec4i> seeds;
   for (const auto& cp : m_cps[frame_idx]) seeds.push_back(ImageCore::GetVoxelIdx4i(cp));
 
-  const EVec3i reso = ImageCore::GetResolution();
-  const auto& img4d = ImageCore::m_img4d;
-  auto& flg4d       = ImageCore::m_flg4d;
-  RegionGrow3D_6(reso, img4d[frame_idx], min_v, max_v, seeds, INT_MAX, flg4d[frame_idx]);
+  const EVec3i reso  = ImageCore::GetResolution();
+  const int    WHD   = reso[0] * reso[1] * reso[2];
+  const int    guard = FormSegRGrow_GetGuardVoxels();
+  byte* flg3d = ImageCore::m_flg4d[frame_idx];
+
+  std::vector<byte> vol(WHD);
+
+  // 初期化＆guard 領域作成
+  for (int i = 0; i < WHD; ++i)
+  {
+    vol[i]   = (flg3d[i] == 0) ? 255 : 1;
+    flg3d[i] = (flg3d[i] == 0) ? 0   : 1;
+  }
+
+  for (int k = 0; k < guard; ++k)
+    Dilate3D(reso, vol.data());
+
+  for (int i = 0; i < WHD; ++i)
+    vol[i] = (vol[i] == 255) ? 0 : 1;
+
+  // region growing
+  const short* img3d = ImageCore::m_img4d[frame_idx];
+  RegionGrow3D(reso, img3d, min_v, max_v, seeds, INT_MAX, vol.data());
+
+  // set results
+  for (int i = 0; i < WHD; ++i)
+    if (vol[i] == 255) flg3d[i] = 255;
+
   UpdateImageCoreVisVolumes();
   m_b_modified = true;
 }

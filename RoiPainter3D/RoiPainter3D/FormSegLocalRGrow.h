@@ -307,9 +307,9 @@ namespace RoiPainter3D {
         this->m_label_guard->Location = System::Drawing::Point(129, 336);
         this->m_label_guard->Margin = System::Windows::Forms::Padding(2, 0, 2, 0);
         this->m_label_guard->Name = L"m_label_guard";
-        this->m_label_guard->Size = System::Drawing::Size(177, 18);
+        this->m_label_guard->Size = System::Drawing::Size(203, 18);
         this->m_label_guard->TabIndex = 44;
-        this->m_label_guard->Text = L"guard around locked (voxels)";
+        this->m_label_guard->Text = L"guard around locked ROI (voxels)";
         // 
         // textBox_guard
         // 
@@ -318,10 +318,9 @@ namespace RoiPainter3D {
         this->textBox_guard->Name = L"textBox_guard";
         this->textBox_guard->Size = System::Drawing::Size(39, 19);
         this->textBox_guard->TabIndex = 45;
-        this->textBox_guard->Text = L"1";
-        this->textBox_guard->TextChanged += gcnew System::EventHandler(this, &FormSegLocalRGrow::textBox_guard_TextChanged);
-        this->textBox_guard->KeyDown += gcnew System::Windows::Forms::KeyEventHandler(this, &FormSegLocalRGrow::TextBox_KeyDown);
-        this->textBox_guard->Leave += gcnew System::EventHandler(this, &FormSegLocalRGrow::textBox_guard_Leave);
+        this->textBox_guard->ReadOnly = true;
+        this->textBox_guard->TabStop = false;
+        this->textBox_guard->Text = L"0";
         // 
         // trackBar_guard
         // 
@@ -331,7 +330,6 @@ namespace RoiPainter3D {
         this->trackBar_guard->Size = System::Drawing::Size(174, 45);
         this->trackBar_guard->TabIndex = 46;
         this->trackBar_guard->TickStyle = System::Windows::Forms::TickStyle::None;
-        this->trackBar_guard->Value = 1;
         this->trackBar_guard->Scroll += gcnew System::EventHandler(this, &FormSegLocalRGrow::trackBar_guard_Scroll);
         // 
         // m_btn_loadseeds
@@ -351,7 +349,7 @@ namespace RoiPainter3D {
         // 
         this->m_btn_saveseeds->Font = (gcnew System::Drawing::Font(L"メイリオ", 9, System::Drawing::FontStyle::Bold, System::Drawing::GraphicsUnit::Point,
             static_cast<System::Byte>(128)));
-        this->m_btn_saveseeds->Location = System::Drawing::Point(230, 435);
+        this->m_btn_saveseeds->Location = System::Drawing::Point(230, 434);
         this->m_btn_saveseeds->Margin = System::Windows::Forms::Padding(2);
         this->m_btn_saveseeds->Name = L"m_btn_saveseeds";
         this->m_btn_saveseeds->Size = System::Drawing::Size(94, 29);
@@ -404,8 +402,6 @@ namespace RoiPainter3D {
     System::Void trackBar_maxV_Scroll  (System::Object^  sender, System::EventArgs^  e) ;
     System::Void trackBar_radius_Scroll(System::Object^  sender, System::EventArgs^  e);
     System::Void trackBar_guard_Scroll (System::Object^  sender, System::EventArgs^  e);
-    System::Void textBox_guard_TextChanged(System::Object^  sender, System::EventArgs^  e);
-    System::Void textBox_guard_Leave(System::Object^  sender, System::EventArgs^  e);
     System::Void textBox_minV_TextChanged(System::Object^  sender, System::EventArgs^  e) ;
     System::Void textBox_minV_Leave(System::Object^  sender, System::EventArgs^  e);
     System::Void textBox_maxV_TextChanged(System::Object^  sender, System::EventArgs^  e) ;
@@ -418,7 +414,6 @@ namespace RoiPainter3D {
     System::Void btn_finish_Click(System::Object^ sender, System::EventArgs^ e);
     System::Void m_btn_loadseeds_Click(System::Object^  sender, System::EventArgs^  e);
     System::Void m_btn_saveseeds_Click(System::Object^  sender, System::EventArgs^  e);
-    void TextboxGuardChangedLeave(bool b_Leave);
     void TextboxMinVChangedLeave(bool b_Leave);
     void TextboxMaxVChangedLeave(bool b_Leave);
     void TextboxRadiusChangedLeave(bool b_Leave);

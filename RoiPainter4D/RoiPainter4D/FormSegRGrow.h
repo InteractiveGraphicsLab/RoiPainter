@@ -45,6 +45,9 @@ namespace RoiPainter4D {
 
     System::Windows::Forms::TrackBar^ minThresholdBar;
     System::Windows::Forms::TrackBar^ maxThresholdBar;
+    System::Windows::Forms::Label^ label_guard;
+    System::Windows::Forms::TextBox^ textBox_guard;
+    System::Windows::Forms::TrackBar^ trackBar_guard;
     System::Windows::Forms::GroupBox^ groupBox1;
     System::Windows::Forms::GroupBox^ groupBox2;
     System::Windows::Forms::Label^ label1;
@@ -76,6 +79,7 @@ namespace RoiPainter4D {
     }
   public:
     void InitAllItems(int volmin, int volmax);
+    int  GetGuardVoxels() { return trackBar_guard->Value; }
 
   private:
     /// <summary>
@@ -109,8 +113,12 @@ namespace RoiPainter4D {
         this->groupBox2 = (gcnew System::Windows::Forms::GroupBox());
         this->label1 = (gcnew System::Windows::Forms::Label());
         this->label2 = (gcnew System::Windows::Forms::Label());
+        this->label_guard = (gcnew System::Windows::Forms::Label());
+        this->textBox_guard = (gcnew System::Windows::Forms::TextBox());
+        this->trackBar_guard = (gcnew System::Windows::Forms::TrackBar());
         (cli::safe_cast<System::ComponentModel::ISupportInitialize^>(this->minThresholdBar))->BeginInit();
         (cli::safe_cast<System::ComponentModel::ISupportInitialize^>(this->maxThresholdBar))->BeginInit();
+        (cli::safe_cast<System::ComponentModel::ISupportInitialize^>(this->trackBar_guard))->BeginInit();
         this->groupBox1->SuspendLayout();
         this->groupBox2->SuspendLayout();
         this->SuspendLayout();
@@ -184,7 +192,7 @@ namespace RoiPainter4D {
         // 
         this->btn_ok->Font = (gcnew System::Drawing::Font(L"游ゴシック", 12, System::Drawing::FontStyle::Bold, System::Drawing::GraphicsUnit::Point,
             static_cast<System::Byte>(128)));
-        this->btn_ok->Location = System::Drawing::Point(93, 338);
+        this->btn_ok->Location = System::Drawing::Point(93, 383);
         this->btn_ok->Name = L"btn_ok";
         this->btn_ok->Size = System::Drawing::Size(174, 33);
         this->btn_ok->TabIndex = 4;
@@ -197,7 +205,7 @@ namespace RoiPainter4D {
         // 
         this->btn_cancel->Font = (gcnew System::Drawing::Font(L"游ゴシック", 12, System::Drawing::FontStyle::Bold, System::Drawing::GraphicsUnit::Point,
             static_cast<System::Byte>(128)));
-        this->btn_cancel->Location = System::Drawing::Point(8, 342);
+        this->btn_cancel->Location = System::Drawing::Point(8, 387);
         this->btn_cancel->Name = L"btn_cancel";
         this->btn_cancel->Size = System::Drawing::Size(71, 24);
         this->btn_cancel->TabIndex = 5;
@@ -270,6 +278,35 @@ namespace RoiPainter4D {
         this->maxThresholdBar->TickStyle = System::Windows::Forms::TickStyle::None;
         this->maxThresholdBar->Scroll += gcnew System::EventHandler(this, &FormSegRGrow::maxThreshold_Scroll);
         // 
+        // label_guard
+        // 
+        this->label_guard->AutoSize = true;
+        this->label_guard->Location = System::Drawing::Point(11, 158);
+        this->label_guard->Name = L"label_guard";
+        this->label_guard->Size = System::Drawing::Size(170, 12);
+        this->label_guard->TabIndex = 40;
+        this->label_guard->Text = L"guard around locked (voxels)";
+        // 
+        // textBox_guard
+        // 
+        this->textBox_guard->Location = System::Drawing::Point(47, 177);
+        this->textBox_guard->Name = L"textBox_guard";
+        this->textBox_guard->Size = System::Drawing::Size(54, 19);
+        this->textBox_guard->TabIndex = 41;
+        this->textBox_guard->ReadOnly = true;
+        this->textBox_guard->TabStop = false;
+        this->textBox_guard->Text = L"0";
+        // 
+        // trackBar_guard
+        // 
+        this->trackBar_guard->Location = System::Drawing::Point(106, 175);
+        this->trackBar_guard->Name = L"trackBar_guard";
+        this->trackBar_guard->Size = System::Drawing::Size(156, 45);
+        this->trackBar_guard->TabIndex = 42;
+        this->trackBar_guard->TabStop = false;
+        this->trackBar_guard->TickStyle = System::Windows::Forms::TickStyle::None;
+        this->trackBar_guard->Scroll += gcnew System::EventHandler(this, &FormSegRGrow::trackBar_guard_Scroll);
+        // 
         // btn_runThresholding_1frame
         // 
         this->btn_runThresholding_1frame->Font = (gcnew System::Drawing::Font(L"游ゴシック", 9.75F, System::Drawing::FontStyle::Bold, System::Drawing::GraphicsUnit::Point,
@@ -304,7 +341,7 @@ namespace RoiPainter4D {
         this->groupBox1->Controls->Add(this->btn_runThresholding);
         this->groupBox1->Font = (gcnew System::Drawing::Font(L"游ゴシック", 9.75F, System::Drawing::FontStyle::Bold, System::Drawing::GraphicsUnit::Point,
             static_cast<System::Byte>(128)));
-        this->groupBox1->Location = System::Drawing::Point(140, 159);
+        this->groupBox1->Location = System::Drawing::Point(140, 204);
         this->groupBox1->Name = L"groupBox1";
         this->groupBox1->RightToLeft = System::Windows::Forms::RightToLeft::No;
         this->groupBox1->Size = System::Drawing::Size(127, 161);
@@ -318,7 +355,7 @@ namespace RoiPainter4D {
         this->groupBox2->Controls->Add(this->btn_runThresholding_1frame);
         this->groupBox2->Font = (gcnew System::Drawing::Font(L"游ゴシック", 9.75F, System::Drawing::FontStyle::Bold, System::Drawing::GraphicsUnit::Point,
             static_cast<System::Byte>(128)));
-        this->groupBox2->Location = System::Drawing::Point(8, 159);
+        this->groupBox2->Location = System::Drawing::Point(8, 204);
         this->groupBox2->Name = L"groupBox2";
         this->groupBox2->Size = System::Drawing::Size(127, 161);
         this->groupBox2->TabIndex = 19;
@@ -352,7 +389,7 @@ namespace RoiPainter4D {
         // 
         this->AutoScaleDimensions = System::Drawing::SizeF(7, 13);
         this->AutoScaleMode = System::Windows::Forms::AutoScaleMode::Font;
-        this->ClientSize = System::Drawing::Size(276, 374);
+        this->ClientSize = System::Drawing::Size(276, 419);
         this->Controls->Add(this->label2);
         this->Controls->Add(this->label1);
         this->Controls->Add(this->minThreshLabel);
@@ -365,6 +402,9 @@ namespace RoiPainter4D {
         this->Controls->Add(this->btn_ok);
         this->Controls->Add(this->maxThresholdBar);
         this->Controls->Add(this->minThresholdBar);
+        this->Controls->Add(this->trackBar_guard);
+        this->Controls->Add(this->textBox_guard);
+        this->Controls->Add(this->label_guard);
         this->Font = (gcnew System::Drawing::Font(L"MS UI Gothic", 10, System::Drawing::FontStyle::Regular, System::Drawing::GraphicsUnit::Point,
             static_cast<System::Byte>(128)));
         this->Name = L"FormSegRGrow";
@@ -372,6 +412,7 @@ namespace RoiPainter4D {
         this->Load += gcnew System::EventHandler(this, &FormSegRGrow::FormSegRGrow_Load);
         (cli::safe_cast<System::ComponentModel::ISupportInitialize^>(this->minThresholdBar))->EndInit();
         (cli::safe_cast<System::ComponentModel::ISupportInitialize^>(this->maxThresholdBar))->EndInit();
+        (cli::safe_cast<System::ComponentModel::ISupportInitialize^>(this->trackBar_guard))->EndInit();
         this->groupBox1->ResumeLayout(false);
         this->groupBox2->ResumeLayout(false);
         this->ResumeLayout(false);
@@ -392,11 +433,10 @@ namespace RoiPainter4D {
   private: System::Void maxThreshold_Scroll(System::Object^  sender, System::EventArgs^  e);
   private: System::Void minThreshTextBox_TextChanged(System::Object^  sender, System::EventArgs^  e);
   private: System::Void minThreshTextBox_Leave(System::Object^  sender, System::EventArgs^  e);
-  private: void TextboxMinThreshChangedLeave(bool b_Leave);
   private: System::Void maxThreshTextBox_TextChanged(System::Object^  sender, System::EventArgs^  e);
   private: System::Void TextBox_KeyDown(System::Object^  sender, System::Windows::Forms::KeyEventArgs^  e);
   private: System::Void maxThreshTextBox_Leave(System::Object^  sender, System::EventArgs^  e);
-  private: void TextboxMaxThreshChangedLeave(bool b_Leave);
+  private: System::Void trackBar_guard_Scroll(System::Object^  sender, System::EventArgs^  e);
 
   private: System::Void btn_runThresholding_1frame_Click(System::Object^  sender, System::EventArgs^  e);
   private: System::Void btn_runRegionGrow_1frame_Click(System::Object^  sender, System::EventArgs^  e);
@@ -412,4 +452,6 @@ namespace RoiPainter4D {
   {
     FormSegRGrow::GetInst()->InitAllItems(volmin, volmax);
   }
+  // ガード（ロック領域を何ボクセル膨張させて領域拡張から守るか）
+  inline int  FormSegRGrow_GetGuardVoxels() { return FormSegRGrow::GetInst()->GetGuardVoxels(); }
 }

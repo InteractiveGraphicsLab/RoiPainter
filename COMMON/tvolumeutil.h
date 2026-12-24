@@ -169,11 +169,6 @@ void Erode3D(const EVec3i& reso, byte* vol);
 // 255 : foreground
 void Dilate3D(const EVec3i& reso, byte* vol);
 
-// ロックされた領域（vol_flg が 0）を n ボクセル膨張させ、増えたところも 0 にする（ガード）
-// 膨張は 26 近傍の膨張を n 回くり返したもの（一辺 2n+1 の立方体）と同じ。n <= 0 なら何もしない
-// ボリュームの外はロックとみなさない
-void DilateLockedRegion(const EVec3i& reso, const int n, byte* vol_flg);
-
 // マスクから Erode3D / Dilate3D 用のフラグのボリュームを作る
 //   vol_mask[i] == trgt_mask_id      --> 255（対象）
 //   maskid_locked[vol_mask[i]] != 0  --> 0  （ロックされた領域）
@@ -209,17 +204,7 @@ void Thresholding3D(
 // 255 : foreground
 // seeds         : シードのボクセル（xyzI）。条件に合わないシードは無視する
 // max_iteration : キューから取り出す回数の上限（上限なしなら INT_MAX）
-void RegionGrow3D_6(
-    const EVec3i& reso,
-    const short* img,
-    const short min_v,
-    const short max_v,
-    const std::vector<EVec4i>& seeds,
-    const int max_iteration,
-    byte* vol_flg);
-
-// 26 近傍の領域拡張（引数と vol_flg の意味は RegionGrow3D_6 と同じ）
-void RegionGrow3D_26(
+void RegionGrow3D(
     const EVec3i& reso,
     const short* img,
     const short min_v,
@@ -229,7 +214,7 @@ void RegionGrow3D_26(
     byte* vol_flg);
 
 // 4D の領域拡張（空間の 6 近傍と、前後のフレームの同じボクセルへ広げる）
-// flg4d の各フレームの値の意味は RegionGrow3D_6 の vol_flg と同じ
+// flg4d の各フレームの値の意味は RegionGrow3D の vol_flg と同じ
 // img4d, flg4d : フレームごとのボリューム（フレーム数は flg4d.size()）
 // seeds        : シードのボクセル（x, y, z, フレーム番号）。条件に合わないシードは無視する
 void RegionGrow4D(

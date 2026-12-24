@@ -184,7 +184,6 @@
     <ClCompile Include="FormVisMask.cpp" />
     <ClCompile Include="FormVisNorm.cpp" />
     <ClCompile Include="FormVisParam.cpp" />
-    <ClCompile Include="GeneralizedCylinder.cpp" />
     <ClCompile Include="ImageCore.cpp" />
     <ClCompile Include="ModeCore.cpp" />
     <ClCompile Include="..\..\COMMON\GlslShader.cpp" />
@@ -280,7 +279,6 @@
     <ClInclude Include="FormVisParam.h">
       <FileType>CppForm</FileType>
     </ClInclude>
-    <ClInclude Include="GeneralizedCylinder.h" />
     <ClInclude Include="ImageCore.h" />
     <ClInclude Include="ModeCore.h" />
     <ClInclude Include="..\..\COMMON\GlslShader.h" />

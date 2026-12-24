@@ -184,6 +184,29 @@ inline bool ShowFolderDlg(
 
 
 //------------------------------------------------------------------
+// テキストボックスとスライダー（TrackBar）
+//------------------------------------------------------------------
+
+// テキストボックスの値をスライダーの範囲に収めてスライダーに反映し、その値を返す
+// 数値として読めなければスライダーの値のままにする。b_leave なら、テキストボックスの表示も直す
+inline int SyncTrackbarToTextbox(
+    System::Windows::Forms::TextBox^  textbox,
+    System::Windows::Forms::TrackBar^ trackbar,
+    const bool b_leave)
+{
+  int x;
+  if (!System::Int32::TryParse(textbox->Text, x)) x = trackbar->Value;
+  if (x < trackbar->Minimum) x = trackbar->Minimum;
+  if (x > trackbar->Maximum) x = trackbar->Maximum;
+
+  trackbar->Value = x;
+  if (b_leave) textbox->Text = x.ToString();
+  return x;
+}
+
+
+
+//------------------------------------------------------------------
 // メッセージボックス
 // text / caption は UTF-8 の文字列（ソースは /utf-8 でコンパイルしている）
 //------------------------------------------------------------------

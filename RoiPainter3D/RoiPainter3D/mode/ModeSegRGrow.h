@@ -63,7 +63,7 @@ public:
   void DrawScene(const EVec3f &cam_pos, const EVec3f &cam_center);
 
   void RunThresholding(short min_v, short max_v);
-  void RunRegionGrow(short min_v, short max_v, bool b_neighbor6);
+  void RunRegionGrow(short min_v, short max_v);
   void RunErosion();
   void RunDilation();
   void RunFillHole();

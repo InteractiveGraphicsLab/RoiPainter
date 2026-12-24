@@ -137,74 +137,34 @@ System::Void FormSegRGrow::maxThreshold_Scroll(System::Object^  sender, System::
 
 
 
-void FormSegRGrow::TextboxMinThreshChangedLeave(bool b_Leave)
-{
-  if (m_item_updating) return;
-  m_item_updating = true;
-
-  int x;
-  if (Int32::TryParse(minThreshTextBox->Text, x))
-  {
-    x = Crop(minThresholdBar->Minimum, minThresholdBar->Maximum, x);
-  }
-  else
-  {
-    x = minThresholdBar->Value;
-  }
-  minThresholdBar->Value = x;
-  if (b_Leave) minThreshTextBox->Text = x.ToString();
-
-  m_item_updating = false;
-}
-
-
-
 System::Void FormSegRGrow::minThreshTextBox_TextChanged(System::Object^  sender, System::EventArgs^  e)
 {
-  TextboxMinThreshChangedLeave(false);
+  if (m_item_updating) return;
+  SyncTrackbarToTextbox(minThreshTextBox, minThresholdBar, false);
 }
 
 
 
 System::Void FormSegRGrow::minThreshTextBox_Leave(System::Object^  sender, System::EventArgs^  e)
 {
-  TextboxMinThreshChangedLeave(true);
-}
-
-
-
-void FormSegRGrow::TextboxMaxThreshChangedLeave(bool b_Leave)
-{
   if (m_item_updating) return;
-  m_item_updating = true;
-
-  int x;
-  if (Int32::TryParse(maxThreshTextBox->Text, x))
-  {
-    x = Crop(maxThresholdBar->Minimum, maxThresholdBar->Maximum, x);
-  }
-  else
-  {
-    x = maxThresholdBar->Value;
-  }
-  maxThresholdBar->Value = x;
-  if (b_Leave) maxThreshTextBox->Text = x.ToString();
-
-  m_item_updating = false;
+  SyncTrackbarToTextbox(minThreshTextBox, minThresholdBar, true);
 }
 
 
 
 System::Void FormSegRGrow::maxThreshTextBox_TextChanged(System::Object^  sender, System::EventArgs^  e)
 {
-  TextboxMaxThreshChangedLeave(false);
+  if (m_item_updating) return;
+  SyncTrackbarToTextbox(maxThreshTextBox, maxThresholdBar, false);
 }
 
 
 
 System::Void FormSegRGrow::maxThreshTextBox_Leave(System::Object^  sender, System::EventArgs^  e)
 {
-  TextboxMaxThreshChangedLeave(true);
+  if (m_item_updating) return;
+  SyncTrackbarToTextbox(maxThreshTextBox, maxThresholdBar, true);
 }
 
 
@@ -215,4 +175,12 @@ System::Void FormSegRGrow::TextBox_KeyDown(System::Object^  sender, System::Wind
   if (e->KeyCode != System::Windows::Forms::Keys::Enter) return;
   e->SuppressKeyPress = true;
   this->SelectNextControl((System::Windows::Forms::Control^)sender, true, true, true, true);
+}
+
+
+
+// ガードの値はモードが実行時に読む。テキストボックスは表示専用
+System::Void FormSegRGrow::trackBar_guard_Scroll(System::Object^  sender, System::EventArgs^  e)
+{
+  textBox_guard->Text = trackBar_guard->Value.ToString();
 }

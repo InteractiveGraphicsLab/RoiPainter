@@ -1,6 +1,7 @@
 #pragma managed
 #include "FormSegRGrow.h"
 #include "FormMain.h"
+#include "formutil.h"
 
 #pragma unmanaged
 #include "mode/ModeSegRGrow.h"
@@ -11,7 +12,6 @@
 using namespace RoiPainter3D;
 
 
-
 void FormSegRGrow::InitAllItems(short volMin, short volMax)
 {
   trackbar_min->SetRange( volMin, volMax);
@@ -20,7 +20,6 @@ void FormSegRGrow::InitAllItems(short volMin, short volMax)
   trackbar_max->Value = volMax;
   textBox_min->Text = trackbar_min->Value.ToString();
   textBox_max->Text = trackbar_max->Value.ToString();
-
   trackBar_maxiteration->SetRange( 1, ImageCore::GetNumVoxels() / 30 );
   trackBar_maxiteration->Value = 10;
   textBox_maxiteration->Text = trackBar_maxiteration->Value.ToString();
@@ -28,66 +27,42 @@ void FormSegRGrow::InitAllItems(short volMin, short volMax)
 
 
 
-void FormSegRGrow::TextboxMaxChangedLeave(bool b_Leave)
-{
-  int x;
-  if (Int32::TryParse(textBox_max->Text, x))
-  {
-    x = Crop(trackbar_max->Minimum, trackbar_max->Maximum, x);
-  }
-  else
-  {
-    x = trackbar_max->Value;
-  }
-  trackbar_max->Value = x;
-  if (b_Leave) textBox_max->Text = x.ToString();
-}
-
-
-
 System::Void FormSegRGrow::textBox_max_TextChanged(System::Object^  sender, System::EventArgs^  e)
 {
-  TextboxMaxChangedLeave(false);
+  SyncTrackbarToTextbox(textBox_max, trackbar_max, false);
 }
 
+
+System::Void FormSegRGrow::textBox_min_TextChanged(System::Object^ sender, System::EventArgs^ e)
+{
+  SyncTrackbarToTextbox(textBox_min, trackbar_min, false);
+}
 
 
 System::Void FormSegRGrow::textBox_max_Leave(System::Object^  sender, System::EventArgs^  e)
 {
-  TextboxMaxChangedLeave(true);
+  SyncTrackbarToTextbox(textBox_max, trackbar_max, true);
 }
 
 
-
-void FormSegRGrow::TextboxMinChangedLeave(bool b_Leave)
+System::Void FormSegRGrow::textBox_min_Leave(System::Object^ sender, System::EventArgs^ e)
 {
-  int x;
-  if (Int32::TryParse(textBox_min->Text, x))
-  {
-    x = Crop(trackbar_min->Minimum, trackbar_min->Maximum, x);
-  }
-  else
-  {
-    x = trackbar_min->Value;
-  }
-  trackbar_min->Value = x;
-  if (b_Leave) textBox_min->Text = x.ToString();
+  SyncTrackbarToTextbox(textBox_min, trackbar_min, true);
 }
 
 
-
-System::Void FormSegRGrow::textBox_min_TextChanged(System::Object^  sender, System::EventArgs^  e)
+System::Void FormSegRGrow::trackbar_min_Scroll(System::Object^ sender, System::EventArgs^ e)
 {
-  TextboxMinChangedLeave(false);
+  textBox_min->Text = trackbar_min->Value.ToString();
+  trackbar_min->Refresh();
 }
 
 
-
-System::Void FormSegRGrow::textBox_min_Leave(System::Object^  sender, System::EventArgs^  e)
+System::Void FormSegRGrow::trackBar_max_Scroll(System::Object^ sender, System::EventArgs^ e)
 {
-  TextboxMinChangedLeave(true);
+  textBox_max->Text = trackbar_max->Value.ToString();
+  trackbar_max->Refresh();
 }
-
 
 
 // Enter キーで確定する（フォーカスを次のコントロールへ移し Leave を発生させる）
@@ -99,55 +74,42 @@ System::Void FormSegRGrow::TextBox_KeyDown(System::Object^  sender, System::Wind
 }
 
 
-
-System::Void FormSegRGrow::trackbar_min_Scroll(System::Object^  sender, System::EventArgs^     e)
-{
-  textBox_min->Text = trackbar_min->Value.ToString();
-  trackbar_min->Refresh();
-}
-
-
-
-System::Void FormSegRGrow::trackBar_max_Scroll(System::Object^  sender, System::EventArgs^     e)
-{
-  textBox_max->Text = trackbar_max->Value.ToString();
-  trackbar_max->Refresh();
-}
-
-
-
 System::Void FormSegRGrow::btn_thresholding_Click(System::Object^  sender, System::EventArgs^  e)
 {
   ModeSegRGrow::GetInst()->RunThresholding( (short)trackbar_min->Value, (short)trackbar_max->Value);
   FormMain_RedrawMainPanel();
 }
-System::Void FormSegRGrow::btn_rgrow6_Click(System::Object^  sender, System::EventArgs^    e)
+
+
+System::Void FormSegRGrow::btn_rgrow_Click(System::Object^  sender, System::EventArgs^    e)
 {
-  ModeSegRGrow::GetInst()->RunRegionGrow((short)trackbar_min->Value, (short)trackbar_max->Value, true);
+  ModeSegRGrow::GetInst()->RunRegionGrow((short)trackbar_min->Value, (short)trackbar_max->Value);
   FormMain_RedrawMainPanel();
 }
-System::Void FormSegRGrow::btn_rgrow26_Click(System::Object^  sender, System::EventArgs^   e)
-{
-  ModeSegRGrow::GetInst()->RunRegionGrow((short)trackbar_min->Value, (short)trackbar_max->Value, false);
-  FormMain_RedrawMainPanel();
-}
+
+
 System::Void FormSegRGrow::btn_erode_Click(System::Object^  sender, System::EventArgs^     e) {
   ModeSegRGrow::GetInst()->RunErosion();
   FormMain_RedrawMainPanel();
 }
+
+
 System::Void FormSegRGrow::btn_dilate_Click(System::Object^  sender, System::EventArgs^    e) {
   ModeSegRGrow::GetInst()->RunDilation();
   FormMain_RedrawMainPanel();
 }
+
+
 System::Void FormSegRGrow::btn_fillhole_Click(System::Object^  sender, System::EventArgs^  e) {
   ModeSegRGrow::GetInst()->RunFillHole();
   FormMain_RedrawMainPanel();
 }
+
+
 System::Void FormSegRGrow::btn_finish_Click(System::Object^  sender, System::EventArgs^    e) {
   ModeSegRGrow::GetInst()->FinishSegmentation();
   FormMain_RedrawMainPanel();
 }
-
 
 
 System::Void FormSegRGrow::btn_cancel_Click(System::Object^  sender, System::EventArgs^  e)
@@ -157,8 +119,13 @@ System::Void FormSegRGrow::btn_cancel_Click(System::Object^  sender, System::Eve
 }
 
 
-
 System::Void FormSegRGrow::trackBar_maxiteration_Scroll(System::Object^  sender, System::EventArgs^  e)
 {
   textBox_maxiteration->Text = trackBar_maxiteration->Value.ToString();
+}
+
+
+System::Void FormSegRGrow::trackBar_guard_Scroll(System::Object^  sender, System::EventArgs^  e)
+{
+  textBox_guard->Text = trackBar_guard->Value.ToString();
 }

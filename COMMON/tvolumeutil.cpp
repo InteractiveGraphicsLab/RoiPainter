@@ -765,72 +765,6 @@ void Dilate3D(const EVec3i& reso, byte* vol)
 
 
 
-// 1 本の線の上で、値が 1 のボクセルを前後 n ボクセルずつ膨張させる
-// line[i * step] が線の i 番目のボクセル（i = 0, ..., len-1）。buf は len 個確保済み
-static void DilateLine(const int len, const int step, const int n, byte* line, byte* buf)
-{
-  //前から：直前の 1 からの距離が n 以下なら 1
-  int dist = n + 1;
-  for (int i = 0; i < len; ++i)
-  {
-    dist = line[i * step] ? 0 : dist + 1;
-    buf[i] = (dist <= n) ? 1 : 0;
-  }
-
-  //後ろから：直後の 1 からの距離が n 以下なら 1
-  dist = n + 1;
-  for (int i = len - 1; i >= 0; --i)
-  {
-    dist = line[i * step] ? 0 : dist + 1;
-    if (dist <= n) buf[i] = 1;
-  }
-
-  for (int i = 0; i < len; ++i) line[i * step] = buf[i];
-}
-
-
-
-void DilateLockedRegion(const EVec3i& reso, const int n, byte* vol_flg)
-{
-  if (n <= 0) return;
-
-  const int W = reso[0];
-  const int H = reso[1];
-  const int D = reso[2];
-  const int WH = W * H, WHD = W * H * D;
-
-  //ロック（0）を 1、それ以外を 0 にした作業用のボリューム
-  std::vector<byte> locked(WHD);
-  byte* lock = locked.data();
-  for (int i = 0; i < WHD; ++i) lock[i] = (vol_flg[i] == 0) ? 1 : 0;
-
-  //x, y, z の順に 1 次元の膨張をかける（一辺 2n+1 の立方体での膨張と同じになる）
-#pragma omp parallel for
-  for (int z = 0; z < D; ++z)
-  {
-    std::vector<byte> buf(W);
-    for (int y = 0; y < H; ++y) DilateLine(W, 1, n, &lock[y * W + z * WH], buf.data());
-  }
-
-#pragma omp parallel for
-  for (int z = 0; z < D; ++z)
-  {
-    std::vector<byte> buf(H);
-    for (int x = 0; x < W; ++x) DilateLine(H, W, n, &lock[x + z * WH], buf.data());
-  }
-
-#pragma omp parallel for
-  for (int y = 0; y < H; ++y)
-  {
-    std::vector<byte> buf(D);
-    for (int x = 0; x < W; ++x) DilateLine(D, WH, n, &lock[x + y * W], buf.data());
-  }
-
-  for (int i = 0; i < WHD; ++i) if (lock[i]) vol_flg[i] = 0;
-}
-
-
-
 void GenVolFlgFromMask(
     const EVec3i& reso,
     const byte* vol_mask,
@@ -884,7 +818,7 @@ void Thresholding3D(
 
 
 
-void RegionGrow3D_6(
+void RegionGrow3D(
     const EVec3i& reso,
     const short* img,
     const short min_v,
@@ -930,83 +864,6 @@ void RegionGrow3D_6(
     K = I+ 1; if ( x<W-1 && vol_flg[K]==1 && min_v<=img[K] && img[K]<=max_v) { vol_flg[K]=255; Q.push_back(EVec4i(x+1, y , z , K)); }
     K = I+ W; if ( y<H-1 && vol_flg[K]==1 && min_v<=img[K] && img[K]<=max_v) { vol_flg[K]=255; Q.push_back(EVec4i( x ,y+1, z , K)); }
     K = I+WH; if ( z<D-1 && vol_flg[K]==1 && min_v<=img[K] && img[K]<=max_v) { vol_flg[K]=255; Q.push_back(EVec4i( x , y ,z+1, K)); }
-
-    ++num_iter;
-    if (num_iter >= max_iteration) break;
-  }
-}
-
-
-
-void RegionGrow3D_26(
-    const EVec3i& reso,
-    const short* img,
-    const short min_v,
-    const short max_v,
-    const std::vector<EVec4i>& seeds, // xi, yi, zi, Ii
-    const int max_iteration,
-    byte* vol_flg)
-{
-  const int W = reso[0];
-  const int H = reso[1];
-  const int D = reso[2];
-  const int WH = W * H, WHD = W * H * D;
-
-  // 0 以外を 1（背景）に戻す
-  for (int i = 0; i < WHD; ++i) vol_flg[i] = (vol_flg[i] == 0) ? 0 : 1;
-
-  // シードをキューに入れる
-  TQueue<EVec4i> Q;
-  for (const auto& p : seeds)
-  {
-    const int I = p[3];
-    if (vol_flg[I] != 0 && min_v <= img[I] && img[I] <= max_v)
-    {
-      Q.push_back(p);
-      vol_flg[I] = 255;
-    }
-  }
-
-  int num_iter = 0;
-  while (!Q.empty())
-  {
-    const int x = Q.front()[0];
-    const int y = Q.front()[1];
-    const int z = Q.front()[2];
-    const int I = Q.front()[3];
-    Q.pop_front();
-
-    //grow to 26  neighbors
-    int K;
-    K = I-1-W-WH; if (x> 0 &&y> 0 &&z> 0 && vol_flg[K] == 1 && min_v<=img[K] && img[K]<=max_v) { vol_flg[K] = 255; Q.push_back(EVec4i(x-1, y-1, z-1, K)); }
-    K = I  -W-WH; if (       y> 0 &&z> 0 && vol_flg[K] == 1 && min_v<=img[K] && img[K]<=max_v) { vol_flg[K] = 255; Q.push_back(EVec4i(x  , y-1, z-1, K)); }
-    K = I+1-W-WH; if (x<W-1&&y> 0 &&z> 0 && vol_flg[K] == 1 && min_v<=img[K] && img[K]<=max_v) { vol_flg[K] = 255; Q.push_back(EVec4i(x+1, y-1, z-1, K)); }
-    K = I-1  -WH; if (x> 0        &&z> 0 && vol_flg[K] == 1 && min_v<=img[K] && img[K]<=max_v) { vol_flg[K] = 255; Q.push_back(EVec4i(x-1, y  , z-1, K)); }
-    K = I    -WH; if (              z> 0 && vol_flg[K] == 1 && min_v<=img[K] && img[K]<=max_v) { vol_flg[K] = 255; Q.push_back(EVec4i(x  , y  , z-1, K)); }
-    K = I+1  -WH; if (x<W-1       &&z> 0 && vol_flg[K] == 1 && min_v<=img[K] && img[K]<=max_v) { vol_flg[K] = 255; Q.push_back(EVec4i(x+1, y  , z-1, K)); }
-    K = I-1+W-WH; if (x> 0 &&y<H-1&&z> 0 && vol_flg[K] == 1 && min_v<=img[K] && img[K]<=max_v) { vol_flg[K] = 255; Q.push_back(EVec4i(x-1, y+1, z-1, K)); }
-    K = I  +W-WH; if (       y<H-1&&z> 0 && vol_flg[K] == 1 && min_v<=img[K] && img[K]<=max_v) { vol_flg[K] = 255; Q.push_back(EVec4i(x  , y+1, z-1, K)); }
-    K = I+1+W-WH; if (x<W-1&&y<H-1&&z> 0 && vol_flg[K] == 1 && min_v<=img[K] && img[K]<=max_v) { vol_flg[K] = 255; Q.push_back(EVec4i(x+1, y+1, z-1, K)); }
-
-    K = I-1-W   ; if (x> 0 &&y> 0        && vol_flg[K] == 1 && min_v<=img[K] && img[K]<=max_v) { vol_flg[K] = 255; Q.push_back(EVec4i(x-1, y-1, z  , K)); }
-    K = I  -W   ; if (       y> 0        && vol_flg[K] == 1 && min_v<=img[K] && img[K]<=max_v) { vol_flg[K] = 255; Q.push_back(EVec4i(x  , y-1, z  , K)); }
-    K = I+1-W   ; if (x<W-1&&y> 0        && vol_flg[K] == 1 && min_v<=img[K] && img[K]<=max_v) { vol_flg[K] = 255; Q.push_back(EVec4i(x+1, y-1, z  , K)); }
-    K = I-1     ; if (x> 0               && vol_flg[K] == 1 && min_v<=img[K] && img[K]<=max_v) { vol_flg[K] = 255; Q.push_back(EVec4i(x-1, y  , z  , K)); }
-    //K = I       ; if (                   && vol_flg[K] == 1 && min_v<=img[K] && img[K]<=max_v) { vol_flg[K] = 255; Q.push_back(EVec4i(x  , y  , z  , K)); }
-    K = I+1     ; if (x<W-1              && vol_flg[K] == 1 && min_v<=img[K] && img[K]<=max_v) { vol_flg[K] = 255; Q.push_back(EVec4i(x+1, y  , z  , K)); }
-    K = I-1+W   ; if (x> 0 &&y<H-1       && vol_flg[K] == 1 && min_v<=img[K] && img[K]<=max_v) { vol_flg[K] = 255; Q.push_back(EVec4i(x-1, y+1, z  , K)); }
-    K = I  +W   ; if (       y<H-1       && vol_flg[K] == 1 && min_v<=img[K] && img[K]<=max_v) { vol_flg[K] = 255; Q.push_back(EVec4i(x  , y+1, z  , K)); }
-    K = I+1+W   ; if (x<W-1&&y<H-1       && vol_flg[K] == 1 && min_v<=img[K] && img[K]<=max_v) { vol_flg[K] = 255; Q.push_back(EVec4i(x+1, y+1, z  , K)); }
-
-    K = I-1-W+WH; if (x> 0 &&y> 0 &&z<D-1&& vol_flg[K] == 1 && min_v<=img[K] && img[K]<=max_v) { vol_flg[K] = 255; Q.push_back(EVec4i(x-1, y-1, z+1, K)); }
-    K = I  -W+WH; if (       y> 0 &&z<D-1&& vol_flg[K] == 1 && min_v<=img[K] && img[K]<=max_v) { vol_flg[K] = 255; Q.push_back(EVec4i(x  , y-1, z+1, K)); }
-    K = I+1-W+WH; if (x<W-1&&y> 0 &&z<D-1&& vol_flg[K] == 1 && min_v<=img[K] && img[K]<=max_v) { vol_flg[K] = 255; Q.push_back(EVec4i(x+1, y-1, z+1, K)); }
-    K = I-1  +WH; if (x> 0        &&z<D-1&& vol_flg[K] == 1 && min_v<=img[K] && img[K]<=max_v) { vol_flg[K] = 255; Q.push_back(EVec4i(x-1, y  , z+1, K)); }
-    K = I    +WH; if (              z<D-1&& vol_flg[K] == 1 && min_v<=img[K] && img[K]<=max_v) { vol_flg[K] = 255; Q.push_back(EVec4i(x  , y  , z+1, K)); }
-    K = I+1  +WH; if (x<W-1       &&z<D-1&& vol_flg[K] == 1 && min_v<=img[K] && img[K]<=max_v) { vol_flg[K] = 255; Q.push_back(EVec4i(x+1, y  , z+1, K)); }
-    K = I-1+W+WH; if (x> 0 &&y<H-1&&z<D-1&& vol_flg[K] == 1 && min_v<=img[K] && img[K]<=max_v) { vol_flg[K] = 255; Q.push_back(EVec4i(x-1, y+1, z+1, K)); }
-    K = I  +W+WH; if (       y<H-1&&z<D-1&& vol_flg[K] == 1 && min_v<=img[K] && img[K]<=max_v) { vol_flg[K] = 255; Q.push_back(EVec4i(x  , y+1, z+1, K)); }
-    K = I+1+W+WH; if (x<W-1&&y<H-1&&z<D-1&& vol_flg[K] == 1 && min_v<=img[K] && img[K]<=max_v) { vol_flg[K] = 255; Q.push_back(EVec4i(x+1, y+1, z+1, K)); }
 
     ++num_iter;
     if (num_iter >= max_iteration) break;

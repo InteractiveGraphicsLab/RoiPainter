@@ -436,19 +436,27 @@ std::vector<int> ModeSegLocalRGrow::RunLocalRegionGrow3D(const int frame_idx)
 {
   const EVec3i reso    = ImageCore::GetResolution();
   const EVec3f pitch   = ImageCore::GetPitch();
-  const int num_voxels = ImageCore::GetNumVoxels();
+  const int    WHD     = ImageCore::GetNumVoxels();
   const short* vol     = ImageCore::m_img4d[frame_idx];
   byte* vol_flg        = ImageCore::m_flg4d[frame_idx];
 
   //STEP0 前回の結果を消す（ロック（0）はそのまま、それ以外は 1）
-  for (int i = 0; i < num_voxels; ++i) vol_flg[i] = (vol_flg[i] == 0) ? 0 : 1;
+  for (int i = 0; i < WHD; ++i) vol_flg[i] = (vol_flg[i] == 0) ? 0 : 1;
 
-  //STEP1 ガード：ロック領域を膨張させたところも 0（立入禁止）にした作業用フラグを作る
-  std::vector<byte> guard_flg(vol_flg, vol_flg + num_voxels);
-  DilateLockedRegion(reso, FormSegLocalRGrow_GetGuardVoxels(), guard_flg.data());
+  //STEP1 ガード：ロック領域と、それを guard 回膨張させたところを 0（立入禁止）、それ以外を 1 にした作業用フラグを作る
+  const int guard = FormSegLocalRGrow_GetGuardVoxels();
+  std::vector<byte> guard_flg(WHD);
+  for (int i = 0; i < WHD; ++i)
+    guard_flg[i] = (vol_flg[i] == 0) ? 255 : 1;
+
+  for (int k = 0; k < guard; ++k)
+    Dilate3D(reso, guard_flg.data());
+
+  for (int i = 0; i < WHD; ++i)
+    guard_flg[i] = (guard_flg[i] == 255) ? 0 : 1;
 
   //STEP2 シードごとに、範囲の内側かつ立入禁止でないところで領域拡張する
-  std::vector<byte> work(num_voxels);
+  std::vector<byte> work(WHD);
   std::vector<int> empty_seeds;
 
   for (int si = 0; si < (int)m_seeds.size(); ++si)
@@ -457,13 +465,13 @@ std::vector<int> ModeSegLocalRGrow::RunLocalRegionGrow3D(const int frame_idx)
 
     std::fill(work.begin(), work.end(), 0);
     seed.FillInside(reso, pitch, work.data());
-    for (int i = 0; i < num_voxels; ++i) if (guard_flg[i] == 0) work[i] = 0;
+    for (int i = 0; i < WHD; ++i) if (guard_flg[i] == 0) work[i] = 0;
 
     const std::vector<EVec4i> seed_voxels = seed.GetSeedVoxels(reso, pitch);
-    RegionGrow3D_6(reso, vol, seed.GetMinV(), seed.GetMaxV(), seed_voxels, INT_MAX, work.data());
+    RegionGrow3D(reso, vol, seed.GetMinV(), seed.GetMaxV(), seed_voxels, INT_MAX, work.data());
 
     int num_fore = 0;
-    for (int i = 0; i < num_voxels; ++i) if (work[i] == 255)
+    for (int i = 0; i < WHD; ++i) if (work[i] == 255)
     {
       vol_flg[i] = 255;
       ++num_fore;
