@@ -11,8 +11,6 @@
 using namespace RoiPainter3D;
 using namespace System::Runtime::InteropServices;
 
-
-
 static float SPIN_VALUE_RATE = 10.0f;
 
 void FormSegLocalRGrow::UpdateSliders()
@@ -42,12 +40,18 @@ void FormSegLocalRGrow::UpdateSliders()
   textBox_maxV   ->Show();
   textBox_radius ->Show();
 
-  trackBar_minV  ->Value = s.GetMinV();
-  textBox_minV   ->Text  = (s.GetMinV()).ToString();
-  trackBar_maxV  ->Value = s.GetMaxV();
-  textBox_maxV   ->Text  = (s.GetMaxV()).ToString();
-  trackBar_radius->Value = (int)(s.GetRadius() * SPIN_VALUE_RATE);
-  textBox_radius ->Text  = (s.GetRadius()).ToString();
+  //スライダーの範囲外の値を入れると例外で落ちるので、範囲に収めてから入れる
+  //（範囲外のシード：ホイールで大きくした半径、別データのシードファイルの閾値など）
+  const int min_v  = s.GetMinV();
+  const int max_v  = s.GetMaxV();
+  const int radius = (int)(s.GetRadius() * SPIN_VALUE_RATE);
+  trackBar_minV  ->Value = Crop(trackBar_minV  ->Minimum, trackBar_minV  ->Maximum, min_v );
+  trackBar_maxV  ->Value = Crop(trackBar_maxV  ->Minimum, trackBar_maxV  ->Maximum, max_v );
+  trackBar_radius->Value = Crop(trackBar_radius->Minimum, trackBar_radius->Maximum, radius);
+
+  textBox_minV   ->Text  = trackBar_minV->Value.ToString();
+  textBox_maxV   ->Text  = trackBar_maxV->Value.ToString();
+  textBox_radius ->Text  = (trackBar_radius->Value / SPIN_VALUE_RATE).ToString();
 }
 
 
@@ -98,17 +102,7 @@ void FormSegLocalRGrow::UpdateAllItems()
 
 
 
-System::Void FormSegLocalRGrow::maskList_CellContentClick(
-    System::Object^  sender,
-    System::Windows::Forms::DataGridViewCellEventArgs^ e)
-{
-}
-
-
-
-System::Void FormSegLocalRGrow::maskList_SelectionChanged(
-    System::Object^  sender,
-    System::EventArgs^  e)
+System::Void FormSegLocalRGrow::maskList_SelectionChanged(System::Object^ sender, System::EventArgs^ e)
 {
   //maskList->Rows->Clear(); のタイミングで呼ばれてしまうので、その際は何もしない
   if (m_bListUpdating) return;
@@ -123,7 +117,7 @@ System::Void FormSegLocalRGrow::maskList_SelectionChanged(
 
 void FormSegLocalRGrow::SetSliderRange(float maxRadius, short minV, short maxV)
 {
-  trackBar_radius->SetRange( (int)( 0.01 * SPIN_VALUE_RATE), (int)( maxRadius * SPIN_VALUE_RATE ));
+  trackBar_radius->SetRange( (int)( 0.1 * SPIN_VALUE_RATE), (int)( maxRadius * SPIN_VALUE_RATE ));
   trackBar_radius->Value   = (int)( 0.1f * maxRadius * SPIN_VALUE_RATE );
   trackBar_minV->SetRange(minV, maxV);
   trackBar_minV->Value = minV;
@@ -135,9 +129,7 @@ void FormSegLocalRGrow::SetSliderRange(float maxRadius, short minV, short maxV)
 
 
 
-System::Void FormSegLocalRGrow::btn_runLocalRGrow_Click(
-    System::Object^  sender,
-    System::EventArgs^  e)
+System::Void FormSegLocalRGrow::btn_runLocalRGrow_Click(System::Object^  sender, System::EventArgs^  e)
 {
   ModeSegLocalRGrow::GetInst()->RunLocalRegionGrow();
   FormMain_RedrawMainPanel();
@@ -145,9 +137,7 @@ System::Void FormSegLocalRGrow::btn_runLocalRGrow_Click(
 
 
 
-System::Void FormSegLocalRGrow::btn_cancel_Click(
-    System::Object^  sender,
-    System::EventArgs^  e)
+System::Void FormSegLocalRGrow::btn_cancel_Click(System::Object^  sender, System::EventArgs^  e)
 {
   ModeSegLocalRGrow::GetInst()->CancelSegmentation();
   FormMain_RedrawMainPanel();
@@ -155,9 +145,7 @@ System::Void FormSegLocalRGrow::btn_cancel_Click(
 
 
 
-System::Void FormSegLocalRGrow::btn_finish_Click(
-    System::Object^  sender,
-    System::EventArgs^  e)
+System::Void FormSegLocalRGrow::btn_finish_Click(System::Object^  sender, System::EventArgs^  e)
 {
   ModeSegLocalRGrow::GetInst()->FinishSegmentation();
   FormMain_RedrawMainPanel();
@@ -165,141 +153,74 @@ System::Void FormSegLocalRGrow::btn_finish_Click(
 
 
 
-System::Void FormSegLocalRGrow::trackBar_minV_Scroll(
-    System::Object^  sender,
-    System::EventArgs^  e)
+System::Void FormSegLocalRGrow::trackBar_minV_Scroll(System::Object^  sender, System::EventArgs^  e)
 {
-  m_item_updating = true;
   const int val = trackBar_minV->Value;
   textBox_minV->Text = val.ToString();
   ModeSegLocalRGrow::GetInst()->SetActiveSeedMinV((short)val);
-  m_item_updating = false;
+}
+
+System::Void FormSegLocalRGrow::textBox_minV_TextChanged(System::Object^ sender, System::EventArgs^ e)
+{
+  const int x = SyncTrackbarToTextbox(textBox_minV, trackBar_minV, false);
+  ModeSegLocalRGrow::GetInst()->SetActiveSeedMinV((short)x);
+}
+
+System::Void FormSegLocalRGrow::textBox_minV_Leave(System::Object^ sender, System::EventArgs^ e)
+{
+  const int x = SyncTrackbarToTextbox(textBox_minV, trackBar_minV, true);
+  ModeSegLocalRGrow::GetInst()->SetActiveSeedMinV((short)x);
 }
 
 
 
-System::Void FormSegLocalRGrow::trackBar_maxV_Scroll(
-    System::Object^  sender,
-    System::EventArgs^  e)
+System::Void FormSegLocalRGrow::trackBar_maxV_Scroll(System::Object^  sender, System::EventArgs^  e)
 {
-  m_item_updating = true;
   const int val = trackBar_maxV->Value;
   textBox_maxV->Text = val.ToString();
   ModeSegLocalRGrow::GetInst()->SetActiveSeedMaxV((short)val);
-  m_item_updating = false;
+}
+
+System::Void FormSegLocalRGrow::textBox_maxV_TextChanged(System::Object^ sender, System::EventArgs^ e)
+{
+  const int x = SyncTrackbarToTextbox(textBox_maxV, trackBar_maxV, false);
+  ModeSegLocalRGrow::GetInst()->SetActiveSeedMaxV((short)x);
+}
+
+System::Void FormSegLocalRGrow::textBox_maxV_Leave(System::Object^ sender, System::EventArgs^ e)
+{
+  const int x = SyncTrackbarToTextbox(textBox_maxV, trackBar_maxV, true);
+  ModeSegLocalRGrow::GetInst()->SetActiveSeedMaxV((short)x);
 }
 
 
 
-System::Void FormSegLocalRGrow::trackBar_radius_Scroll(
-    System::Object^  sender,
-    System::EventArgs^  e)
+System::Void FormSegLocalRGrow::trackBar_radius_Scroll(System::Object^  sender, System::EventArgs^  e)
 {
-  m_item_updating = true;
   const float val = trackBar_radius->Value / SPIN_VALUE_RATE;
   textBox_radius->Text = val.ToString();
   ModeSegLocalRGrow::GetInst()->SetActiveSeedRadius(val);
   FormMain_RedrawMainPanel();
-  m_item_updating = false;
 }
-
-
-
-void FormSegLocalRGrow::TextboxMinVChangedLeave(bool b_Leave)
-{
-  if (m_item_updating) return;
-  m_item_updating = true;
-
-  const int x = SyncTrackbarToTextbox(textBox_minV, trackBar_minV, b_Leave);
-  ModeSegLocalRGrow::GetInst()->SetActiveSeedMinV((short)x);
-  m_item_updating = false;
-}
-
-
-
-System::Void FormSegLocalRGrow::textBox_minV_TextChanged(System::Object^  sender, System::EventArgs^  e)
-{
-  TextboxMinVChangedLeave(false);
-}
-
-
-
-System::Void FormSegLocalRGrow::textBox_minV_Leave(System::Object^  sender, System::EventArgs^  e)
-{
-  TextboxMinVChangedLeave(true);
-}
-
-
-
-void FormSegLocalRGrow::TextboxMaxVChangedLeave(bool b_Leave)
-{
-  if (m_item_updating) return;
-  m_item_updating = true;
-
-  const int x = SyncTrackbarToTextbox(textBox_maxV, trackBar_maxV, b_Leave);
-  ModeSegLocalRGrow::GetInst()->SetActiveSeedMaxV((short)x);
-  m_item_updating = false;
-}
-
-
-
-System::Void FormSegLocalRGrow::textBox_maxV_TextChanged(System::Object^  sender, System::EventArgs^  e)
-{
-  TextboxMaxVChangedLeave(false);
-}
-
-
-
-System::Void FormSegLocalRGrow::textBox_maxV_Leave(System::Object^  sender, System::EventArgs^  e)
-{
-  TextboxMaxVChangedLeave(true);
-}
-
-
-
-void FormSegLocalRGrow::TextboxRadiusChangedLeave(bool b_Leave)
-{
-  if (m_item_updating) return;
-  m_item_updating = true;
-
-  float x;
-  if (float::TryParse(textBox_radius->Text, x))
-  {
-    x = Crop(trackBar_radius->Minimum / SPIN_VALUE_RATE, trackBar_radius->Maximum / SPIN_VALUE_RATE, x);
-  }
-  else
-  {
-    x = trackBar_radius->Value / SPIN_VALUE_RATE;
-  }
-  trackBar_radius->Value = (int)(x * SPIN_VALUE_RATE);
-  if (b_Leave) textBox_radius->Text = x.ToString();
-
-  ModeSegLocalRGrow::GetInst()->SetActiveSeedRadius(x);
-  FormMain_RedrawMainPanel(true);
-
-  m_item_updating = false;
-}
-
-
 
 System::Void FormSegLocalRGrow::textBox_radius_TextChanged(System::Object^  sender, System::EventArgs^  e)
 {
-  TextboxRadiusChangedLeave(false);
+  const float x = SyncTrackbarToTextbox(textBox_radius, trackBar_radius, SPIN_VALUE_RATE, false);
+  ModeSegLocalRGrow::GetInst()->SetActiveSeedRadius(x);
+  FormMain_RedrawMainPanel();
 }
-
-
 
 System::Void FormSegLocalRGrow::textBox_radius_Leave(System::Object^  sender, System::EventArgs^  e)
 {
-  TextboxRadiusChangedLeave(true);
+  const float x = SyncTrackbarToTextbox(textBox_radius, trackBar_radius, SPIN_VALUE_RATE, true);
+  ModeSegLocalRGrow::GetInst()->SetActiveSeedRadius(x);
+  FormMain_RedrawMainPanel();
 }
 
 
 
 // ガードは全シード共通の値なので、モードには渡さず実行時に読んでもらう（テキストボックスは表示専用）
-System::Void FormSegLocalRGrow::trackBar_guard_Scroll(
-    System::Object^  sender,
-    System::EventArgs^  e)
+System::Void FormSegLocalRGrow::trackBar_guard_Scroll(System::Object^  sender, System::EventArgs^  e)
 {
   textBox_guard->Text = trackBar_guard->Value.ToString();
 }
@@ -316,9 +237,7 @@ System::Void FormSegLocalRGrow::TextBox_KeyDown(System::Object^  sender, System:
 
 
 
-System::Void FormSegLocalRGrow::m_btn_loadseeds_Click(
-    System::Object^  sender,
-    System::EventArgs^  e)
+System::Void FormSegLocalRGrow::m_btn_loadseeds_Click( System::Object^ sender, System::EventArgs^  e)
 {
   std::string fname;
   if (!ShowOpenFileDlg("seed data (*.txt)|*.txt", fname)) return;
@@ -330,9 +249,7 @@ System::Void FormSegLocalRGrow::m_btn_loadseeds_Click(
 
 
 
-System::Void FormSegLocalRGrow::m_btn_saveseeds_Click(
-    System::Object^  sender,
-    System::EventArgs^  e)
+System::Void FormSegLocalRGrow::m_btn_saveseeds_Click( System::Object^  sender, System::EventArgs^  e)
 {
   std::string fname;
   if (!ShowSaveFileDlg("seed data (*.txt)|*.txt", fname)) return;

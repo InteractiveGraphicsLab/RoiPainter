@@ -206,6 +206,34 @@ inline int SyncTrackbarToTextbox(
 
 
 
+// 小数の値をスライダーで扱う版（スライダーの値 = 実際の値 × rate）
+// テキストボックスの値をスライダーの範囲に収めてスライダーに反映し、その値を返す
+inline float SyncTrackbarToTextbox(
+    System::Windows::Forms::TextBox^  textbox,
+    System::Windows::Forms::TrackBar^ trackbar,
+    const float rate,
+    const bool  b_leave)
+{
+  float x;
+  if (!System::Single::TryParse(textbox->Text, x)) x = trackbar->Value / rate;
+
+  const float min_x = trackbar->Minimum / rate;
+  const float max_x = trackbar->Maximum / rate;
+  if (x < min_x) x = min_x;
+  if (x > max_x) x = max_x;
+
+  // x * rate が float の丸めで範囲の端をわずかに越えないように、整数でも範囲に収める
+  int v = (int)(x * rate);
+  if (v < trackbar->Minimum) v = trackbar->Minimum;
+  if (v > trackbar->Maximum) v = trackbar->Maximum;
+  trackbar->Value = v;
+
+  if (b_leave) textbox->Text = x.ToString();
+  return x;
+}
+
+
+
 //------------------------------------------------------------------
 // メッセージボックス
 // text / caption は UTF-8 の文字列（ソースは /utf-8 でコンパイルしている）

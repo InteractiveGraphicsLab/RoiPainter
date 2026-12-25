@@ -23,6 +23,8 @@ void FormSegRGrow::InitAllItems(short volMin, short volMax)
   trackBar_maxiteration->SetRange( 1, ImageCore::GetNumVoxels() / 30 );
   trackBar_maxiteration->Value = 10;
   textBox_maxiteration->Text = trackBar_maxiteration->Value.ToString();
+  trackBar_guard->Value = 0;
+  textBox_guard->Text = trackBar_guard->Value.ToString();
 }
 
 

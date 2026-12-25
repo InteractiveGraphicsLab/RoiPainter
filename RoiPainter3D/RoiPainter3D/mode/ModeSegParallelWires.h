@@ -60,7 +60,7 @@ public:
 
   //rendering
   void DrawCPs() const;
-  void DrawWire(const EVec3f &offset, const EVec3f &color, float width) const;
+  void DrawWire(const EVec3f &offset, const float* color, float width) const;
 
   int GetNumCtrlPts() const { return (int) m_cps.size(); }
   const std::vector<EVec3f> &GetCurve() const { return m_curve; }

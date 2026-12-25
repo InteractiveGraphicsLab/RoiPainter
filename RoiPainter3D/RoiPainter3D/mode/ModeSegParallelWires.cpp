@@ -465,8 +465,7 @@ void ModeSegParallelWires::DrawScene(
   ImageCore::UpdateOGLMaskColorImg();
   BindAllVolumes();
 
-  static EVec3f cyan(0, 1, 1);
-  static EVec3f red(1, 0.2f, 0.2f);
+  static const float red[4] = { 1.0f, 0.2f, 0.2f, 1.0f };
   static EVec3f ofstzero(0, 0, 0);
 
   //draw wires (ctrlpt and curve)
@@ -478,9 +477,9 @@ void ModeSegParallelWires::DrawScene(
 
   if ( FormParallelWires_bDrawAllWires() && !IsSpaceKeyOn() )
   {
-    for ( const auto& w : m_wires_xy) w.DrawWire( EVec3f(0, 0, 0), cyan, 2);
-    for ( const auto& w : m_wires_yz) w.DrawWire( EVec3f(0, 0, 0), cyan, 2 );
-    for ( const auto& w : m_wires_zx) w.DrawWire( EVec3f(0, 0, 0), cyan, 2 );
+    for ( const auto& w : m_wires_xy) w.DrawWire( EVec3f(0, 0, 0), C_CYAN, 2);
+    for ( const auto& w : m_wires_yz) w.DrawWire( EVec3f(0, 0, 0), C_CYAN, 2 );
+    for ( const auto& w : m_wires_zx) w.DrawWire( EVec3f(0, 0, 0), C_CYAN, 2 );
   }
 
   //draw current target wire
@@ -726,7 +725,7 @@ void SplineWire::DrawCPs( ) const
 
 void SplineWire::DrawWire(
     const EVec3f &offset,
-    const EVec3f &color,
+    const float* color,
     float width) const
 {
   if ( m_curve.size() < 2 ) return ;

@@ -41,7 +41,6 @@ namespace RoiPainter3D {
     System::Windows::Forms::DataGridViewTextBoxColumn^ seedColumn;
 
     bool m_bListUpdating;
-    bool m_item_updating;
 
     static FormSegLocalRGrow^ m_singleton;
   public:
@@ -63,7 +62,6 @@ namespace RoiPainter3D {
       InitializeComponent();
       this->ControlBox = false;
       m_bListUpdating = false;
-      m_item_updating = false;
     }
 
   protected:
@@ -137,7 +135,6 @@ namespace RoiPainter3D {
         this->maskList->SelectionMode = System::Windows::Forms::DataGridViewSelectionMode::FullRowSelect;
         this->maskList->Size = System::Drawing::Size(118, 283);
         this->maskList->TabIndex = 26;
-        this->maskList->CellContentClick += gcnew System::Windows::Forms::DataGridViewCellEventHandler(this, &FormSegLocalRGrow::maskList_CellContentClick);
         this->maskList->SelectionChanged += gcnew System::EventHandler(this, &FormSegLocalRGrow::maskList_SelectionChanged);
         // 
         // seedColumn
@@ -154,10 +151,10 @@ namespace RoiPainter3D {
         this->m_label1->AutoSize = true;
         this->m_label1->Font = (gcnew System::Drawing::Font(L"Consolas", 11.25F, System::Drawing::FontStyle::Regular, System::Drawing::GraphicsUnit::Point,
             static_cast<System::Byte>(0)));
-        this->m_label1->Location = System::Drawing::Point(0, 2);
+        this->m_label1->Location = System::Drawing::Point(21, 9);
         this->m_label1->Margin = System::Windows::Forms::Padding(2, 0, 2, 0);
         this->m_label1->Name = L"m_label1";
-        this->m_label1->Size = System::Drawing::Size(280, 162);
+        this->m_label1->Size = System::Drawing::Size(296, 162);
         this->m_label1->TabIndex = 28;
         this->m_label1->Text = resources->GetString(L"m_label1.Text");
         // 
@@ -227,10 +224,10 @@ namespace RoiPainter3D {
         // 
         this->btn_runLocalRGrow->Font = (gcnew System::Drawing::Font(L"メイリオ", 9, System::Drawing::FontStyle::Bold, System::Drawing::GraphicsUnit::Point,
             static_cast<System::Byte>(128)));
-        this->btn_runLocalRGrow->Location = System::Drawing::Point(135, 400);
+        this->btn_runLocalRGrow->Location = System::Drawing::Point(132, 393);
         this->btn_runLocalRGrow->Margin = System::Windows::Forms::Padding(2);
         this->btn_runLocalRGrow->Name = L"btn_runLocalRGrow";
-        this->btn_runLocalRGrow->Size = System::Drawing::Size(189, 30);
+        this->btn_runLocalRGrow->Size = System::Drawing::Size(192, 37);
         this->btn_runLocalRGrow->TabIndex = 32;
         this->btn_runLocalRGrow->Text = L"Run Local Region Grow";
         this->btn_runLocalRGrow->UseVisualStyleBackColor = true;
@@ -316,9 +313,9 @@ namespace RoiPainter3D {
         this->textBox_guard->Location = System::Drawing::Point(135, 358);
         this->textBox_guard->Margin = System::Windows::Forms::Padding(2);
         this->textBox_guard->Name = L"textBox_guard";
+        this->textBox_guard->ReadOnly = true;
         this->textBox_guard->Size = System::Drawing::Size(39, 19);
         this->textBox_guard->TabIndex = 45;
-        this->textBox_guard->ReadOnly = true;
         this->textBox_guard->TabStop = false;
         this->textBox_guard->Text = L"0";
         // 
@@ -396,7 +393,6 @@ namespace RoiPainter3D {
     }
 #pragma endregion
   private:
-    System::Void maskList_CellContentClick(System::Object^  sender, System::Windows::Forms::DataGridViewCellEventArgs^  e) ;
     System::Void maskList_SelectionChanged(System::Object^  sender, System::EventArgs^  e) ;
     System::Void trackBar_minV_Scroll  (System::Object^  sender, System::EventArgs^  e) ;
     System::Void trackBar_maxV_Scroll  (System::Object^  sender, System::EventArgs^  e) ;
@@ -414,26 +410,18 @@ namespace RoiPainter3D {
     System::Void btn_finish_Click(System::Object^ sender, System::EventArgs^ e);
     System::Void m_btn_loadseeds_Click(System::Object^  sender, System::EventArgs^  e);
     System::Void m_btn_saveseeds_Click(System::Object^  sender, System::EventArgs^  e);
-    void TextboxMinVChangedLeave(bool b_Leave);
-    void TextboxMaxVChangedLeave(bool b_Leave);
-    void TextboxRadiusChangedLeave(bool b_Leave);
   };
 
 
 
   inline void FormSegLocalRGrow_Show(){ FormSegLocalRGrow::GetInst()->Show();}
   inline void FormSegLocalRGrow_Hide(){ FormSegLocalRGrow::GetInst()->Hide();}
+  inline void FormSegLocalRGrow_updateAllItems  (){ FormSegLocalRGrow::GetInst()->UpdateAllItems(); }
+  inline void FormSegLocalRGrow_updateSliders   (){ FormSegLocalRGrow::GetInst()->UpdateSliders();  }
 
-  inline void FormSegLocalRGrow_updateAllItems  (){
-    FormSegLocalRGrow::GetInst()->UpdateAllItems();
-  }
   inline void FormSegLocalRGrow_setSliderRange(float maxRadius, short minV, short maxV){
     FormSegLocalRGrow::GetInst()->SetSliderRange(maxRadius, minV, maxV);
   }
-  inline void FormSegLocalRGrow_updateSliders(){
-    FormSegLocalRGrow::GetInst()->UpdateSliders();
-  }
-  // ガード（ロック領域を何ボクセル膨張させて領域拡張から守るか）
   inline int FormSegLocalRGrow_GetGuardVoxels(){
     return FormSegLocalRGrow::GetInst()->GetGuardVoxels();
   }

@@ -442,10 +442,7 @@ namespace RoiPainter4D {
 
   inline void FormSegRGrow_Show() { FormSegRGrow::GetInst()->Show(); }
   inline void FormSegRGrow_Hide() { FormSegRGrow::GetInst()->Hide(); }
-  inline void FormSegRGrow_InitAllItems(int volmin, int volmax)
-  {
-    FormSegRGrow::GetInst()->InitAllItems(volmin, volmax);
-  }
+  inline void FormSegRGrow_InitAllItems(int volmin, int volmax){FormSegRGrow::GetInst()->InitAllItems(volmin, volmax);}
   // ガード（ロック領域を何ボクセル膨張させて領域拡張から守るか）
   inline int  FormSegRGrow_GetGuardVoxels() { return FormSegRGrow::GetInst()->GetGuardVoxels(); }
 }

@@ -19,6 +19,8 @@ System::Void FormSegRGrow::InitAllItems(int volmin, int volmax)
   maxThresholdBar->Value = volmax;
   minThreshTextBox->Text = minThresholdBar->Value.ToString();
   maxThreshTextBox->Text = maxThresholdBar->Value.ToString();
+  trackBar_guard->Value  = 0;
+  textBox_guard->Text    = trackBar_guard->Value.ToString();
 
   this->Focus();
   minThreshTextBox->Focus();

@@ -273,18 +273,7 @@ void FormSegLocalRGrow::TextboxRadiusChangedLeave(bool b_Leave)
   if (m_item_updating) return;
   m_item_updating = true;
 
-  float x;
-  if (float::TryParse(textBox_radius->Text, x))
-  {
-    x = Crop(trackBar_radius->Minimum / SPIN_VALUE_RATE, trackBar_radius->Maximum / SPIN_VALUE_RATE, x);
-  }
-  else
-  {
-    x = trackBar_radius->Value / SPIN_VALUE_RATE;
-  }
-  trackBar_radius->Value = (int)(x * SPIN_VALUE_RATE);
-  if (b_Leave) textBox_radius->Text = x.ToString();
-
+  const float x = SyncTrackbarToTextbox(textBox_radius, trackBar_radius, SPIN_VALUE_RATE, b_Leave);
   ModeSegLocalRGrow::GetInst()->SetActiveSeedRadius(x);
   FormMain_RedrawMainPanel();
 
