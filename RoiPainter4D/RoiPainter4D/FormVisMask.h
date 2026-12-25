@@ -43,7 +43,7 @@ namespace RoiPainter4D {
 
 
   private:
-    bool m_bListUpdating;
+    bool m_b_list_updating;
   private: System::Windows::Forms::Button^ btnThisImpObj;
   private: System::Windows::Forms::Button^ btnAllImpObj;
     static FormVisMask^ m_singleton;
@@ -52,7 +52,7 @@ namespace RoiPainter4D {
       InitializeComponent();
       this->ControlBox = false;
       this->MaximizeBox = false;
-      m_bListUpdating = false;
+      m_b_list_updating = false;
 
       trackbar_alpha->SetRange(0, 100);
     }

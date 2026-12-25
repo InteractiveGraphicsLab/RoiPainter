@@ -41,8 +41,7 @@ namespace RoiPainter4D {
     System::Windows::Forms::DataGridViewTextBoxColumn^ seedColumn;
     System::ComponentModel::Container^ components;
 
-    bool m_bListUpdating;
-    bool m_item_updating;
+    bool m_b_list_updating;
 
     static FormSegLocalRGrow^ m_singleton;
   public:
@@ -53,9 +52,9 @@ namespace RoiPainter4D {
     }
 
     void UpdateAllItems();
+    void InitAllItems(float maxRadius, short minV, short maxV);
     void UpdateList();
     void UpdateSliders();
-    void InitAllItems(float maxRadius, short minV, short maxV);
     int  GetGuardVoxels() { return trackBar_guard->Value; }
 
   private:
@@ -63,8 +62,7 @@ namespace RoiPainter4D {
     {
       InitializeComponent();
       this->ControlBox = false;
-      m_bListUpdating = false;
-      m_item_updating = false;
+      m_b_list_updating = false;
     }
 
   protected:
@@ -139,7 +137,6 @@ namespace RoiPainter4D {
         this->maskList->SelectionMode = System::Windows::Forms::DataGridViewSelectionMode::FullRowSelect;
         this->maskList->Size = System::Drawing::Size(109, 310);
         this->maskList->TabIndex = 26;
-        this->maskList->CellContentClick += gcnew System::Windows::Forms::DataGridViewCellEventHandler(this, &FormSegLocalRGrow::maskList_CellContentClick);
         this->maskList->SelectionChanged += gcnew System::EventHandler(this, &FormSegLocalRGrow::maskList_SelectionChanged);
         // 
         // seedColumn
@@ -412,7 +409,6 @@ namespace RoiPainter4D {
     }
 #pragma endregion
   private:
-    System::Void maskList_CellContentClick(System::Object^  sender, System::Windows::Forms::DataGridViewCellEventArgs^  e) ;
     System::Void maskList_SelectionChanged(System::Object^  sender, System::EventArgs^  e) ;
     System::Void trackBar_minV_Scroll(System::Object^  sender, System::EventArgs^  e) ;
     System::Void trackBar_maxV_Scroll(System::Object^  sender, System::EventArgs^  e) ;
@@ -431,9 +427,6 @@ namespace RoiPainter4D {
     System::Void btn_finish_Click(System::Object^ sender, System::EventArgs^ e);
     System::Void m_btn_loadseeds_Click(System::Object^  sender, System::EventArgs^  e);
     System::Void m_btn_saveseeds_Click(System::Object^  sender, System::EventArgs^  e);
-    void TextboxMinVChangedLeave(bool b_Leave);
-    void TextboxMaxVChangedLeave(bool b_Leave);
-    void TextboxRadiusChangedLeave(bool b_Leave);
   };
 
 

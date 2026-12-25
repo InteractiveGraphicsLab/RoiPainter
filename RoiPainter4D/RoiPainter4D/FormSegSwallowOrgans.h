@@ -58,7 +58,7 @@ namespace RoiPainter4D {
   private: System::Windows::Forms::CheckBox^  m_checkbox_vissurf_solid;
   private: System::Windows::Forms::CheckBox^  m_checkbox_vismeshes;
 
-    bool m_bListUpdating;
+    bool m_b_list_updating;
   private: System::Windows::Forms::GroupBox^  groupBox2;
   private: System::Windows::Forms::NumericUpDown^  m_updown_cpsize;
 
@@ -93,7 +93,7 @@ namespace RoiPainter4D {
   public:
     FormSegSwallowOrgans(void)
     {
-      m_bListUpdating = false;
+      m_b_list_updating = false;
 
       InitializeComponent();
     }

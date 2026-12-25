@@ -167,7 +167,7 @@ System::Void FormSegSwallowOrgans::m_btn_cancel_Click(System::Object^  sender, S
 
 void FormSegSwallowOrgans::UpdateList()
 {
-  m_bListUpdating = true;
+  m_b_list_updating = true;
 
   //初期化
   m_grouplist->Rows->Clear();
@@ -197,7 +197,7 @@ void FormSegSwallowOrgans::UpdateList()
   this->Update();
   this->Invalidate();
 
-  m_bListUpdating = false;
+  m_b_list_updating = false;
 }
 
 

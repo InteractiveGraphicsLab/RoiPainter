@@ -19,7 +19,7 @@ using namespace System::Runtime::InteropServices;
 
 void FormVisMask::updateList()
 {
-  m_bListUpdating = true;
+  m_b_list_updating = true;
 
   const auto &maskData       = ImageCore::GetMaskData();
   const int  &maskSelectedId = ImageCore::GetActiveMaskID();
@@ -55,7 +55,7 @@ void FormVisMask::updateList()
   this->Update();
   this->Invalidate();
 
-  m_bListUpdating = false;
+  m_b_list_updating = false;
 }
 
 
@@ -63,7 +63,7 @@ void FormVisMask::updateList()
 System::Void FormVisMask::maskList_SelectionChanged(System::Object^  sender, System::EventArgs^  e)
 {
   //FormVisMask::updateList の maskList->Rows->Clear(); のタイミングで呼ばれてしまうので、その際は何もしない
-  if (m_bListUpdating) return;
+  if (m_b_list_updating) return;
 
   std::cout << "selection changed " << maskList->CurrentCell->RowIndex << " " << maskList->CurrentCell->ColumnIndex << "\n";
   ImageCore::SetActiveMaskID( maskList->CurrentCell->RowIndex );
