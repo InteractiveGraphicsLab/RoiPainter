@@ -63,8 +63,8 @@ public:
 
   void RunThresholding_AllFrame(const short min_v, const short max_v);
   void RunThresholding_OneFrame(const short min_v, const short max_v, const int frame_idx);
-  void RunRegionGrow4D         (const short min_v, const short max_v);
   void RunRegionGrow3D_OneFrame(const short min_v, const short max_v, const int frame_idx);
+  void RunRegionGrow4D(const short min_v, const short max_v);
 
   void RunDilation3D_AllFrame();
   void RunErosion3D_AllFrame();
