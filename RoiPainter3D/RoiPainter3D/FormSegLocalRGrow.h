@@ -50,10 +50,10 @@ namespace RoiPainter3D {
       return m_singleton;
     }
 
+    void InitAllItems(float maxRadius, short minV, short maxV);
     void UpdateAllItems();
     void UpdateList();
     void UpdateSliders();
-    void SetSliderRange(float maxRadius, short minV, short maxV);
     int  GetGuardVoxels() { return trackBar_guard->Value; }
 
   private:
@@ -419,8 +419,8 @@ namespace RoiPainter3D {
   inline void FormSegLocalRGrow_updateAllItems  (){ FormSegLocalRGrow::GetInst()->UpdateAllItems(); }
   inline void FormSegLocalRGrow_updateSliders   (){ FormSegLocalRGrow::GetInst()->UpdateSliders();  }
 
-  inline void FormSegLocalRGrow_setSliderRange(float maxRadius, short minV, short maxV){
-    FormSegLocalRGrow::GetInst()->SetSliderRange(maxRadius, minV, maxV);
+  inline void FormSegLocalRGrow_InitAllItems(float maxRadius, short minV, short maxV){
+    FormSegLocalRGrow::GetInst()->InitAllItems(maxRadius, minV, maxV);
   }
   inline int FormSegLocalRGrow_GetGuardVoxels(){
     return FormSegLocalRGrow::GetInst()->GetGuardVoxels();

@@ -35,12 +35,12 @@
 
 class ModeSegLocalRGrow : public ModeInterface
 {
+  bool   m_b_draw_stroke;
+  std::vector<EVec3f> m_stroke;
+
   std::vector<LocalRGrowSeed> m_seeds;
   EVec2i m_active_id; // (seed_idx, cp_idx), (-1,-1) : no active seed
   bool   m_b_drag_cp;
-
-  bool   m_b_draw_stroke;
-  std::vector<EVec3f> m_stroke;
 
   // プレビュー線（アクティブな cp からカーソルまで）用
   bool   m_b_cursor_on_crssec;

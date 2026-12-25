@@ -50,12 +50,15 @@ public:
   // cp を削除する。cp が 0 個になったら true を返す（シードごと消す合図）
   bool RemoveCp(int cp_idx);
 
+private:
   //geometry
   bool IsInside(const EVec3f& p) const;
   void GetBoundBox(EVec3f& bb_min, EVec3f& bb_max) const;
 
-  // 範囲の内側（ボクセルの中心が IsInside）のボクセルを 1 にする。外接箱の中だけを見る
-  void FillInside(const EVec3i& reso, const EVec3f& pitch, byte* vol) const;
+public:
+  // 範囲の内外を表すボリュームを作る（内側 = 1、外側 = 0）。ボクセルの中心が IsInside なら内側
+  // vol は呼び出し側で確保しておく（W*H*D）
+  void GenInOutVol(const EVec3i& reso, const EVec3f& pitch, byte* vol) const;
 
   // 領域拡張のシードにするボクセル（折れ線を半ボクセル間隔でたどる。両端の cp を含む）
   std::vector<EVec4i> GetSeedVoxels(const EVec3i& reso, const EVec3f& pitch) const;

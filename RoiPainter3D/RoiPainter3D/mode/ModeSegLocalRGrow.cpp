@@ -22,7 +22,6 @@ using namespace RoiPainter3D;
 ModeSegLocalRGrow::ModeSegLocalRGrow()
 {
   std::cout << "ModeSegLocalRGrow\n";
-  m_active_id << -1, -1;
 }
 
 
@@ -41,10 +40,8 @@ void ModeSegLocalRGrow::StartMode()
   FormSegLocalRGrow_Show();
   const float  max_radius = ImageCore::GetCuboid()[0];
   const EVec2i minmax     = ImageCore::GetVolMinMax();
-  FormSegLocalRGrow_setSliderRange(max_radius, minmax[0], minmax[1]);
-  FormSegLocalRGrow_updateAllItems();
+  FormSegLocalRGrow_InitAllItems(max_radius, minmax[0], minmax[1]);
 
-  //シードの位置は mm で持つので、ピッチは変更できなくする
   FormVisParam_LockPitchBox();
 }
 
@@ -110,7 +107,7 @@ void ModeSegLocalRGrow::LBtnDown(const EVec2i &p, OglForCLI *ogl)
   const EVec2i id = PickCp(ray_pos, ray_dir);
   if (id[0] != -1)
   {
-    //cp の上 : その cp をアクティブにする
+    //cp の上 : その cp をアクティブにして drag開始
     m_active_id = id;
     m_b_drag_cp = true;
   }
@@ -130,6 +127,7 @@ void ModeSegLocalRGrow::LBtnDown(const EVec2i &p, OglForCLI *ogl)
     //断面の上（アクティブなし）: 新しいシードを作る
     AddNewSeed(pos);
     m_b_drag_cp = true;
+    m_active_id << (int)m_seeds.size() - 1, 0;
   }
 
   FormSegLocalRGrow_updateAllItems();
@@ -206,7 +204,7 @@ void ModeSegLocalRGrow::MouseMove(const EVec2i &p, OglForCLI *ogl)
 
   if (!m_bL && !m_bR && !m_bM)
   {
-    //プレビュー線のためにカーソル位置を更新して再描画する（shift を押しているときだけ表示する）
+    //プレビュー線のためにカーソル位置を更新
     if (!IsActiveSeedExist()) return;
     m_b_cursor_on_crssec = (PickCrssec(ray_pos, ray_dir, m_cursor_pos) != CRSSEC_NON);
     if (IsShiftKeyOn()) FormMain_RedrawMainPanel(false);
@@ -239,7 +237,7 @@ void ModeSegLocalRGrow::MouseWheel(const EVec2i &p, short z_delta, OglForCLI *og
 
   //アクティブなシードが断面より手前でレイに当たっていれば、その半径を変える
   float depth = FLT_MAX;
-  const bool b_tube   = IsActiveSeedExist() && m_seeds[m_active_id[0]].PickTube(ray_pos, ray_dir, depth);
+  const bool b_tube = IsActiveSeedExist() && m_seeds[m_active_id[0]].PickTube(ray_pos, ray_dir, depth);
   const bool b_crssec = PickCrssec(ray_pos, ray_dir, pos) != CRSSEC_NON;
 
   if (b_tube && (!b_crssec || depth < (pos - ray_pos).norm()))
@@ -311,18 +309,13 @@ bool ModeSegLocalRGrow::IsActiveSeedExist() const
 
 
 
-// 新しいシードを作ってアクティブにする
-// 閾値と半径は、シードがあれば最後のものから引き継ぐ
-// なければ、閾値はクリックした位置の値 -100 から最大値まで、半径はボリュームの x 方向の 5%
+// 新しいシードを追加する
 void ModeSegLocalRGrow::AddNewSeed(const EVec3f& pos)
 {
   if (!m_seeds.empty())
   {
-    const LocalRGrowSeed& last = m_seeds.back();
-    const float radius = last.GetRadius();
-    const short min_v  = last.GetMinV();
-    const short max_v  = last.GetMaxV();
-    m_seeds.push_back(LocalRGrowSeed(pos, radius, min_v, max_v));
+    const LocalRGrowSeed& s = m_seeds.back();
+    m_seeds.push_back(LocalRGrowSeed(pos, s.GetRadius(), s.GetMinV(), s.GetMaxV()));
   }
   else
   {
@@ -333,7 +326,6 @@ void ModeSegLocalRGrow::AddNewSeed(const EVec3f& pos)
     const short  max_v  = (short)minmax[1];
     m_seeds.push_back(LocalRGrowSeed(pos, radius, min_v, max_v));
   }
-  m_active_id << (int)m_seeds.size() - 1, 0;
 }
 
 
@@ -435,60 +427,47 @@ void ModeSegLocalRGrow::RunLocalRegionGrow()
 {
   if (m_seeds.empty()) return;
 
-  const EVec3i reso    = ImageCore::GetResolution();
-  const EVec3f pitch   = ImageCore::GetPitch();
-  const int    WHD     = ImageCore::GetNumVoxels();
-  const short* vol     = ImageCore::m_vol_orig;
-  byte* vol_flg        = ImageCore::m_vol_flag.GetVolumePtr();
+  const EVec3i reso  = ImageCore::GetResolution();
+  const EVec3f pitch = ImageCore::GetPitch();
+  const int    WHD   = ImageCore::GetNumVoxels();
+  const short* vol   = ImageCore::m_vol_orig;
+  byte* vol_flg      = ImageCore::m_vol_flag.GetVolumePtr();
 
-  //STEP0 前回の結果を消す（ロック（0）はそのまま、それ以外は 1）
   for (int i = 0; i < WHD; ++i) vol_flg[i] = (vol_flg[i] == 0) ? 0 : 1;
 
-  //STEP1 ガード：ロック領域と、それを guard 回膨張させたところを 0（立入禁止）、それ以外を 1 にした作業用フラグを作る
+  //STEP1 ロック領域を膨張させた領域を進入禁止に（guard vol）
   const int guard = FormSegLocalRGrow_GetGuardVoxels();
-  std::vector<byte> guard_flg(WHD);
+  std::vector<byte> vol_guard(WHD);
   for (int i = 0; i < WHD; ++i)
-    guard_flg[i] = (vol_flg[i] == 0) ? 255 : 1;
+    vol_guard[i] = (vol_flg[i] == 0) ? 255 : 1;
 
   for (int k = 0; k < guard; ++k)
-    Dilate3D(reso, guard_flg.data());
+    Dilate3D(reso, vol_guard.data());
 
   for (int i = 0; i < WHD; ++i)
-    guard_flg[i] = (guard_flg[i] == 255) ? 0 : 1;
+    vol_guard[i] = (vol_guard[i] == 255) ? 0 : 1;
 
-  //STEP2 シードごとに、範囲の内側かつ立入禁止でないところで領域拡張する
-  std::vector<byte> work(WHD);
-  std::string empty_seeds;
+  //STEP2 シードごとに領域拡張する 
+  std::vector<byte> vol_tmp(WHD);
 
   for (int si = 0; si < (int)m_seeds.size(); ++si)
   {
     const LocalRGrowSeed& seed = m_seeds[si];
 
-    std::fill(work.begin(), work.end(), 0);
-    seed.FillInside(reso, pitch, work.data());
-    for (int i = 0; i < WHD; ++i) if (guard_flg[i] == 0) work[i] = 0;
+    seed.GenInOutVol(reso, pitch, vol_tmp.data());
+    for (int i = 0; i < WHD; ++i) if (vol_guard[i] == 0) vol_tmp[i] = 0;
 
     const std::vector<EVec4i> seed_voxels = seed.GetSeedVoxels(reso, pitch);
-    RegionGrow3D(reso, vol, seed.GetMinV(), seed.GetMaxV(), seed_voxels, INT_MAX, work.data());
+    RegionGrow3D(reso, vol, seed.GetMinV(), seed.GetMaxV(), seed_voxels, INT_MAX, vol_tmp.data());
 
-    int num_fore = 0;
-    for (int i = 0; i < WHD; ++i) if (work[i] == 255)
+    for (int i = 0; i < WHD; ++i) if (vol_tmp[i] == 255)
     {
       vol_flg[i] = 255;
-      ++num_fore;
     }
-    if (num_fore == 0) empty_seeds += " sd_" + std::to_string(si);
   }
 
   ImageCore::m_vol_flag.SetUpdated();
 
-  //何も取れなかったシード（閾値の外、ロックやガードの中にある）を知らせる
-  if (!empty_seeds.empty())
-  {
-    const std::string msg = "以下のシードからは領域が取れませんでした（閾値・ロック・ガードを確認してください）\n"
-                            "No region was extracted from these seeds :" + empty_seeds;
-    ShowMsgDlg_OK(msg.c_str(), "caution");
-  }
 }
 
 

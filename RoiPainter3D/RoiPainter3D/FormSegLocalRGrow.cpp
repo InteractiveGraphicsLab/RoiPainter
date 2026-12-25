@@ -115,7 +115,7 @@ System::Void FormSegLocalRGrow::maskList_SelectionChanged(System::Object^ sender
 
 
 
-void FormSegLocalRGrow::SetSliderRange(float maxRadius, short minV, short maxV)
+void FormSegLocalRGrow::InitAllItems(float maxRadius, short minV, short maxV)
 {
   trackBar_radius->SetRange( (int)( 0.1 * SPIN_VALUE_RATE), (int)( maxRadius * SPIN_VALUE_RATE ));
   trackBar_radius->Value   = (int)( 0.1f * maxRadius * SPIN_VALUE_RATE );
@@ -123,6 +123,8 @@ void FormSegLocalRGrow::SetSliderRange(float maxRadius, short minV, short maxV)
   trackBar_minV->Value = minV;
   trackBar_maxV->SetRange(minV, maxV);
   trackBar_maxV->Value = maxV;
+  trackBar_guard->Value = 0;
+  textBox_guard->Text = "0";
 
   UpdateAllItems();
 }

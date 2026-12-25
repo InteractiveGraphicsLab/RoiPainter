@@ -111,10 +111,12 @@ void LocalRGrowSeed::GetBoundBox(EVec3f& bb_min, EVec3f& bb_max) const
 
 
 
-void LocalRGrowSeed::FillInside(const EVec3i& reso, const EVec3f& pitch, byte* vol) const
+void LocalRGrowSeed::GenInOutVol(const EVec3i& reso, const EVec3f& pitch, byte* vol) const
 {
   const int W = reso[0], H = reso[1], D = reso[2], WH = W * H;
+  std::fill(vol, vol + W * H * D, 0);
 
+  //外接箱の中だけを見る
   EVec3f bb_min, bb_max;
   GetBoundBox(bb_min, bb_max);
   const int xs = std::max(0, (int)(bb_min[0] / pitch[0])), xe = std::min(W - 1, (int)(bb_max[0] / pitch[0]));

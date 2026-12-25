@@ -42,8 +42,7 @@ void ModeSegLocalRGrow::StartMode()
   FormSegLocalRGrow_Show();
   const float  max_radius = ImageCore::GetCuboid()[0];
   const EVec2i minmax     = ImageCore::GetVolMinMax();
-  FormSegLocalRGrow_setSliderRange(max_radius, minmax[0], minmax[1]);
-  FormSegLocalRGrow_updateAllItems();
+  FormSegLocalRGrow_InitAllItems(max_radius, minmax[0], minmax[1]);
 
   //4D volume (cpu) --> vis volume (gpu)
   UpdateImageCoreVisVolumes();
@@ -431,8 +430,8 @@ void ModeSegLocalRGrow::SetActiveSeedRadius(float radius)
 //Segmentation/////////////////////////////////////////////////////////////////
 
 // フレーム frame_idx で、シードごとにその範囲の内側だけで領域拡張して前景（255）にする
-// 毎回、全シードで最初から計算し直す。何も取れなかったシードの番号を返す
-std::vector<int> ModeSegLocalRGrow::RunLocalRegionGrow3D(const int frame_idx)
+// 毎回、全シードで最初から計算し直す
+void ModeSegLocalRGrow::RunLocalRegionGrow3D(const int frame_idx)
 {
   const EVec3i reso    = ImageCore::GetResolution();
   const EVec3f pitch   = ImageCore::GetPitch();
@@ -457,35 +456,20 @@ std::vector<int> ModeSegLocalRGrow::RunLocalRegionGrow3D(const int frame_idx)
 
   //STEP2 シードごとに、範囲の内側かつ立入禁止でないところで領域拡張する
   std::vector<byte> work(WHD);
-  std::vector<int> empty_seeds;
 
   for (int si = 0; si < (int)m_seeds.size(); ++si)
   {
     const LocalRGrowSeed& seed = m_seeds[si];
 
-    std::fill(work.begin(), work.end(), 0);
-    seed.FillInside(reso, pitch, work.data());
+    seed.GenInOutVol(reso, pitch, work.data());
     for (int i = 0; i < WHD; ++i) if (guard_flg[i] == 0) work[i] = 0;
 
     const std::vector<EVec4i> seed_voxels = seed.GetSeedVoxels(reso, pitch);
     RegionGrow3D(reso, vol, seed.GetMinV(), seed.GetMaxV(), seed_voxels, INT_MAX, work.data());
 
-    int num_fore = 0;
-    for (int i = 0; i < WHD; ++i) if (work[i] == 255)
-    {
-      vol_flg[i] = 255;
-      ++num_fore;
-    }
-    if (num_fore == 0) empty_seeds.push_back(si);
+    for (int i = 0; i < WHD; ++i) if (work[i] == 255) vol_flg[i] = 255;
   }
-  return empty_seeds;
 }
-
-
-
-static const char* MESSAGE_EMPTY_SEEDS =
-    "以下のシードからは領域が取れませんでした（閾値・ロック・ガードを確認してください）\n"
-    "No region was extracted from these seeds :";
 
 
 
@@ -494,14 +478,8 @@ void ModeSegLocalRGrow::RunLocalRegionGrow_OneFrame(const int frame_idx)
   if (m_seeds.empty()) return;
   if (frame_idx < 0 || ImageCore::GetNumFrames() <= frame_idx) return;
 
-  const std::vector<int> empty_seeds = RunLocalRegionGrow3D(frame_idx);
+  RunLocalRegionGrow3D(frame_idx);
   UpdateImageCoreVisVolumes();
-
-  if (empty_seeds.empty()) return;
-
-  std::string msg = MESSAGE_EMPTY_SEEDS;
-  for (const int si : empty_seeds) msg += " sd_" + std::to_string(si);
-  ShowMsgDlg_OK(msg.c_str(), "caution");
 }
 
 
@@ -511,28 +489,14 @@ void ModeSegLocalRGrow::RunLocalRegionGrow_AllFrame()
 {
   if (m_seeds.empty()) return;
 
-  //empty_frames[si] : シード si から何も取れなかったフレームの番号
   const int num_frames = ImageCore::GetNumFrames();
-  std::vector<std::vector<int>> empty_frames(m_seeds.size());
-
   for (int f = 0; f < num_frames; ++f)
   {
-    const std::vector<int> empty_seeds = RunLocalRegionGrow3D(f);
-    for (const int si : empty_seeds) empty_frames[si].push_back(f);
+    RunLocalRegionGrow3D(f);
     SetProgressValue((f + 1) / (float)num_frames);
   }
   SetProgressValue(0);
   UpdateImageCoreVisVolumes();
-
-  std::string msg;
-  for (int si = 0; si < (int)m_seeds.size(); ++si)
-  {
-    if (empty_frames[si].empty()) continue;
-    msg += "\n sd_" + std::to_string(si) + " (frame";
-    for (const int f : empty_frames[si]) msg += " " + std::to_string(f);
-    msg += ")";
-  }
-  if (!msg.empty()) ShowMsgDlg_OK((MESSAGE_EMPTY_SEEDS + msg).c_str(), "caution");
 }
 
 

@@ -95,7 +95,7 @@ private:
   void   AddNewSeed(const EVec3f& pos);
   EVec2i PickCp  (const EVec3f& ray_pos, const EVec3f& ray_dir) const;
   void   RemoveCp(const EVec2i& id);
-  std::vector<int> RunLocalRegionGrow3D(const int frame_idx);
+  void   RunLocalRegionGrow3D(const int frame_idx);
 };
 
 
