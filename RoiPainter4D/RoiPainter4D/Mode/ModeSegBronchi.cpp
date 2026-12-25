@@ -144,7 +144,7 @@ void ModeSegBronchi::DrawScene(const EVec3f& cam_pos, const EVec3f& cam_cnt)
 
   if (m_b_draw_cutstroke)
   {
-    DrawPolyLine(EVec3f(1, 1, 0), 3, m_stroke, false);
+    DrawPolyLine(C_YELLOW, 3, m_stroke, false);
   }
 
   //control points
@@ -201,13 +201,13 @@ void ModeSegBronchi::DrawScene(const EVec3f& cam_pos, const EVec3f& cam_cnt)
         //path
         if (is_rend_path)
           for (const auto& paths : piv_cp->GetPathsToChildren())
-            DrawPolyLine(EVec3f(0, 0, 1), TreeObj::GetPathWidth(), paths, false);
+            DrawPolyLine(C_BLUE, TreeObj::GetPathWidth(), paths, false);
 
         //tree structure path
         if (is_rend_tree)
           for (const auto& child_cp : piv_cp->GetChildren()){
             std::vector<EVec3f> polyline = { piv_cp->GetPos(), child_cp->GetPos() };
-          DrawPolyLine(EVec3f(1, 0, 0), TreeObj::GetPathWidth(), polyline, false);
+          DrawPolyLine(C_RED, TreeObj::GetPathWidth(), polyline, false);
         }
       }
     }

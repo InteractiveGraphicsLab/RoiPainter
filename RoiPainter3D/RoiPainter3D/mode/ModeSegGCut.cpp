@@ -312,7 +312,7 @@ void ModeSegGCut::DrawScene (
   const EVec3f &cam_center )
 {
   if (m_b_draw_cutsrtoke)
-    DrawPolyLine(EVec3f(1, 1, 0), 3, m_stroke);
+    DrawPolyLine(C_YELLOW, 3, m_stroke);
 
   BindAllVolumes();
 

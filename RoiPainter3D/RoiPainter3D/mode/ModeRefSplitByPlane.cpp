@@ -284,7 +284,7 @@ void ModeRefSplitByPlane::DrawScene(
 {
   if (m_b_drawstroke)
   {
-    DrawPolyLine(EVec3f(1, 1, 0), 3, m_stroke);
+    DrawPolyLine(C_YELLOW, 3, m_stroke);
   }
 
   BindAllVolumes();

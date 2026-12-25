@@ -64,8 +64,7 @@ void ModeSegRGrow::FinishSegmentation()
     return;
   }
 
-  //このタイミングでfalseにしないとcanEndModeでダイアログが表示される
-  m_b_modified = false;
+  m_b_modified = false; //このタイミングでfalseに（canEndModeでダイアログ表示しないため）
   ImageCore::SetForegroundAsNewMask();
   ModeCore::ModeSwitch(MODE_VIS_MASK);
 }
@@ -141,16 +140,15 @@ void ModeSegRGrow::LBtnUp(const EVec2i &p, OglForCLI *ogl)
 
 void ModeSegRGrow::RBtnDown(const EVec2i &p, OglForCLI *ogl)
 {
+  if (m_bL) return; //左ドラッグ中は削除しない（制御点の番号がずれるため）
+
   m_bR = true;
 
   if (IsShiftKeyOn())
   {
-    if (m_bL) return; //左ドラッグ中は削除しない（制御点の番号がずれるため）
 
     EVec3f ray_pos, ray_dir;
     ogl->GetCursorRay(p, ray_pos, ray_dir);
-
-    //remove control point
     std::vector<EVec3f>& cps = m_cps[FormVisParam_getframeI()];
 
     int cpid;
@@ -197,22 +195,20 @@ void ModeSegRGrow::MouseMove(const EVec2i &p, OglForCLI *ogl)
 
   EVec3f ray_pos, ray_dir, pos;
   ogl->GetCursorRay(p, ray_pos, ray_dir);
+  if (m_b_draw_stroke)
+  {
+    m_stroke.push_back(ray_pos + 0.1f * ray_dir);
+    return;
+  }
 
   if (m_drag_cpid[1] != -1)
   {
     if (PickCrssec(ray_pos, ray_dir, pos) != CRSSEC_NON)
-    {
       m_cps[m_drag_cpid[0]][m_drag_cpid[1]] = pos;
-    }
+    return;
   }
-  else if (m_b_draw_stroke)
-  {
-    m_stroke.push_back(ray_pos + 0.1f * ray_dir);
-  }
-  else
-  {
-    ogl->MouseMove(p);
-  }
+  
+  ogl->MouseMove(p);
 }
 
 
@@ -229,17 +225,14 @@ void ModeSegRGrow::DrawScene(const EVec3f &cam_pos, const EVec3f &cam_center)
   BindAllVolumes();
   DrawCrssecSeg(!IsSpaceKeyOn());
 
-  if (m_b_draw_stroke)
-  {
-    DrawPolyLine(EVec3f(1, 1, 0), 3, m_stroke);
-  }
+  if (m_b_draw_stroke) DrawPolyLine(C_YELLOW, 3, m_stroke);
 
   if (FormVisParam_bRendVol() && !IsSpaceKeyOn())
   {
     DrawVolumeSeg(cam_pos, cam_center);
   }
 
-  //control points (現在のフレームのもの)
+  //control points (現在のフレーム)
   const int frame_idx = FormVisParam_getframeI();
   glEnable(GL_LIGHTING);
   TMesh::DrawSpheres(m_cps[frame_idx], GetCpRadius(), C_RED, C_RED, C_WHITE, C_SHIN64);
@@ -250,7 +243,6 @@ void ModeSegRGrow::DrawScene(const EVec3f &cam_pos, const EVec3f &cam_center)
 
 ///////////////////////////////////////////////////////////////////////////////
 //Segmentation/////////////////////////////////////////////////////////////////
-
 void ModeSegRGrow::RunThresholding_AllFrame(const short min_v, const short max_v)
 {
   const int    num_frames = ImageCore::GetNumFrames();
@@ -284,6 +276,14 @@ void ModeSegRGrow::RunThresholding_OneFrame(const short min_v, const short max_v
 
 void ModeSegRGrow::RunRegionGrow4D(const short min_v, const short max_v)
 {
+  const EVec3i reso = ImageCore::GetResolution();
+  const int    WHD = reso[0] * reso[1] * reso[2];
+  const int    num_frames = ImageCore::GetNumFrames();
+  const int    guard = FormSegRGrow_GetGuardVoxels();
+  const auto& img4d = ImageCore::m_img4d;
+  auto& flg4d = ImageCore::m_flg4d;
+
+  // cp -> seed 
   std::vector<EVec4i> seeds;
   for (int f = 0; f < (int)m_cps.size(); ++f)
   {
@@ -294,17 +294,8 @@ void ModeSegRGrow::RunRegionGrow4D(const short min_v, const short max_v)
     }
   }
 
-  const EVec3i reso       = ImageCore::GetResolution();
-  const int    WHD        = reso[0] * reso[1] * reso[2];
-  const int    num_frames = ImageCore::GetNumFrames();
-  const int    guard      = FormSegRGrow_GetGuardVoxels();
-  const auto&  img4d      = ImageCore::m_img4d;
-  auto&        flg4d      = ImageCore::m_flg4d;
-
   // 全フレームを一度に広げるので、作業用のボリュームも全フレーム分つくる
   std::vector<std::vector<byte>> vol4d(num_frames, std::vector<byte>(WHD));
-  std::vector<byte*> vol4d_ptr(num_frames);
-  for (int f = 0; f < num_frames; ++f) vol4d_ptr[f] = vol4d[f].data();
 
   // 初期化＆guard 領域作成
 #pragma omp parallel for

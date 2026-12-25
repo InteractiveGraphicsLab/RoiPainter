@@ -553,10 +553,10 @@ void ModeSegSwallowOrgans::DrawScene(
   DrawCrssecNormal();
 
   if (m_b_draw_cutstroke)
-    DrawPolyLine(EVec3f(1, 1, 0), 3, m_stroke, false);
+    DrawPolyLine(C_YELLOW, 3, m_stroke, false);
 
   if (m_b_draw_selectionrect)
-    DrawPolyLine(EVec3f(1, 1, 0), 3, m_selectrect, true);
+    DrawPolyLine(C_YELLOW, 3, m_selectrect, true);
 
   glEnable(GL_LIGHT0);
   glEnable(GL_LIGHT1);

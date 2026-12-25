@@ -108,8 +108,7 @@ void PlanarCurve::Draw(
   if (m_curve.size() == 0) return;
   glDisable(GL_LIGHTING);
 
-  EVec3f c = EVec3f(color[0], color[1], color[2]);
-  DrawPolyLine(c, thickness, m_curve, false);
+  DrawPolyLine(color, thickness, m_curve, false);
 
   if (!b_draw_normals)
     return;

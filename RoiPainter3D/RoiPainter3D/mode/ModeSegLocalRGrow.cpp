@@ -1,5 +1,6 @@
 #pragma unmanaged
 #include "ModeSegLocalRGrow.h"
+#include "tcolor.h"
 #include "ImageCore.h"
 #include "ModeCore.h"
 #include "CrssecCore.h"
@@ -269,7 +270,7 @@ void ModeSegLocalRGrow::KeyDown(int nChar)
 
 void ModeSegLocalRGrow::DrawScene(const EVec3f &cam_pos, const EVec3f &cam_center)
 {
-  if (m_b_draw_stroke) DrawPolyLine(EVec3f(1, 1, 0), 3, m_stroke);
+  if (m_b_draw_stroke) DrawPolyLine(C_YELLOW, 3, m_stroke);
 
   BindAllVolumes();
   DrawCrssecLRG(!IsSpaceKeyOn());

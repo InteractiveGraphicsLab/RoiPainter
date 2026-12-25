@@ -597,7 +597,7 @@ void ModeSegStrokeFfd::DrawScene(
     // draw selection rect
     if (m_b_draw_selectionrect)
     {
-      DrawPolyLine(EVec3f(1, 1, 0), 3, m_selectrect, true);
+      DrawPolyLine(C_YELLOW, 3, m_selectrect, true);
     }
   }
 }

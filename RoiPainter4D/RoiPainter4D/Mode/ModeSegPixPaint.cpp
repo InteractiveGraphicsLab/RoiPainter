@@ -341,7 +341,8 @@ void ModeSegPixPaint::DrawScene(const EVec3f &cam_pos, const EVec3f &cam_cnt)
     EVec3f ofset = (cam_pos - cam_cnt).normalized() * 0.5;
     glPushMatrix();
     glTranslated(ofset[0], ofset[1], ofset[2]);
-    DrawPolyLine( EVec3f(0.2f, 0.4f, 1.0f), 3, m_lasso, true);
+    const float lasso_color[4] = { 0.2f, 0.4f, 1.0f, 1.0f };
+    DrawPolyLine(lasso_color, 3, m_lasso, true);
     glPopMatrix();
   }
 }

@@ -1,5 +1,6 @@
 #pragma unmanaged
 #include "ModeRefStrokeTrim.h"
+#include "tcolor.h"
 #include "ImageCore.h"
 #include "ModeCore.h"
 #include "CrssecCore.h"
@@ -257,7 +258,7 @@ void ModeRefStrokeTrim::DrawScene(const EVec3f &cam_pos, const EVec3f &cam_cente
 {
   if (m_b_draw_trimstroke)
   {
-    DrawPolyLine(EVec3f(1, 0, 1), 4, m_stroke3d, true);
+    DrawPolyLine(C_MAGENTA, 4, m_stroke3d, true);
   }
 
   BindAllVolumes();

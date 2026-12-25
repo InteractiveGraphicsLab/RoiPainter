@@ -412,13 +412,14 @@ inline void DrawCuboidFrame(const EVec3f& cuboid)
 
 
 // points を順に結ぶ折れ線を描く（b_closed なら最後の点と最初の点も結ぶ）
+// color は RGBA の配列（tcolor.h の C_YELLOW など）。アルファは使わない
 inline void DrawPolyLine(
-    const EVec3f& color,
+    const float* color,
     const float width,
     const std::vector<EVec3f>& points,
     const bool b_closed = false)
 {
-  glColor3d(color[0], color[1], color[2]);
+  glColor3fv(color);
   glLineWidth(width);
 
   glEnableClientState(GL_VERTEX_ARRAY);
