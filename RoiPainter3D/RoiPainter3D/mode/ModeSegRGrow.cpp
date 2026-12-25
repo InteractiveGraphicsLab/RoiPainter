@@ -226,29 +226,26 @@ void ModeSegRGrow::RunRegionGrow(short min_v, short max_v)
   const int    guard = FormSegRGrow_GetGuardVoxels();
   byte* vol_flg = ImageCore::m_vol_flag.GetVolumePtr();
 
-  std::vector<byte> vol(WHD);
-  
+  std::vector<byte> work_flg(WHD);
+
   // 初期化とguard 領域作成
   for (int i = 0; i < WHD; ++i)
-  {
-    vol[i]     = (vol_flg[i] == 0) ? 255 : 1;
-    vol_flg[i] = (vol_flg[i] == 0) ? 0   : 1;
-  }
+    work_flg[i] = (vol_flg[i] == 0) ? 255 : 1;
 
-  for (int k = 0; k < guard; ++k) 
-    Dilate3D(reso, vol.data());
+  for (int k = 0; k < guard; ++k)
+    Dilate3D(reso, work_flg.data());
 
-  for (int i = 0; i < WHD; ++i) 
-    vol[i] = (vol[i] == 255) ? 0 : 1;
+  for (int i = 0; i < WHD; ++i)
+    work_flg[i] = (work_flg[i] == 255) ? 0 : 1;
 
   // region growing
   const short* vol_orig = ImageCore::m_vol_orig;
-  RegionGrow3D(reso, vol_orig, min_v, max_v, seeds, max_iteration, vol.data());
+  RegionGrow3D(reso, vol_orig, min_v, max_v, seeds, max_iteration, work_flg.data());
 
-  // set results
-  for (int i = 0; i < WHD; ++i) 
-    if (vol[i] == 255) vol_flg[i] = 255;
-  
+  // set results（ロック以外は、今回の結果で上書きする）
+  for (int i = 0; i < WHD; ++i)
+    if (vol_flg[i] != 0) vol_flg[i] = (work_flg[i] == 255) ? 255 : 1;
+
   ImageCore::m_vol_flag.SetUpdated();
   m_b_modified = true;
 }

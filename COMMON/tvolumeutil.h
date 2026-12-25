@@ -223,7 +223,7 @@ void RegionGrow4D(
     const short min_v,
     const short max_v,
     const std::vector<EVec4i>& seeds,
-    const std::vector<byte*>& flg4d);
+    std::vector<std::vector<byte>>& flg4d);
 
 // voxel value (input/output)
 //   0 : background

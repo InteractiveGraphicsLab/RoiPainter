@@ -878,7 +878,7 @@ void RegionGrow4D(
     const short min_v,
     const short max_v,
     const std::vector<EVec4i>& seeds, // xi, yi, zi, fi
-    const std::vector<byte*>& flg4d)
+    std::vector<std::vector<byte>>& flg4d)
 {
   const int W = reso[0];
   const int H = reso[1];
@@ -890,7 +890,7 @@ void RegionGrow4D(
 #pragma omp parallel for
   for (int f = 0; f < num_frames; ++f)
   {
-    byte* flg3d = flg4d[f];
+    byte* flg3d = flg4d[f].data();
     for (int i = 0; i < WHD; ++i) flg3d[i] = (flg3d[i] == 0) ? 0 : 1;
   }
 
@@ -900,10 +900,11 @@ void RegionGrow4D(
   {
     const int f = p[3];
     const int I = p[0] + p[1] * W + p[2] * WH;
-    if (flg4d[f][I] != 0 && min_v <= img4d[f][I] && img4d[f][I] <= max_v)
+    byte* flg3d = flg4d[f].data();
+    if (flg3d[I] != 0 && min_v <= img4d[f][I] && img4d[f][I] <= max_v)
     {
       Q.push_back(p);
-      flg4d[f][I] = 255;
+      flg3d[I] = 255;
     }
   }
 
@@ -917,7 +918,7 @@ void RegionGrow4D(
     Q.pop_front();
 
     const short* img3d = img4d[f];
-    byte*        flg3d = flg4d[f];
+    byte*        flg3d = flg4d[f].data();
 
     //grow to 6  neighbors
     int K;
@@ -929,8 +930,18 @@ void RegionGrow4D(
     K = I+WH; if ( z<D-1 && flg3d[K]==1 && min_v<=img3d[K] && img3d[K]<=max_v) { flg3d[K]=255; Q.push_back(EVec4i( x , y ,z+1, f)); }
 
     //grow to previous / next frame
-    if (f > 0            && flg4d[f-1][I] == 1 && min_v <= img4d[f-1][I] && img4d[f-1][I] <= max_v) { flg4d[f-1][I] = 255; Q.push_back(EVec4i(x, y, z, f-1)); }
-    if (f < num_frames-1 && flg4d[f+1][I] == 1 && min_v <= img4d[f+1][I] && img4d[f+1][I] <= max_v) { flg4d[f+1][I] = 255; Q.push_back(EVec4i(x, y, z, f+1)); }
+    if (f > 0)
+    {
+      const short* img_prev = img4d[f-1];
+      byte*        flg_prev = flg4d[f-1].data();
+      if (flg_prev[I] == 1 && min_v <= img_prev[I] && img_prev[I] <= max_v) { flg_prev[I] = 255; Q.push_back(EVec4i(x, y, z, f-1)); }
+    }
+    if (f < num_frames-1)
+    {
+      const short* img_next = img4d[f+1];
+      byte*        flg_next = flg4d[f+1].data();
+      if (flg_next[I] == 1 && min_v <= img_next[I] && img_next[I] <= max_v) { flg_next[I] = 255; Q.push_back(EVec4i(x, y, z, f+1)); }
+    }
   }
 }
 

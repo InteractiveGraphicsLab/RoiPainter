@@ -294,36 +294,31 @@ void ModeSegRGrow::RunRegionGrow4D(const short min_v, const short max_v)
     }
   }
 
-  // 全フレームを一度に広げるので、作業用のボリュームも全フレーム分つくる
-  std::vector<std::vector<byte>> vol4d(num_frames, std::vector<byte>(WHD));
+  // 作業用の4D volume 
+  std::vector<std::vector<byte>> tmp_flg4d(num_frames, std::vector<byte>(WHD));
 
   // 初期化＆guard 領域作成
 #pragma omp parallel for
   for (int f = 0; f < num_frames; ++f)
   {
-    byte* vol   = vol4d_ptr[f];
+    byte* tmp   = tmp_flg4d[f].data();
     byte* flg3d = flg4d[f];
-    for (int i = 0; i < WHD; ++i)
-    {
-      vol[i]   = (flg3d[i] == 0) ? 255 : 1;
-      flg3d[i] = (flg3d[i] == 0) ? 0   : 1;
-    }
-
-    for (int k = 0; k < guard; ++k)
-      Dilate3D(reso, vol);
-
-    for (int i = 0; i < WHD; ++i)
-      vol[i] = (vol[i] == 255) ? 0 : 1;
+    for (int i = 0; i < WHD  ; ++i) tmp[i] = (flg3d[i] == 0) ? 255 : 1;
+    for (int k = 0; k < guard; ++k) Dilate3D(reso, tmp);
+    for (int i = 0; i < WHD  ; ++i) tmp[i] = (tmp[i] == 255) ? 0 : 1;
   }
 
   // region growing
-  RegionGrow4D(reso, img4d, min_v, max_v, seeds, vol4d_ptr);
+  RegionGrow4D(reso, img4d, min_v, max_v, seeds, tmp_flg4d);
 
-  // set results
+  // set results（ロック以外は、今回の結果で上書きする）
   for (int f = 0; f < num_frames; ++f)
   {
+    const byte* tmp = tmp_flg4d[f].data();
+    byte*       flg3d    = flg4d[f];
     for (int i = 0; i < WHD; ++i)
-      if (vol4d_ptr[f][i] == 255) flg4d[f][i] = 255;
+      if (flg3d[i] != 0) 
+        flg3d[i] = (tmp[i] == 255) ? 255 : 1; // flg3d[i] == 0は書き換えない
   }
 
   UpdateImageCoreVisVolumes();
@@ -337,36 +332,29 @@ void ModeSegRGrow::RunRegionGrow3D_OneFrame(const short min_v, const short max_v
   if (frame_idx < 0 || ImageCore::GetNumFrames() <= frame_idx)
     return;
 
-  std::vector<EVec4i> seeds;
-  for (const auto& cp : m_cps[frame_idx]) seeds.push_back(ImageCore::GetVoxelIdx4i(cp));
-
   const EVec3i reso  = ImageCore::GetResolution();
   const int    WHD   = reso[0] * reso[1] * reso[2];
   const int    guard = FormSegRGrow_GetGuardVoxels();
-  byte* flg3d = ImageCore::m_flg4d[frame_idx];
+  byte* flg3d        = ImageCore::m_flg4d[frame_idx];
 
-  std::vector<byte> vol(WHD);
+  std::vector<EVec4i> seeds;
+  for (const auto& cp : m_cps[frame_idx]) 
+    seeds.push_back(ImageCore::GetVoxelIdx4i(cp));
+
+  std::vector<byte> tmp_flg(WHD);
 
   // 初期化＆guard 領域作成
-  for (int i = 0; i < WHD; ++i)
-  {
-    vol[i]   = (flg3d[i] == 0) ? 255 : 1;
-    flg3d[i] = (flg3d[i] == 0) ? 0   : 1;
-  }
-
-  for (int k = 0; k < guard; ++k)
-    Dilate3D(reso, vol.data());
-
-  for (int i = 0; i < WHD; ++i)
-    vol[i] = (vol[i] == 255) ? 0 : 1;
+  for (int i = 0; i < WHD  ; ++i) tmp_flg[i] = (flg3d[i] == 0) ? 255 : 1;
+  for (int k = 0; k < guard; ++k) Dilate3D(reso, tmp_flg.data());
+  for (int i = 0; i < WHD  ; ++i) tmp_flg[i] = (tmp_flg[i] == 255) ? 0 : 1;
 
   // region growing
   const short* img3d = ImageCore::m_img4d[frame_idx];
-  RegionGrow3D(reso, img3d, min_v, max_v, seeds, INT_MAX, vol.data());
+  RegionGrow3D(reso, img3d, min_v, max_v, seeds, INT_MAX, tmp_flg.data());
 
-  // set results
+  // set results（ロック以外は、今回の結果で上書きする）
   for (int i = 0; i < WHD; ++i)
-    if (vol[i] == 255) flg3d[i] = 255;
+    if (flg3d[i] != 0) flg3d[i] = (tmp_flg[i] == 255) ? 255 : 1;
 
   UpdateImageCoreVisVolumes();
   m_b_modified = true;
