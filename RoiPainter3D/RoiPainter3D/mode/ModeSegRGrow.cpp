@@ -301,7 +301,7 @@ void ModeSegRGrow::FinishSegmentation()
 {
   if (!ImageCore::IsForeVoxelExistInVolFlg())
   {
-    ShowMsgDlg_OK("No foreground voxel exist\n", "caution");
+    ShowMsgDlg_OK(MESSAGE_NO_FOREGROUND, "no foreground");
     return;
   }
 
